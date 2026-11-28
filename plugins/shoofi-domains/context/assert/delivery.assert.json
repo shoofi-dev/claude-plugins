@@ -613,8 +613,8 @@
         },
         {
           "file": "lib/delivery/helpers.js",
-          "regex": "const \\{ token, authCode, notificationToken, \\.\\.\\.safeDriver \\} = safe\\.driver",
-          "desc": "redactDeliveryCredentials strips the driver's live session token, auth code and push token from a delivery doc (CORE invariant 19)"
+          "regex": "const \\{ token, authCode, notificationToken, \\.\\.\\.safeDriver \\} = (?:safe\\.)?driver",
+          "desc": "redactDeliveryCredentials strips the driver's live session token, auth code and push token from a delivery doc (CORE invariant 19); since server#712 the strip lives in redactDriverCredentials (= driver), which redactDeliveryCredentials and the company admin's courier list both use - the optional safe. is the valid-before leg"
         },
         {
           "file": "lib/delivery/helpers.js",
