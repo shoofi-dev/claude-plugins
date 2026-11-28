@@ -770,6 +770,27 @@ Role: **places** the order and **tracks** it. The origin of the whole lifecycle.
     after delivery with `deliveredAt`, and puts `twinPartCancelled { storeName, at }` on the
     surviving half of a degraded twin. The delivery-side fields (`customerEtaAt`, `isDelayed`,
     the driver's first name, the map) come from `delivery/book/{bookId}` — delivery CORE.
+  - **The app half (shoofi-app `feat/order-tracking`, PR #171):** the reading rules are pure in
+    `helpers/order-tracking.ts` (`timerView`, `trackingStep`, `driverFirstName`, …); one ring for
+    every card (`components/order/tracking/order-timer.tsx`, the three old copies re-export it).
+    **A tapped order push opens `order-tracking`** (`utils/open-order-from-push.ts`), the
+    tracking screen (`screens/order/tracking`, map-first layout chosen 2026-11-28; it replaced
+    the full-screen ring of 2026-11-27). The top is an animation per stage drawn in code
+    (`components/order/tracking/tracking-scene.tsx`: cook / shop packing / courier riding /
+    delivered) or the staff map where offered; a floating status card has «باقي N دقيقة»
+    (Arabic count forms, `minutesLeftLabel`), the status or the delay sentence, and three bars;
+    a white sheet scrolls up with the driver's first name or the store, a Shoofi-support
+    WhatsApp button, the twin note, rating once delivered, the items (`order.order.items`),
+    store → `order.order.address` (+ `notes`), and the price summary
+    (`helpers/order-price-breakdown`, shared with the order screen). Shop vs restaurant for the
+    animation = `hasGeneralCategories` on the home store list by appName
+    (`helpers/tracking-scene-kind`); stores have no type field and an order's `storeData` does
+    not carry the flag, so a store missing from the list → the cook. It reads the
+    order from `ordersStore.activeOrders` and the booking via `useOrderBooking`; an order that
+    is not a delivery order, or is no longer on the active list, is handed to `order-item`
+    (`replace`). The active card opens it too («تتبع الطلب», and the ring; the delivered card
+    has no such button). `AppContainer` paints the status-bar band in the scenes' top colour on
+    that route and leaves the bottom inset to the sheet.
   - **Courier 'close' / 'arrived' (Sari 2026-11-27, shoofi-app#172).** The booking fields
     `customerNearbyAt` and `arrivedAtCustomerAt` are manual courier stamps. They never change
     `bookDelivery.status` ("3" until "4") or `orders.status`, so they are not a transition. The
@@ -777,12 +798,17 @@ Role: **places** the order and **tracks** it. The origin of the whole lifecycle.
     while collected and not delivered. Arrived beats nearby, and delivered beats both. Arrived
     replaces the countdown (`CountdownDisplay` kind `arrived`) and ends the delay state
     (`isTrackingDelayed`). Push types `courier_nearby` and `courier_arrived` are in
-    `ORDER_PUSH_TYPES`: a tap opens `order-item` like `order_status`. Any order push (websocket
+    `ORDER_PUSH_TYPES`: a tap opens `order-tracking` like every order push (and emits the refresh below). Any order push (websocket
     message, a push received in the foreground, a tap) emits `utils/order-push-events.ts`, and
     every mounted `useOrderBooking` re-reads `GET /api/delivery/book/:id` at once, without
     matching the push's order id (twin cards). Strings: `tracking-courier-nearby`,
     `tracking-courier-arrived`, `tracking-courier-arrived-ring` (DB-overridable, code defaults).
     Server side: `services/delivery/courier-arrival.js`, delivery CORE invariant 23.
+    **On the tracking screen (2026-11-28, shoofi-app#172 on the map-first #171) the status
+    card carries it:** arrived → title «الكابتن وصل!» (`tracking-card-arrived-title`) with
+    «تقدر تطلع تستلم طلبك» (`tracking-card-arrived-sub`) under it, no minutes; nearby → title
+    «الكابتن قريب منك» with the minutes moved under it. Either replaces the delay sentence and
+    colour. The order cards keep showing it in the ring (`order-timer.tsx`).
   - **One list, one poll** (`stores/orders/index.tsx`): `ordersStore.activeOrders` is what the
     ActiveOrders tab (`screens/order/active/index.tsx`), the tab-bar order bubble
     (`components/layout/footer-tabs/BottomTabBar.tsx`) and the For-you chips all render.
