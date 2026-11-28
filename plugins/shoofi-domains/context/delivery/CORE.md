@@ -1,6 +1,6 @@
 ---
 domain: delivery
-last-verified: shoofi-server@fix/HIGH-RISK-order-route-findings 4b62663e / 2026-11-28 (invariant: trackOrderFlowEventSafe; reference C3: book-delivery writes only isDeliverySent); shoofi-server@fix/delivery-only-towns-no-town-fallback / 2026-11-20 (delivery-only /towns: a covered area with no town falls back to its city or its own polygon, source town|city|area); shoofi-server@fix/cancelled-delivery-hide-courier / 2026-11-20 (invariant 21: a cancelled delivery sends no driverName and the driver dialog route answers null; the route picks the live booking); shoofi-shoofir + shoofi-server @feat/driver-notes-visible / 2026-11-20 (driver card shows the note to the restaurant and the meal notes; /api/delivery/list whitelists commentToStore; reference C1); shoofi-partner@feat/deliveries-v3 / 2026-11-11 (delivery-only card states: status first, isPendingAssignment stale on old rows); shoofi-server@fix/delivery-side-row-by-original-id + shoofi-delivery-web@fix/admin-cancel-delivery-by-original-id / 2026-11-08 (invariant 20, invariant 19 `update` callers); shoofi-shoofir@feat/driver-sees-address-note / 2026-11-10 (driver card shows the address snapshot: floor / apartment / entrance + the landmark note order.order.address.notes, reference C1); shoofi-server@fix/delivery-row-by-original-order-id / 2026-11-08 (invariant 20); shoofi-server@327fa80 / 2026-09-18
+last-verified: shoofi-server@fix/delivery-events-no-customer-phone 0df5e5d1 / 2026-11-28 (invariant 6: delivery flow events carry no customer phone, flowEventCustomerInfo); shoofi-server@fix/HIGH-RISK-order-route-findings 4b62663e / 2026-11-28 (invariant: trackOrderFlowEventSafe; reference C3: book-delivery writes only isDeliverySent); shoofi-server@fix/delivery-only-towns-no-town-fallback / 2026-11-20 (delivery-only /towns: a covered area with no town falls back to its city or its own polygon, source town|city|area); shoofi-server@fix/cancelled-delivery-hide-courier / 2026-11-20 (invariant 21: a cancelled delivery sends no driverName and the driver dialog route answers null; the route picks the live booking); shoofi-shoofir + shoofi-server @feat/driver-notes-visible / 2026-11-20 (driver card shows the note to the restaurant and the meal notes; /api/delivery/list whitelists commentToStore; reference C1); shoofi-partner@feat/deliveries-v3 / 2026-11-11 (delivery-only card states: status first, isPendingAssignment stale on old rows); shoofi-server@fix/delivery-side-row-by-original-id + shoofi-delivery-web@fix/admin-cancel-delivery-by-original-id / 2026-11-08 (invariant 20, invariant 19 `update` callers); shoofi-shoofir@feat/driver-sees-address-note / 2026-11-10 (driver card shows the address snapshot: floor / apartment / entrance + the landmark note order.order.address.notes, reference C1); shoofi-server@fix/delivery-row-by-original-order-id / 2026-11-08 (invariant 20); shoofi-server@327fa80 / 2026-09-18
 scope: full-stack (shoofi-server + shoofir + delivery-web + partner booking)
 reference: ./reference.md   # endpoint tables, assignment scoring, crons, data model, clients
 ---
@@ -270,6 +270,20 @@ whitelist) and each meal's `order.order.items[].note` («ملاحظة للوجب
    route's own write has committed. `/api/order/update` uses it for `status_change` and the
    order-cancel `delivery_cancelled_by_order_cancellation` event (a failure there used to answer
    400 after the status was saved, and skip the stock / coins / driver-notify / twin side effects).
+   **Flow events carry no customer phone.** `shoofi.orderFlowEvents` is a monitoring log, so a
+   delivery event's `metadata.customerInfo` is built only by `flowEventCustomerInfo`
+   (`services/delivery/flow-event-customer.js`): `{customerId, name}` — `customerId` a string
+   from `order.customerId`, `null` on a delivery-only booking — plus `location` on the three
+   events that had the dispatch point (`delivery_assigned`, `delivery_assignment_failed`,
+   `delivery_pending_assignment`). Never write `phone: x.phone` into an event; the phone stays on
+   the `book-delivery` row and in the driver's notification payload, where the courier needs it.
+   Pinned by `test/integration/delivery-flow-events-no-customer-phone.js`. Rows before
+   2026-11-28 still carry `metadata.customerInfo.phone`; nothing reads it (the admin monitoring
+   dashboard prints metadata raw, the support `order_timeline` tool reads none of it).
+   **Not yet covered:** `services/notification/notification-service.js` logs the whole `data` of a
+   websocket notification into `websocket_sent` / `websocket_failed` events, and every
+   new-assignment push to a driver carries `data.customerPhone` — so those rows still hold the
+   phone. Fixing it belongs to the notifications plumbing, not to the delivery writers.
 7. **Collection name ≠ property name:** `db.bookDelivery` is bound to the MongoDB collection
    **`book-delivery`** (hyphenated) — `services/database/DatabaseInitializationService.js:28`.
    Querying `delivery-company.bookDelivery` directly returns **zero documents silently**

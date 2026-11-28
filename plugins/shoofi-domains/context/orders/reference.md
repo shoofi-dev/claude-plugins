@@ -322,9 +322,13 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
   - **No TTL, no retention.** `cleanupOldEvents` (`centralized-flow-monitor.js`) is never
     called; history runs back to 2025-07-24 (~11.8M docs, 2026-10-06).
   - **No customer phone in `delivery_booked`** (partner accept and future-order release) since
-    2026-11-28; older rows carry `metadata.customerPhone`. The delivery-side events still carry
-    `metadata.customerInfo.phone` (`services/delivery/book-delivery.js`, `routes/delivery/*`);
-    nothing reads either.
+    2026-11-28; older rows carry `metadata.customerPhone`. The delivery-side events
+    (`services/delivery/book-delivery.js`, `delayed-assignment.js`, `routes/delivery/*`) dropped
+    `metadata.customerInfo.phone` the same day — they carry `customerInfo.{customerId, name}` via
+    `flowEventCustomerInfo` (delivery CORE invariant 6); older rows still hold it. Nothing reads
+    either. **Still holding it:** `websocket_sent` / `websocket_failed` rows, because
+    `notification-service.js` logs the notification's whole `data`, and a driver's
+    new-assignment notification carries `customerPhone`.
   - **A failed write after the status is saved is not the route's answer:** `/api/order/update`
     writes `status_change` through `trackOrderFlowEventSafe` (delivery CORE invariant on the
     rethrow), so a monitor failure leaves the status changed, answered 200, with no event row.
