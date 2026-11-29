@@ -1,6 +1,6 @@
 ---
 domain: store-growth
-last-verified: shoofi-server@feat/partner-inbox eb5a0101 (#722, draft) + shoofi-partner@feat/partner-inbox 04cb07f (#129, draft) + shoofi-delivery-web@feat/partner-inbox 0fc08be9 (#470, draft) / 2026-11-29 (the domain is new: the partner inbox «رسائل شوفي», invariants 1-13, the owner's decisions of 2026-11-29 incl. the reminder / envelope / read-per-owner answers; none of the three code PRs has merged yet)
+last-verified: shoofi-server@main 57f9403a (#722 merged) + shoofi-partner@main 46bf4755 (#129 merged) + shoofi-delivery-web@main c0848284 (#470 merged) / 2026-11-29 (the partner inbox «رسائل شوفي», invariants 1-13, the owner's decisions of 2026-11-29 incl. the reminder / envelope / read-per-owner answers; all three code PRs merged 2026-11-29)
 scope: full-stack (shoofi-server + shoofi-partner + shoofi-delivery-web)
 reference: ./reference.md   # route shapes, files per repo, admin roles, partner entry points
 ---
