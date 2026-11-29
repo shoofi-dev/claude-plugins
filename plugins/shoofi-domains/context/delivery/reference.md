@@ -51,7 +51,9 @@ request is refused with a 409 and no write.
 Transitions: driver `approve`/`start`/`complete`/`cancel`/`waiting-in-store`
 (`routes/delivery/orders.js`; the courier's `nearby` / `arrived-at-customer` taps beside them are
 NOT transitions — they stamp `customerNearbyAt` / `arrivedAtCustomerAt` and push the customer
-once, CORE invariant 23); admin `assign`/`reassign`/`cancel` + generic
+once, CORE invariant 23), and driver `decline`, which is not a forward step but a re-queue
+back to `1` + `isPendingAssignment` (CORE invariant 27; 409 `NOT_DECLINABLE` / `PEER_COLLECTED`,
+400 `INVALID_REASON_CODE`); admin `assign`/`reassign`/`cancel` + generic
 `order/status/update` (`admin.js`, admin-web only, CORE invariant 19); store cancel `-2`
 (`store/order/cancel`, the delivery's own store or a dashboard role). Every transition writes a
 `centralizedFlowMonitor` event. (⚠️ status-value inconsistencies exist — see §10.)
@@ -376,7 +378,10 @@ sends the neutral delay push, max 3 per order; never writes `expectedDeliveryAt`
   assignedAt, approvedAt, waitingInStoreAt(Date), startedAt, completedAt(Date), cancelledAt,
   isReadyForPickup, readyForPickupAt, customerEtaAt(Date), customerEtaHistory[],
   delayNotice{count,lastToldEtaAt,lastNoticeAt}, deliveredAt(Date),
-  customerNearbyAt(Date), arrivedAtCustomerAt(Date)}`. The last two are the courier's manual
+  customerNearbyAt(Date), arrivedAtCustomerAt(Date), declinedDriverIds
+  [ObjectId], declines[{driverId, reason, reasonCode, fromStatus, assignedAt, approvedAt,
+  assignmentMethod, reassignedAt, at}], declinedAt}`. The decline fields are written only by
+  `declineDelivery` (CORE invariant 27). `customerNearbyAt` / `arrivedAtCustomerAt` are the courier's manual
   taps (CORE invariant 23), absent before 2026-11-27 and on any booking he never tapped — they
   are not an arrival measurement (no GPS behind them).
   `customerEtaAt` is the customer's forward-only estimate — never confuse it with, or copy it
@@ -453,7 +458,8 @@ sends the neutral delay push, max 3 per order; never writes `expectedDeliveryAt`
 AsyncStorage offline-retry queue. **Availability/active**: `delivery/driver/availability`
 + `.../update-active-status`. **Shifts**: `services/driverShiftService.ts` → `/driver-shift-manager/*`.
 **Assignment**: arrives via push/WS (not polling); lifecycle actions POST `delivery/driver/order/*`
-(`approve`/`waiting-in-store`/`start`/`complete`/`cancel`, from `screens/delivery-driver/index.tsx`
+(`approve`/`waiting-in-store`/`start`/`complete`/`cancel`, and `decline` with `reason` and/or
+`reasonCode`, whose UI is the courier redesign's separate shoofir PR, from `screens/delivery-driver/index.tsx`
 and `notifications.tsx`) with `driverId = userDetails.customerId`. The redesign task screen
 (`screens/delivery-driver/task.tsx`, feat/courier-bonuses line) adds two customer taps through
 `utils/courier-arrival.ts`, body `{orderId}` only: «وصلت عند الزبون» keeps its local step
