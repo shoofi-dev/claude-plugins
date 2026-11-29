@@ -416,8 +416,8 @@
         },
         {
           "file": "routes/delivery/orders.js",
-          "regex": "status: DELIVERY_STATUS\\.DELIVERED,\\s*completedAt: (?:new Date\\(\\),|deliveredAt,\\s*deliveredAt,)",
-          "desc": "driver complete stamps bookDelivery.completedAt (and, since shoofi-server feat/order-tracking, deliveredAt = the same Date, CORE invariant 37) and never writes orders.status - delivered = bookDelivery.completedAt (reference.md §2, C2); the `new Date()` leg is main before that PR - drop it once merged"
+          "regex": "step: \"complete\",\\s*orderId,\\s*driverId,\\s*set: \\{ completedAt: deliveredAt, deliveredAt \\},",
+          "desc": "driver complete stamps bookDelivery.completedAt (and deliveredAt = the same Date, CORE invariant 37) and never writes orders.status - delivered = bookDelivery.completedAt (reference.md §2, C2); the step goes through advanceDriverStep (shoofi-server #598), which writes status 4 itself"
         },
         {
           "file": "routes/order.js",
