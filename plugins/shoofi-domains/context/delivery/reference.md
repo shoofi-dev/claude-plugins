@@ -50,7 +50,7 @@ request is refused with a 409 and no write.
 `4` DELIVERED; `5` WAITING_IN_STORE; cancels `-1` by-driver, `-2` by-store, `-3` by-admin.
 Transitions: driver `approve`/`start`/`complete`/`cancel`/`waiting-in-store`
 (`routes/delivery/orders.js`), and driver `decline`, which is not a forward step but a re-queue
-back to `1` + `isPendingAssignment` (CORE invariant 21; 409 `NOT_DECLINABLE` / `PEER_COLLECTED`,
+back to `1` + `isPendingAssignment` (CORE invariant 27; 409 `NOT_DECLINABLE` / `PEER_COLLECTED`,
 400 `INVALID_REASON_CODE`); admin `assign`/`reassign`/`cancel` + generic
 `order/status/update` (`admin.js`, admin-web only, CORE invariant 19); store cancel `-2`
 (`store/order/cancel`, the delivery's own store or a dashboard role). Every transition writes a
@@ -337,7 +337,7 @@ deactivate off-shift / remind) · `driver-daily-hours` (precompute hours) ·
   assignedAt, completedAt(Date), isReadyForPickup, readyForPickupAt, declinedDriverIds
   [ObjectId], declines[{driverId, reason, reasonCode, fromStatus, assignedAt, approvedAt,
   assignmentMethod, reassignedAt, at}], declinedAt}`. The decline fields are written only by
-  `declineDelivery` (CORE invariant 21).
+  `declineDelivery` (CORE invariant 27).
   ⚠️ Fields that are not what they look like (CORE invariant 11): `readyForPickupAt` exists
   only if a driver was already assigned when the store pressed ready — the full store-ready
   source is `shoofi.orderFlowEvents` `status_change` status `"3"`. `company.storeName` and

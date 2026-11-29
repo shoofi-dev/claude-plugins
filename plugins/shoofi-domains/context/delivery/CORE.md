@@ -1,6 +1,6 @@
 ---
 domain: delivery
-last-verified: shoofi-server@feat/driver-decline-reassign / 2026-11-14 (invariants 5, 12, 21: the courier's decline, PEER_COLLECTED, the twin peer-copy exclusion, reasonCode, cleared per-courier stamps); shoofi-partner@feat/deliveries-v3 / 2026-11-11 (delivery-only card states: status first, isPendingAssignment stale on old rows); shoofi-server@fix/delivery-side-row-by-original-id + shoofi-delivery-web@fix/admin-cancel-delivery-by-original-id / 2026-11-08 (invariant 20, invariant 19 `update` callers); shoofi-shoofir@feat/driver-sees-address-note / 2026-11-10 (driver card shows the address snapshot: floor / apartment / entrance + the landmark note order.order.address.notes, reference C1); shoofi-server@fix/delivery-row-by-original-order-id / 2026-11-08 (invariant 20); shoofi-server@327fa80 / 2026-09-18
+last-verified: shoofi-server@feat/driver-decline-reassign / 2026-11-14 (invariants 5, 12, 27: the courier's decline, PEER_COLLECTED, the twin peer-copy exclusion, reasonCode, cleared per-courier stamps); shoofi-partner@feat/deliveries-v3 / 2026-11-11 (delivery-only card states: status first, isPendingAssignment stale on old rows); shoofi-server@fix/delivery-side-row-by-original-id + shoofi-delivery-web@fix/admin-cancel-delivery-by-original-id / 2026-11-08 (invariant 20, invariant 19 `update` callers); shoofi-shoofir@feat/driver-sees-address-note / 2026-11-10 (driver card shows the address snapshot: floor / apartment / entrance + the landmark note order.order.address.notes, reference C1); shoofi-server@fix/delivery-row-by-original-order-id / 2026-11-08 (invariant 20); shoofi-server@327fa80 / 2026-09-18
 scope: full-stack (shoofi-server + shoofir + delivery-web + partner booking)
 reference: ./reference.md   # endpoint tables, assignment scoring, crons, data model, clients
 ---
@@ -237,7 +237,7 @@ reference C1; the saved-address side is `customers` CORE invariant 20.
    `twinPickupSequence:1` side drives selection, the peer mirrors it, and `assignDriverAt` is
    aligned to the later side. Breaking any of it splits a twin. One deliberate exception: the
    scheduler never mirrors a peer's courier onto a side whose `declinedDriverIds` holds him
-   (invariant 21); that side is scored instead, so a declined courier is not handed the job back.
+   (invariant 27); that side is scored instead, so a declined courier is not handed the job back.
 6. **Manual-admin routing:** companies with `isControlledByAdmin && manualAssignmentOnly` route
    to a company **admin**, not a driver. Don't auto-assign them. Corollary for reports: a
    company's admin login (`delivery-company.customers`, `role: "admin"`) **also takes jobs** —
@@ -342,7 +342,7 @@ reference C1; the saved-address side is `customers` CORE invariant 20.
     `delivery-company.assignment-decisions`, which makes that collection unreadable as a
     measure of dispatch pressure until you filter them out. The token is minted in exactly
     two places, both alongside status `"1"`: `createPendingDelivery`, and the courier's decline
-    (`declineDelivery` in `services/delivery/driver-decline.js`, invariant 21), which puts an
+    (`declineDelivery` in `services/delivery/driver-decline.js`, invariant 27), which puts an
     assigned booking back in the queue. So
     **`WAITING_FOR_APPROVE` is the only status a genuinely-queued booking can hold** — the
     status filter in the scan excludes all seven others. That filter is a second line of
@@ -604,7 +604,7 @@ reference C1; the saved-address side is `customers` CORE invariant 20.
       pass are the pure-module and unique-bookId compatibility pins.
 
 
-21. **A courier's DECLINE is a re-queue, not a cancel.** `POST /api/delivery/driver/order/decline`
+27. **A courier's DECLINE is a re-queue, not a cancel.** `POST /api/delivery/driver/order/decline`
     (`services/delivery/driver-decline.js`, `...driverSelfAction`) is allowed only before pickup
     (status `1`, `2` or `5`) and only on the caller's own booking. It writes the queue's own
     entry state — status `"1"`, `isPendingAssignment: true`, `driver: null`, `company: null`,
