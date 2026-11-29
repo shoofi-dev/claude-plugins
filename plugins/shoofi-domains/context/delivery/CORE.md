@@ -668,7 +668,7 @@ whitelist) and each meal's `order.order.items[].note` («ملاحظة للوجب
     - **Reach.** `sendToAppAdmins` iterates only the sending process's sockets — no Redis
       fan-out — and prod runs two instances, so a frame does not reach a tablet held by the other
       instance. True of every partner frame; the card must keep its focus/action refetch.
-22. **Every manual (re)assignment appends to `book-delivery.reassignmentHistory`**
+25. **Every manual (re)assignment appends to `book-delivery.reassignmentHistory`**
     (`services/delivery/reassignment-history.js`). Four writers push one entry in the SAME
     write as the assignment: admin reassign and admin assign (pending branch) in
     `routes/delivery/admin.js`, twin assign-driver (each side) in `routes/twin-order.js`, and
