@@ -1,6 +1,6 @@
 {
   "doc": "delivery",
-  "lastVerified": "shoofi-server@fix/admin-assign-existing-booking + shoofi-delivery-web@fix/assign-modal-late-confirm / 2026-11-28 (CORE invariant 24: ranked pickers, admin/assign reuses a live booking, confirmation behind supportsConfirmation, store-order ranking via storeAppName, booking pickup = pickupFromStoreOrder as minutes-from-now); shoofi-server@feat/courier-arrival-push + shoofi-shoofir@feat/courier-arrival-push / 2026-11-27 (CORE invariant 23: the courier's nearby / arrived-at-customer taps; reference C1, C4, §7); shoofi-server@feat/order-tracking / 2026-11-25 (CORE invariant 22: customerEtaAt forward-only + expectedDeliveryAt never written for the customer, customer-eta cron, customer book view, staff map pilot, driver location token auth, drivers/locations gate; invariant 21 book/:bookId both order._id forms); shoofi-server@fix/delivery-only-towns-no-town-fallback / 2026-11-20 (delivery-only /towns: a covered area with no town falls back to its city or its own polygon, source town|city|area); shoofi-server@fix/cancelled-delivery-hide-courier / 2026-11-20 (CORE invariant 21: a cancelled delivery names nobody to the store); shoofi-shoofir + shoofi-server @feat/driver-notes-visible / 2026-11-20 (driver card shows the note to the restaurant and meal notes; reference C1); shoofi-server@fix/delivery-side-row-by-original-id + shoofi-delivery-web@fix/admin-cancel-delivery-by-original-id / 2026-11-08 (CORE invariant 20); shoofi-shoofir@feat/driver-sees-address-note / 2026-11-10 (driver card shows floor / apartment / entrance + the landmark note order.order.address.notes, a booking-time snapshot; reference C1); shoofi-server@327fa80 / 2026-09-18",
+  "lastVerified": "shoofi-server@fix/driver-route-hardening / 2026-11-16 (CORE invariant 19: the driver-own record routes gated, driver/stats id shapes; reference C1: status 1 hidden from a driver's list, NoteModal path undefined); shoofi-server + shoofi-delivery-web@feat/courier-task-info-routes / 2026-11-16 (reference 5b courier task info + problem reports, levels, day-summary, C1 delivery/list status-1 filter + driver/stats zeros); shoofi-server@fix/admin-assign-existing-booking + shoofi-delivery-web@fix/assign-modal-late-confirm / 2026-11-28 (CORE invariant 24: ranked pickers, admin/assign reuses a live booking, confirmation behind supportsConfirmation, store-order ranking via storeAppName, booking pickup = pickupFromStoreOrder as minutes-from-now); shoofi-server@feat/courier-arrival-push + shoofi-shoofir@feat/courier-arrival-push / 2026-11-27 (CORE invariant 23: the courier's nearby / arrived-at-customer taps; reference C1, C4, §7); shoofi-server@feat/order-tracking / 2026-11-25 (CORE invariant 22: customerEtaAt forward-only + expectedDeliveryAt never written for the customer, customer-eta cron, customer book view, staff map pilot, driver location token auth, drivers/locations gate; invariant 21 book/:bookId both order._id forms); shoofi-server@fix/delivery-only-towns-no-town-fallback / 2026-11-20 (delivery-only /towns: a covered area with no town falls back to its city or its own polygon, source town|city|area); shoofi-server@fix/cancelled-delivery-hide-courier / 2026-11-20 (CORE invariant 21: a cancelled delivery names nobody to the store); shoofi-shoofir + shoofi-server @feat/driver-notes-visible / 2026-11-20 (driver card shows the note to the restaurant and meal notes; reference C1); shoofi-server@fix/delivery-side-row-by-original-id + shoofi-delivery-web@fix/admin-cancel-delivery-by-original-id / 2026-11-08 (CORE invariant 20); shoofi-shoofir@feat/driver-sees-address-note / 2026-11-10 (driver card shows floor / apartment / entrance + the landmark note order.order.address.notes, a booking-time snapshot; reference C1); shoofi-server@327fa80 / 2026-09-18",
   "repos": {
     "shoofi-server": {
       "files": [
@@ -557,6 +557,46 @@
           "desc": "a partner token's deliveries are those whose appName is its storeUsers.appName, read from the token's own record (CORE invariant 19)"
         },
         {
+          "file": "routes/delivery/driver.js",
+          "regex": "router\\.post\\(\"/api/delivery/driver/stats\", (?:\\.\\.\\.driverSelfBody, )?async",
+          "desc": "driver/stats takes only the signed-in driver (shoofir getStats); the body driverId is overwritten with the token's (CORE invariant 19). TRANSITIONAL: the optional / second form is the pre-change text - drop it once shoofi-server fix/driver-route-hardening is on main"
+        },
+        {
+          "file": "routes/delivery/driver.js",
+          "regex": "router\\.post\\(\"/api/delivery/driver/order/note\", (?:\\.\\.\\.driverSelfBody, )?async",
+          "desc": "a driver writes a note only as himself, on a delivery he holds (CORE invariant 19). TRANSITIONAL: the optional / second form is the pre-change text - drop it once shoofi-server fix/driver-route-hardening is on main"
+        },
+        {
+          "file": "routes/delivery/driver.js",
+          "regex": "router\\.delete\\(\"/api/delivery/driver/order/note/:orderId/:driverId\", (?:\\.\\.\\.driverSelfPath, )?async",
+          "desc": "the note delete names the driver in the PATH, so the gate refuses a path id that is not the token's rather than overwriting it (CORE invariant 19). TRANSITIONAL: the optional / second form is the pre-change text - drop it once shoofi-server fix/driver-route-hardening is on main"
+        },
+        {
+          "file": "routes/delivery/driver.js",
+          "regex": "router\\.post\\(\"/api/delivery/driver/order/note/comment\", (?:\\.\\.\\.deliveryDashboardAdmin, )?async",
+          "desc": "support's reply to a driver note comes from the admin web (DriverNoteModal) only (CORE invariant 19). TRANSITIONAL: the optional / second form is the pre-change text - drop it once shoofi-server fix/driver-route-hardening is on main"
+        },
+        {
+          "file": "routes/delivery/driver.js",
+          "regex": "router\\.post\\(\"/api/delivery/notifications/create\", (?:\\.\\.\\.deliveryDashboardAdmin, )?async",
+          "desc": "pushing a driver arbitrary text has no client caller; it is admin-web only, never open (CORE invariant 19). TRANSITIONAL: the optional / second form is the pre-change text - drop it once shoofi-server fix/driver-route-hardening is on main"
+        },
+        {
+          "file": "routes/delivery/company.js",
+          "regex": "router\\.get\\(\"/api/delivery/company/employee/:id\", (?:\\.\\.\\.driverProfileAccess, )?async",
+          "desc": "the driver profile read is the driver's own (shoofir getProfile) or any for a dashboard role (admin-web employee form) (CORE invariant 19). TRANSITIONAL: the optional / second form is the pre-change text - drop it once shoofi-server fix/driver-route-hardening is on main"
+        },
+        {
+          "file": "services/delivery/admin-access.js",
+          "regex": "String\\(req\\.params\\[param\\]\\) === String\\(tokenId\\)|const driverListAccess = \\[auth\\.required",
+          "desc": "driverSelfInParam: a path id must BE the shoofir token's id - a path cannot be overwritten like a body field (CORE invariant 19). TRANSITIONAL: the optional / second form is the pre-change text - drop it once shoofi-server fix/driver-route-hardening is on main"
+        },
+        {
+          "file": "routes/delivery/driver.js",
+          "regex": "\"driver\\._id\": (?:\\{ \\$in: driverIds \\}|driverId,)",
+          "desc": "driver/stats matches driver._id in both shapes; a bare string id against the ObjectId on every booking answered all zeros (CORE invariant 19). TRANSITIONAL: the optional / second form is the pre-change text - drop it once shoofi-server fix/driver-route-hardening is on main"
+        },
+        {
           "file": "services/delivery/admin-access.js",
           "regex": "\"order\\.customerId\": \\{ \\$in: tokenIds \\}",
           "desc": "a customer token's deliveries are those whose order.customerId is the token id, string or ObjectId (CORE invariant 19)"
@@ -648,8 +688,42 @@
         },
         {
           "file": "routes/delivery/orders.js",
-          "regex": "if \\(!completeResult \\|\\| completeResult\\.matchedCount === 0\\) \\{\\s*return res\\.status\\(404\\)",
-          "desc": "a complete that matched no delivery of this driver stops before the flow event and the customer push (CORE invariant 19)"
+          "regex": "(?:const step = await advanceDriverStep\\(\\{[\\s\\S]{0,200}?step: \"complete\",[\\s\\S]{0,200}?if \\(answerUnchanged\\(res, \"complete\", step\\)\\) return;|if \\(!completeResult \\|\\| completeResult\\.matchedCount === 0\\) \\{\\s*return res\\.status\\(404\\))",
+          "desc": "CORE invariant 19: complete goes through advanceDriverStep and stops before the flow event and the customer push when the row did not move (404 miss, 200 retry, 409 conflict) - shoofi-server #598"
+        },
+        {
+          "file": "routes/delivery/orders.js",
+          "regex": "(?:const step = await advanceDriverStep\\(\\{[\\s\\S]{0,200}?step: \"start\",[\\s\\S]{0,200}?if \\(answerUnchanged\\(res, \"start\", step\\)\\) return;|if \\(!startResult \\|\\| startResult\\.matchedCount === 0\\) \\{\\s*return res\\.status\\(404\\))",
+          "desc": "CORE invariant 19: start goes through advanceDriverStep and stops before the flow event and the customer push when the row did not move (404 miss, 200 retry, 409 conflict) - shoofi-server #598"
+        },
+        {
+          "file": "routes/delivery/orders.js",
+          "regex": "const step = await advanceDriverStep\\(\\{[\\s\\S]{0,200}?step: \"waiting-in-store\",[\\s\\S]{0,400}?if \\(answerUnchanged\\(res, \"waiting-in-store\", step\\)\\) return;",
+          "desc": "CORE invariant 19: waiting-in-store goes through advanceDriverStep and stops before the flow event and the customer push when the row did not move (404 miss, 200 retry, 409 conflict) - shoofi-server #598"
+        },
+        {
+          "file": [
+            "services/delivery/driver-step.js",
+            "routes/delivery/orders.js"
+          ],
+          "regex": "(?:\"waiting-in-store\": \\{\\s*from: \\[DELIVERY_STATUS\\.APPROVED\\],\\s*to: DELIVERY_STATUS\\.WAITING_IN_STORE,\\s*\\},\\s*start: \\{\\s*from: \\[DELIVERY_STATUS\\.APPROVED, DELIVERY_STATUS\\.WAITING_IN_STORE\\],\\s*to: DELIVERY_STATUS\\.COLLECTED_FROM_RESTAURANT,\\s*\\},\\s*complete: \\{\\s*from: \\[DELIVERY_STATUS\\.COLLECTED_FROM_RESTAURANT\\],\\s*to: DELIVERY_STATUS\\.DELIVERED,|(?<![\\s\\S])(?![\\s\\S]*driver-step))",
+          "desc": "CORE invariant 19: STEP_TRANSITIONS - waiting-in-store from 2, start from 2 or 5, complete from 3 - valid-before leg: the route file does not use driver-step at all (main before the code PR); drop it once shoofi-server feat/delivery-step-status-guards has merged"
+        },
+        {
+          "file": [
+            "services/delivery/driver-step.js",
+            "routes/delivery/orders.js"
+          ],
+          "regex": "(?:\"driver\\._id\": driverOid,\\s*status: \\{ \\$in: transition\\.from \\},|(?<![\\s\\S])(?![\\s\\S]*driver-step))",
+          "desc": "CORE invariant 19: the step's status condition is in the update filter, so a cancelled or delivered row is never written over - valid-before leg: the route file does not use driver-step at all (main before the code PR); drop it once shoofi-server feat/delivery-step-status-guards has merged"
+        },
+        {
+          "file": [
+            "services/delivery/driver-step.js",
+            "routes/delivery/orders.js"
+          ],
+          "regex": "(?:res\\.status\\(409\\)\\.json\\(\\{[\\s\\S]{0,200}?code: \"STATUS_CONFLICT\",|(?<![\\s\\S])(?![\\s\\S]*driver-step))",
+          "desc": "CORE invariant 19: a step from the wrong status is a 409 STATUS_CONFLICT carrying the current status - valid-before leg: the route file does not use driver-step at all (main before the code PR); drop it once shoofi-server feat/delivery-step-status-guards has merged"
         },
         {
           "file": "routes/delivery/orders.js",
@@ -798,8 +872,8 @@
         },
         {
           "file": "routes/delivery/orders.js",
-          "regex": "(?:status: DELIVERY_STATUS\\.WAITING_IN_STORE,[\\s\\S]{0,300}?waitingInStoreAt: new Date\\(\\)|status: DELIVERY_STATUS\\.WAITING_IN_STORE,\\n\\s*isPendingAssignment: false,)",
-          "desc": "CORE invariant 11: the waiting-in-store tap writes the arrival instant - valid-before leg is routes/delivery/orders.js (the waiting-in-store $set going straight from status to isPendingAssignment) on main before shoofi-server#485; drop that leg once #485 has merged"
+          "regex": "step: \"waiting-in-store\",[\\s\\S]{0,300}?set: \\{ waitingInStoreAt: new Date\\(\\) \\}",
+          "desc": "CORE invariant 11: the waiting-in-store tap writes the arrival instant (through advanceDriverStep's set, shoofi-server #598)"
         },
         {
           "file": "services/delivery/delayed-assignment.js",
@@ -1089,6 +1163,71 @@
           "file": "services/delivery/delayed-assignment.js",
           "regex": "(?:peerDelivery\\.driver &&\\s*!peerDriverDeclinedHere|(?<![\\s\\S])(?![\\s\\S]*declinedDriverIds))",
           "desc": "CORE invariants 5 + 27: the single-mode peer-copy never copies a courier on this booking's declinedDriverIds - valid-before leg: the file does not mention the decline at all (shoofi-server main before feat/driver-decline-reassign); drop it once that has merged"
+        },
+        {
+          "file": [
+            "routes/delivery.js"
+          ],
+          "regex": "(?:router\\.use\\(require\\(\"\\./delivery/driver-issues\"\\)\\)|router\\.use\\(require\\(\"\\./delivery/admin\"\\)\\))",
+          "desc": "reference 5b: the courier task-info + issues routers are mounted in the delivery barrel - valid-before leg is the admin mount on main; drop the valid-before leg once shoofi-server feat/courier-task-info-routes has merged"
+        },
+        {
+          "file": [
+            "services/delivery/courier-issues.js",
+            "services/delivery/admin-access.js"
+          ],
+          "regex": "(?:const ISSUE_COLLECTION = \"delivery-issues\"|const driverSelfAction = \\[auth\\.required, driverSelfInBody\\(\"driverId\"\\)\\])",
+          "desc": "CORE courier section: problem reports live in delivery-company.delivery-issues - valid-before leg is the driverSelfAction gate the routes use; drop the valid-before leg once shoofi-server feat/courier-task-info-routes has merged"
+        },
+        {
+          "file": [
+            "services/delivery/courier-task-info.js",
+            "services/delivery/late-delivery.js"
+          ],
+          "regex": "(?:c\\.accountableDriverId !== me|function summarizeLateDeliveries)",
+          "desc": "reference 5b: me/stats on-time is the shared late rule keyed on accountableDriverId - valid-before leg is the shared rule itself; drop the valid-before leg once shoofi-server feat/courier-task-info-routes has merged"
+        },
+        {
+          "file": [
+            "services/delivery/courier-task-info.js",
+            "lib/payments/calc.js"
+          ],
+          "regex": "(?:total \\+= effectiveDeliveryFee\\(r\\)|function effectiveDeliveryFee)",
+          "desc": "reference 5b: me/active-time earnings sum effectiveDeliveryFee, the payments summary's per-delivery figure - valid-before leg is the helper itself; drop the valid-before leg once shoofi-server feat/courier-task-info-routes has merged"
+        },
+        {
+          "file": [
+            "services/delivery/courier-task-info.js",
+            "services/delivery/late-delivery.js"
+          ],
+          "regex": "(?:DECLINES_SUPPORTED = fs\\.existsSync\\(path\\.join\\(__dirname, \"driver-decline\\.js\"\\)\\)|const PREVIOUS_DRIVER_KEYS = \\[)",
+          "desc": "CORE courier section: me/stats declines is null until services/delivery/driver-decline.js exists - valid-before leg is stable late-delivery text; drop the valid-before leg once shoofi-server feat/courier-task-info-routes has merged"
+        },
+        {
+          "file": "routes/delivery/orders.js",
+          "regex": "status: \\{ \\$ne: DELIVERY_STATUS\\.WAITING_FOR_APPROVE \\}",
+          "desc": "reference C1: POST /api/delivery/list hides status \"1\" from role driver/employe, overriding the client's statusList"
+        },
+        {
+          "file": "routes/delivery/driver.js",
+          "regex": "\"driver\\._id\": driverId,\\s*created: \\{ \\$gte: start\\.format\\(\\), \\$lte: end\\.format\\(\\) \\}",
+          "desc": "reference C1 / 10.7: POST /api/delivery/driver/stats filters driver._id with the body's STRING id, so it answers zeros"
+        },
+        {
+          "file": [
+            "services/delivery/courier-levels.js",
+            "services/delivery/admin-access.js"
+          ],
+          "regex": "(?:shoofiDb\\.store\\.findOne\\(\\{ id: 1 \\}, \\{ projection: \\{ courierLevels: 1 \\} \\}\\)|const deliveryDashboardAdmin = \\[auth\\.required, dashboardRoleGate\\])",
+          "desc": "reference 5b: the courier level ladder is shoofi.store {id:1}.courierLevels - valid-before leg is the admin gate its routes use; drop the valid-before leg once feat/courier-task-info-routes has merged"
+        },
+        {
+          "file": [
+            "services/delivery/courier-day-summary.js",
+            "lib/payments/calc.js"
+          ],
+          "regex": "(?:const coupon = couponDeliveryPortion\\(d\\);|function couponDeliveryPortion)",
+          "desc": "reference 5b: me/day-summary reuses the payments summary's per-delivery helpers - valid-before leg is the helper itself; drop the valid-before leg once feat/courier-task-info-routes has merged"
         }
       ]
     },
@@ -1322,6 +1461,14 @@
           "file": "src/components/Modals/AssignDriverModal.tsx",
           "regex": "(?:getAvailableDrivers\\(order\\._id, storeAppName\\)|getAvailableDrivers\\(order\\._id\\);)",
           "desc": "CORE invariant 24: the assign window sends storeAppName so its list is ranked from the store order - valid-before leg is main before shoofi-delivery-web fix/assign-modal-late-confirm; drop it once that has merged"
+        },
+        {
+          "file": [
+            "src/views/admin/settings/CourierLevelsSettings.tsx",
+            "src/views/admin/settings/ShoofiSettings.tsx"
+          ],
+          "regex": "(?:axiosInstance\\.post\\('/delivery/admin/courier-levels'|<WalletProviderSettings />)",
+          "desc": "reference 5b: the courier-level ladder is edited by its own card through admin/courier-levels, not the bulk settings save - valid-before leg is the neighbouring card on main; drop the valid-before leg once feat/courier-task-info-routes has merged"
         }
       ]
     }

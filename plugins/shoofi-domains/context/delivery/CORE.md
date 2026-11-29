@@ -1,6 +1,10 @@
 ---
 domain: delivery
+<<<<<<< HEAD
+last-verified: shoofi-server@feat/courier-task-info-routes / 2026-11-16 (courier task info + problem reports, reference §5b; delivery/list hides status "1" from drivers, ungated driver routes, driver/stats zeros, reference C1); shoofi-partner@feat/deliveries-v3 / 2026-11-11 (delivery-only card states: status first, isPendingAssignment stale on old rows); shoofi-server@fix/delivery-side-row-by-original-id + shoofi-delivery-web@fix/admin-cancel-delivery-by-original-id / 2026-11-08 (invariant 20, invariant 19 `update` callers); shoofi-shoofir@feat/driver-sees-address-note / 2026-11-10 (driver card shows the address snapshot: floor / apartment / entrance + the landmark note order.order.address.notes, reference C1); shoofi-server@fix/delivery-row-by-original-order-id / 2026-11-08 (invariant 20); shoofi-server@327fa80 / 2026-09-18
+=======
 last-verified: shoofi-server@feat/driver-decline-reassign / 2026-11-14 (invariants 5, 12, 27: the courier's decline, PEER_COLLECTED, the twin peer-copy exclusion, reasonCode, cleared per-courier stamps); shoofi-server@fix/admin-assign-existing-booking + shoofi-delivery-web@fix/assign-modal-late-confirm / 2026-11-28 (invariant 24: admin pickers are ranked by manual-assignment-ranking; admin/assign reuses a live booking, asks the reassign confirmation behind `supportsConfirmation`, ranks a store order with no booking via `storeAppName`, books with the order's own pickup clock `pickupFromStoreOrder` as minutes-from-now); shoofi-server@fix/admin-assign-existing-booking / 2026-11-28 (invariant 6: isControlledByAdmin vs manualAssignmentOnly, admin-routed dispatch and its no-active-admin fallback, integration-tested; invariant 24: company admins never reach the dashboard assign routes); shoofi-server@feat/company-admin-ranked-picker + shoofi-shoofir@feat/company-admin-dispatch-ux / 2026-11-28 (invariant 6: the routed admin's push asks him to assign; invariant 24: the company admin's picker ranked by ?orderId); shoofi-server@feat/courier-arrival-push + shoofi-shoofir@feat/courier-arrival-push / 2026-11-27 (invariant 23: the courier's manual nearby / arrived-at-customer taps, once per booking, one push per single-mode twin, never a status); shoofi-server@feat/map-pilot-admin + shoofi-delivery-web@feat/map-pilot-admin / 2026-11-29 (the map pilot list is edited in the admin site: routes/admin/customer-tracking-config.js, MapPilotCard; reference §7 deliveryConfig); shoofi-server@feat/order-tracking / 2026-11-25 (invariant 22: customerEtaAt forward-only, expectedDeliveryAt never written for the customer; the customer-eta cron + delay push; the customer book view; the staff map pilot; POST driver/location takes the driver from the token, GET drivers/locations dashboard / own-company admin only; invariant 21 book/:bookId matches both order._id forms); shoofi-server@fix/delivery-only-towns-no-town-fallback / 2026-11-20 (delivery-only /towns: a covered area with no town falls back to its city or its own polygon, source town|city|area); shoofi-server@fix/cancelled-delivery-hide-courier / 2026-11-20 (invariant 21: a cancelled delivery sends no driverName and the driver dialog route answers null; the route picks the live booking); shoofi-shoofir + shoofi-server @feat/driver-notes-visible / 2026-11-20 (driver card shows the note to the restaurant and the meal notes; /api/delivery/list whitelists commentToStore; reference C1); shoofi-partner@feat/deliveries-v3 / 2026-11-11 (delivery-only card states: status first, isPendingAssignment stale on old rows); shoofi-server@fix/delivery-side-row-by-original-id + shoofi-delivery-web@fix/admin-cancel-delivery-by-original-id / 2026-11-08 (invariant 20, invariant 19 `update` callers); shoofi-shoofir@feat/driver-sees-address-note / 2026-11-10 (driver card shows the address snapshot: floor / apartment / entrance + the landmark note order.order.address.notes, reference C1); shoofi-server@fix/delivery-row-by-original-order-id / 2026-11-08 (invariant 20); shoofi-server@327fa80 / 2026-09-18; shoofi-server@fix/HIGH-RISK-order-route-findings 4b62663e / 2026-11-28 (invariant: trackOrderFlowEventSafe; reference C3: book-delivery writes only isDeliverySent); shoofi-server@fix/delivery-only-towns-no-town-fallback / 2026-11-20 (delivery-only /towns: a covered area with no town falls back to its city or its own polygon, source town|city|area); shoofi-server@fix/cancelled-delivery-hide-courier / 2026-11-20 (invariant 21: a cancelled delivery sends no driverName and the driver dialog route answers null; the route picks the live booking); shoofi-shoofir + shoofi-server @feat/driver-notes-visible / 2026-11-20 (driver card shows the note to the restaurant and the meal notes; /api/delivery/list whitelists commentToStore; reference C1); shoofi-partner@feat/deliveries-v3 / 2026-11-11 (delivery-only card states: status first, isPendingAssignment stale on old rows); shoofi-server@fix/delivery-side-row-by-original-id + shoofi-delivery-web@fix/admin-cancel-delivery-by-original-id / 2026-11-08 (invariant 20, invariant 19 `update` callers); shoofi-shoofir@feat/driver-sees-address-note / 2026-11-10 (driver card shows the address snapshot: floor / apartment / entrance + the landmark note order.order.address.notes, reference C1); shoofi-server@fix/delivery-row-by-original-order-id / 2026-11-08 (invariant 20); shoofi-server@327fa80 / 2026-09-18
+>>>>>>> origin/main
 scope: full-stack (shoofi-server + shoofir + delivery-web + partner booking)
 reference: ./reference.md   # endpoint tables, assignment scoring, crons, data model, clients
 ---
@@ -18,7 +22,9 @@ Server: `routes/delivery.js` + `routes/delivery/*`, `routes/geo.js`,
 Clients: driver app (shoofir), admin delivery + **area control panel** (delivery-web),
 partner booking trigger + **delivery-only booking screens**.
 Also yours: `services/delivery/delivery-only.js` and the three
-`/api/delivery/delivery-only/*` routes in `routes/delivery/orders.js`.
+`/api/delivery/delivery-only/*` routes in `routes/delivery/orders.js`; the courier-redesign
+routes in `routes/delivery/{driver-task-info,driver-issues}.js` +
+`services/delivery/{courier-task-info,courier-issues}.js` (reference §5b; summary below).
 **Not yours:** driver **payouts** = `accountant`; order lifecycle = `orders` (you're the callee
 at the booking handoff — never edit `routes/order.js`).
 
@@ -158,6 +164,32 @@ restaurant, a light-blue «ملاحظة الزبون للمطعم» banner; one 
 store's pickup block; needs the `'order.order.commentToStore'` key in the `/api/delivery/list`
 whitelist) and each meal's `order.order.items[].note` («ملاحظة للوجبة» under the item in
 `OrderItemsModal`; items are projected whole).
+
+## Courier task info + problem reports (Nov 2026)
+Ten additive routes for the redesigned courier app (reference §5b,
+`shoofi-server/docs/courier-task-routes.md`): `GET driver/order/:id/store-status`,
+`POST driver/order/issue`, `GET driver/order/:id/issues`, `GET driver/me/stats`,
+`GET driver/me/active-time`, `GET driver/me/day-summary` (all `driverSelfAction`: identity = the
+token, another courier's delivery = 404) and `GET admin/issues`, `POST admin/issues/:id/status`,
+`GET|POST admin/courier-levels` (`deliveryDashboardAdmin`).
+- Reports live in the new **`delivery-company.delivery-issues`** (hyphenated; `db.deliveryIssues`)
+  and **never change the delivery** — no status, no reassignment, no money. The admin bell
+  (`delivery_issue`) and the flow event are each wrapped (invariant 6).
+- Every figure is read through an existing shared helper, never re-derived: lateness =
+  `late-delivery.js` keyed on `accountableDriverId`; minutes = `computeDayLive`; earnings =
+  `effectiveDeliveryFee` (`lib/payments/calc.js`, imported read-only — payouts stay
+  `accountant`'s). Change one of those and the courier's profile moves with the admin's screens.
+- `me/stats.level` comes from the admin-set ladder **`shoofi.store {id: 1}.courierLevels`**
+  (written only through `admin/courier-levels`). Not set or not reached → `null`, never a
+  default level. `me/day-summary` is the payments summary's `summary` over the business day,
+  pinned to the real route by a test, and buckets by `created`. `active-time` earnings use
+  completion instead.
+- `me/stats.declines` is `null`, not 0, until the decline feature that writes
+  `bookDelivery.declines[]` (`services/delivery/driver-decline.js`) is in the tree (invariant 11's
+  lesson: confirm a writer before reading a field). `me/stats.acceptance` follows the same rule.
+- The older driver routes they replace for the app stay in place. Since shoofi-server #623
+  `driver/stats` returns real numbers and the driver-own routes are gated (invariant 19); the few
+  driver routes still without auth are listed in reference C1.
 
 ## Invariants — never weaken
 1. **`DELIVERY_STATUS` is authoritative in `consts/consts.js`**: `1` waiting-approve → `2`
@@ -603,6 +635,21 @@ whitelist) and each meal's `order.order.items[].note` («ملاحظة للوجب
       route has ever succeeded: 0 `delivery_status_update` events since 2025-07-24. **Nothing calls the loop over
       HTTP from the server.** Order creation, twin orders, the assignment scheduler and the crons
       call `services/delivery/*` in process. Keep it that way, or forward a token.
+    - **The forward steps move only from the status each follows (shoofi-server
+      `feat/delivery-step-status-guards`, verified 2026-11-14).** A cancel keeps `driver._id` on the
+      row, so the ownership filter alone let a late or retried step move a cancelled booking
+      (`-1/-2/-3`) back to `5/3/4`, or a delivered one back to `3`, and re-send the customer push.
+      shoofir's offline queue retries steps as a matter of course. `start`, `complete` and
+      `waiting-in-store` now go through `advanceDriverStep` (`services/delivery/driver-step.js`,
+      `STEP_TRANSITIONS`): waiting-in-store from `2`, start from `2` or `5`, complete from `3`.
+      The status is IN the update filter (`status: {$in: from}`), so the move is atomic. When the
+      row did not move: already at the target → 200 `{alreadyDone: true}`, no side effects; any
+      other status → 409 `{code: "STATUS_CONFLICT", status}`, nothing written; not this courier's →
+      404. The flow event, the customer push, the company-admin notice and the feedback schedule
+      run only when the row moved. `approve` keeps its own status-`1` guard and its
+      `ORDER_CANCELLED` 400; twin cascades are unchanged (only approve has one). The shoofir app on
+      main shows its generic "فشل في تحديث حالة الطلب" alert on a 409 and does not refresh the
+      list until the next pull or push.
     - **No `/api/delivery` response carries a session token or a company's payment keys.**
       `redactDeliveryResponses` is installed once, path-scoped, at the top of
       `routes/delivery.js`. It removes `token`, `authCode` and `notificationToken` from any
@@ -611,9 +658,28 @@ whitelist) and each meal's `order.order.items[].note` («ملاحظة للوجب
       a `bookId`) or in a person record. A **company document on its own keeps them**: the admin
       web's DriverPayments and company screens read `accounting` and `hyp` there. Driver records
       carry `token` too (235 of 258), and `company/:companyId/employees` used to return them raw
-      and unauthenticated. **82 routes in `geography.js`, `company.js` and `driver.js` are still
+      and unauthenticated. **74 routes in `geography.js`, `company.js` and `driver.js` are still
       ungated.** They are pinned as `NOT_YET_GATED` in
       `test/integration/delivery-driver-loop-admin-auth.js`, so the list can only shrink.
+    - **The driver's own records are gated too (2026-11-16).** Until then anyone could read any
+      driver's counts, earnings, notifications and full profile, write or delete a note on any
+      delivery as any driver, post a "support" reply, and push any driver any text. Callers
+      (grep of shoofir, partner, customer app, admin web, kopa) and gates:
+      `driver/stats`, `driver/earnings`, `driver/notifications`, `driver/order/note` take
+      `...driverSelfBody` (shoofir, own id; the body `driverId` is overwritten with the token's).
+      `DELETE driver/order/note/:orderId/:driverId` takes `...driverSelfPath` (a path id naming
+      anyone else is a 403; a path cannot be overwritten). `GET company/employee/:id` takes
+      `...driverProfileAccess`: the driver's own profile (shoofir `getProfile`, always
+      `userDetails.customerId`) or any profile for a dashboard role (the admin web's
+      `DeliveryCompanyEmployeeForm`). `driver/order/note/comment` (support's reply, admin web
+      `DriverNoteModal`) and `notifications/create` (no client at all) are
+      `...deliveryDashboardAdmin`. None of the four driver-own routes has a dashboard pass: no
+      admin screen calls them. **`driver/stats` answered all zeros until this change** - it
+      filtered `driver._id` with the body's string against the ObjectId on every booking. It now
+      matches both id shapes and both status shapes, counts earnings with
+      `effectiveDeliveryFee` minus delivery-only (as `/payments/driver/summary` does), and times
+      a delivery from `created` to `completedAt` (`deliveryTime`, which it used to read, is
+      written by nothing). Pinned by `test/integration/delivery-driver-own-records-auth.js`.
 
 20. **`bookId` is a short display number, not an identity. Locate an order's row by
     `originalBookId`, or the row by its `_id`.** `bookId` = the order's `orderId` = first4+last4
