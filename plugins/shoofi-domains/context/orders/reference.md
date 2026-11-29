@@ -1289,9 +1289,15 @@ Role: receives orders, **accepts**, prepares, prints, and drives status forward.
     replaced, by `components/orders-v3/*`. The accept handler `updateViewedOrder` is
     byte-identical to v2, so ACCEPT is still `ordersStore.updatOrderViewd` →
     `POST order/update/viewd`.
-  - **Flags.** `ORDERS_LIST_V3` / `NEW_ORDERS_V3` / `HEADER_V3` (`consts/feature-flags.ts`
-    ~23-44) are off in shipped builds. They turn on for one bundle when Metro/EAS runs with
-    `EXPO_PUBLIC_PARTNER_ORDERS_V3=1`. When on, v3 wins over v2 in `MainStackNavigator.tsx`.
+  - **Flags.** Every `*_V3` flag and `ORDER_MONEY_SETTLEMENT` (`consts/feature-flags.ts`, one
+    `V3_ON` constant) are **on in every bundle, production included, since 2026-11-29**
+    (shoofi-partner feat/v3-design-on-in-production). Before, they were on only for
+    `EXPO_PUBLIC_PARTNER_ORDERS_V3=1`, which only the eas.json `staging` profile set, so the 1.0.15
+    App Store build opened on the old screens (and `eas update` never reads a build profile's env).
+    Rollback: `EXPO_PUBLIC_PARTNER_ORDERS_V3=0 eas update --branch production --clear-cache` — one
+    bundle with all of it off; without `--clear-cache` Metro reuses the cached value and the bundle
+    stays on. Reaches only binaries on runtime 1.0.4 (1.0.15+). When on, v3 wins over v2 in
+    `MainStackNavigator.tsx`.
     `HEADER_V3` is the app's one top row (shoofi-partner feat/v3-shell-back-everywhere,
     owner feedback 2026-11-17), not only a restyle:
     - `components/layout/header/ShellBarV3.tsx` draws Back + the page name at the start edge
@@ -1316,7 +1322,8 @@ Role: receives orders, **accepts**, prepares, prints, and drives status forward.
       applied at once and not part of the save bar.
   - **Rules** come from `helpers/orders/order-rules.ts` (above).
   - **Money** is in `helpers/orders/order-money.ts`, read by the v3 screens and the ticket
-    (flags above / `ORDER_MONEY_SETTLEMENT`). The shipped v2 screens keep their two old formulas,
+    (flags above / `ORDER_MONEY_SETTLEMENT`). The v2 screens (shipped until 2026-11-29, now only in a
+    `=0` rollback bundle) keep their two old formulas,
     `getPartnerPaymentSummary` (`utils/order-payment.ts`: the v2 list, the legacy and Urovo
     tickets) and the v2 new-order screen's own inline one.
     - **A coupon share's unit** (CORE invariant 34, accountant invariant 7): a PERCENT split
