@@ -649,17 +649,17 @@
         {
           "file": "routes/delivery/orders.js",
           "regex": "(?:const step = await advanceDriverStep\\(\\{[\\s\\S]{0,200}?step: \"complete\",[\\s\\S]{0,200}?if \\(answerUnchanged\\(res, \"complete\", step\\)\\) return;|if \\(!completeResult \\|\\| completeResult\\.matchedCount === 0\\) \\{\\s*return res\\.status\\(404\\))",
-          "desc": "CORE invariant 19: complete goes through advanceDriverStep and stops before the flow event and the customer push when the row did not move (404 miss, 200 retry, 409 conflict) - valid-before leg is the old 404-only code on main; drop it once shoofi-server feat/delivery-step-status-guards has merged"
+          "desc": "CORE invariant 19: complete goes through advanceDriverStep and stops before the flow event and the customer push when the row did not move (404 miss, 200 retry, 409 conflict) - shoofi-server #598"
         },
         {
           "file": "routes/delivery/orders.js",
           "regex": "(?:const step = await advanceDriverStep\\(\\{[\\s\\S]{0,200}?step: \"start\",[\\s\\S]{0,200}?if \\(answerUnchanged\\(res, \"start\", step\\)\\) return;|if \\(!startResult \\|\\| startResult\\.matchedCount === 0\\) \\{\\s*return res\\.status\\(404\\))",
-          "desc": "CORE invariant 19: start goes through advanceDriverStep and stops before the flow event and the customer push when the row did not move (404 miss, 200 retry, 409 conflict) - valid-before leg is the old 404-only code on main; drop it once shoofi-server feat/delivery-step-status-guards has merged"
+          "desc": "CORE invariant 19: start goes through advanceDriverStep and stops before the flow event and the customer push when the row did not move (404 miss, 200 retry, 409 conflict) - shoofi-server #598"
         },
         {
           "file": "routes/delivery/orders.js",
-          "regex": "(?:const step = await advanceDriverStep\\(\\{[\\s\\S]{0,200}?step: \"waiting-in-store\",[\\s\\S]{0,200}?if \\(answerUnchanged\\(res, \"waiting-in-store\", step\\)\\) return;|if \\(!waitingResult \\|\\| waitingResult\\.matchedCount === 0\\) \\{\\s*return res\\.status\\(404\\))",
-          "desc": "CORE invariant 19: waiting-in-store goes through advanceDriverStep and stops before the flow event and the customer push when the row did not move (404 miss, 200 retry, 409 conflict) - valid-before leg is the old 404-only code on main; drop it once shoofi-server feat/delivery-step-status-guards has merged"
+          "regex": "const step = await advanceDriverStep\\(\\{[\\s\\S]{0,200}?step: \"waiting-in-store\",[\\s\\S]{0,400}?if \\(answerUnchanged\\(res, \"waiting-in-store\", step\\)\\) return;",
+          "desc": "CORE invariant 19: waiting-in-store goes through advanceDriverStep and stops before the flow event and the customer push when the row did not move (404 miss, 200 retry, 409 conflict) - shoofi-server #598"
         },
         {
           "file": [
@@ -832,8 +832,8 @@
         },
         {
           "file": "routes/delivery/orders.js",
-          "regex": "(?:status: DELIVERY_STATUS\\.WAITING_IN_STORE,[\\s\\S]{0,300}?waitingInStoreAt: new Date\\(\\)|status: DELIVERY_STATUS\\.WAITING_IN_STORE,\\n\\s*isPendingAssignment: false,)",
-          "desc": "CORE invariant 11: the waiting-in-store tap writes the arrival instant - valid-before leg is routes/delivery/orders.js (the waiting-in-store $set going straight from status to isPendingAssignment) on main before shoofi-server#485; drop that leg once #485 has merged"
+          "regex": "step: \"waiting-in-store\",[\\s\\S]{0,300}?set: \\{ waitingInStoreAt: new Date\\(\\) \\}",
+          "desc": "CORE invariant 11: the waiting-in-store tap writes the arrival instant (through advanceDriverStep's set, shoofi-server #598)"
         },
         {
           "file": "services/delivery/delayed-assignment.js",
