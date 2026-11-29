@@ -1,6 +1,6 @@
 {
   "doc": "accountant",
-  "lastVerified": "shoofi-server@fix/HIGH-RISK-invoice-bank-list / 2026-11-15 (reference 7a: the invoice bank line - utils/bank-codes.js, the same 12-bank list and exact matching; utils/hyp.js + utils/greeninvoice.js import getBankNumber from it); shoofi-delivery-web@fix/bank-codes-export + shoofi-shoofir@fix/bank-codes / 2026-11-14 (reference 7a: the one bank list, stored NAME or CODE, exact match after normalising, unknown values flagged in the MASAV Excel, server getBankNumber copies still wrong for invoice text only); shoofi-server@fix/HIGH-RISK-table-orders-no-commission / 2026-11-13 (CORE invariant 20: Kopa QR table orders - the classifier, the sales-row split, the details-only report keys, overview / exec readers filtered; invariant 17 legacy pin gains the table-orders leg); shoofi-server@fix/partner-summary-date-validation / 2026-11-12 (invariant 17 partner/summary + daily-orders validate their period before any read, 400 INVALID_PERIOD; shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12 (CORE Kopa section + reference 12: no money without a shift - a money payment / refund needs an open till session (409 NO_OPEN_SESSION), money leases on the session doc, the close waits for them and ends the window past lastMoneyAt, openedAt never before the last Z, sessionId for tracing); shoofi-server@feat/kopa-phase1 / 2026-11-12 (CORE section + reference 12: Kopa till sessions & reports, phase 5 - till money separate from settlement, one open session via a fixed-_id lock, gapless Z on the shared close, the expected-cash formula, the drawer counted via drawerMovementIds, receipts built but off and refusing createInvoiceOnBehalf); shoofi-server@fix/partner-summary-figures / 2026-11-09 (invariant 17 partner/summary = the store report's figures from generateStoreReportData in-process, OPT-IN via body figures: \"report\"; without it the legacy answer, main's handlers verbatim in services/payments/partner-summary-legacy.js; stores-export-new's per-store body in services/payments/store-sales.js; ref §1/§4); shoofi-server@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK + shoofi-delivery-web@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK / 2026-11-08 (invariant 19 when Shoofi owes the store, the store's invoice goes out alone; ref §5); shoofi-server@fix/send-invoice-no-store-doc + shoofi-delivery-web@fix/send-invoice-no-store-doc / 2026-11-08 (invariant 19 an all-cash store's Shoofi invoice goes out alone; ref §5); shoofi-server@feat/tax-consent-renewal + shoofi-delivery-web@feat/tax-consent-renewal / 2026-11-07 (invariant 19 the owner's EZcount consent: two grants, live check, instructions message, send log, renewal reminder off by default; ref §5/§8/§9); shoofi-server@fix/coupons-active-hides-expired + shoofi-delivery-web@fix/coupons-active-hides-expired / 2026-11-07 (invariant 14 isActive=live/expired, ref); shoofi-server@fix/report-problems-from-facts + shoofi-delivery-web@fix/report-problems-from-facts / 2026-11-06 (invariant 19 one derivation from the facts + bounded period, ref §6/§8/§9/§10); shoofi-server@feat/company-invoice-steps + shoofi-delivery-web@feat/company-invoice-steps / 2026-11-06 (invariants 18/19 companies, ref §6/§8/§9/§10); shoofi-server@feat/reports-row-redesign + shoofi-delivery-web@feat/reports-row-redesign / 2026-11-06 (invariant 19 filter chips, ref §8/§9); shoofi-server@feat/invoice-allocation-guard + shoofi-delivery-web@feat/invoice-allocation-guard / 2026-11-05 (invariant 19, ref §5/§8/§9/§10); shoofi-server@3396b09b + shoofi-delivery-web@6449ee8 (feat/driver-reports-bulk-invoice-send) / 2026-11-05 (ref §6/§8 driver send recipients, bulk invoice send); shoofi-server@58e5406b (fix/company-invoice-negative-additions) / 2026-11-03 (invariant 18); shoofi-server@ca73c7d8 (fix/payments-open-auth) / 2026-10-30 (invariant 17); shoofi-server@c27add49 (fix/payments-open-auth) / 2026-10-30 (invariant 17); shoofi-server@7d8c3ebc (fix/accountant-admin-auth) / 2026-10-30 (invariant 17); shoofi-server@cba297cd (fix/compensations-auth) / 2026-10-29",
+  "lastVerified": "shoofi-server@fix/HIGH-RISK-invoice-bank-list / 2026-11-15 (reference 7a: the invoice bank line - utils/bank-codes.js, the same 12-bank list and exact matching; utils/hyp.js + utils/greeninvoice.js import getBankNumber from it); shoofi-delivery-web@fix/bank-codes-export + shoofi-shoofir@fix/bank-codes / 2026-11-14 (reference 7a: the one bank list, stored NAME or CODE, exact match after normalising, unknown values flagged in the MASAV Excel, server getBankNumber copies still wrong for invoice text only); shoofi-server@test/settlement-matrix / 2026-11-22 (the settlement matrix: test/settlement-matrix in npm test, its oracle and known issues, the live runner and its sandbox gate); shoofi-server@fix/HIGH-RISK-cash-coupon-settlement / 2026-11-22 (CORE invariant 7 CASH from the cutoff: services/payments/cash-coupon-settlement.js, the store-sales credit / full_discount delivery-only bill, the coupon-funding mirror, the money-audit finding gated; follow-up: customer-specific items credited the whole D, both items rules gated on isItemsOnlyCoupon); shoofi-server@fix/hyp-company-create-email-exists + shoofi-delivery-web@fix/hyp-company-create-error-reason / 2026-11-19 (ref §5 delivery-company create-account: accounting email wins and is shown, one EZcount user per email, 409 codes, the real reason shown); shoofi-server@feat/coupon-draft-edit / 2026-11-18 (invariant 13: editing a created coupon from its draft — reopen / cancel-edit routes, settle by comparison, carried-over fields); shoofi-server@fix/HIGH-RISK-table-orders-no-commission / 2026-11-13 (CORE invariant 20: Kopa QR table orders - the classifier, the sales-row split, the details-only report keys, overview / exec readers filtered; invariant 17 legacy pin gains the table-orders leg); shoofi-server@fix/partner-summary-date-validation / 2026-11-12 (invariant 17 partner/summary + daily-orders validate their period before any read, 400 INVALID_PERIOD; shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12 (CORE Kopa section + reference 12: no money without a shift - a money payment / refund needs an open till session (409 NO_OPEN_SESSION), money leases on the session doc, the close waits for them and ends the window past lastMoneyAt, openedAt never before the last Z, sessionId for tracing); shoofi-server@feat/kopa-phase1 / 2026-11-12 (CORE section + reference 12: Kopa till sessions & reports, phase 5 - till money separate from settlement, one open session via a fixed-_id lock, gapless Z on the shared close, the expected-cash formula, the drawer counted via drawerMovementIds, receipts built but off and refusing createInvoiceOnBehalf); shoofi-server@fix/partner-summary-figures / 2026-11-09 (invariant 17 partner/summary = the store report's figures from generateStoreReportData in-process, OPT-IN via body figures: \"report\"; without it the legacy answer, main's handlers verbatim in services/payments/partner-summary-legacy.js; stores-export-new's per-store body in services/payments/store-sales.js; ref §1/§4); shoofi-server@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK + shoofi-delivery-web@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK / 2026-11-08 (invariant 19 when Shoofi owes the store, the store's invoice goes out alone; ref §5); shoofi-server@fix/send-invoice-no-store-doc + shoofi-delivery-web@fix/send-invoice-no-store-doc / 2026-11-08 (invariant 19 an all-cash store's Shoofi invoice goes out alone; ref §5); shoofi-server@feat/tax-consent-renewal + shoofi-delivery-web@feat/tax-consent-renewal / 2026-11-07 (invariant 19 the owner's EZcount consent: two grants, live check, instructions message, send log, renewal reminder off by default; ref §5/§8/§9); shoofi-server@fix/coupons-active-hides-expired + shoofi-delivery-web@fix/coupons-active-hides-expired / 2026-11-07 (invariant 14 isActive=live/expired, ref); shoofi-server@fix/report-problems-from-facts + shoofi-delivery-web@fix/report-problems-from-facts / 2026-11-06 (invariant 19 one derivation from the facts + bounded period, ref §6/§8/§9/§10); shoofi-server@feat/company-invoice-steps + shoofi-delivery-web@feat/company-invoice-steps / 2026-11-06 (invariants 18/19 companies, ref §6/§8/§9/§10); shoofi-server@feat/reports-row-redesign + shoofi-delivery-web@feat/reports-row-redesign / 2026-11-06 (invariant 19 filter chips, ref §8/§9); shoofi-server@feat/invoice-allocation-guard + shoofi-delivery-web@feat/invoice-allocation-guard / 2026-11-05 (invariant 19, ref §5/§8/§9/§10); shoofi-server@3396b09b + shoofi-delivery-web@6449ee8 (feat/driver-reports-bulk-invoice-send) / 2026-11-05 (ref §6/§8 driver send recipients, bulk invoice send); shoofi-server@58e5406b (fix/company-invoice-negative-additions) / 2026-11-03 (invariant 18); shoofi-server@ca73c7d8 (fix/payments-open-auth) / 2026-10-30 (invariant 17); shoofi-server@c27add49 (fix/payments-open-auth) / 2026-10-30 (invariant 17); shoofi-server@7d8c3ebc (fix/accountant-admin-auth) / 2026-10-30 (invariant 17); shoofi-server@cba297cd (fix/compensations-auth) / 2026-10-29",
   "repos": {
     "shoofi-server": {
       "files": [
@@ -59,7 +59,14 @@
         "test/integration/kopa/till-sessions.js",
         "test/integration/kopa/till-orders.js",
         "test/integration/kopa/till-reports.js",
-        "test/integration/kopa/receipts.js"
+        "test/integration/kopa/receipts.js",
+        "services/invoicing/hyp-company-account.js",
+        "test/settlement-matrix/scenarios.js",
+        "test/settlement-matrix/matrix.test.js",
+        "test/settlement-matrix/lib/oracle.js",
+        "test/settlement-matrix/known-issues.js",
+        "scripts/e2e/settlement-matrix/run.js",
+        "docs/settlement-matrix.md"
       ],
       "symbols": {
         "lib/payments/calc.js": [
@@ -262,6 +269,9 @@
         "services/kopa/receipts.js": ["buildReceiptPayload", "issueReceipt", "RECEIPTS_DISABLED", "EZCOUNT_NOT_CONNECTED", "ADAPTER_UNFIT", "ALREADY_CLAIMED", "isVatExempt", "withoutVAT"]
       },
       "patterns": [
+        { "file": "scripts/test-shards.js", "regex": "path\\.join\\(\"test\", \"settlement-matrix\"\\)", "desc": "CORE (settlement matrix): npm test runs test/settlement-matrix/*.test.js beside test/integration" },
+        { "file": "test/settlement-matrix/lib/courier-rule.js", "regex": "generateDriverReportData", "desc": "CORE (settlement matrix): the courier rule is captured from routes/driver-reports.js, not mirrored" },
+        { "file": "scripts/e2e/settlement-matrix/config.js", "regex": "sandbox !== true", "desc": "CORE (settlement matrix): the live runner refuses a server not started with E2E_SANDBOX=1" },
         {
           "file": "routes/coupon.js",
           "regex": "const COUPON_WRITE_ROLES = \\['master', 'admin', 'manager'\\]",
@@ -338,11 +348,11 @@
         },
         {
           "file": [
-            "services/payments/store-sales.js",
-            "routes/payments/admin.js"
+            "lib/payments/calc.js",
+            "services/payments/store-sales.js"
           ],
-          "regex": "discountAmount\\s*=\\s*\\(storeDiscount\\s*/\\s*100\\)\\s*\\*\\s*orderPrice",
-          "desc": "CORE invariant 7: a percentage-type coupon bills the store a percentage of the ITEMS subtotal even when its discountType is 'delivery' — couponDeliverySplit deliberately diverges and takes the share off order.shippingPrice instead (owner ruling 2026-08-12) — stores-export-new's per-store body lives in services/payments/store-sales.js since shoofi-server fix/partner-summary-figures; valid-before leg is routes/payments/admin.js on main before that PR (drop it once it has merged)"
+          "regex": "(?:\\? \\(value / 100\\) \\* \\(Number\\(orderPrice\\) \\|\\| 0\\)|discountAmount\\s*=\\s*\\(storeDiscount\\s*/\\s*100\\)\\s*\\*\\s*orderPrice)",
+          "desc": "CORE invariant 7: a share in percentage POINTS (couponShareAmount in lib/payments/calc.js: a type 'percentage' coupon WITHOUT a percent split) bills the store a percentage of the ITEMS subtotal even when its discountType is 'delivery' — couponDeliverySplit deliberately diverges and takes the share off order.shippingPrice instead (owner ruling 2026-08-12) — valid-before leg is the inline line in services/payments/store-sales.js on main before shoofi-server fix/HIGH-RISK-percentage-coupon-store-billing (drop it once that has merged)"
         },
         {
           "file": "lib/payments/calc.js",
@@ -550,16 +560,123 @@
         },
         {
           "file": [
-            "services/payments/store-sales.js",
-            "routes/payments/admin.js"
+            "lib/payments/calc.js",
+            "services/payments/store-sales.js"
           ],
-          "regex": "if\\s*\\(couponType === 'percentage'\\)\\s*\\{\\s*[\\r\\n]+\\s*discountAmount\\s*=\\s*\\(storeDiscount\\s*/\\s*100\\)\\s*\\*\\s*orderPrice;",
-          "desc": "CORE invariant 7 / Known status OPEN: stores-export-new checks only `type`, never `splitType`, so a percentage-split percentage coupon's already-in-shekels storeDiscount is billed as percent points. If this line gains a splitType guard, the OPEN item is resolved — update CORE and lift DRAFT_EXCLUDED_TEMPLATES deliberately — stores-export-new's per-store body lives in services/payments/store-sales.js since shoofi-server fix/partner-summary-figures; valid-before leg is routes/payments/admin.js on main before that PR (drop it once it has merged)"
+          "regex": "(?:return couponType === 'percentage' && splitType !== 'percentage';|if\\s*\\(couponType === 'percentage'\\)\\s*\\{\\s*[\\r\\n]+\\s*discountAmount\\s*=\\s*\\(storeDiscount\\s*/\\s*100\\)\\s*\\*\\s*orderPrice;)",
+          "desc": "CORE invariant 7 / Known status RULED 2026-11-22 (owner): couponShareIsPercentPoints is THE one unit decision — percentage points only for a type 'percentage' coupon WITHOUT a percent split; a percent split (splitType 'percentage') is shekels whatever its type. Every settlement reader asks it, never `type` alone — valid-before leg is store-sales.js's type-only check on main before shoofi-server fix/HIGH-RISK-percentage-coupon-store-billing (drop it once that has merged)"
+        },
+        {
+          "file": "services/payments/store-sales.js",
+          "regex": "(?:const discountAmount = storeCouponShare\\(\\{|if\\s*\\(couponType === 'percentage'\\)\\s*\\{\\s*[\\r\\n]+\\s*discountAmount\\s*=\\s*\\(storeDiscount\\s*/\\s*100\\)\\s*\\*\\s*orderPrice;)",
+          "desc": "CORE invariant 7: stores-export-new bills a store's coupon share through storeCouponShare (lib/payments/calc.js), never an inline unit decision — valid-before leg is the inline type-only line on main before shoofi-server fix/HIGH-RISK-percentage-coupon-store-billing (drop it once that has merged)"
+        },
+        {
+          "file": "lib/payments/calc.js",
+          "regex": "(?:function percentSplitOrderStoreShare\\(appliedCoupon, couponDoc = null\\) \\{|function shoofiCouponCredit\\(\\{ shoofiDiscount, couponType, orderPrice, appliedAmount \\}\\))",
+          "desc": "CORE invariant 13 (store_percentage_off, FIXED reader gap): percentSplitOrderStoreShare reads a percent split's store share the way store-sales does (the order's own share, document only when absent, storeCouponShare) and returns null for any other shape — valid-before leg is main's shoofiCouponCredit signature (no splitType) before shoofi-server fix/HIGH-RISK-percentage-coupon-store-billing (drop it once that has merged)"
+        },
+        {
+          "file": "routes/payments/admin.js",
+          "regex": "(?:const percentSplitShare = percentSplitOrderStoreShare\\(appliedCoupon, originalCoupon\\);|discountAmount = \\(storeDiscount / 100\\) \\* \\(order\\.orderPrice \\|\\| 0\\);)",
+          "desc": "CORE invariant 13 (FIXED reader gap): the legacy /stores-export shows a percent split's share via percentSplitOrderStoreShare instead of ₪0 from the top-level-only read — valid-before leg is main's inline type-only line before shoofi-server fix/HIGH-RISK-percentage-coupon-store-billing (drop it once that has merged)"
+        },
+        {
+          "file": "routes/order.js",
+          "regex": "(?:const percentSplitShare = percentSplitOrderStoreShare\\(order\\.appliedCoupon, originalCoupon\\);|discountAmount = \\(storeDiscount / 100\\) \\* \\(order\\.orderPrice \\|\\| 0\\);)",
+          "desc": "CORE invariant 13 (FIXED reader gap): the admin coupon-orders list shows a percent split's share via percentSplitOrderStoreShare instead of ₪0 from the top-level-only read — valid-before leg is main's inline type-only line before shoofi-server fix/HIGH-RISK-percentage-coupon-store-billing (drop it once that has merged)"
+        },
+        {
+          "file": "lib/payments/calc.js",
+          "regex": "(?:return carried === null \\? ceiling : Math\\.min\\(carried, ceiling\\);|!!storeDiscount && !isCustomerSpecific && couponType !== 'percentage';)",
+          "desc": "CORE invariant 7: percentSplitStoreShare — a percent split's store share is the carried shekels bounded by THIS order's round2(applied × storePercent / 100) (a twin leg carries the whole cart's share; each store is billed its own leg once), and derived that way when the order carries none — valid-before leg is couponDeliverySplit's type-only gate on main before shoofi-server fix/HIGH-RISK-percentage-coupon-store-billing (drop it once that has merged)"
+        },
+        {
+          "file": "services/exec-dashboard/coupon-funding.js",
+          "regex": "(?:const amount = storeCouponShare\\(storeShareArgs\\(\\)\\);|const amount = discountValue\\(storeDiscount, type, basePrice\\);)",
+          "desc": "CORE invariant 7: the exec-dashboard / HQ money-audit mirror bills the store share with the SAME storeCouponShare settlement uses, so it cannot drift on the unit — valid-before leg is its own discountValue on main before shoofi-server fix/HIGH-RISK-percentage-coupon-store-billing (drop it once that has merged)"
+        },
+        {
+          "file": [
+            "services/payments/cash-coupon-settlement.js",
+            "services/payments/store-sales.js"
+          ],
+          "regex": "(?:const DEFAULT_CASH_COUPON_SETTLEMENT_FROM = \"2026-12-01T00:00:00\\+02:00\";|const storeItems = matrix\\.storeItemsAmount;)",
+          "desc": "CORE invariant 7 'CASH from the cutoff' (owner ruling 2026-11-22, only from now): the cash coupon rule applies to orders created from CASH_COUPON_SETTLEMENT_FROM, default 2026-12-01T00:00:00+02:00 (env override) — valid-before leg is the line on shoofi-server main before fix/HIGH-RISK-cash-coupon-settlement (drop it once that has merged)"
+        },
+        {
+          "file": [
+            "services/payments/cash-coupon-settlement.js",
+            "services/payments/store-sales.js"
+          ],
+          "regex": "(?:if \\(!order \\|\\| order\\.order\\?\\.payment_method !== \"CASH\"\\) return false;\\s*[\\r\\n]+\\s*const created = orderCreatedAt\\(order\\);\\s*[\\r\\n]+\\s*return created !== null && created >= cashCouponSettlementFrom\\(env\\);|const storeItems = matrix\\.storeItemsAmount;)",
+          "desc": "CORE invariant 7 'CASH from the cutoff': only a CASH order whose own creation time (created || createdAt || orderDate) is at or after the cutoff takes the rule; no readable time = today's path — valid-before leg is the line on shoofi-server main before fix/HIGH-RISK-cash-coupon-settlement (drop it once that has merged)"
+        },
+        {
+          "file": [
+            "services/payments/cash-coupon-settlement.js",
+            "services/payments/store-sales.js"
+          ],
+          "regex": "(?:storeBilled: Math\\.max\\(0, share - applied\\),\\s*[\\r\\n]+\\s*shoofiCredit: Math\\.max\\(0, applied - share\\),|const storeItems = matrix\\.storeItemsAmount;)",
+          "desc": "CORE invariant 7 'CASH from the cutoff': a public order_items coupon on cash is billed max(0, S − D) and credited max(0, D − S), so the store ends at P − S exactly as on card — valid-before leg is the line on shoofi-server main before fix/HIGH-RISK-cash-coupon-settlement (drop it once that has merged)"
+        },
+        {
+          "file": "services/payments/store-sales.js",
+          "regex": "(?:if \\(cashItemsCoupon && cashItemsCoupon\\.shoofiCredit > 0\\) \\{|const storeItems = matrix\\.storeItemsAmount;)",
+          "desc": "CORE invariant 7 'CASH from the cutoff': Shoofi's share of a public order_items coupon on a cash order is a couponsFromShoofi row plus a cashCouponsPassed entry (commission base stays P) — valid-before leg is the line on shoofi-server main before fix/HIGH-RISK-cash-coupon-settlement (drop it once that has merged)"
+        },
+        {
+          "file": "services/payments/store-sales.js",
+          "regex": "(?:const storeItems = storeItemsGivenAtDoor \\? 0 : matrix\\.storeItemsAmount;|const storeItems = matrix\\.storeItemsAmount;)",
+          "desc": "CORE invariant 7 'CASH from the cutoff': a full_discount on a cash order bills only the store's DELIVERY share (its items share was given at the door; Shoofi repays the courier the delivery part) — valid-before leg is the line on shoofi-server main before fix/HIGH-RISK-cash-coupon-settlement (drop it once that has merged)"
+        },
+        {
+          "file": "services/exec-dashboard/coupon-funding.js",
+          "regex": "(?:if \\(!isCustomerSpecific && cashItemsCouponRuleApplies\\(order\\)\\) \\{|originalOrderPrice: 1,\\s*[\\r\\n]+\\};)",
+          "desc": "CORE invariant 7 'CASH from the cutoff': the exec-dashboard / HQ money-audit mirror reports Shoofi's credited share of a cash public items coupon as shoofiItems, with the same helper and cutoff — valid-before leg is the line on shoofi-server main before fix/HIGH-RISK-cash-coupon-settlement (drop it once that has merged)"
+        },
+        {
+          "file": "services/hq/money-audit/checks-settlement.js",
+          "regex": "(?:isCash\\(o\\) && !cashItemsCouponRuleApplies\\(o\\) && appliedType\\(o\\) === \"order_items\"|isCash\\(o\\) && appliedType\\(o\\) === \"order_items\")",
+          "desc": "CORE invariant 7 'CASH from the cutoff': the money audit's 'the store pays twice on cash' finding fires only where the cash items rule does not apply (before the cutoff, or not an items snapshot) — valid-before leg is the line on shoofi-server main before fix/HIGH-RISK-cash-coupon-settlement (drop it once that has merged)"
+        },
+        {
+          "file": [
+            "services/payments/cash-coupon-settlement.js",
+            "services/payments/store-sales.js"
+          ],
+          "regex": "(?:return isItemsOnlyCoupon\\(order && order\\.appliedCoupon && order\\.appliedCoupon\\.coupon\\) && cashCouponRuleApplies\\(order, env\\);|const storeItems = matrix\\.storeItemsAmount;)",
+          "desc": "CORE invariant 7 'CASH from the cutoff': both cash ITEMS rules (public and customer-specific) need a real items snapshot, isItemsOnlyCoupon (order_items AND fixed_amount/percentage); a type free_delivery snapshot (D = the fee) keeps today's path — valid-before leg is the line on shoofi-server main before fix/HIGH-RISK-cash-coupon-settlement (drop it once that has merged)"
+        },
+        {
+          "file": "services/payments/store-sales.js",
+          "regex": "(?:const discountAmount = cashCustomerCredit !== null \\? cashCustomerCredit : shoofiCouponCredit\\(\\{|const storeItems = matrix\\.storeItemsAmount;)",
+          "desc": "CORE invariant 7 'CASH from the cutoff' follow-up (cash ends where card ends): a customer-specific order_items coupon on a cash order is credited the WHOLE applied D, not min(H, D), so the store ends at P as on card — valid-before leg is the line on shoofi-server main before fix/HIGH-RISK-cash-coupon-settlement (drop it once that has merged)"
+        },
+        {
+          "file": "services/exec-dashboard/coupon-funding.js",
+          "regex": "(?:if \\(shoofiDiscount \\|\\| cashCustomerCredit > 0\\) out\\.shoofiItems = cashCustomerCredit;|originalOrderPrice: 1,\\s*[\\r\\n]+\\};)",
+          "desc": "CORE invariant 7 'CASH from the cutoff' follow-up: the exec-dashboard / HQ money-audit mirror reports a cash customer-specific items coupon's whole D as shoofiItems, the figure settlement credits — valid-before leg is the line on shoofi-server main before fix/HIGH-RISK-cash-coupon-settlement (drop it once that has merged)"
         },
         {
           "file": "services/coupons/coupon-drafts.js",
-          "regex": "const DRAFT_EXCLUDED_TEMPLATES = \\{\\s*[\\r\\n]+\\s*store_percentage_off:",
-          "desc": "CORE invariant 13: drafts refuse store_percentage_off until the owner rules on the percentage-split billing at routes/payments/admin.js:1190-1191"
+          "regex": "(?:block\\(`הטיוטה נפתחה ל-\\$\\{preset\\.length\\} חנויות[^`]*`, 'presetStores'\\)|function computeDraftView\\(draft, ctx = \\{\\}\\) \\{)",
+          "desc": "CORE invariant 13: a locked preset on a template with no stores field is a blocker (presetStores) — the stores that agreed are never widened to every store — valid-before leg is computeDraftView on main before shoofi-server feat/coupon-draft-preset-stores (drop it once that has merged)"
+        },
+        {
+          "file": "services/coupons/coupon-drafts.js",
+          "regex": "(?:const params = withPresetStores\\(draft, template, \\{ \\.\\.\\.\\(draft\\.params \\|\\| \\{\\}\\) \\}\\);|const params = \\{ \\.\\.\\.\\(draft\\.params \\|\\| \\{\\}\\) \\};)",
+          "desc": "CORE invariant 13: the view resolves the template with stores = the locked preset whatever params hold, so the approval fields carry exactly it — valid-before leg is the plain params copy on main before shoofi-server feat/coupon-draft-preset-stores (drop it once that has merged)"
+        },
+        {
+          "file": "services/coupons/coupon-drafts.js",
+          "regex": "const DRAFT_EXCLUDED_TEMPLATES = \\{(?:\\};|\\s*[\\r\\n]+\\s*store_percentage_off:)",
+          "desc": "CORE invariant 13: DRAFT_EXCLUDED_TEMPLATES is EMPTY since the 2026-11-22 ruling let store_percentage_off in; the mechanism stays for the next template that must wait — valid-before leg is the store_percentage_off entry on main before shoofi-server fix/HIGH-RISK-percentage-coupon-store-billing (drop it once that has merged)"
+        },
+        {
+          "file": "services/coupons/coupon-drafts.js",
+          "regex": "(?:store_percentage_off: \\{\\s*[\\r\\n]+\\s*maxDiscount: 'מה תקרת ההנחה|const DRAFT_EXCLUDED_TEMPLATES = \\{\\s*[\\r\\n]+\\s*store_percentage_off:)",
+          "desc": "CORE invariant 13: a store_percentage_off draft ASKS its cap (DRAFT_ASKED_FIELDS blocks maxDiscount until the draft carries one) — never the template's ₪30 default; the cap is the most one order can cost the store — valid-before leg is the exclusion on main before shoofi-server fix/HIGH-RISK-percentage-coupon-store-billing (drop it once that has merged)"
         },
         {
           "file": "services/coupons/coupon-drafts.js",
@@ -603,8 +720,33 @@
         },
         {
           "file": "routes/admin/coupon-drafts.js",
+          "regex": "router\\.post\\('/coupon-drafts/:id/reopen'[\\s\\S]*router\\.post\\('/coupon-drafts/:id/cancel-edit'",
+          "desc": "CORE invariant 13 (edit): a created draft is reopened to edit its coupon, and an unapplied edit is cancelled back to the snapshot"
+        },
+        {
+          "file": "routes/admin/coupon-drafts.js",
+          "regex": "drafts\\.couponDiffFromFields\\(coupon, draft\\.approval\\.fields\\)\\.length\\) return draft;",
+          "desc": "CORE invariant 13 (edit): an approved edit is settled only when the live coupon matches the approved fields — there is no reserved code to look up"
+        },
+        {
+          "file": "services/coupons/coupon-drafts.js",
+          "regex": "isActive: String\\(coupon\\.isActive !== false\\),\\s*[\\r\\n]+\\s*color: coupon\\.color \\|\\| fields\\.color,\\s*[\\r\\n]+\\s*categories: JSON\\.stringify\\(applicableTo\\.categories \\|\\| \\[\\]\\),\\s*[\\r\\n]+\\s*products: JSON\\.stringify\\(applicableTo\\.products \\|\\| \\[\\]\\),",
+          "desc": "CORE invariant 13 (edit): buildUpdateFields carries on/off, colour, categories and products over from the live coupon — the update route $sets every field, so a switched-off coupon would be switched back on"
+        },
+        {
+          "file": "routes/admin/coupon-drafts.js",
           "regex": "shoofiDb\\.coupons\\.findOne\\(\\{ code: draft\\.approval\\.code \\}\\)",
           "desc": "CORE invariant 13: settle-on-read — an approving draft whose reserved code exists is marked created, so one draft can never create a second coupon"
+        },
+        {
+          "file": "services/coupons/coupon-drafts.js",
+          "regex": "block\\(targetingConflictMessage\\(conflict, ctx\\), field\\)|'subNameForStore',\\s*[\\r\\n]+\\s*'supportedAreas',\\s*[\\r\\n]+\\s*'categories',\\s*[\\r\\n]+\\]\\);",
+          "desc": "CORE invariant 13 targeting: stores / store zones (supportedCities) / customer areas (supportedAreas) that share no pickup zone are a draft blocker («הקופון לא יחול על אף הזמנה», targetingConflict). Valid-before leg = main's DRAFT_MANAGED_FIELDS still holding supportedAreas before shoofi-server fix/coupon-draft-customer-area; drop the leg once that PR has merged"
+        },
+        {
+          "file": "services/coupons/coupon-draft-assistant.js",
+          "regex": "\\\"supportedCities\\\" is the STORE's pickup zone|4\\. STORES and CITIES — use appName values from the store list",
+          "desc": "CORE invariant 13 targeting: the draft assistant's rule 4a — supportedCities is the store's pickup zone, customer targeting is supportedAreas, never claim cities filters by the customer (the G0F8JG9Z reply, 2026-11-17). Valid-before leg = main's old rule 4; drop it once shoofi-server fix/coupon-draft-customer-area has merged"
         },
         {
           "file": "routes/admin/coupon-templates.js",
@@ -1508,6 +1650,26 @@
           "desc": "CORE (Kopa phase 5): till receipts are off unless the store flag is exactly true"
         },
         {
+          "file": "routes/hyp.js",
+          "regex": "hypCompanyAccount\\.findOtherCompanyWithHypEmail\\(deliveryDb\\.store, getId\\(companyId\\), email, taxId\\)",
+          "desc": "ref §5: company create-account checks another company's hyp.api_email BEFORE calling EZcount (one EZcount user per email)"
+        },
+        {
+          "file": "routes/hyp.js",
+          "regex": "accountingEmail: company\\.accounting\\?\\.bankAccount\\?\\.email \\|\\| null",
+          "desc": "ref §5: company HYP status returns the accounting email that create-account sends"
+        },
+        {
+          "file": "services/invoicing/hyp-company-account.js",
+          "regex": "email: accountingEmail \\|\\| formEmail",
+          "desc": "ref §5: the accounting email wins over the one typed into the option-1 form"
+        },
+        {
+          "file": "services/invoicing/hyp-company-account.js",
+          "regex": "return \\{ status: 409, body \\}",
+          "desc": "ref §5: an email/CRN clash answers 409 with a code, not a bare 500"
+        },
+        {
           "file": [
             "utils/bank-codes.js",
             "utils/hyp.js"
@@ -1540,10 +1702,16 @@
         "src/views/admin/reports/invoice-steps/companyRowModel.ts",
         "src/views/admin/reports/invoice-steps/rowShared.ts",
         "src/components/tax-consent/TaxConsentBox.tsx",
-        "src/components/tax-consent/taxConsentView.ts"
+        "src/components/tax-consent/taxConsentView.ts",
+        "src/views/admin/driver-reports/CompanyHypConnection.tsx"
       ],
       "symbols": {},
       "patterns": [
+        {
+          "file": "src/views/admin/coupons/CouponForm.tsx",
+          "regex": "אזור החנות \\(איסוף\\)|ערים לחיפוש חנויות ואזורי משלוח",
+          "desc": "CORE invariant 13 targeting: the coupon form names supportedCities as the STORE's pickup zone («אזור החנות (איסוף)»), not a customer city. Valid-before leg = the old «ערים לחיפוש חנויות ואזורי משלוח» heading; drop it once shoofi-delivery-web fix/coupon-form-zone-labels has merged"
+        },
         {
           "file": "src/views/admin/reports/ReportsList.tsx",
           "regex": "(\"/hyp/admin/reports/\\$\\{report\\._id\\}/create-store-invoice\"|`/hyp/admin/reports/\\$\\{report\\._id\\}/create-store-invoice`)\\),\\s*\\n\\s*\\(done\\) =>",
@@ -1579,7 +1747,7 @@
         },
         {
           "file": "src/components/tax-consent/taxConsentView.ts",
-          "regex": "export const CONSENT_TITLE = 'אישור EZcount ברשות המסים — מתחדש כל 3 חודשים';",
+          "regex": "export const CONSENT_TITLE = (?:tr\\()?'אישור EZcount ברשות המסים — מתחדש כל 3 חודשים'[;,]",
           "desc": "CORE invariant 19: the admin names EZcount's 3-month consent, not the שופי שופינג permission"
         },
         {
@@ -1601,6 +1769,11 @@
           "file": "src/views/admin/reports/ReportsList.tsx",
           "regex": "reportDetails\\.filter\\(r => r && hasSendableInvoice\\(r\\)\\)",
           "desc": "CORE invariant 19: the bulk invoice send includes a store-only report (Shoofi owes the store)"
+        },
+        {
+          "file": "src/views/admin/driver-reports/CompanyHypConnection.tsx",
+          "regex": "toast\\.error\\(createAccountErrorText\\(error\\.response\\?\\.data\\)",
+          "desc": "ref §5: a failed company create-account shows the reason (code text, or HYP's error), not only the generic message"
         },
         {
           "file": [
