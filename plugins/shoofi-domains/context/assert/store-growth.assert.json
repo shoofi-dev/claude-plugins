@@ -1,6 +1,6 @@
 {
   "doc": "store-growth",
-  "lastVerified": "shoofi-server@feat/partner-inbox c19424c6 (#722, draft) + shoofi-partner@feat/partner-inbox e3c844a (#129, draft) + shoofi-delivery-web@feat/partner-inbox f1b9ea0e (#470, draft) / 2026-11-29 (new domain: the partner inbox «رسائل شوفي», CORE invariants 1-12 + the owner's decisions of 2026-11-29). Every pin that names a file the code PRs add carries a valid-before leg (one per repo: shoofi-server app.js, shoofi-partner utils/cross-store-alerts.ts, shoofi-delivery-web src/components/Sidebar/menu-access.ts), so it holds on each repo's main before AND after its code PR merges. Once a code PR has merged: drop that repo's leg, and list its new files under `files`.",
+  "lastVerified": "shoofi-server@feat/partner-inbox 4c6ae525 (#722, draft) + shoofi-partner@feat/partner-inbox cc64780 (#129, draft) + shoofi-delivery-web@feat/partner-inbox f1b9ea0e (#470, draft) / 2026-11-29 (new domain: the partner inbox «رسائل شوفي», CORE invariants 1-12 + the owner's decisions of 2026-11-29). Every pin that names a file the code PRs add carries a valid-before leg (one per repo: shoofi-server app.js, shoofi-partner utils/cross-store-alerts.ts, shoofi-delivery-web src/components/Sidebar/menu-access.ts), so it holds on each repo's main before AND after its code PR merges. Once a code PR has merged: drop that repo's leg, and list its new files under `files`.",
   "repos": {
     "shoofi-server": {
       "patterns": [
@@ -296,6 +296,14 @@
           ],
           "regex": "(?:Domain: \\*\\*store-growth\\*\\*|app\\.use\\(\"/\", howTosRoutes\\);\\napp\\.use\\(\"/\", agentGuideRoutes\\);)",
           "desc": "the server contract names this domain - valid-before leg is app.js on main before shoofi-server#722; drop it and app.js from the file list once shoofi-server#722 has merged"
+        },
+        {
+          "file": [
+            "services/partner-messages/message-service.js",
+            "app.js"
+          ],
+          "regex": "(?:forAppNames: \\(m\\.resolvedAppNames \\|\\| \\[\\]\\)\\.filter\\(\\(a\\) => memberAppNames\\.includes\\(a\\)\\),|app\\.use\\(\"/\", howTosRoutes\\);\\napp\\.use\\(\"/\", agentGuideRoutes\\);)",
+          "desc": "CORE Traps: GET one message answers for any of the owner's stores and returns forAppNames - valid-before leg is app.js on main before shoofi-server#722; drop it and app.js from the file list once shoofi-server#722 has merged"
         }
       ]
     },
@@ -390,8 +398,8 @@
             "stores/partner-inbox/store.ts",
             "utils/cross-store-alerts.ts"
           ],
-          "regex": "(?:export const INBOX_API = \"api/partner-messages\";|\\| \\{ action: \"none\" \\}\\n  \\| \\{ action: \"open-new-orders\" \\})",
-          "desc": "reference §2: the tablet calls /api/partner-messages - valid-before leg is utils/cross-store-alerts.ts on main before shoofi-partner#129; drop it and utils/cross-store-alerts.ts from the file list once shoofi-partner#129 has merged"
+          "regex": "(?:export const INBOX_API = \"partner-messages\";|\\| \\{ action: \"none\" \\}\\n  \\| \\{ action: \"open-new-orders\" \\})",
+          "desc": "reference §2 + CORE Traps: the tablet calls /api/partner-messages; INBOX_API is relative to the /api/ baseURL - valid-before leg is utils/cross-store-alerts.ts on main before shoofi-partner#129; drop it and utils/cross-store-alerts.ts from the file list once shoofi-partner#129 has merged"
         },
         {
           "file": [

@@ -1,6 +1,6 @@
 ---
 domain: store-growth
-last-verified: shoofi-server@feat/partner-inbox c19424c6 (#722, draft) + shoofi-partner@feat/partner-inbox e3c844a (#129, draft) + shoofi-delivery-web@feat/partner-inbox f1b9ea0e (#470, draft) / 2026-11-29 (the domain is new: the partner inbox «رسائل شوفي», invariants 1-12, the owner's decisions of 2026-11-29; none of the three code PRs has merged yet)
+last-verified: shoofi-server@feat/partner-inbox 4c6ae525 (#722, draft) + shoofi-partner@feat/partner-inbox cc64780 (#129, draft) + shoofi-delivery-web@feat/partner-inbox f1b9ea0e (#470, draft) / 2026-11-29 (the domain is new: the partner inbox «رسائل شوفي», invariants 1-12, the owner's decisions of 2026-11-29; none of the three code PRs has merged yet)
 scope: full-stack (shoofi-server + shoofi-partner + shoofi-delivery-web)
 reference: ./reference.md   # route shapes, files per repo, admin roles, partner entry points
 ---
@@ -183,11 +183,25 @@ The server contract is shoofi-server `docs/partner-messages.md`. Read it before 
     (`requestRouteFromTap(PARTNER_MESSAGE_ROUTE, now, { messageId })`, then `takeTapTarget`). A
     cold-start tap still waits for the home screen's startup redirect, and home's flush now
     passes the params (`takeTapIntent(…, { withParams: true })`).
-- **A tap opens the message in the ACTIVE store.** This follows from the code and has not been
-  checked on a device. `GET /api/partner-messages/:id` and seen are checked against the `app-name`
-  store. If an owner of A and B is on A, and the message went only to B, the tap shows «هذه
-  الرسالة لم تعد متوفرة» (404 → `gone`) and nothing is marked seen. A message sent to both opens
-  fine. The tap never switches store (above), so B has to be opened first.
+- **A tap opens the message even when it went to another of the owner's stores.**
+  - `GET /api/partner-messages/:id` (`getForMember`) answers when the message went to ANY store
+    of the caller's membership. It returns `forAppNames` (the caller's stores it went to), and
+    `receipt: null` when the `app-name` store was not targeted.
+  - An owner of A and B on A, for a message sent only to B: the tablet shows «هذه الرسالة لمحل:
+    <B>». For a question it also shows «انتقل إلى <B> للرد», which calls `authStore.switchStore`
+    and then replaces the screen with the same message on B.
+  - Seen, dismiss and answer still check the `app-name` store, so reading it on A marks nothing.
+    It stays unread on B until it is opened there.
+  - «هذه الرسالة لم تعد متوفرة» shows only on a 404, when none of the owner's stores can see it
+    (expired or archived).
+  - The tap itself never switches store (above). The other-store screen has not been checked on
+    a device, because a simulator cannot receive a push.
+- **`INBOX_API` is relative to the axios baseURL.** `utils/http-interceptor` sets
+  `baseURL: BASE_URL + "/"`, and `BASE_URL` already ends in `/api`. So the constant is
+  `"partner-messages"`. `"api/partner-messages"` requested `/api/api/…`, and every inbox call
+  404'd silently: the envelope had no badge and the dashboard had no pinned card. The store's
+  unit tests compare against the constant, so they cannot catch this. `store.test.ts` pins the
+  literal (found and fixed on the first simulator run, 2026-11-29).
 - **The inbox state belongs to the active store.** `PartnerInboxGlobal` calls
   `partnerInboxStore.reset()` on every appName change and on sign-out, then refreshes.
   - Refreshes: on mount, on foreground (throttled to one per 20s), on a received
