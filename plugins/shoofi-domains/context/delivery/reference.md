@@ -500,7 +500,7 @@ and re-assigns through `delivery/admin/reassign` with the same 409 `needsConfirm
 whole store order to `delivery/admin/assign` with `supportsConfirmation: true` and the same 409 →
 `confirmTextFromError` → `forceAssign: true` handshake. It asks for its list with
 `getAvailableDrivers(order._id, order.storeData.appName || order.appName)`, so the server ranks a
-booking-less store order (CORE invariant 22).
+booking-less store order (CORE invariant 24).
 **shoofir company admin** (`DriverReassignModal`, `utils/admin-dispatch.ts`) asks
 `GET delivery/admin/:adminId/drivers?orderId=` and shows the server's rank, distance/ETA and reason
 chips, with over-limit and late in red. «تأكيد التعيين» is the only confirmation; success is a toast.
