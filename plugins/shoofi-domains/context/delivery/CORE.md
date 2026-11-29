@@ -1,6 +1,6 @@
 ---
 domain: delivery
-last-verified: shoofi-server@feat/courier-document-read 6301cf24 / 2026-11-15 (invariant 22: reading a document to pre-fill the form, documentChecks); shoofi-server@feat/courier-applications 664471ff / 2026-11-15 (invariant 22: one approval per phone across requests, courier-approval-locks); shoofi-partner@feat/deliveries-v3 / 2026-11-11 (delivery-only card states: status first, isPendingAssignment stale on old rows); shoofi-server@fix/delivery-side-row-by-original-id + shoofi-delivery-web@fix/admin-cancel-delivery-by-original-id / 2026-11-08 (invariant 20, invariant 19 `update` callers); shoofi-shoofir@feat/driver-sees-address-note / 2026-11-10 (driver card shows the address snapshot: floor / apartment / entrance + the landmark note order.order.address.notes, reference C1); shoofi-server@fix/delivery-row-by-original-order-id / 2026-11-08 (invariant 20); shoofi-server@327fa80 / 2026-09-18
+last-verified: shoofi-server@feat/courier-document-read 6301cf24 / 2026-11-15 (invariant 26: reading a document to pre-fill the form, documentChecks); shoofi-server@feat/courier-applications 664471ff / 2026-11-15 (invariant 26: one approval per phone across requests, courier-approval-locks); shoofi-partner@feat/deliveries-v3 / 2026-11-11 (delivery-only card states: status first, isPendingAssignment stale on old rows); shoofi-server@fix/delivery-side-row-by-original-id + shoofi-delivery-web@fix/admin-cancel-delivery-by-original-id / 2026-11-08 (invariant 20, invariant 19 `update` callers); shoofi-shoofir@feat/driver-sees-address-note / 2026-11-10 (driver card shows the address snapshot: floor / apartment / entrance + the landmark note order.order.address.notes, reference C1); shoofi-server@fix/delivery-row-by-original-order-id / 2026-11-08 (invariant 20); shoofi-server@327fa80 / 2026-09-18
 scope: full-stack (shoofi-server + shoofir + delivery-web + partner booking)
 reference: ./reference.md   # endpoint tables, assignment scoring, crons, data model, clients
 ---
@@ -600,7 +600,7 @@ reference C1; the saved-address side is `customers` CORE invariant 20.
       pass are the pure-module and unique-bookId compatibility pins.
 
 
-22. **A courier joins through a REQUEST, and approval writes the two records an admin writes by
+26. **A courier joins through a REQUEST, and approval writes the two records an admin writes by
     hand.** `routes/courier-applications.js` + `services/courier-applications/` (README there).
     Collections in `delivery-company`: `courier-applications`, `courier-application-files` (document
     BYTES, served only through an admin token — never the public-read CDN: ID cards and bank

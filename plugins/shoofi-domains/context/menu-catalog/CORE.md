@@ -469,7 +469,7 @@ boundary and say so in the PR.
      model call. A server-side refusal fallback can serve a call on another model; the row logs the
      model that actually answered (`res.model`).
    - `MODELS.documents` = `claude-opus-5-5` (2026-11-15, reading a courier applicant's ID card,
-     business certificate and bank letter to pre-fill the sign-up form — delivery CORE invariant 22):
+     business certificate and bank letter to pre-fill the sign-up form — delivery CORE invariant 26):
      feature `courier-document-read`, `effort: "low"`, maxTokens 4000, no `temperature`, `meta` =
      `{kind}` ONLY (identity and bank documents: no field value, byte or model output is ever
      logged). It added two options to `complete()`: an `images` entry with `mediaType:
