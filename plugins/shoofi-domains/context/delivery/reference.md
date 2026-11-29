@@ -500,15 +500,6 @@ sends the neutral delay push, max 3 per order; never writes `expectedDeliveryAt`
   be dispatchable yet invisible to the `$or`.
 - Geo: `cities, parentCities, cityAreas, areas, areasGeometry`. Ops: `driverStatusHistory,
   driverLocationHistory(30-day TTL on `expiresAt`), driverShifts, driverDailyHours, deliveryConfig`.
-<<<<<<< ours
-- `delivery-issues` (code `db.deliveryIssues`, **hyphenated**, new Nov 2026, §5b) — one courier
-  problem report per doc: `{deliveryId(ObjectId), bookId, originalBookId, appName,
-  orderObjectId(ObjectId|null), driverId(ObjectId), driverName, kind, items[{index,name,qty}],
-  decision, outcome, waitedSeconds, arrivedAt(Date), note, deliveryStatus, status:"open"|"handled",
-  createdAt(Date), handledBy{id,name}, handledAt, statusHistory[], updatedAt}`. Indexes built at
-  boot in `DatabaseInitializationService` (`{deliveryId,driverId,createdAt}`,
-  `{status,createdAt}`, `{createdAt}`), never awaited before an insert.
-=======
   `deliveryConfig` (collection `delivery-config`) documents by `type`: `driver-assignment`,
   `twin-order`, and `customer-tracking` = `{mapPilotPhones: [...]}`, the staff map pilot
   allowlist (digits compared, leading 972 = 0; absent/empty = map off; re-read at most once a
@@ -520,7 +511,13 @@ sends the neutral delay push, max 3 per order; never writes `expectedDeliveryAt`
   (400), never add a phone twice in another spelling, remove every stored spelling, refresh
   this server's cache at once, and land in `admin-audit-log` (`add_map_pilot_phone` /
   `remove_map_pilot_phone`). A hand `$addToSet` / `$pull` still works.
->>>>>>> theirs
+- `delivery-issues` (code `db.deliveryIssues`, **hyphenated**, new Nov 2026, §5b) — one courier
+  problem report per doc: `{deliveryId(ObjectId), bookId, originalBookId, appName,
+  orderObjectId(ObjectId|null), driverId(ObjectId), driverName, kind, items[{index,name,qty}],
+  decision, outcome, waitedSeconds, arrivedAt(Date), note, deliveryStatus, status:"open"|"handled",
+  createdAt(Date), handledBy{id,name}, handledAt, statusHistory[], updatedAt}`. Indexes built at
+  boot in `DatabaseInitializationService` (`{deliveryId,driverId,createdAt}`,
+  `{status,createdAt}`, `{createdAt}`), never awaited before an insert.
 
 ## 8. Cross-domain edges (hand off, don't reach in)
 - **ORDERS (you're the callee)**: at partner-accept `routes/order.js` builds `deliveryData`
@@ -558,27 +555,23 @@ the token: a different body `driverId` is a 403, and a delivery not assigned to 
 invariant 19). The order list is `POST delivery/list {customerId}` (own id; a company admin of an
 `isControlledByAdmin` company gets its company's rows). Order details are `GET delivery/order/:id`,
 for the driver's own deliveries and, for a company admin, its company's.
-⚠️ **Status `"1"` never reaches a driver through `delivery/list`.** For `role` `driver`/`employe`
-the handler sets `status: {$ne: "1"}` AFTER building `status: {$in: statusList}`, so the spread
-REPLACES the client's list: a booking already assigned to him and waiting for his approval is not
-in the response even when `statusList` asks for `"1"`. He learns of it from the push/WS offer only.
-A company admin (`role: "admin"`) gets no such filter. (Verified in `routes/delivery/orders.js`,
-2026-11-16.)
-⚠️ **Several driver-app routes still have NO auth** (the `NOT_YET_GATED.driver` list in
-`test/integration/delivery-driver-loop-admin-auth.js`, which may only shrink): `driver/stats`,
-`driver/earnings`, `driver/order/note` (+ `DELETE …/note/:orderId/:driverId`, `note/comment`),
-`driver/notifications` (+ `/read`), `notifications/{create,admin}`, `driver/location`,
-`driver/availability`, `driver/schedule`, `driver/nearby-orders`,
-`driver/:driverId/location-history`, `drivers/locations`. They take the driver id from the body
-or URL. Their responses are redacted (`response-redaction.js`), but anyone can read or write as
-any driver on them.
-⚠️ **`POST delivery/driver/stats` answers zeros.** It filters `"driver._id": driverId` with the
-body's STRING id, and `driver._id` is stored as an ObjectId, so it only ever matches rows whose
-id happens to be a string (none in production; a few local e2e seed rows, which is why a local
-run can show non-zero `totalOrders` with `deliveredOrders: 0` — checked 2026-11-16: 3 vs the
-courier's 4 real deliveries). It also reads a `deliveryTime` field and sums `order.price`. Use
-`GET delivery/driver/me/stats` (§5b). `driver/earnings` does cast to ObjectId and works, but sums
-raw `order.shippingPrice` (no twin combination fee), so it can differ from the payments summary.
+**A plain driver never sees status `1` in that list**: for `role` `driver`/`employe` the server
+REPLACES the status filter with `{$ne: "1"}` (`routes/delivery/orders.js`, the `/delivery/list`
+handler), whatever `statusList` the app sends. An assigned-but-unapproved job reaches him only as
+the "تم تعيين طلب جديد" push, and tapping it approves (`notifications.tsx`).
+Own records, all gated to the signed-in driver since 2026-11-16 (CORE invariant 19):
+`delivery/company/employee/:id` (profile, own id), `delivery/driver/stats`,
+`delivery/driver/notifications`, `delivery/driver/earnings` (no screen calls it).
+**The driver note is unreachable from the app:** `components/delivery-driver/NoteModal.tsx` posts
+to `DELIVERY_DRIVER_API.ADD_NOTE` / `DELETE_NOTE`, which `consts/api.js` has never defined, so the
+request goes to `delivery/undefined` (404) and never reaches `delivery/driver/order/note`.
+⚠️ **A few driver-app routes still have NO auth** (the `NOT_YET_GATED.driver` list in
+`test/integration/delivery-driver-loop-admin-auth.js`, which may only shrink; re-read on shoofi-server
+main 2026-11-30): `driver/availability`, `driver/:driverId/location-history`,
+`driver/notifications/read`, `notifications/admin`, `available-drivers`, `areas/by-city/:cityId`,
+`location/supported`, and `driver/location` (optional auth: a token-less fix is stored
+`lastFixVerified: false`). They take the driver id from the body or URL. Their responses are
+redacted (`response-redaction.js`), but anyone can read or write as any driver on them.
 **Redesign routes (§5b):** store status, problem reports, `me/stats`, `me/active-time` —
 `utils/courier-api.ts`, every reader optional.
 `DELIVERY_STATUS` copy = `1..4` (`consts/shared.ts`). Key: `stores/delivery-driver/index.ts`,
@@ -782,10 +775,10 @@ taps as `courier_nearby` / `courier_arrived` (CORE invariant 23; read by shoofi-
    (don't starve assignment). Do NOT re-enable it without an explicit task.
 5. **`driver-inactivate-cron` disabled** (commented in app.js) — confirm intended.
 6. **Dead/inherited** across clients (per `_shared-guardrails.md` §1c) — noted above; hands-off.
-7. **Flagged 2026-11-16, awaiting a verdict:** `POST /api/delivery/driver/stats` returns zeros
-   for everyone (string-vs-ObjectId filter, C1), and the unauthenticated driver routes listed in
-   C1. Neither was changed by the courier-redesign routes (§5b), which are additive. Do not
-   "fix" `driver/stats` in place without checking its callers — the redesign reads `me/stats`.
+7. **Fixed (shoofi-server #623, merged 2026-11-30):** `POST /api/delivery/driver/stats` used to
+   return zeros for everyone (string-vs-ObjectId filter); it now matches both id shapes (CORE
+   invariant 19), and the driver-own record routes are gated. The redesign still reads
+   `me/stats` (§5b). The driver routes still without auth are listed in C1.
 
 ## 11. Definition of done
 Inherit `_shared-guardrails.md` §7. For delivery specifically: any change to assignment,
