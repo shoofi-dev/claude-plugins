@@ -1227,6 +1227,20 @@ Role: receives orders, **accepts**, prepares, prints, and drives status forward.
     - The intent is consumed once, and an intent older than 60s is dropped.
     - Any new navigation the app makes on its own at startup must flush the intent the
       same way, or it will override a tap again.
+    - **An intent can carry params** (shoofi-partner#129). `requestRouteFromTap(route, now,
+      params)` records any route, `takeTapTarget` returns `{ route, params? }`, and
+      `takeTapIntent(now, navReady)` still returns the route alone. The home screen's flush
+      now asks for both (`takeTapIntent(…, { withParams: true })` →
+      `navigate(tapRoute.route, tapRoute.params)`). The new-orders intent has no params, so it
+      behaves as before.
+  - **A «رسائل شوفي» push (`type: "partner_message"`) is decided FIRST**, before every rule
+    above. `decideNotificationTap` returns `{ action: "open-message", messageId }` for every
+    store user, even when the payload names a store, and never `switch-store`.
+    `CrossStoreOrdersGlobal` opens it through the tap intent (`partner-message` +
+    `{ messageId }`). The type is in neither `ORDER_WAITING_NOTIFICATION_TYPES` nor
+    `IN_APP_ALARM_TYPES`, so it never opens the new-orders list and never rings. It belongs to
+    the `store-growth` domain (its CORE, Traps). When you add an order type, keep it below that
+    branch.
   - Multi-store `goToStore` (switch store, then open the list) still navigates directly.
     Its race with the same redirect, which a store switch re-triggers through
     `storeData.id`, has not been verified on a device.
