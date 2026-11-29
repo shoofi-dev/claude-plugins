@@ -1,6 +1,6 @@
 {
   "doc": "store-growth",
-  "lastVerified": "shoofi-server@feat/partner-inbox 4c6ae525 (#722, draft) + shoofi-partner@feat/partner-inbox cc64780 (#129, draft) + shoofi-delivery-web@feat/partner-inbox f1b9ea0e (#470, draft) / 2026-11-29 (new domain: the partner inbox «رسائل شوفي», CORE invariants 1-12 + the owner's decisions of 2026-11-29). Every pin that names a file the code PRs add carries a valid-before leg (one per repo: shoofi-server app.js, shoofi-partner utils/cross-store-alerts.ts, shoofi-delivery-web src/components/Sidebar/menu-access.ts), so it holds on each repo's main before AND after its code PR merges. Once a code PR has merged: drop that repo's leg, and list its new files under `files`.",
+  "lastVerified": "shoofi-server@feat/partner-inbox eb5a0101 (#722, draft) + shoofi-partner@feat/partner-inbox 04cb07f (#129, draft) + shoofi-delivery-web@feat/partner-inbox 0fc08be9 (#470, draft) / 2026-11-29 (new domain: the partner inbox «رسائل شوفي», CORE invariants 1-12 + the owner's decisions of 2026-11-29). Every pin that names a file the code PRs add carries a valid-before leg (one per repo: shoofi-server app.js, shoofi-partner utils/cross-store-alerts.ts, shoofi-delivery-web src/components/Sidebar/menu-access.ts), so it holds on each repo's main before AND after its code PR merges. Once a code PR has merged: drop that repo's leg, and list its new files under `files`.",
   "repos": {
     "shoofi-server": {
       "patterns": [
@@ -78,7 +78,7 @@
             "services/partner-messages/push.js",
             "app.js"
           ],
-          "regex": "(?:const data = \\{ type: PUSH_TYPE, messageId: String\\(message\\._id\\) \\};|app\\.use\\(\"/\", howTosRoutes\\);\\napp\\.use\\(\"/\", agentGuideRoutes\\);)",
+          "regex": "(?:const data = \\{ type: PUSH_TYPE, messageId: String\\(message\\._id\\), \\.\\.\\.\\(reminder \\? \\{ reminder: true \\} : \\{\\}\\) \\};|app\\.use\\(\"/\", howTosRoutes\\);\\napp\\.use\\(\"/\", agentGuideRoutes\\);)",
           "desc": "CORE invariant 5: push data is { type, messageId } - NO appName (a tap with appName switches store) - valid-before leg is app.js on main before shoofi-server#722; drop it and app.js from the file list once shoofi-server#722 has merged"
         },
         {
@@ -304,6 +304,22 @@
           ],
           "regex": "(?:forAppNames: \\(m\\.resolvedAppNames \\|\\| \\[\\]\\)\\.filter\\(\\(a\\) => memberAppNames\\.includes\\(a\\)\\),|app\\.use\\(\"/\", howTosRoutes\\);\\napp\\.use\\(\"/\", agentGuideRoutes\\);)",
           "desc": "CORE Traps: GET one message answers for any of the owner's stores and returns forAppNames - valid-before leg is app.js on main before shoofi-server#722; drop it and app.js from the file list once shoofi-server#722 has merged"
+        },
+        {
+          "file": [
+            "services/partner-messages/reminders.js",
+            "app.js"
+          ],
+          "regex": "(?:const REMINDER_MAX = 3;|app\\.use\\(\"/\", howTosRoutes\\);\\napp\\.use\\(\"/\", agentGuideRoutes\\);)",
+          "desc": "CORE invariant 13: at most 3 reminders per store per question - valid-before leg is app.js on main before shoofi-server#722; drop it and app.js from the file list once shoofi-server#722 has merged"
+        },
+        {
+          "file": [
+            "utils/crons/partner-question-reminders-cron.js",
+            "app.js"
+          ],
+          "regex": "(?:const SCHEDULE = \"0 11 \\* \\* \\*\";|app\\.use\\(\"/\", howTosRoutes\\);\\napp\\.use\\(\"/\", agentGuideRoutes\\);)",
+          "desc": "CORE invariant 13: the reminder runs daily at 11:00 Asia/Jerusalem - valid-before leg is app.js on main before shoofi-server#722; drop it and app.js from the file list once shoofi-server#722 has merged"
         }
       ]
     },
@@ -358,8 +374,8 @@
             "helpers/partner-inbox/routes.ts",
             "utils/cross-store-alerts.ts"
           ],
-          "regex": "(?:export const INBOX_BUTTON_HIDDEN_ROUTES = \\[\"admin-new-orders\", \"admin-orders\"\\];|\\| \\{ action: \"none\" \\}\\n  \\| \\{ action: \"open-new-orders\" \\})",
-          "desc": "owner decision: nothing over the orders board - no envelope on the new-order screen or the board - valid-before leg is utils/cross-store-alerts.ts on main before shoofi-partner#129; drop it and utils/cross-store-alerts.ts from the file list once shoofi-partner#129 has merged"
+          "regex": "(?:export const INBOX_BUTTON_HIDDEN_ROUTES = \\[\"admin-new-orders\"\\];|\\| \\{ action: \"none\" \\}\\n  \\| \\{ action: \"open-new-orders\" \\})",
+          "desc": "owner decision (Sari 2026-11-29): the envelope is hidden on the new-orders screen only, shown on the orders board - valid-before leg is utils/cross-store-alerts.ts on main before shoofi-partner#129; drop it and utils/cross-store-alerts.ts from the file list once shoofi-partner#129 has merged"
         },
         {
           "file": [
@@ -456,6 +472,14 @@
           ],
           "regex": "(?:originWhitelist=\\{\\[\"https://\\*\"\\]\\}|\\| \\{ action: \"none\" \\}\\n  \\| \\{ action: \"open-new-orders\" \\})",
           "desc": "CORE invariant 8: the in-app WebView is https only - valid-before leg is utils/cross-store-alerts.ts on main before shoofi-partner#129; drop it and utils/cross-store-alerts.ts from the file list once shoofi-partner#129 has merged"
+        },
+        {
+          "file": [
+            "helpers/partner-inbox/inbox.ts",
+            "utils/cross-store-alerts.ts"
+          ],
+          "regex": "(?:if \\(q > 0\\) return \\{ key: \"partner-v3\\.inbox-pending-chip\", n: q \\};|\\| \\{ action: \"none\" \\}\\n  \\| \\{ action: \"open-new-orders\" \\})",
+          "desc": "owner decision + invariant 13: the tile shows «n بانتظار ردك» once nothing is unread - valid-before leg is utils/cross-store-alerts.ts on main before shoofi-partner#129; drop it and utils/cross-store-alerts.ts from the file list once shoofi-partner#129 has merged"
         }
       ]
     },
@@ -505,6 +529,14 @@
           ],
           "regex": "(?:const newId = await save\\(\\);[\\s\\S]{0,120}?const r = await sendPartnerMessageApi\\(newId\\);|export const MENU_COPY_ROLES = \\[[^\\]\\n]*\\];\\n\\n/\\*\\*\\n \\* path → the ONLY roles)",
           "desc": "owner decision: send = save the draft, then POST send, only after the in-page confirm - valid-before leg is src/components/Sidebar/menu-access.ts on main before shoofi-delivery-web#470; drop it and src/components/Sidebar/menu-access.ts from the file list once shoofi-delivery-web#470 has merged"
+        },
+        {
+          "file": [
+            "src/views/admin/partner-messages/logic.ts",
+            "src/components/Sidebar/menu-access.ts"
+          ],
+          "regex": "(?:export const reminderCountLabel = |export const MENU_COPY_ROLES = \\[[^\\]\\n]*\\];\\n\\n/\\*\\*\\n \\* path → the ONLY roles)",
+          "desc": "reference §2 web: the results show «תזכורות» per store (CORE invariant 13) - valid-before leg is src/components/Sidebar/menu-access.ts on main before shoofi-delivery-web#470; drop it and src/components/Sidebar/menu-access.ts from the file list once shoofi-delivery-web#470 has merged"
         }
       ]
     }

@@ -43,7 +43,7 @@ Both languages are returned and the tablet picks one.
 | `DELETE /api/admin/partner-messages/:id` | `{ ok: true }`. Drafts only (409 `NOT_DRAFT`) |
 | `POST /api/admin/partner-messages/:id/archive` | the message (idempotent) |
 | `POST /api/admin/partner-messages/:id/send` | `{ targeted, devices, pushSent, pushFailed }`. Drafts only (409 `NOT_DRAFT`). 400 `NO_AUDIENCE` / `DEADLINE_PASSED` / `EXPIRED` |
-| `GET /api/admin/partner-messages/:id/results` | `[{ appName, storeName, seenAt, seenBy, answer, answeredAt, answeredBy }]`, one row per resolved store (a store with no receipt still gets a row). `storeName` is Hebrew first |
+| `GET /api/admin/partner-messages/:id/results` | `[{ appName, storeName, seenAt, seenBy, answer, answeredAt, answeredBy, remindersSent, lastRemindedAt }]`, one row per resolved store (a store with no receipt still gets a row). `storeName` is Hebrew first |
 
 Express route order: `/api/partner-messages/unread-count` is registered before
 `/api/partner-messages/:id`, and `/api/admin/partner-messages/stores` (and `audience-preview`)
@@ -86,11 +86,14 @@ against `delivery-company.cities` (a pickup ZONE). The zone is mapped to its tow
   - `validation.js`: `validateMessage`, `validateAudience`, `isHttpsUrl`, `SOURCES`, `KINDS`.
   - `audience.js`: `STORE_FILTER`, `listTargetableStores`, `resolveAudience`, `devicesFor`.
   - `receipts.js`: `markSeen`, `markDismissed`, `recordAnswer`.
-  - `push.js`: `sendPartnerMessagePush`, `pushTextFor`, `PUSH_TYPE`.
+  - `push.js`: `sendPartnerMessagePush` (`{ reminder: true }` for the reminder), `pushTextFor`,
+    `reminderTextFor`, `deadlineText`, `PUSH_TYPE`.
+  - `reminders.js`: `runQuestionReminders`, `dueAppNames`, `REMINDER_MAX` (CORE invariant 13).
   - `indexes.js`: `ensurePartnerMessageIndexes`.
 - `services/database/DatabaseInitializationService.js`: the `db.partnerMessages` /
   `db.partnerMessageReceipts` handles, and the boot kick of the index build.
-- `app.js`: `app.use("/", partnerMessagesRoutes)`.
+- `app.js`: `app.use("/", partnerMessagesRoutes)`, and the reminder cron start.
+- `utils/crons/partner-question-reminders-cron.js`: 11:00 Asia/Jerusalem, Redis lock.
 - `docs/partner-messages.md` (the contract), `docs/routes-baseline.txt` (16 new routes), and
   `CLAUDE.md` (a section plus the agent row).
 - `test/integration/partner-messages.js` (ava + supertest over `test/helpers/fake-mongo`):
@@ -146,7 +149,8 @@ against `delivery-company.cities` (a pickup ZONE). The zone is mapped to its tow
   - `PartnerMessagesList.tsx`: `?status=sent|draft|archived`.
   - `PartnerMessageComposer.tsx`: `/new` and `/:id/edit`, drafts only. Sending needs the
     in-page confirm, then save the draft, then `POST /:id/send`.
-  - `PartnerMessageResults.tsx`: `/:id`, with filters, KPIs and export.
+  - `PartnerMessageResults.tsx`: `/:id`, with filters, KPIs, export, and the «תזכורות» column
+    (`reminderCountLabel`, «2 מתוך 3»).
   - `StorePicker.tsx`: stores grouped by town.
   - `TabletPreview.tsx`: a device frame with `theme-light-island`.
   - `logic.ts`: pure. `validateDraft`, `draftHints`, `buildMessagePayload`, `draftFromMessage`,
@@ -171,12 +175,13 @@ against `delivery-company.cities` (a pickup ZONE). The zone is mapped to its tow
 ## 4. Partner entry points (v3 shell only)
 1. **The envelope** in the one top row (`header.tsx`, `testID="header-inbox"`) opens
    `partner-inbox`. Its red badge shows the unread count (99+). It is hidden on
-   `admin-new-orders` and `admin-orders`.
+   `admin-new-orders` only; it shows on the orders board (`admin-orders`).
 2. **The DashboardV3 pinned card** sits at the top. It is dark, shows «شاهد الآن» for a video or
    «اقرأ الرسالة» otherwise, and has a ✕ (dismiss). Opening it goes to `partner-message`. It stays
    until the message is seen or dismissed.
 3. **The DashboardV3 tile «رسائل شوفي»** opens `partner-inbox`, with a red «n جديدة» chip while
-   something is unread.
+   something is unread, else «n بانتظار ردك» while a question waits for this store's answer
+   (`inboxTileChip`, `pendingQuestions` from `/unread-count`).
 4. **A push tap**: `{ type: "partner_message", messageId }` → `decideNotificationTap` →
    `open-message` → a tap intent to `partner-message` with `{ messageId }`. It never switches
    store (CORE Traps).
@@ -192,7 +197,7 @@ against `delivery-company.cities` (a pickup ZONE). The zone is mapped to its tow
 |---|---|---|
 | Sender | `notificationService` / `persistent-alerts`, one recipient per call | `push.js`, one message to N tokens, chunked |
 | Tokens | the store user's doc token | `storeUsers.notificationToken` of the resolved stores, deduped |
-| Data | `type` (new_order_alert, order_reminder, …), often `appName` | `{ type: "partner_message", messageId }`, never `appName` |
+| Data | `type` (new_order_alert, order_reminder, …), often `appName` | `{ type: "partner_message", messageId }` (+ `reminder: true` on the daily question reminder), never `appName` |
 | Sound | the store alarm sound (store.wav / the tablet's choice) | `"default"` |
 | Tap | new-orders list, or a store switch | the message, never a switch |
 | Rings in-app (iOS foreground) | the waiting-order types (`IN_APP_ALARM_TYPES` = `ORDER_WAITING_NOTIFICATION_TYPES` + `alarm_preview`) | never |

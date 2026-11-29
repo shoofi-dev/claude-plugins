@@ -1,6 +1,6 @@
 ---
 domain: store-growth
-last-verified: shoofi-server@feat/partner-inbox 4c6ae525 (#722, draft) + shoofi-partner@feat/partner-inbox cc64780 (#129, draft) + shoofi-delivery-web@feat/partner-inbox f1b9ea0e (#470, draft) / 2026-11-29 (the domain is new: the partner inbox «رسائل شوفي», invariants 1-12, the owner's decisions of 2026-11-29; none of the three code PRs has merged yet)
+last-verified: shoofi-server@feat/partner-inbox eb5a0101 (#722, draft) + shoofi-partner@feat/partner-inbox 04cb07f (#129, draft) + shoofi-delivery-web@feat/partner-inbox 0fc08be9 (#470, draft) / 2026-11-29 (the domain is new: the partner inbox «رسائل شوفي», invariants 1-13, the owner's decisions of 2026-11-29 incl. the reminder / envelope / read-per-owner answers; none of the three code PRs has merged yet)
 scope: full-stack (shoofi-server + shoofi-partner + shoofi-delivery-web)
 reference: ./reference.md   # route shapes, files per repo, admin roles, partner entry points
 ---
@@ -58,10 +58,12 @@ The server contract is shoofi-server `docs/partner-messages.md`. Read it before 
   - Flags and life: `pinned`, `push`, `status` draft|sent|archived, `source` admin|growth-agent,
     `sentAt`, `expiresAt`, `archivedAt`.
   - Who and what happened: `createdBy`, `sentBy`, `createdAt`, `updatedAt`, `pushStats`
-    null|{tokens, sent, failed, skippedSandbox}.
+    null|{tokens, sent, failed, skippedSandbox}, and `reminderLog` (the last 10 reminder runs:
+    {at, stores, tokens, sent, failed, skippedSandbox}).
 - **`partner-message-receipts`** (`db.partnerMessageReceipts`) holds one row per
   `(messageId, appName)`, with a **unique** index on the pair. The row holds `seenAt`,
-  `seenBy {storeUserId, name}`, `dismissedAt`, `answer`, `answeredAt` and `answeredBy`.
+  `seenBy {storeUserId, name}`, `dismissedAt`, `answer`, `answeredAt` and `answeredBy`, plus
+  `remindersSent` (0–3) and `lastRemindedAt` from the daily question reminder.
 - The body is the How-Tos block format (`services/how-tos/blocks.js` `normaliseBlocks`). Push
   text comes from `blocksToPlainText`.
 - **Visible** to a store means `status: "sent"`, its appName is in `resolvedAppNames`, and
@@ -144,6 +146,21 @@ The server contract is shoofi-server `docs/partner-messages.md`. Read it before 
     - The admin web mirrors this with `PARTNER_MESSAGES_ROLES = ["admin", "manager"]`.
     - Route order matters: `/unread-count` is registered before `/:id`, and `/stores` before
       `/:id`.
+13. **An unanswered question is reminded once a day, at most 3 times** (Sari, 2026-11-29).
+    - `services/partner-messages/reminders.js` `runQuestionReminders`, run by
+      `utils/crons/partner-question-reminders-cron.js` at 11:00 Asia/Jerusalem (production crons
+      only, Redis lock `cron:partner-question-reminders`).
+    - Who: every store in `resolvedAppNames` whose receipt has no `answer`, opened or not. Only
+      while `status: "sent"`, the deadline and `expiresAt` are ahead, and the message was sent
+      with `push: true`.
+    - Limits: at most 3 per store per question (`remindersSent`), none within 20 h of the last
+      (`lastRemindedAt`), none within 12 h of the send.
+    - Each store is CLAIMED with one conditional receipt update before anything is sent, so a
+      retry or a second server never doubles a day. A reminder never sets `seenAt`.
+    - The push is the send push plus `reminder: true` in the data, title «تذكير: <title.ar>»,
+      body «لم يصلنا ردك بعد. آخر موعد للرد: DD/MM HH:mm» (Israel time, `ltr()`). Same token
+      dedupe, no `appName`, `E2E_SANDBOX` sends nothing but still counts the day.
+    - The admin results show «תזכורות» per store; the tablet tile shows «n بانتظار ردك».
 
 ## Owner decisions (Sari, 2026-11-29 — do not re-ask)
 - **Any tablet logged in to the store may answer a question.** The answering store user is
@@ -160,9 +177,15 @@ The server contract is shoofi-server `docs/partner-messages.md`. Read it before 
   - The entry points are the envelope in ShellBarV3 and the pinned card + «رسائل شوفي» tile on
     DashboardV3. `PartnerInboxGlobal` polls only under `FEATURE_FLAGS.HEADER_V3`.
   - Under the kill switch (the old screens) the inbox has no entry point. The owner accepted that.
-- **No pop-ups, and nothing over the orders board.** The envelope is hidden on
-  `admin-new-orders` and `admin-orders` (`INBOX_BUTTON_HIDDEN_ROUTES`), and the new-order
-  takeover still covers everything.
+- **No pop-ups. The envelope shows on the orders board, never on the new-orders screen.**
+  `INBOX_BUTTON_HIDDEN_ROUTES = ["admin-new-orders"]` (Sari, 2026-11-29, reversing the first
+  build, which also hid it on `admin-orders`). The pinned card is on the dashboard only, and the
+  new-order takeover still covers everything.
+- **Remind about an unanswered question once a day, for 3 days** (invariant 13). Until it is
+  answered, the dashboard tile shows «n بانتظار ردك» once nothing is unread (`inboxTileChip`).
+- **One "read" per owner, one answer per store.** Seen / dismiss cover every store of the
+  owner's membership that the message went to; an answer is for the `app-name` store only.
+  Confirmed by Sari after the first run (2026-11-29).
 - **The infra is ready to be sold as a service later**, through `source`. There are no billing
   fields now.
 
