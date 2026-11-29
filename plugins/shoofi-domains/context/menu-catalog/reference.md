@@ -183,6 +183,27 @@ registry) while `/api/menu` keeps returning none. The copy-from-mock-store flow
 escapes this by setting both documents explicitly. Same shape as the
 `isDeliveryOnlySupport` bug fixed in shoofi-server PR #185.
 
+### `store-update-history` + `product-update-history` — who changed the store or a product (CORE invariant 36)
+_Verified 2026-11-28 against shoofi-server `feat/partner-action-trail` (uncommitted worktree on origin/main 2b31f1d2)._
+- **`store-update-history`** (`db.storeUpdateHistory`), one row per `POST /api/store/update` that
+  changed a key: `timestamp` (Israel-offset string), `appName`, `storeId`, `changes { key: {old,new} }`,
+  `oldValues`, `newValues`, `changedFields`, `userAgent`, `ipAddress`, `isStatusChanging`, and since
+  2026-11 `callerKind` (`admin` / `partner`), `actorType`, `adminUserId`, `storeUserId`, `actorName`,
+  `appType`, `appVersion`, `deviceId`. The timed-status cron writes rows here too, with
+  `source: "store-timed-status-cron"` and no actor. Read by `services/store-analytics/busy-time.js`
+  (`changedFields: "isBusy"`).
+- **`product-update-history`** (`db.productUpdateHistory`, else `db.collection(...)`; no index, so
+  no index build races the first insert): `appName`, `productId` (string), `productName` (the
+  Arabic name before the write, else the Hebrew), `source` (`update`, `update/isInStore`, `update/quantity`,
+  `update/isHidden`, `update/isInStore/byCategory`), `changes { field: {old,new} }`, `changedFields`,
+  `categoryId` (byCategory only), `oldUnknown` (only when the read before the write failed), the
+  actor and app fields above, `timestamp` (Date). Tracked fields only (`TRACKED_FIELDS`); never
+  `img`, a `data:` URL, a Buffer, a token, a phone or the request body.
+- **To answer "who did it":** filter the store's DB by `productId` (or `changedFields`) and sort by
+  `timestamp`; a partner row's `storeUserId` is a `shoofi.storeUsers` `_id`, `deviceId` tells two
+  tablets of one store apart. The same write also has a `shoofi.adminAuditLog` row (route, body,
+  status code), where a partner row has `actorType: "storeUser"`.
+
 ### `menu-import-issues` — the operator worklist: what an import could not bring in, and what the catalog lint found
 `runId`, `fileName`, `phase`, `code`, `row`, `detail`, `reason`, `resolved`, `resolvedAt`;
 lint rows add `severity` (`critical` | `warning`), `productId`, `productName`, `extraId`,
@@ -222,6 +243,54 @@ take `extraName`/`productName` from the app event (Arabic), `groupName`/`optionN
 Resolution: `utils/catalog-lint.js` (`displayName`), copied by `toLintRow`; the write boundary passes
 the product's category ids so its rows get `categoryName` too.
 
+**The Excel product import — what it checks before, and reports after** (shoofi-delivery-web
+`src/views/admin/stores/ImportCategoriesProducts.tsx`, branch `feat/import-warnings`, 2026-11-22).
+Background: on candy-mix (2026-11-21) a first import saved 329 products with the Hebrew title as
+`nameAR`, `img: []` and price 0 and said nothing; a re-import with "update existing" off only linked
+them to categories (`setProductCategories`), also silently; a re-import with it on froze at "1 / 332"
+because the admin axios instance has no timeout and the loop is sequential.
+- **Before: the file against the template** — `checkImportFile` in `src/utils/import-file-check.ts`
+  (pure, tested). It reads the header row on its own (`sheet_to_json(ws, { header: 1 })[0]`):
+  `sheet_to_json` keys a row by the header's **exact** text, so `"Price "` or `"image url"` makes
+  `row["Price"]` undefined on every row, exactly like a missing column. It lists missing template
+  columns, unknown ones (with the template column a loose match points at), and counts the product
+  rows (v2: `PRODUCT` rows only) that left `Product Title (Arabic)`, `Image URL` or `Price` blank
+  (Price: `parseImportedPrice` → `null`, so unreadable text counts as blank). A required / counted /
+  expected column (`COLUMN_ROLE`) that is missing or blank on every product row gets the red banner
+  with what it does to the products. Subcategory, description and barcode columns are optional.
+- **No silent Hebrew-as-Arabic.** `ProductData.nameAR` is the raw Arabic cell (`""` when blank).
+  The import button stays disabled until the operator ticks "ייבא N מוצרים בלי שם בערבית (יוצג השם
+  בעברית)"; only then does **create** write `nameAR || nameHE` (an empty `nameAR` renders a nameless
+  card to Arabic customers). **Update** never sends a blank `nameAR` — the route writes only the keys
+  it receives, so an existing product keeps its own Arabic name.
+- **Per-request time limit.** `IMPORT_REQUEST_TIMEOUT_MS` (90 s, `src/utils/import-run-summary.ts`)
+  on product insert / update / `setProductCategories`; 30 s on the category writes and the read-back.
+  A request that never answers becomes a failed row and the loop goes on. A **Stop** button aborts
+  the request in flight (`AbortController`) and starts no new row. A timed-out or aborted **insert**
+  is registered in the run's product index with no id, so a later row for the same product is
+  reported (`PRODUCT_CATEGORY_NOT_LINKED`) instead of creating a second copy — no answer is not
+  "not created".
+- **After: a summary that stays on screen** (`ImportRunSummaryPanel`; the screen no longer navigates
+  to the stores list when the run ends): created / updated / failed; with "update existing" off,
+  "N products already existed — only linked to categories, not updated" (distinct product ids, plus
+  linked vs unchanged rows); failed rows by product title with `describeImportFailure` —
+  `IMAGE_DOWNLOAD_FAILED` (422 from `POST /api/admin/product/update`, §7) as "the image could not be
+  downloaded: <imageUrl>", `IMAGE_UPLOAD_FAILED`, a timeout as "may still have been saved — check
+  before importing again", anything else the server's own message and status. Products whose stored
+  price was left alone (blank cell / by-weight) are listed by name.
+- **The insert route's silent `img: []`** (§7: a failed `imageUrl` on insert still saves and answers
+  200) is caught client-side: every product created with a non-Spaces `imageUrl` is read back with
+  `GET /api/admin/product/:id`; an empty `img` lands in the summary as "created without image". The
+  read-back is a check, not a write — its failure never fails the row.
+- **Worklist rows** (`phase: "import"`, saved in the one `POST /api/admin/menu-import-issues` call
+  per run): `PRODUCT_IMPORT_FAILED` / `SUBCATEGORY_CREATE_FAILED` / `CATEGORY_CREATE_FAILED` (reason
+  from `failureToRecord`, which now uses the Hebrew of `describeImportFailure` for a timeout, a stop
+  and the two image codes), `PRICE_NOT_UPDATED_*`, and two new codes:
+  `PRODUCT_CREATED_WITHOUT_IMAGE` and `PRODUCT_CATEGORY_NOT_LINKED`.
+- A product created in the run is added to the "already refreshed" set, so with "update existing"
+  on its later rows (other categories) only link — they no longer re-send the same fields and
+  download the image a second time.
+
 ### central `shoofi.translations` — i18n labels, one flat key space for every app
 _Verified 2026-10-26 against shoofi-server `routes/translations.js` and the feat/coupon-drafts worktree,
 with local Mongo for the counts. These are not prod counts._
@@ -248,7 +317,18 @@ with local Mongo for the counts. These are not prod counts._
   unrelated.
 - **When apps see a change: at boot.**
   - Customer app (`stores/translations`): fetches in `prepare()` at cold start and on the
-    offline-dialog path. It has no AsyncStorage copy and does not refetch on foreground.
+    offline-dialog path. It has no AsyncStorage copy. Since shoofi-app `fix/coupon-badge-raw-key`
+    it also refetches (`refreshTranslations`, at most once a minute, merged with
+    `addResourceBundle`, bumps `translationsStore.version`) when the app returns to the front
+    (`App.tsx` AppState listener) and when `/coupons/active` on home brings a `storeTagName` the
+    loaded copy lacks (`screens/explore.tsx`, `helpers/coupon-store-tag.ts`
+    `isUnresolvedCouponTag`). Before that, a coupon approved while a phone had the app open
+    showed its raw `coupon.<draftId>.store` key on the home card until a full restart
+    (Alam Al-Bahr, 2026-11-23).
+  - The home store card's coupon tag (`screens/stores/components/item.tsx`) goes through
+    `couponTagLabel`: a key-shaped tag with no loaded text prints a generic «عرض» / «מבצע»
+    (panel key `store-offer-tag`), free text is shown as typed, and with several running coupons
+    for one store `pickStoreCoupon` takes the newest one whose tag has text.
   - Partner and driver apps (identical `utils/translations-boot.ts`): apply the AsyncStorage
     `@storage_translations` copy first, then the server payload, retrying on backoff up to 6
     times. They reload at boot and on `PREPARE_APP` / NetInfo.
@@ -276,6 +356,14 @@ with local Mongo for the counts. These are not prod counts._
       `LABEL_KEY_RE` in `services/coupons/coupon-drafts.js`), BEFORE the coupon is created, and
       a collision answers 409. Partner and driver labels are never generated: they stay
       `shoofi-will-pay`. Feature doc: shoofi-server `docs/coupon-drafts.md` "Labels and translations".
+    - **The auto store-page subtitle is the whole sentence** (`withBenefit` in
+      `services/coupons/coupon-drafts.js`, 2026-11-19): the store-page title, then the condition
+      ("توصيل بـ5₪ لطلب فوق 140₪"), per language. shoofi-app's store strip
+      (`components/shared/CouponCarousel.tsx`) prints `t(subNameForStore)` ALONE when a coupon has
+      one, so a `store-sub` row holding only the condition shows half a sentence (WTS1LYMY read
+      "لطلب فوق 140₪" beside a store deal from ₪200). A subtitle a person wrote is not touched, and
+      rows written before the change keep the bare condition until the coupon is reopened and
+      approved again. When you write or fix a `store-sub` row by hand, write the benefit too.
   - **Seed scripts** `scripts/seed-*-translations.js` write the central DB directly with a
     backup file; `scripts/rollback-translations.js` undoes a run.
 ### `images` — auxiliary image library: `{ data:{uri}, type, subType }`.
@@ -777,7 +865,7 @@ the cache read.
 - `POST /api/admin/catalog-lint/run` — `{ appName }` for one store, else every store; admin token; returns the run stats
 - Menu spellcheck (`routes/admin/menu-spellcheck.js`; `auth.required` + `checkAdminRole(["master","admin","manager"])`, POSTs in the audit route map): `GET /api/admin/menu-spellcheck/issues?status=open|accepted|dismissed|resolved|stale&appName=&lang=ar|he` → `{ issues (≤2000), truncated, counts, lastRun }`; `POST /api/admin/menu-spellcheck/run [{ appName }]` → `202 { started, runId }` / `409 locked` / `503 no-api-key`; `POST /api/admin/menu-spellcheck/accept { ids, fixes? }` → `{ accepted, stale, failed, outOfStockKept, rows[] }`; `POST /api/admin/menu-spellcheck/dismiss { ids }` → `{ dismissed }` (§7e)
 - `GET  /api/getTranslations` → `{ arTranslations, heTranslations }`. It reads the central DB through a header literally named `shoofi` that no client sends, so it is always `shoofi` (§9).
-- `POST /api/translations/{update,add,delete}` — the admin Translations panel (`shoofi-delivery-web` `src/views/admin/translations/TranslationsList.tsx`, body `{ key, ar, he }`, sends `app-name: 'shoofi'`). Every write answers with the whole re-read map.
+- `POST /api/translations/{update,add,delete}` — the admin Translations panel (`shoofi-delivery-web` `src/views/admin/translations/TranslationsList.tsx`, body `{ key, ar, he }`, sends `app-name: 'shoofi'`). Every write answers with the whole re-read map. Each write with an admin token is in the admin audit log (`services/audit/admin-audit-routes.js`, actions `add_translation` / `update_translation` / `delete_translation`, category `settings`, resource id = `key`) since shoofi-server `fix/audit-coupon-translation-routes`.
   - **These pick the DB from the `app-name` header** (default `shoofi`), not the `shoofi` header the read uses.
   - **No auth** on any of the four routes, and they are not in the admin audit route map.
   - `update` is `updateOne({ key }, { $set: { ar, he, updatedAt } })` with no upsert: a missing key is a silent no-op, and only one row of a duplicated key changes.
@@ -1488,6 +1576,32 @@ Code: `routes/kopa/menu-write.js` (thin), `services/kopa/menu-write.js`; tests
     `imageUrl`; update does NOT read a JSON `img`. → `200 { message: "Successfully saved", product,
     lintIssues? }`; `400 "Failed to update product"` when the id is unknown. JSON bodies break here:
     `extras`/`supportedCategoryIds`/`price` go through `JSON.parse`, so they must be strings.
+    An `imageUrl` that fails saves NOTHING from that request (no partial update — names and price
+    in the same body are dropped too) and answers instead of hanging (a stalled download gives up after
+    30 s of socket silence per hop): download failed (HTTP error, timeout,
+    refused, HTML instead of an image) → `422 { code: "IMAGE_DOWNLOAD_FAILED", message: "Image
+    download failed: <reason>", imageUrl }`; Spaces upload failed → `502 { code:
+    "IMAGE_UPLOAD_FAILED", … }`. Any other throw → `500 { code: "PRODUCT_UPDATE_FAILED" }` (the
+    handler is wrapped; before server PR fix/product-update-image-error an image failure was
+    re-thrown out of the async handler, the request never answered and the Excel import hung on
+    that row). A failed reindex after a good save still answers `200`. The insert route is
+    different: a failed `imageUrl` there still saves the product with `img: []` and answers `200`.
+  - **Who downloads an import's images** (admin Excel import, `shoofi-delivery-web`
+    `views/admin/stores/ImportCategoriesProducts.tsx` + `utils/import-image-download.ts`, branch
+    `feat/import-browser-image-download`, stacked on `feat/import-warnings`): for every
+    non-Spaces `Image URL` — insert, "update existing" and "עדכן תמונות למוצרים קיימים" — the
+    admin's **browser** fetches the image first (`mode: "cors"`, no cookies, no referrer, 20 s,
+    `image/*` only, max 10 MB) and sends it as the `img` file; only when the browser cannot read it
+    (no CORS, network/HTTP error, not an image, too large) does it send `imageUrl` for the server
+    to download, as before. Why: the prod server's IP gets `HTTP 403` from Wix
+    (`static.wixstatic.com`, 2026-11-21) while Wix answers browsers with
+    `access-control-allow-origin: *`. Haat's `im.haat.delivery` (Azure blob behind Cloudflare) has
+    **no CORS rule**, so Haat rows still go through the server. Shoofi-Spaces URLs are unchanged
+    (`img` as JSON `[{ uri }]`). No third-party CORS proxy is used (the screen's old
+    `downloadImageViaProxy` is dead code). A fallback that the server then refuses names both
+    reasons in the run summary and the saved `menu-import-issues` row; the "created without image"
+    read-back runs only for rows the server downloaded. While a run is going the screen asks before
+    the admin leaves (`beforeunload` + a confirm on in-admin links, `hooks/useLeaveGuard.ts`).
   - `POST /api/admin/product/update/isInStore`, JSON `{ productId, isInStore: <boolean>,
     outOfStoreUntil? }` (ISO; only with `false`; `true` clears it). The raw value is `$set`, so send a
     real boolean.

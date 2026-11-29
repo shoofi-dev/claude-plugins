@@ -299,7 +299,16 @@ identity doc `req.auth.id` names, and **for a partner then mirrors it onto every
 `storeUsers` doc sharing that phone** (`updateMany`, self excluded). The mirror exists
 because a new-order push is addressed to the token on the doc of *the store that got the
 order*, while the app only ever registers the doc it is logged into — without it, a store
-the owner hasn't opened on this device never pushes at all. Only `notificationToken` is
+the owner hasn't opened on this device never pushes at all. Because of the mirror, a push to
+*several* stores at once must dedupe by token, or an owner's tablet gets one copy per store.
+The partner inbox push does this (`devicesFor` in shoofi-server
+`services/partner-messages/audience.js`, domain `store-growth`). A partner registration may also carry the
+tablet's alarm settings, `alarmSound` (one of the 8 bundled sound files) and `alarmRepeat`
+(boolean): `alarmDeviceFields` (`utils/partner-alarm-device.js`) keeps only valid values,
+they are `$set` next to the token on the same doc AND in the mirror (they belong to the
+device, like the token), and an old app that sends neither leaves what is stored alone.
+Other app types never store them. Readers: the new-order push sound and the late
+reminders (orders reference, NOTIFICATIONS). Only the token and those two fields are
 shared; each doc keeps its own `_id`, `token` and `roles`, so the per-store `recipientId`
 addressing is unchanged. Guarded on a truthy token (an empty registration can't wipe the
 siblings) and on the phone read off the *authenticated* doc, never the request body; a
@@ -529,7 +538,10 @@ body (test: "a client cannot set owner or inferred"). `inferred` is written only
 | `POST /api/admin/marketing/generate/:jobId/versions/:versionId/restore` | same | 200 the job with that version current; the current result becomes a version. 404 no such version, 409 `busy` |
 | `POST /api/admin/marketing/creative/sets` | same | creation set: `{subject, places[banner\|story\|social\|popup\|note\|push], timing{mode: now\|schedule, start?, end?}, note?, styleMode?, useInstagram?, useFieldStyle?, model?, references?}` → 202 `{data: Set}`; ONE director call, one picture job per banner/story/social (popup reuses the story's), copy for note/push. Refusals `{code, message_he}`: `places_empty`, `place_unknown`, `reel_from_story`, `story_needs_store`, `timing_bad\|past\|far\|end`, `note_too_long`, `budget` |
 | `GET /api/admin/marketing/creative/sets/:id` | same | the poll: place `status` queued\|working\|ready\|failed + `stage_he`, derived from the jobs (no AI) |
-| `PUT /api/admin/marketing/creative/sets/:id` | same | `{places?, timing?, note?, retry?, copy?}` — a place added later uses the SAME plan; `copy` (note / push words) passes the guard |
+| `PUT /api/admin/marketing/creative/sets/:id` | same | `{places?, timing?, note?, retry?, copy?, look?, choices?}` — a place added later uses the SAME plan; `copy` (note / push words) passes the guard. `look` (`"people"` \| null) and `choices` (the picture's pinned choices, `creative/choices.js`) take effect on the next picture made and are resolved again then; the people look is drawn for the set's `social` / `story` places; its other pictures (a banner, a popup of its own) are made WITHOUT people in the same idea (`isPlain`, `plainSide`, `plainPlanFor` → `plainPlan`), and `look_bad` is only a set with no post and no story. The set's public shape says `look`, `lookPlaces`, `choices`, `choicesPicked` |
+| `PUT /api/admin/marketing/creative/sets/:id` (ideas) | same | «רעיון לפני ציור»: `POST …/sets {ideasFirst: true}` plans 3 ideas (one director call per angle, `focus.ideaAngles`), draws nothing and parks the set in phase `choosing` with `ideas[{id, concept_he, why_he, words}]`; the picture jobs wait (`waitingForIdea`, skipped by `reapStaleJobs`). `{idea: id \| "auto", ideaChange?}` makes the set with that idea's plan and words (`presetWords`); `{moreIdeas: true}` plans another round. Refusals: 409 `not_choosing`, 400 `idea_unknown` \| `idea_change`; a retry while choosing is 409 `set_busy`. No usable idea → made the old way |
+| `POST /api/admin/marketing/creative/sets` (post as a video) | same | `{postVideo: true}` (only with `social`; else 400 `post_video_bad`): the post is the presenters' reel — no picture job, `places[].reel / reelId`, started by `startReel` when the set is made (after the pick, with ideas first), caption by `runCopy`. The public place has `video: true` + `reel`; stage `approve` (status `queued`) while the stills wait for the person's yes; saved as a social post with `mediaType: "video"` (`copyVideoToManualMedia`) |
+| `GET /api/admin/marketing/creative/sets/options` | same | what the ONE creation screen offers beyond a set's fields: `{looks, lookPlaces, choices: publicChoices()}`. Owner 2026-11-22: every screen that creates goes through the creation screen — the admin's «צור» and the weekly plan render the same picker (`create/ChoicesPicker.tsx`) |
 | `POST /api/admin/marketing/creative/sets/:id/save` | same | `{approve}` → `{itemId, places[{place, docId, editPath, state, error_he}], approved, approveError}`; idempotent; drafts via each place's own writer (CORE invariant 17) |
 
 Data: `shoofi.marketingGenerations` `{what: "image", channel, subject, facts:{lines,name}, status,
@@ -910,9 +922,10 @@ contacts and the download-link SMS.
   (`toStoreUserResponse`), which is exactly what the screens read. The customer lists keep
   their shape minus `token`, `authCode`, `notificationToken`, `refreshToken` and `password`.
 - Writes are audited (`create_store_user` / `update_store_user` / `delete_store_user` in
-  `services/audit/admin-audit-routes.js`). The audit middleware only logs an admin-token
-  write, so since the gate there is no unaudited way to create a partner account through the
-  API.
+  `services/audit/admin-audit-routes.js`). The audit middleware logs admin-dashboard writes and,
+  since 2026-11, partner-app writes (`actorType: "storeUser"`, menu-catalog CORE invariant 36);
+  customer and driver traffic is skipped. These routes take an admin token, so since the gate
+  there is no unaudited way to create a partner account through the API.
 Push campaigns (§5b): `views/admin/customer-campaigns/` has the list with the
 `PushCapSettings` panel, skip counts, the scheduled time and cancel-schedule. The form sends
 the schedule as an Israel wall-clock string and shows stored instants through

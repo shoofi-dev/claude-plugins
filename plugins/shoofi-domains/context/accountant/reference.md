@@ -1,6 +1,6 @@
 # Accountant / Settlement / Payouts — Domain Context
 
-> last-verified §4 Kopa QR table orders (CORE invariant 20: split off the sales row, `tableOrders*` only, every reader listed): shoofi-server@fix/HIGH-RISK-table-orders-no-commission / 2026-11-13; §4 (partner/summary + daily-orders validate their period first, 400 INVALID_PERIOD; reportPeriod guards its day loop): shoofi-server@fix/partner-summary-date-validation / 2026-11-12; §12 (Kopa till sessions, Z/X, drawer, till reports, receipts built-but-off; till money separate from settlement): shoofi-server@feat/kopa-phase1 / 2026-11-12; §12 "No money without a shift" (session gate, money leases, window end): shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12; §1/§4 (partner/summary + daily-orders = the store report's figures from generateStoreReportData in-process, opt-in via `figures: "report"`, else the legacy answer unchanged; stores-export-new's body in services/payments/store-sales.js): shoofi-server@fix/partner-summary-figures / 2026-11-09; §3/§4 (flat-15% routes deleted: partner/details, admin/partners, admin/analytics): shoofi-server@chore/remove-flat-15-commission-routes / 2026-11-08; §5 (send-invoice when Shoofi owes the store): shoofi-server@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK + shoofi-delivery-web@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK / 2026-11-08; §5 (send-invoice for an all-cash store): shoofi-server@fix/send-invoice-no-store-doc + shoofi-delivery-web@fix/send-invoice-no-store-doc / 2026-11-08; §5/§8/§9 (the owner's EZcount consent): shoofi-server@feat/tax-consent-renewal + shoofi-delivery-web@feat/tax-consent-renewal / 2026-11-07; §6/§8/§9/§10: shoofi-server@fix/report-problems-from-facts + shoofi-delivery-web@fix/report-problems-from-facts / 2026-11-06 (report state derived from the facts); §5/§8/§9/§10: shoofi-server@feat/invoice-allocation-guard + shoofi-delivery-web@feat/invoice-allocation-guard / 2026-11-05
+> last-verified §3 CASH coupon rule from the cutoff (CORE invariant 7): shoofi-server@fix/HIGH-RISK-cash-coupon-settlement / 2026-11-22; §4 Kopa QR table orders (CORE invariant 20: split off the sales row, `tableOrders*` only, every reader listed): shoofi-server@fix/HIGH-RISK-table-orders-no-commission / 2026-11-13; §4 (partner/summary + daily-orders validate their period first, 400 INVALID_PERIOD; reportPeriod guards its day loop): shoofi-server@fix/partner-summary-date-validation / 2026-11-12; §12 (Kopa till sessions, Z/X, drawer, till reports, receipts built-but-off; till money separate from settlement): shoofi-server@feat/kopa-phase1 / 2026-11-12; §12 "No money without a shift" (session gate, money leases, window end): shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12; §1/§4 (partner/summary + daily-orders = the store report's figures from generateStoreReportData in-process, opt-in via `figures: "report"`, else the legacy answer unchanged; stores-export-new's body in services/payments/store-sales.js): shoofi-server@fix/partner-summary-figures / 2026-11-09; §3/§4 (flat-15% routes deleted: partner/details, admin/partners, admin/analytics): shoofi-server@chore/remove-flat-15-commission-routes / 2026-11-08; §5 (send-invoice when Shoofi owes the store): shoofi-server@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK + shoofi-delivery-web@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK / 2026-11-08; §5 (send-invoice for an all-cash store): shoofi-server@fix/send-invoice-no-store-doc + shoofi-delivery-web@fix/send-invoice-no-store-doc / 2026-11-08; §5/§8/§9 (the owner's EZcount consent): shoofi-server@feat/tax-consent-renewal + shoofi-delivery-web@feat/tax-consent-renewal / 2026-11-07; §6/§8/§9/§10: shoofi-server@fix/report-problems-from-facts + shoofi-delivery-web@fix/report-problems-from-facts / 2026-11-06 (report state derived from the facts); §5/§8/§9/§10: shoofi-server@feat/invoice-allocation-guard + shoofi-delivery-web@feat/invoice-allocation-guard / 2026-11-05
 
 > **Who you are:** the agent that owns **money OUT + the books** — computing what stores
 > and delivery companies/drivers are owed, issuing tax invoices, and generating bank
@@ -135,20 +135,51 @@ This recipient rule is the STORE path only. Driver reports pick their recipients
   twin **single-mode primary** adds `combinationFeeBase` once (one driver, both pickups); split/secondary = base only.
 - **`couponDeliveryPortion`**  peels coupon-covered delivery out of cash/CC buckets.
 - **Fixed delivery price coupons** (`type: 'delivery_price'`) flow through `couponDeliveryPortion` /
-  `couponDeliverySplit` unchanged: `discountType: 'delivery'`, a non-`percentage` type, and shares
+  `couponDeliverySplit` unchanged: `discountType: 'delivery'`, never a points share, and shares
   already resolved in shekels on the order. The discount math is `computeDeliveryPriceDiscount`
   (`utils/coupon-discount.js`). The split is `resolveCouponSplit`, which moved from `routes/coupon.js`
   to the same file. The creation guard is `services/coupons/delivery-price-enforcement.js`.
   Worked numbers and the rules are in CORE invariant 15.
-- **`shoofiCouponCredit({shoofiDiscount, couponType, orderPrice, appliedAmount})`** (`calc.js`)
+- **The unit of a coupon share — one rule** (owner ruling 2026-11-22, CORE invariant 7; `calc.js`):
+  `couponShareIsPercentPoints({couponType, splitType})` = `type === 'percentage'` WITHOUT a percent
+  split → percentage points of `orderPrice`; a percent split is shekels whatever its type.
+  `couponShareAmount(share, {couponType, splitType, orderPrice})` applies it;
+  `couponSplitOf(appliedCoupon, couponDoc?)` = the split a share is in (the snapshot's, or the
+  document's when the share was read from it); `percentSplitStoreShare({storeDiscount, storePercent,
+  appliedAmount})` = a percent split's store share, the carried shekels bounded by
+  `round2(applied × storePercent/100)` and derived that way when absent;
+  `storeCouponShare({...})` = what `campaigns` bills (percent split → `percentSplitStoreShare`, else
+  `couponShareAmount`). Readers: `services/payments/store-sales.js`, `couponDeliverySplit` /
+  `isPercentageStoreDeliveryCoupon`, `shoofiCouponCredit`, `services/exec-dashboard/coupon-funding.js`
+  (→ HQ money audit), `services/payments/partner-summary-legacy.js`, legacy `/stores-export` and the
+  admin coupon-orders list (`routes/order.js`). The last two read only the top-level share. For a
+  percent split they take `percentSplitOrderStoreShare(appliedCoupon, couponDoc)` instead: the order's
+  own share as store-sales reads it, or `null` when the share is not in a percent split, in which case
+  their old reading applies unchanged.
+- **`shoofiCouponCredit({shoofiDiscount, couponType, splitType, orderPrice, appliedAmount})`** (`calc.js`)
   = the per-order `couponsFromShoofi` credit for a customer-specific `order_items` coupon:
-  `min(nominal, applied)`, nominal = `shoofiDiscount` (percentage → `/100 * orderPrice`),
+  `min(nominal, applied)`, nominal = `couponShareAmount(shoofiDiscount)` (points → `/100 * orderPrice`),
   applied = **`appliedCouponAmount(appliedCoupon)`** (`discountAmount ?? coupon.discountAmount`);
   applied missing → nominal (legacy). `stores-export-new` pushes the row as
   `{amount, itemsAmount: amount, deliveryAmount: 0}`. An empty `shoofiDiscount` on a
   customer-specific coupon falls back to `coupon.value` — deliberately, so a store-paid
   `COMP-*` compensation coupon is credited back against its one-time
   `compensationsToCustomers` charge (CORE invariant 7).
+- **CASH coupon rule from the cutoff** (`services/payments/cash-coupon-settlement.js`, CORE
+  invariant 7 "CASH from the cutoff"): `cashCouponRuleApplies(order)` = `order.order.payment_method
+  === 'CASH'` and the order's `created || createdAt || orderDate` ≥ `cashCouponSettlementFrom()`
+  (env `CASH_COUPON_SETTLEMENT_FROM`, default `2026-12-01T00:00:00+02:00`).
+  `cashItemsCouponSettlement({storeShare, appliedAmount})` → `{storeBilled: max(0, S − D),
+  shoofiCredit: max(0, D − S)}`, or null when D is unknown (today's path). store-sales uses it for a
+  public `order_items` coupon, and bills a `full_discount`'s `storeItemsAmount` as 0 on such an order;
+  `orderCouponFunding` reports the credit as `shoofiItems`.
+  `cashItemsCouponRuleApplies(order)` = `isItemsOnlyCoupon(appliedCoupon.coupon)` (`utils/coupon-discount.js`)
+  and `cashCouponRuleApplies(order)`. It is the gate for both ITEMS rules, so a `type: 'free_delivery'`
+  snapshot (D = the fee) or one with no `type` keeps today's path. The money audit's «פעמיים» finding
+  is gated on it too. The `full_discount` rule stays on `cashCouponRuleApplies`.
+  `cashCustomerSpecificItemsCredit({appliedAmount})` → `max(0, D)`, or null when D is unknown. It is the
+  credit for a CUSTOMER-SPECIFIC `order_items` coupon on such an order (follow-up ruling 2026-11-22),
+  replacing `shoofiCouponCredit`'s `min(H, D)`, and `orderCouponFunding` reports it as `shoofiItems`.
 - **`getDateRange`**  — business-day boundaries via `store.openHours` (March-2026 transition fix).
 - **Cost-bearers:** store bears commission+VAT+fees+its coupon share+store-paid comps; Shoofi
   bears customer coupons (reimburses store), Shoofi comps, driver min-guarantee, drive-in cut;
@@ -290,6 +321,21 @@ since then every `/api/hyp/admin` write is in `services/audit/admin-audit-routes
      153 stores) or `oauth-url` → `/general/oauth2/authorize` scope `CREATE_DOCS SSO` → callback
      stores the access token as `hyp.api_key` (18 stores; `refresh_token` stored, never used). The
      `ua_uuid` is NOT sent on settlement documents (see the bullet above).
+     **Delivery companies, option 1** (`POST /api/hyp/admin/delivery-companies/:id/create-account`,
+     rules in `services/invoicing/hyp-company-account.js`, 2026-11-19): the email sent is the
+     company's ACCOUNTING email (`accounting.bankAccount.email`, the "פרטי חשבון בנק" tab), which
+     wins over the one typed into the form; `status` returns it as `accountingEmail` /
+     `accountingPhone` and `CompanyHypConnection.tsx` shows it read-only. EZcount keeps **one user
+     per email** (and per company number), so a second create with a known email fails. The route
+     answers **409** with a `code` instead of the old bare 500: `email_in_use_by_company` (another
+     company's `hyp.api_email` matches, case-insensitive; found BEFORE calling HYP, named in
+     `otherCompanyName`), `same_business_connected` (that company has the same company number:
+     one owner with two company records; a new email is the wrong advice), `email_exists` /
+     `crn_exists` (EZcount refused with "exists"/"already"; an *invalid* CRN is not "exists").
+     Any other EZcount error stays 500 with the reason in `error`, which the screen now shows.
+     Never answer a clash with option 2 on the other company's email: the documents would be
+     issued under that other business. Prod 2026-11-19: four pairs of company records share one
+     accounting email (one pair is the same business on one EZcount user).
   2. *Tax Authority approval* by the OWNER: `taxMinistryURL` (…/front/auth/igniteTaxAuthorityOauth2/<u_uuid>,
      from the distributor list or `getBusinessData.taxAuthorityURL`), sent by `send-tax-url` /
      `bulk/send-tax-urls` / the renewal reminder through `sendConsentMessage`
@@ -615,7 +661,9 @@ documents **we issued** through HYP/EZcount, answered as JSON (`contentBase64` +
 - **`shoofi.couponUsages`** — per-source discount rows (store/shoofi × items/delivery).
 - **`shoofi.coupon-drafts`** (`db.couponDrafts`) — support's coupon drafts, central DB only:
   `status draft → approving → created | discarded`, `templateId`, `params`, `funding{mode, shoofiPercent?}`
-  (always stored on the coupon as `splitType: 'percentage'`, CORE invariant 13), `approval{code, fields, at, by, translationKeys}`, `coupon{_id, code, at}`. Holds NO money
+  (always stored on the coupon as `splitType: 'percentage'`, CORE invariant 13), `approval{code, fields, at, by, translationKeys}`, `coupon{_id, code, at}`,
+  `presetStores[]` (appNames the draft was opened for), `origin{kind:'partner-message', messageId, optionId} | null`,
+  `presetReleased{at, by, reason:'stores-edited'|'dropped'} | null` (null = the preset is the coupon's stores). Holds NO money
   of its own — the coupon it produces is an ordinary `shoofi.coupons` doc written by
   `POST /api/admin/coupon/create`, and settlement never reads the draft. Schema and lifecycle:
   shoofi-server `docs/coupon-drafts.md`; money rules: CORE invariant 13.
@@ -685,10 +733,13 @@ approves, sends reports, and exports the MASAV Excel. (Full-stack: server comput
    10580, both ₪545.04). Our DB knows only the later one. Unless cancelled at HYP, those stores were
    invoiced twice for June. Found 2026-09-27 — needs a human to check HYP and decide.
 
-9. **Percentage-split percentage coupons are billed as percent points** (`services/payments/store-sales.js:198-199`,
-   CORE invariant 7 + Known status). Found 2026-10-26 while designing coupon drafts; ₪0 exposure in prod
-   today (2 coupons, both `storePercent: 0`). Drafts exclude `store_percentage_off`; the ordinary form
-   does not. Needs an owner ruling before either path makes one with a store share.
+9. **RULED 2026-11-22 (owner) — percentage-split percentage coupons were billed as percent points**
+   (CORE invariant 7 + Known status). Found 2026-10-26 while designing coupon drafts; ₪0 exposure in prod
+   (2 coupons, both `storePercent: 0`). Ruling: a percent split's shares are shekels whatever the `type`;
+   `couponShareIsPercentPoints` / `storeCouponShare` in `lib/payments/calc.js` decide it for every reader,
+   a percent split is bounded by its own order's `applied × storePercent` (twin legs) and derived that way
+   when the order carries no share. Drafts now offer `store_percentage_off` and ask its cap. Prod replay
+   of 23,754 coupon orders through main and the patch: 0 differences.
 10. **The #320 template picker's fixed default split** (`services/coupons/coupon-templates.js`
     `SPLIT_FIELDS`) does not follow the amount. Too low → 422 (`COUPON_TEMPLATE_INVARIANT`); too high →
     silently leaves part of the value unassigned (CORE invariant 13). Drafts replace it with a percent
