@@ -269,6 +269,31 @@ reference C5.
 - Per-store `orders.ccPaymentRefData` — the union payment record (ZCredit vs HYP shapes) +
   injected `url`/`invoiceStatus`/`docId`. No dedicated `transactions` collection — payment
   state lives on the order + the session collections.
+- **Reading `ccPaymentRefData` on an order left at status `"0"`** (re-verified on server
+  `efc74c84`). This is what the admin customer page badge shows
+  (delivery-web `src/utils/failed-payment-reason.ts`):
+  - **Where the status sits.** HYP token, HYP wallet and the J5 authorize path store
+    `{provider, data:{CCode, errMsg}, status}` (`order.js` ~899-926 and ~1082-1099,
+    `order-authorization.js` 322-327 and 399-409). A ZCredit card stores the **whole
+    charge result** `{success, error, paymentData:{payload, data, status}}`, so its
+    status is `paymentData.status` (`order.js` 720-755, saved ~4583).
+  - **`failed` = a clean decline only when the decline answer is stored**
+    (`data.CCode` or ZCredit `paymentData.data`). Two "failed" records are not clean
+    declines:
+    - J5 hold placed, then the token step failed: no `data`; a hold was placed and a
+      release attempted (`order-authorization.js` 342-361).
+    - Twin capture: writes `failed` for timeouts and exceptions too
+      (`twin-payment-service.js` 189-205, 806-812).
+  - **`error`** = no usable provider answer, so the card **may** have been charged.
+    Check HYP.
+  - **`success` on a `"0"` order** = charged, but the order was never completed.
+  - **Missing / `null`** (exception branches, unverified hosted-page session) or a
+    ZCredit Apple Pay placeholder's `{success:false, error}` (the error the app
+    reported): **never** read as "not charged".
+  - `authorized` never appears on a `"0"` order: it is written in the same update that
+    moves the status on. `pending` is only ever `invoiceStatus`.
+  - ⚠️ The ZCredit record keeps the request `payload`, including the card token and CVV
+    (`order.js` 676-700). **Never render this object.**
 
 ## 8. Idempotency & invariants — sacred, never weaken
 1. **Single-capture**: Apple Pay finalize is atomic (`findOneAndUpdate {status:"0"}`) so the
