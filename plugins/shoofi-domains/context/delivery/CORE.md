@@ -1195,7 +1195,11 @@ token, another courier's delivery = 404) and `GET admin/issues`, `POST admin/iss
 - **DEAD CONFIG:** `ShiftService.isBookingWindowOpen` is hard `return true`, so
   `bookingWindow.opensDayOfWeek` / `opensForWeekOffset` do nothing, and
   `bookingClosesHoursBefore` is stored and admin-editable but read by **no server code**.
-  Real gating today is `cityAreas.bookingDisabledWeeks`. There is also no waiting-list
+  Real gating today is `cityAreas.bookingDisabledWeeks`, plus time: `POST /shifts/book`
+  answers 400 `SHIFT_ALREADY_STARTED` once the slot's real Israel-time start has passed
+  (`utils/shift-time.js` `slotWindow` with the area's day start hour, so a `00:00`/`01:00`
+  tail slot under day D is still bookable on D before midnight). Before this a shift dated
+  two weeks back answered 200 and took a seat. Admin `assign-driver` has no such check. There is also no waiting-list
   promotion anywhere — `waitingList` is only pushed, pulled and displayed.
 
 ## Recipe — change assignment or coverage

@@ -349,6 +349,8 @@ constants are overridable per-deployment as `promiseBaseMinutes` / `promiseSpeed
   only a `lastFixVerified` fix under 2 minutes old.
 - **Shifts** (`routes/driver-shift-manager.js`, `driverShifts` collection): booking system
   gated by `useBookingSystem`; peak-hours per `cityArea`; permanent-drivers; block/unblock.
+  `/shifts/book` refuses a slot whose start has passed (400 `SHIFT_ALREADY_STARTED`, CORE
+  "DEAD CONFIG" bullet).
 
 ## 5b. Courier task info + problem reports (shoofir redesign, Nov 2026)
 `routes/delivery/driver-task-info.js` + `routes/delivery/driver-issues.js` (mounted LAST in
