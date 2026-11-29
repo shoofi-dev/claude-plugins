@@ -51,7 +51,9 @@
         "services/courier-applications/rate-limit.js",
         "services/courier-applications/phone-lock.js",
         "routes/courier-documents.js",
-        "services/courier-documents/documents.js"
+        "services/courier-documents/documents.js",
+        "services/driver-shift/waiting-list-offers.js",
+        "utils/crons/shift-waiting-list-cron.js"
       ],
       "symbols": {
         "services/courier-applications/applications.js": ["approvalBlockers", "approve", "fromApplicationId", "isControlledByAdmin: false", "approvalProgress", "acquirePhoneLock", "releasePhoneLock", "BAD_CITY", "BAD_CONTRACT_VERSION", "textSnapshot", "UPLOAD_LIMIT", "BANK_FIELDS"],
@@ -63,6 +65,18 @@
         "routes/courier-applications.js": ["/api/courier-applications/contract", "/api/courier-applications/me/work-areas", "UPLOAD_LIMIT", "PHONE_APPROVAL_IN_PROGRESS"],
         "services/courier-documents/documents.js": ["listForDriver", "courierDocumentFiles", "fromApplicationId", "writeVersionedDocument", "upsert: true"],
         "routes/courier-documents.js": ["/api/courier-documents/mine", "/api/admin/drivers/:driverId/documents"],
+        "services/driver-shift/waiting-list-offers.js": [
+          "runWaitingListPass",
+          "bookableSeatsFor",
+          "OFFER_MINUTES",
+          "OFFER_FRAME_TYPE",
+          "holdsOffer",
+          "busyDriverIds",
+          "seatStillFreeExpr",
+          "makeOfferNotifier",
+          "withdrawUnbackedOffers",
+          "offerMessage"
+        ],
         "services/delivery/availability.js": [
           "checkStoreDeliveryAvailability",
           "isDeliveryPaused"
@@ -1248,6 +1262,36 @@
           ],
           "regex": "(?:const coupon = couponDeliveryPortion\\(d\\);|function couponDeliveryPortion)",
           "desc": "reference 5b: me/day-summary reuses the payments summary's per-delivery helpers - valid-before leg is the helper itself; drop the valid-before leg once feat/courier-task-info-routes has merged"
+        },
+        {
+          "file": "services/driver-shift/waiting-list-offers.js",
+          "regex": "OFFER_FRAME_TYPE = \"shift_waiting_list_offer\"",
+          "desc": "the websocket frame + push type the driver app refreshes / routes on; renaming it silently breaks the app"
+        },
+        {
+          "file": "services/driver-shift/waiting-list-offers.js",
+          "regex": "\\$expr: seatStillFreeExpr\\(now\\)",
+          "desc": "the offer write re-checks the seat count atomically, so a seat booked mid-pass is not offered"
+        },
+        {
+          "file": "routes/driver-shift-manager.js",
+          "regex": "ACTIVE_WAITING_STATUSES = \\['waiting', 'offered'\\]",
+          "desc": "leave-waiting-list and the admin board treat an offered courier as still on the list"
+        },
+        {
+          "file": "routes/driver-shift-manager.js",
+          "regex": "code: 'HELD_FOR_WAITING_LIST'",
+          "desc": "book and admin assign refuse a seat held for another courier"
+        },
+        {
+          "file": "routes/driver-shift-manager.js",
+          "regex": "overrideWaitingListHold",
+          "desc": "admin assign takes a held seat only with the explicit override"
+        },
+        {
+          "file": "routes/driver-shift-manager.js",
+          "regex": "isSameOrAfter\\(bookWindow\\[0\\]\\)\\) \\{\\s*return res\\.status\\(400\\)\\.json\\(\\{[\\s\\S]{0,120}?code: 'SHIFT_ALREADY_STARTED'",
+          "desc": "CORE shifts (waiting list, Booking): /shifts/book refuses a slot whose real start (slotWindow) has passed - 400 SHIFT_ALREADY_STARTED (server #549)"
         }
       ]
     },
