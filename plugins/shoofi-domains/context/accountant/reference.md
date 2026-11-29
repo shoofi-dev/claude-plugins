@@ -621,7 +621,9 @@ documents **we issued** through HYP/EZcount, answered as JSON (`contentBase64` +
 - **`shoofi.couponUsages`** — per-source discount rows (store/shoofi × items/delivery).
 - **`shoofi.coupon-drafts`** (`db.couponDrafts`) — support's coupon drafts, central DB only:
   `status draft → approving → created | discarded`, `templateId`, `params`, `funding{mode, shoofiPercent?}`
-  (always stored on the coupon as `splitType: 'percentage'`, CORE invariant 13), `approval{code, fields, at, by, translationKeys}`, `coupon{_id, code, at}`. Holds NO money
+  (always stored on the coupon as `splitType: 'percentage'`, CORE invariant 13), `approval{code, fields, at, by, translationKeys}`, `coupon{_id, code, at}`,
+  `presetStores[]` (appNames the draft was opened for), `origin{kind:'partner-message', messageId, optionId} | null`,
+  `presetReleased{at, by, reason:'stores-edited'|'dropped'} | null` (null = the preset is the coupon's stores). Holds NO money
   of its own — the coupon it produces is an ordinary `shoofi.coupons` doc written by
   `POST /api/admin/coupon/create`, and settlement never reads the draft. Schema and lifecycle:
   shoofi-server `docs/coupon-drafts.md`; money rules: CORE invariant 13.
