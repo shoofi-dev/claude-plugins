@@ -1794,17 +1794,17 @@
         {
           "file": "src/views/admin/reports/ReportsList.tsx",
           "regex": "const formatBankWithCode = bankCodeFor;|const formatBankWithCode = \\(bank\\?: string\\): string =>",
-          "desc": "reference 7a: the store reports Excel's בנק column goes through the one list's bankCodeFor - valid-before leg is main before shoofi-delivery-web#382; drop it once that PR has merged"
+          "desc": "reference 7a: the store reports Excel's בנק column goes through the one list's bankCodeFor (the column key is plain or wrapped in tr() since the admin i18n layer) - valid-before leg is main before shoofi-delivery-web#382; drop it once that PR has merged"
         },
         {
           "file": "src/views/admin/driver-reports/DriverReportsList.tsx",
           "regex": "const formatBankWithCode = bankCodeFor;|const formatBankWithCode = \\(bank\\?: string\\): string =>",
-          "desc": "reference 7a: the company reports Excel's בנק column goes through the one list's bankCodeFor - valid-before leg is main before shoofi-delivery-web#382; drop it once that PR has merged"
+          "desc": "reference 7a: the company reports Excel's בנק column goes through the one list's bankCodeFor (the column key is plain or wrapped in tr() since the admin i18n layer) - valid-before leg is main before shoofi-delivery-web#382; drop it once that PR has merged"
         },
         {
           "file": "src/views/admin/DriverPayments.tsx",
-          "regex": "'בנק': bankCodeFor\\(bankAccount\\?\\.bank\\),|'בנק': bankAccount\\?\\.bank \\|\\| '',",
-          "desc": "reference 7a: the DriverPayments Excel's בנק column goes through the one list's bankCodeFor - valid-before leg is main before shoofi-delivery-web#382; drop it once that PR has merged"
+          "regex": "(?:'בנק'|\\[tr\\('בנק', \"البنك\"\\)\\]): (?:bankCodeFor\\(bankAccount\\?\\.bank\\)|bankAccount\\?\\.bank \\|\\| ''),",
+          "desc": "reference 7a: the DriverPayments Excel's בנק column goes through the one list's bankCodeFor (the column key is plain or wrapped in tr() since the admin i18n layer) - valid-before leg is main before shoofi-delivery-web#382; drop it once that PR has merged"
         }
       ]
     },
