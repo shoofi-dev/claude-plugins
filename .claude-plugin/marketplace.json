@@ -16,7 +16,7 @@
     {
       "name": "shoofi-domains",
       "source": "./plugins/shoofi-domains",
-      "description": "Domain-owner subagents — one full-stack 'employee' per territory: menu-catalog, orders, payments (money in), accountant (money out/settlement), delivery, customers. Each loads a human-reviewed context doc (CORE + reference), inherits the shared safety constitution, and ships work as PRs. Includes docs-check, a drift checker that fails the build when a doc stops matching the code."
+      "description": "Domain-owner subagents — one full-stack 'employee' per territory: menu-catalog, orders, payments (money in), accountant (money out/settlement), delivery, customers, store-growth (Shoofi's messages to its stores, store growth). Each loads a human-reviewed context doc (CORE + reference), inherits the shared safety constitution, and ships work as PRs. Includes docs-check, a drift checker that fails the build when a doc stops matching the code."
     },
     {
       "name": "shoofi-operators",
