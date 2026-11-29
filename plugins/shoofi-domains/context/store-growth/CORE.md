@@ -186,6 +186,10 @@ The server contract is shoofi-server `docs/partner-messages.md`. Read it before 
 - **One "read" per owner, one answer per store.** Seen / dismiss cover every store of the
   owner's membership that the message went to; an answer is for the `app-name` store only.
   Confirmed by Sari after the first run (2026-11-29).
+- **A question's answers can start a coupon** (Sari, 2026-11-29): the results page links each
+  answer to a new coupon draft with exactly the stores that gave it (reference §2 web). The coupon
+  itself, its funding and its stores rules belong to the accountant domain; this domain only hands
+  over the list of appNames, a snapshot at the click.
 - **The infra is ready to be sold as a service later**, through `source`. There are no billing
   fields now.
 

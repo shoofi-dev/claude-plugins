@@ -150,7 +150,11 @@ against `delivery-company.cities` (a pickup ZONE). The zone is mapped to its tow
   - `PartnerMessageComposer.tsx`: `/new` and `/:id/edit`, drafts only. Sending needs the
     in-page confirm, then save the draft, then `POST /:id/send`.
   - `PartnerMessageResults.tsx`: `/:id`, with filters, KPIs, export, and the «תזכורות» column
-    (`reminderCountLabel`, «2 מתוך 3»).
+    (`reminderCountLabel`, «2 מתוך 3»). On a question, one button per answer that has stores,
+    «צור קופון ל-n החנויות שענו «…»», opens
+    `/admin/coupons/drafts?stores=<appNames>&message=<id>&option=<optionId>`
+    (`couponDraftLinkForAnswer`): a snapshot of who gave that answer. The coupon-drafts screen
+    (accountant domain) starts the draft with those stores.
   - `StorePicker.tsx`: stores grouped by town.
   - `TabletPreview.tsx`: a device frame with `theme-light-island`.
   - `logic.ts`: pure. `validateDraft`, `draftHints`, `buildMessagePayload`, `draftFromMessage`,
