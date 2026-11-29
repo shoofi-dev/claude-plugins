@@ -170,6 +170,18 @@ job: `lastRunAt`, `lastOkAt`, `lastError`, `intervalMs`), `boot:server` (the API
   showed 25 min) — do not reason from it. An id whose line number moved (`app.js:891` vs
   `app.js:895`, same expression) is the same job before an edit, not a stopped one;
 - a job silent for days may be retired code — say so, do not alarm.
+- `hq:inbox` is the HQ clock itself: `lastOkAt` = the last **completed** inbox read (every 5 min,
+  or the brief's), `sourceErrors` = the sources that failed on it. Older than 15 min means no new
+  urgent item reaches the owner — the bridge already posted "שעון ה-HQ נעצר"; say the cause if
+  you can see it (`lastError`, a stuck `cron:hq` lock). A source listed in `sourceErrors` day
+  after day is a dead alert source: one bullet, owner = the source's domain.
+- **Who watches the watcher:** `GET /health/hq` (unauthenticated, shoofi-server
+  `services/hq/watch-health.js`, `docs/hq.md` *Watching the watcher*) returns
+  `{ ok, hqClockAgeSec, oldestPendingUrgentAgeSec, bridgeLastSeenAgeSec, inboxFailingSources, mongo, checkedAt }`.
+  The bridge (`src/hqwatch.js`) reads it every minute and posts to the HQ channel directly, once
+  per episode and once on recovery: clock > 15 min, a pending urgent/reminder > 10 min, Mongo
+  silent 3 reads. The Mac mini watchdog reads `bridgeLastSeenAgeSec` (the bridge cannot report
+  itself down). The shape is a contract — fields are added, never renamed.
 
 ### The autopilot (the same tab, shoofi-server `docs/hq.md` *Autopilot*)
 Three switches the owner sets, all off by default: auto-merge (`ai-merge-policy.mode` off /
@@ -181,5 +193,14 @@ deploy: `status` waiting_live / watching / ok / bad / not_live, `stats`, `reason
   running or merged; if you can see the cause in the PRs, name it and the code owner;
 - what auto-merge merged in the last day (`kind: "merge", auto: true`), one line;
 - if the agents are paused, say so in the headline — nothing on your board will move.
+
+Two more gates hold the agents' own runs at the same claim step (shoofi-server
+`services/hq/run-gates.js`, 2026-11-23): the **daily caps** (`hq-settings.budgetDailyUsd`,
+`budgetAgentUsd`, and the same in % of the weekly limit: `budgetDailyPct` = how far the plan's
+weekly % may rise today, counting every use of the login; `budgetAgentPct` = an agent's
+estimated share today) are hard — past one, new agent runs wait for the next Israel day, an agent
+over its own cap waits alone — and the **agents' night** (`nightOffOn`, `nightOffFrom`–
+`nightOffTo`, off by default) starts no agent run in its window. A ticket whose run sits
+`queued` behind either one is waiting, not stuck or failed: say which gate holds it.
 You never change a switch. You may say "I would pause the agents" and why; the owner (or
 the Chief, on the owner's word) pulls it.
