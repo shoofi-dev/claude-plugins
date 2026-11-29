@@ -1,6 +1,6 @@
 {
   "doc": "delivery",
-  "lastVerified": "shoofi-server + shoofi-delivery-web@feat/courier-task-info-routes / 2026-11-16 (reference 5b courier task info + problem reports, levels, day-summary, C1 delivery/list status-1 filter + driver/stats zeros); shoofi-server@fix/delivery-side-row-by-original-id + shoofi-delivery-web@fix/admin-cancel-delivery-by-original-id / 2026-11-08 (CORE invariant 20); shoofi-shoofir@feat/driver-sees-address-note / 2026-11-10 (driver card shows floor / apartment / entrance + the landmark note order.order.address.notes, a booking-time snapshot; reference C1); shoofi-server@327fa80 / 2026-09-18",
+  "lastVerified": "shoofi-server + shoofi-delivery-web@feat/courier-task-info-routes / 2026-11-16 (reference 5b courier task info + problem reports, levels, day-summary, C1 delivery/list status-1 filter + driver/stats zeros); shoofi-server@fix/admin-assign-existing-booking + shoofi-delivery-web@fix/assign-modal-late-confirm / 2026-11-28 (CORE invariant 24: ranked pickers, admin/assign reuses a live booking, confirmation behind supportsConfirmation, store-order ranking via storeAppName, booking pickup = pickupFromStoreOrder as minutes-from-now); shoofi-server@feat/courier-arrival-push + shoofi-shoofir@feat/courier-arrival-push / 2026-11-27 (CORE invariant 23: the courier's nearby / arrived-at-customer taps; reference C1, C4, §7); shoofi-server@feat/order-tracking / 2026-11-25 (CORE invariant 22: customerEtaAt forward-only + expectedDeliveryAt never written for the customer, customer-eta cron, customer book view, staff map pilot, driver location token auth, drivers/locations gate; invariant 21 book/:bookId both order._id forms); shoofi-server@fix/delivery-only-towns-no-town-fallback / 2026-11-20 (delivery-only /towns: a covered area with no town falls back to its city or its own polygon, source town|city|area); shoofi-server@fix/cancelled-delivery-hide-courier / 2026-11-20 (CORE invariant 21: a cancelled delivery names nobody to the store); shoofi-shoofir + shoofi-server @feat/driver-notes-visible / 2026-11-20 (driver card shows the note to the restaurant and meal notes; reference C1); shoofi-server@fix/delivery-side-row-by-original-id + shoofi-delivery-web@fix/admin-cancel-delivery-by-original-id / 2026-11-08 (CORE invariant 20); shoofi-shoofir@feat/driver-sees-address-note / 2026-11-10 (driver card shows floor / apartment / entrance + the landmark note order.order.address.notes, a booking-time snapshot; reference C1); shoofi-server@327fa80 / 2026-09-18",
   "repos": {
     "shoofi-server": {
       "files": [
@@ -117,6 +117,7 @@
           "DELIVERY_ONLY_REASONS",
           "resolveStoreContext",
           "listServiceableTowns",
+          "dropoffEntryFor",
           "resolveTownForBooking",
           "snapshotDeliveryOnlyFee",
           "isDeliveryOnlySupport",
@@ -127,6 +128,11 @@
           "/api/delivery/delivery-only/book",
           "/api/delivery/delivery-only/list",
           "isDeliveryOnly"
+        ],
+        "services/delivery/manual-assignment-ranking.js": [
+          "rankDriversForManualAssignment",
+          "assessPickupFeasibility",
+          "RANK_REASONS"
         ]
       },
       "patterns": [
@@ -357,6 +363,11 @@
         },
         {
           "file": "services/delivery/delivery-only.js",
+          "regex": "_id: `city:\\$\\{city\\._id\\}`[\\s\\S]{0,600}_id: `area:\\$\\{key\\}`",
+          "desc": "delivery-only /towns never drops a covered area for want of a town: it falls back to the city (\"city:<id>\") then the area polygon (\"area:<geometryId>\") (CORE delivery-only bullet)"
+        },
+        {
+          "file": "services/delivery/delivery-only.js",
           "regex": "!platform\\?\\.isDeliveryOnlySupport\\s*&&\\s*!store\\?\\.isDeliveryOnlySupport",
           "desc": "the delivery-only gate is an OR of the platform and store flags"
         },
@@ -572,6 +583,16 @@
         },
         {
           "file": "routes/delivery/admin.js",
+          "regex": "(?:if \\(isCancelledStatus\\(delivery\\.status\\)\\) \\{\\s*return res\\.status\\(200\\)\\.json\\(null\\);|let delivery = await db\\.bookDelivery\\.findOne\\(\\s*withDeliveryScope\\(req, \\{ \"order\\._id\": \\{ \\$in: \\[getId\\(orderId\\), String\\(orderId\\)\\] \\} \\}\\))",
+          "desc": "CORE invariant 21: the partner's driver dialog answers null for a cancelled delivery (the row keeps `driver` as history) - valid-before leg is the bare findOne on main before shoofi-server fix/cancelled-delivery-hide-courier; drop it once that has merged"
+        },
+        {
+          "file": "services/delivery/courier-status.js",
+          "regex": "driverName: (?:NAMELESS_STATES\\.has\\(state\\)|state === COURIER_STATES\\.SEARCHING) \\? null : firstName\\(",
+          "desc": "CORE invariant 21: the courier summary names nobody while searching and once cancelled - valid-before leg (SEARCHING only) is main before shoofi-server fix/cancelled-delivery-hide-courier; drop it once that has merged"
+        },
+        {
+          "file": "routes/delivery/admin.js",
           "regex": "router\\.post\\(\"/api/delivery/store/order/cancel\", \\.\\.\\.storeOwnerOrDashboard, async",
           "desc": "only the delivery's own store (or staff) may cancel it as the store (CORE invariant 19)"
         },
@@ -592,8 +613,8 @@
         },
         {
           "file": "lib/delivery/helpers.js",
-          "regex": "const \\{ token, authCode, notificationToken, \\.\\.\\.safeDriver \\} = safe\\.driver",
-          "desc": "redactDeliveryCredentials strips the driver's live session token, auth code and push token from a delivery doc (CORE invariant 19)"
+          "regex": "const \\{ token, authCode, notificationToken, \\.\\.\\.safeDriver \\} = (?:safe\\.)?driver",
+          "desc": "redactDeliveryCredentials strips the driver's live session token, auth code and push token from a delivery doc (CORE invariant 19); since server#712 the strip lives in redactDriverCredentials (= driver), which redactDeliveryCredentials and the company admin's courier list both use - the optional safe. is the valid-before leg"
         },
         {
           "file": "lib/delivery/helpers.js",
@@ -627,8 +648,42 @@
         },
         {
           "file": "routes/delivery/orders.js",
-          "regex": "if \\(!completeResult \\|\\| completeResult\\.matchedCount === 0\\) \\{\\s*return res\\.status\\(404\\)",
-          "desc": "a complete that matched no delivery of this driver stops before the flow event and the customer push (CORE invariant 19)"
+          "regex": "(?:const step = await advanceDriverStep\\(\\{[\\s\\S]{0,200}?step: \"complete\",[\\s\\S]{0,200}?if \\(answerUnchanged\\(res, \"complete\", step\\)\\) return;|if \\(!completeResult \\|\\| completeResult\\.matchedCount === 0\\) \\{\\s*return res\\.status\\(404\\))",
+          "desc": "CORE invariant 19: complete goes through advanceDriverStep and stops before the flow event and the customer push when the row did not move (404 miss, 200 retry, 409 conflict) - shoofi-server #598"
+        },
+        {
+          "file": "routes/delivery/orders.js",
+          "regex": "(?:const step = await advanceDriverStep\\(\\{[\\s\\S]{0,200}?step: \"start\",[\\s\\S]{0,200}?if \\(answerUnchanged\\(res, \"start\", step\\)\\) return;|if \\(!startResult \\|\\| startResult\\.matchedCount === 0\\) \\{\\s*return res\\.status\\(404\\))",
+          "desc": "CORE invariant 19: start goes through advanceDriverStep and stops before the flow event and the customer push when the row did not move (404 miss, 200 retry, 409 conflict) - shoofi-server #598"
+        },
+        {
+          "file": "routes/delivery/orders.js",
+          "regex": "const step = await advanceDriverStep\\(\\{[\\s\\S]{0,200}?step: \"waiting-in-store\",[\\s\\S]{0,400}?if \\(answerUnchanged\\(res, \"waiting-in-store\", step\\)\\) return;",
+          "desc": "CORE invariant 19: waiting-in-store goes through advanceDriverStep and stops before the flow event and the customer push when the row did not move (404 miss, 200 retry, 409 conflict) - shoofi-server #598"
+        },
+        {
+          "file": [
+            "services/delivery/driver-step.js",
+            "routes/delivery/orders.js"
+          ],
+          "regex": "(?:\"waiting-in-store\": \\{\\s*from: \\[DELIVERY_STATUS\\.APPROVED\\],\\s*to: DELIVERY_STATUS\\.WAITING_IN_STORE,\\s*\\},\\s*start: \\{\\s*from: \\[DELIVERY_STATUS\\.APPROVED, DELIVERY_STATUS\\.WAITING_IN_STORE\\],\\s*to: DELIVERY_STATUS\\.COLLECTED_FROM_RESTAURANT,\\s*\\},\\s*complete: \\{\\s*from: \\[DELIVERY_STATUS\\.COLLECTED_FROM_RESTAURANT\\],\\s*to: DELIVERY_STATUS\\.DELIVERED,|(?<![\\s\\S])(?![\\s\\S]*driver-step))",
+          "desc": "CORE invariant 19: STEP_TRANSITIONS - waiting-in-store from 2, start from 2 or 5, complete from 3 - valid-before leg: the route file does not use driver-step at all (main before the code PR); drop it once shoofi-server feat/delivery-step-status-guards has merged"
+        },
+        {
+          "file": [
+            "services/delivery/driver-step.js",
+            "routes/delivery/orders.js"
+          ],
+          "regex": "(?:\"driver\\._id\": driverOid,\\s*status: \\{ \\$in: transition\\.from \\},|(?<![\\s\\S])(?![\\s\\S]*driver-step))",
+          "desc": "CORE invariant 19: the step's status condition is in the update filter, so a cancelled or delivered row is never written over - valid-before leg: the route file does not use driver-step at all (main before the code PR); drop it once shoofi-server feat/delivery-step-status-guards has merged"
+        },
+        {
+          "file": [
+            "services/delivery/driver-step.js",
+            "routes/delivery/orders.js"
+          ],
+          "regex": "(?:res\\.status\\(409\\)\\.json\\(\\{[\\s\\S]{0,200}?code: \"STATUS_CONFLICT\",|(?<![\\s\\S])(?![\\s\\S]*driver-step))",
+          "desc": "CORE invariant 19: a step from the wrong status is a 409 STATUS_CONFLICT carrying the current status - valid-before leg: the route file does not use driver-step at all (main before the code PR); drop it once shoofi-server feat/delivery-step-status-guards has merged"
         },
         {
           "file": "routes/delivery/orders.js",
@@ -691,6 +746,106 @@
           "desc": "CORE 'Paused ≠ out of zone': booking a scheduled order resolves its area ignoring areas.isActive, so a scheduled order placed into a paused area is still dispatched — the reason the paused quote must carry the area's price"
         },
         {
+          "file": [
+            "services/delivery/courier-status.js",
+            "routes/order.js"
+          ],
+          "regex": "(?:async function attachCourierSummaries\\(|const deliveryService = require\\(\"\\.\\./services/delivery/book-delivery\"\\);\\nconst websocketService = require\\(\\x27\\.\\./services/websocket/websocket-service\\x27\\);)",
+          "desc": "CORE invariant 21: courier-status.js defines attachCourierSummaries - valid-before leg is routes/order.js on main before shoofi-server#485 (the book-delivery and websocket-service requires still adjacent, with no courier-status require between them); drop routes/order.js from this file list once #485 has merged"
+        },
+        {
+          "file": [
+            "services/delivery/courier-status.js",
+            "routes/order.js"
+          ],
+          "regex": "(?:function notifyStoreCourierUpdated\\(|const deliveryService = require\\(\"\\.\\./services/delivery/book-delivery\"\\);\\nconst websocketService = require\\(\\x27\\.\\./services/websocket/websocket-service\\x27\\);)",
+          "desc": "CORE invariant 21: courier-status.js defines notifyStoreCourierUpdated - valid-before leg is routes/order.js on main before shoofi-server#485 (the book-delivery and websocket-service requires still adjacent, with no courier-status require between them); drop routes/order.js from this file list once #485 has merged"
+        },
+        {
+          "file": [
+            "services/delivery/courier-status.js",
+            "routes/order.js"
+          ],
+          "regex": "(?:function summarizeCourier\\(|const deliveryService = require\\(\"\\.\\./services/delivery/book-delivery\"\\);\\nconst websocketService = require\\(\\x27\\.\\./services/websocket/websocket-service\\x27\\);)",
+          "desc": "CORE invariant 21: courier-status.js defines summarizeCourier - valid-before leg is routes/order.js on main before shoofi-server#485 (the book-delivery and websocket-service requires still adjacent, with no courier-status require between them); drop routes/order.js from this file list once #485 has merged"
+        },
+        {
+          "file": [
+            "services/delivery/courier-status.js",
+            "routes/order.js"
+          ],
+          "regex": "(?:const COURIER_STATES = Object\\.freeze\\(|const deliveryService = require\\(\"\\.\\./services/delivery/book-delivery\"\\);\\nconst websocketService = require\\(\\x27\\.\\./services/websocket/websocket-service\\x27\\);)",
+          "desc": "CORE invariant 21: courier-status.js defines COURIER_STATES - valid-before leg is routes/order.js on main before shoofi-server#485 (the book-delivery and websocket-service requires still adjacent, with no courier-status require between them); drop routes/order.js from this file list once #485 has merged"
+        },
+        {
+          "file": [
+            "services/delivery/courier-status.js",
+            "routes/order.js"
+          ],
+          "regex": "(?:const COURIER_SUMMARY_PROJECTION = Object\\.freeze\\(|const deliveryService = require\\(\"\\.\\./services/delivery/book-delivery\"\\);\\nconst websocketService = require\\(\\x27\\.\\./services/websocket/websocket-service\\x27\\);)",
+          "desc": "CORE invariant 21: courier-status.js defines COURIER_SUMMARY_PROJECTION - valid-before leg is routes/order.js on main before shoofi-server#485 (the book-delivery and websocket-service requires still adjacent, with no courier-status require between them); drop routes/order.js from this file list once #485 has merged"
+        },
+        {
+          "file": [
+            "services/delivery/courier-status.js",
+            "routes/order.js"
+          ],
+          "regex": "(?:const COURIER_UPDATED_EVENT = \"courier_updated\";|const deliveryService = require\\(\"\\.\\./services/delivery/book-delivery\"\\);\\nconst websocketService = require\\(\\x27\\.\\./services/websocket/websocket-service\\x27\\);)",
+          "desc": "CORE invariant 21: the store tablet's refetch frame is `courier_updated` - valid-before leg is routes/order.js on main before shoofi-server#485 (the book-delivery and websocket-service requires still adjacent, with no courier-status require between them); drop routes/order.js from this file list once #485 has merged"
+        },
+        {
+          "file": [
+            "services/delivery/courier-status.js",
+            "routes/order.js"
+          ],
+          "regex": "(?:\\.find\\(\\{ appName, \"order\\._id\": \\{ \\$in: ids \\} \\}, \\{ projection: COURIER_SUMMARY_PROJECTION \\}\\)|const deliveryService = require\\(\"\\.\\./services/delivery/book-delivery\"\\);\\nconst websocketService = require\\(\\x27\\.\\./services/websocket/websocket-service\\x27\\);)",
+          "desc": "CORE invariant 21: ONE read per page, scoped to the store, projected to a whitelist - valid-before leg is routes/order.js on main before shoofi-server#485 (the book-delivery and websocket-service requires still adjacent, with no courier-status require between them); drop routes/order.js from this file list once #485 has merged"
+        },
+        {
+          "file": [
+            "services/delivery/courier-status.js",
+            "routes/order.js"
+          ],
+          "regex": "(?:\\? \\[new ObjectId\\(str\\), str\\] : \\[str\\]|const deliveryService = require\\(\"\\.\\./services/delivery/book-delivery\"\\);\\nconst websocketService = require\\(\\x27\\.\\./services/websocket/websocket-service\\x27\\);)",
+          "desc": "CORE invariant 21: book-delivery.order._id is an ObjectId OR a hex string - the lookup asks for both - valid-before leg is routes/order.js on main before shoofi-server#485 (the book-delivery and websocket-service requires still adjacent, with no courier-status require between them); drop routes/order.js from this file list once #485 has merged"
+        },
+        {
+          "file": [
+            "services/delivery/courier-status.js",
+            "routes/order.js"
+          ],
+          "regex": "(?:QUOTABLE_ARRIVAL_BASES = new Set\\(\\[\"current-location\", \"future-location\"\\]\\)|const deliveryService = require\\(\"\\.\\./services/delivery/book-delivery\"\\);\\nconst websocketService = require\\(\\x27\\.\\./services/websocket/websocket-service\\x27\\);)",
+          "desc": "CORE invariants 15/21: a neutral-location arrival estimate is never quoted as a time - valid-before leg is routes/order.js on main before shoofi-server#485 (the book-delivery and websocket-service requires still adjacent, with no courier-status require between them); drop routes/order.js from this file list once #485 has merged"
+        },
+        {
+          "file": [
+            "services/delivery/courier-status.js",
+            "routes/order.js"
+          ],
+          "regex": "(?:if \\(delivery\\.reassignedAt \\|\\| delivery\\.reassignmentMetadata\\) \\{\\s*return delivery\\.reassignmentMetadata\\?\\.pickupFeasibility \\|\\| null;|const deliveryService = require\\(\"\\.\\./services/delivery/book-delivery\"\\);\\nconst websocketService = require\\(\\x27\\.\\./services/websocket/websocket-service\\x27\\);)",
+          "desc": "CORE invariant 21: after a reassignment only the reassignment's own feasibility describes the current courier - valid-before leg is routes/order.js on main before shoofi-server#485 (the book-delivery and websocket-service requires still adjacent, with no courier-status require between them); drop routes/order.js from this file list once #485 has merged"
+        },
+        {
+          "file": "routes/order.js",
+          "regex": "(?:finalOrders = await attachCourierSummaries\\(\\{ appDb: req\\.app\\.db, appName, orders: finalOrders \\}\\);|\\n  finalOrders = orders\\?\\.data;\\n    // If API request, return json)",
+          "desc": "CORE invariant 21: the partner order list carries `courier` on its delivery rows - valid-before leg is routes/order.js (`finalOrders = orders?.data;` straight to the `// If API request` comment) on main before shoofi-server#485; drop that leg once #485 has merged"
+        },
+        {
+          "file": "routes/delivery/orders.js",
+          "regex": "step: \"waiting-in-store\",[\\s\\S]{0,300}?set: \\{ waitingInStoreAt: new Date\\(\\) \\}",
+          "desc": "CORE invariant 11: the waiting-in-store tap writes the arrival instant (through advanceDriverStep's set, shoofi-server #598)"
+        },
+        {
+          "file": "services/delivery/delayed-assignment.js",
+          "regex": "(?:if \\(updateResult\\.matchedCount === 0\\) \\{[\\s\\S]{0,600}?\\}\\s*// After the claim[^\\n]*\\n\\s*notifyStoreCourierUpdated\\(delivery, \\{ reason: \"assigned\" \\}\\);|return \\{ success: false, message: \"Delivery was already assigned by another process\" \\};\\n    \\}\\n\\n    // Written AFTER the atomic claim)",
+          "desc": "CORE invariants 2/21: the store is nudged only AFTER the atomic claim wins, never on a lost race - valid-before leg is services/delivery/delayed-assignment.js (the lost-race return going straight to the `// Written AFTER the atomic claim` comment) on main before shoofi-server#485; drop that leg once #485 has merged"
+        },
+        {
+          "file": "services/database/DatabaseInitializationService.js",
+          "regex": "(?:db\\.bookDelivery\\.createIndex\\(\\{ 'order\\._id': 1 \\}|db\\.bookDelivery\\.createIndex\\(\\{ created: 1 \\}, \\{ background: true \\}\\)\\.catch\\(\\(\\) => \\{\\}\\);\\n      db\\.driverShifts\\.createIndex)",
+          "desc": "CORE invariant 21: the per-page courier lookup and the driver dialog are index reads, not collection scans - valid-before leg is services/database/DatabaseInitializationService.js (the `created` index going straight to driverShifts) on main before shoofi-server#485; drop that leg once #485 has merged"
+        },
+        {
           "file": "routes/delivery/admin.js",
           "regex": "(?:const located = await locateDeliveryRow\\(\\s*db,\\s*\\{ deliveryId, originalBookId, bookId, appName: rowAppName \\},\\s*\"admin/cancel\"\\s*\\);[\\s\\S]{0,1500}?await db\\.bookDelivery\\.updateOne\\(\\s*\\{ _id: deliveryRecord\\._id \\},\\s*\\{\\s*\\$set: \\{\\s*status: DELIVERY_STATUS\\.CANCELLED_BY_ADMIN,|const deliveryRecord = await db\\.bookDelivery\\.findOne\\(\\{ bookId: bookId \\}\\);)",
           "desc": "CORE invariant 20: admin/cancel locates its row with locateDeliveryRow (deliveryId / originalBookId / legacy bookId) and writes -3 by the row's _id - valid-before leg is the old bookId-only code on main before the code PR; drop it once shoofi-server fix/delivery-side-row-by-original-id has merged"
@@ -741,6 +896,233 @@
           ],
           "regex": "(?:admin/cancel legacy \\{bookId\\} shared by 3 rows cancels the single live one|bookId: deliveryData\\.bookId  // Match by bookId)",
           "desc": "CORE invariant 20: the decoy-first tests (another store + same store older row inserted ahead of the real one) - valid-before leg is the old bookId-only code on main before the code PR; drop it once shoofi-server fix/delivery-side-row-by-original-id has merged"
+        },
+        {
+          "file": [
+            "services/delivery/customer-eta.js",
+            "services/delivery/delivery-promise.js"
+          ],
+          "regex": "(?:\\$or: \\[\\{ customerEtaAt: \\{ \\$exists: false \\} \\}, \\{ customerEtaAt: null \\}, \\{ customerEtaAt: \\{ \\$lt: eta \\} \\}\\],\\s*\\},\\s*\\{\\s*\\$set: \\{ customerEtaAt: eta \\},|function expectedDeliveryAtFrom\\(pickupTimeDate, minutes, offsetHours\\))",
+          "desc": "CORE invariant 22: customerEtaAt is raised only through a $lt-filtered write, and the write sets customerEtaAt alone (never expectedDeliveryAt) - valid-before leg matches shoofi-server main before the code PR; drop it once shoofi-server feat/order-tracking has merged"
+        },
+        {
+          "file": [
+            "services/delivery/customer-eta.js",
+            "services/delivery/delivery-promise.js"
+          ],
+          "regex": "(?:NOTICE_THRESHOLD_MIN: 5,[\\s\\S]*?MAX_NOTICES: 3,[\\s\\S]*?COLLECT_BUFFER_MIN: 5,[\\s\\S]*?OVERRUN_BUFFER_MIN: 10,[\\s\\S]*?REACH_MIN: 10,[\\s\\S]*?NO_DRIVER_GRACE_MIN: 10,|function expectedDeliveryAtFrom\\(pickupTimeDate, minutes, offsetHours\\))",
+          "desc": "CORE invariant 22: the CUSTOMER_ETA constants (5 min notice threshold, max 3 notices, 5/10/10/10 min buffers) - valid-before leg matches shoofi-server main before the code PR; drop it once shoofi-server feat/order-tracking has merged"
+        },
+        {
+          "file": [
+            "services/delivery/customer-eta.js",
+            "services/delivery/delivery-promise.js"
+          ],
+          "regex": "(?:const pickup = currentPickupInstantOf\\(booking\\);|function expectedDeliveryAtFrom\\(pickupTimeDate, minutes, offsetHours\\))",
+          "desc": "CORE invariant 22: the missed-pickup signal reads late-delivery.currentPickupInstantOf, never a set({hour}) rebuild - valid-before leg matches shoofi-server main before the code PR; drop it once shoofi-server feat/order-tracking has merged"
+        },
+        {
+          "file": [
+            "services/delivery/customer-eta.js",
+            "services/delivery/delivery-promise.js"
+          ],
+          "regex": "(?:const firstName = status === DELIVERY_STATUS\\.COLLECTED_FROM_RESTAURANT \\? firstNameOf\\(booking\\?\\.driver\\?\\.fullName\\) : null;|function expectedDeliveryAtFrom\\(pickupTimeDate, minutes, offsetHours\\))",
+          "desc": "CORE invariant 22: a customer sees the courier as { firstName } only at status 3 - valid-before leg matches shoofi-server main before the code PR; drop it once shoofi-server feat/order-tracking has merged"
+        },
+        {
+          "file": [
+            "utils/crons/customer-eta-cron.js",
+            "utils/crons/delivery-pickup-checker.js"
+          ],
+          "regex": "(?:const LOCK_KEY = \"cron:customer-eta\";|const lockKey = 'cron:delivery-pickup-checker';)",
+          "desc": "reference §6: the customer-eta cron's Redis lock - valid-before leg matches shoofi-server main before the code PR; drop it once shoofi-server feat/order-tracking has merged"
+        },
+        {
+          "file": "routes/delivery/admin.js",
+          "regex": "router\\.get\\(\"/api/delivery/book/:bookId\", \\.\\.\\.deliveryOwnerOrDashboard,[\\s\\S]*?(?:if \\(req\\.deliveryAudience === \"customer\"\\) \\{[\\s\\S]*?customerBookingView\\(delivery, \\{ mapAvailable \\}\\)|res\\.status\\(200\\)\\.json\\(redactDeliveryCredentials\\(delivery\\)\\);)",
+          "desc": "CORE invariant 22: book/:bookId answers a customer token with customerBookingView - valid-before leg matches shoofi-server main before the code PR; drop it once shoofi-server feat/order-tracking has merged"
+        },
+        {
+          "file": [
+            "services/delivery/customer-tracking.js",
+            "services/delivery/delivery-promise.js"
+          ],
+          "regex": "(?:const PILOT_CONFIG_TYPE = \"customer-tracking\";[\\s\\S]*?const MAP_FIX_MAX_AGE_MS = 2 \\* 60 \\* 1000;|function expectedDeliveryAtFrom\\(pickupTimeDate, minutes, offsetHours\\))",
+          "desc": "CORE invariant 22 + reference §7: the map pilot allowlist is delivery-config {type: customer-tracking}, fixes under 2 minutes - valid-before leg matches shoofi-server main before the code PR; drop it once shoofi-server feat/order-tracking has merged"
+        },
+        {
+          "file": "routes/delivery/driver.js",
+          "regex": "router\\.post\\(\"/api/delivery/driver/location\", (?:\\.\\.\\.driverLocationPost, )?async",
+          "desc": "reference §5: POST driver/location runs driverLocationPost (driver from the token) - the optional group is the valid-before leg; make it mandatory once shoofi-server feat/order-tracking has merged"
+        },
+        {
+          "file": "routes/delivery/driver.js",
+          "regex": "router\\.get\\(\"/api/delivery/drivers/locations\", (?:\\.\\.\\.driverLocationsAccess, )?async",
+          "desc": "CORE driver identity + reference §5: GET drivers/locations is dashboard / own-company admin only (driverLocationsAccess) - the optional group is the valid-before leg; make it mandatory once shoofi-server feat/order-tracking has merged"
+        },
+        {
+          "file": [
+            "services/delivery/courier-arrival.js",
+            "services/delivery/delivery-promise.js"
+          ],
+          "regex": "(?:status: \\{ \\$in: COLLECTED_FORMS \\},\\s*\\[field\\]: null,\\s*\\},\\s*\\{ \\$set: \\{ \\[field\\]: at \\} \\}|function expectedDeliveryAtFrom\\(pickupTimeDate, minutes, offsetHours\\))",
+          "desc": "CORE invariant 23: the nearby / arrived stamp is an atomic once-only claim, only while collected (string or int 3), and writes the stamp alone (never status) - valid-before leg matches shoofi-server main before the code PR; drop it once shoofi-server feat/courier-arrival-push has merged"
+        },
+        {
+          "file": [
+            "services/delivery/courier-arrival.js",
+            "services/delivery/delivery-promise.js"
+          ],
+          "regex": "(?:const NOT_ON_THE_WAY = \\\"NOT_ON_THE_WAY\\\";[\\s\\S]*?const ordered = \\[\\.\\.\\.sides\\]\\.sort\\(|function expectedDeliveryAtFrom\\(pickupTimeDate, minutes, offsetHours\\))",
+          "desc": "CORE invariant 23: not collected is 409 NOT_ON_THE_WAY; a single-mode twin takes the push claim on its lowest-_id side (one push per group) - valid-before leg matches shoofi-server main before the code PR; drop it once shoofi-server feat/courier-arrival-push has merged"
+        },
+        {
+          "file": [
+            "services/delivery/courier-arrival.js",
+            "services/delivery/delivery-promise.js"
+          ],
+          "regex": "(?:field: \\\"customerNearbyAt\\\",\\s*pushType: CUSTOMER_PUSH_TYPE\\.COURIER_NEARBY,[\\s\\S]*?field: \\\"arrivedAtCustomerAt\\\",\\s*pushType: CUSTOMER_PUSH_TYPE\\.COURIER_ARRIVED,|function expectedDeliveryAtFrom\\(pickupTimeDate, minutes, offsetHours\\))",
+          "desc": "CORE invariant 23: the two stamps and their push types (courier_nearby / courier_arrived) - valid-before leg matches shoofi-server main before the code PR; drop it once shoofi-server feat/courier-arrival-push has merged"
+        },
+        {
+          "file": [
+            "routes/delivery/orders.js"
+          ],
+          "regex": "(?:router\\.post\\(\\\"/api/delivery/driver/order/nearby\\\", \\.\\.\\.driverSelfAction, courierStepRoute\\(COURIER_STEP\\.NEARBY\\)\\);[\\s\\S]*?\\\"/api/delivery/driver/order/arrived-at-customer\\\",\\s*\\.\\.\\.driverSelfAction,|router\\.post\\(\\\"/api/delivery/driver/order/waiting-in-store\\\", \\.\\.\\.driverSelfAction,)",
+          "desc": "CORE invariant 23: both taps sit behind driverSelfAction like the other courier steps - valid-before leg matches shoofi-server main before the code PR; drop it once shoofi-server feat/courier-arrival-push has merged"
+        },
+        {
+          "file": [
+            "services/delivery/customer-eta.js",
+            "services/delivery/delivery-promise.js"
+          ],
+          "regex": "(?:customerNearbyAt: iso\\(instantOf\\(booking\\.customerNearbyAt\\)\\),\\s*arrivedAtCustomerAt: iso\\(instantOf\\(booking\\.arrivedAtCustomerAt\\)\\),|function expectedDeliveryAtFrom\\(pickupTimeDate, minutes, offsetHours\\))",
+          "desc": "CORE invariant 23 + reference C4: the customer view carries both stamps as ISO or null - valid-before leg matches shoofi-server main before the code PR; drop it once shoofi-server feat/courier-arrival-push has merged"
+        },
+        {
+          "file": "routes/delivery/admin.js",
+          "regex": "(?:async function storeOrderAsDelivery\\(appDb, \\{ orderId, storeAppName \\}\\)|Order \\$\\{orderId\\} has no location, returning all available drivers\\.)",
+          "desc": "CORE invariant 24: the drivers list ranks a booking-less store order when it is told storeAppName - valid-before leg is the code on main before the code PR; drop it once shoofi-server fix/admin-assign-existing-booking has merged"
+        },
+        {
+          "file": "routes/delivery/admin.js",
+          "regex": "(?:const gate = req\\.body\\?\\.supportsConfirmation === true;|const existingDelivery = await db\\.bookDelivery\\.findOne\\(\\{ originalBookId: originalOrderId \\}\\);)",
+          "desc": "CORE invariant 24: admin/assign gates ONLY a caller that sends supportsConfirmation (a stale tab cannot read a 409) - valid-before leg is the code on main before the code PR; drop it once shoofi-server fix/admin-assign-existing-booking has merged"
+        },
+        {
+          "file": "routes/delivery/admin.js",
+          "regex": "(?:const bookings = await findBookingsForAdminAssign\\(db, \\{ order, originalOrderId, bookId, storeAppName \\}\\);|const existingDelivery = await db\\.bookDelivery\\.findOne\\(\\{ originalBookId: originalOrderId \\}\\);)",
+          "desc": "CORE invariant 24: admin/assign finds the order's bookings by originalBookId, order._id or bookId+store before it ever books - valid-before leg is the code on main before the code PR; drop it once shoofi-server fix/admin-assign-existing-booking has merged"
+        },
+        {
+          "file": "services/delivery/book-delivery.js",
+          "regex": "(?:if \\(deliveryData\\?\\.driverId && !result\\.area\\) \\{|console\\.log\\(\"driver\", result\\.driver\\);)",
+          "desc": "CORE invariant 24: a hand-picked courier with no area is refused BEFORE the insert - valid-before leg is the code on main before the code PR; drop it once shoofi-server fix/admin-assign-existing-booking has merged"
+        },
+        {
+          "file": "routes/delivery/admin.js",
+          "regex": "(?:pickupTime: pickup\\.minutesFromNow,|pickupTime: 0,)",
+          "desc": "CORE invariant 24: admin/assign books with the order's own pickup clock (pickupFromStoreOrder) as minutes from now, the form bookDelivery takes - never pickupTime 0 - valid-before leg is the code on main before the code PR; drop it once shoofi-server fix/admin-assign-existing-booking has merged"
+        },
+        {
+          "file": "routes/delivery/admin.js",
+          "regex": "(?:function pickupFromStoreOrder\\(orderDate, now = moment\\(\\)\\.utcOffset\\(getUTCOffset\\(\\)\\)\\) \\{|const deliveryData = \\{\\s*fullName: order\\.customerDetails\\?\\.fullName,)",
+          "desc": "CORE invariant 24: ONE pickup helper for the assign window's ranked list and the booking it creates - valid-before leg is the code on main before the code PR; drop it once shoofi-server fix/admin-assign-existing-booking has merged"
+        },
+        {
+          "file": "services/delivery/assignDriver.js",
+          "regex": "company\\.isControlledByAdmin !== true \\|\\|\\s*company\\.manualAssignmentOnly !== true",
+          "desc": "CORE invariant 6: routing to the company admin needs BOTH isControlledByAdmin and manualAssignmentOnly - isControlledByAdmin alone still auto-assigns a courier"
+        },
+        {
+          "file": "services/delivery/assignDriver.js",
+          "regex": "has no active admin — falling back to auto-assignment",
+          "desc": "CORE invariant 6: a manual-only company with no ACTIVE admin falls back to auto-assignment (console.warn only, no alert)"
+        },
+        {
+          "file": "services/delivery/delayed-assignment.js",
+          "regex": "const manualAdmin = await resolveManualAdminAssignee\\(\\{ appDb, company: bestDriver\\.company \\}\\);",
+          "desc": "CORE invariant 6: the scored/cron engine routes a manual-only company to its admin too, not only the immediate one"
+        },
+        {
+          "file": "routes/delivery/driver.js",
+          "regex": "(?:const active = driversWithCounts\\.filter\\(\\(d\\) => d\\.isActive === true\\);[\\s\\S]{0,400}?rankDriversForManualAssignment\\(\\{\\s*appDb: req\\.app\\.db,\\s*delivery: booking,\\s*drivers: active,|res\\.status\\(200\\)\\.json\\(driversWithCounts\\);)",
+          "desc": "CORE invariant 24: the company admin's picker ranks HIS company's couriers (not findAllMatchingDrivers) for his own booking, ranking only the switched-on ones (ranks 1..N) - valid-before leg is main before shoofi-server feat/company-admin-ranked-picker; drop it once that has merged"
+        },
+        {
+          "file": "services/delivery/delayed-assignment.js",
+          "regex": "(?:assignmentMethod: assignmentResult\\.assignmentMetadata\\?\\.assignmentMethod,|title: 'تم تعيين طلب جديد',)",
+          "desc": "CORE invariant 6: the routed admin's push asks him to assign (assignment-push.js), on the cron engine too - valid-before leg is main before shoofi-server feat/company-admin-ranked-picker; drop it once that has merged"
+        },
+        {
+          "file": "routes/delivery/orders.js",
+          "regex": "(?:'assignmentMetadata\\.assignmentMethod': 1,|'company\\._id': 1,)",
+          "desc": "CORE invariant 6: delivery/list carries the assignment METHOD only, never the scoring blob - valid-before leg is main before shoofi-server feat/company-admin-ranked-picker; drop it once that has merged"
+        },
+        {
+          "file": "routes/delivery/orders.js",
+          "regex": "(?:\"/api/delivery/driver/order/decline\", \\.\\.\\.driverSelfAction|(?<![\\s\\S])(?![\\s\\S]*order/decline))",
+          "desc": "CORE invariant 27: the driver's decline is a route of the driver loop, gated by driverSelfAction - valid-before leg: the file does not mention the decline at all (shoofi-server main before feat/driver-decline-reassign); drop it once that has merged"
+        },
+        {
+          "file": "routes/delivery/orders.js",
+          "regex": "(?:if \\(result\\.code === \"INVALID_REASON_CODE\"\\) \\{\\s*return res\\.status\\(400\\)[\\s\\S]{0,400}?code: result\\.code,|(?<![\\s\\S])(?![\\s\\S]*order/decline))",
+          "desc": "CORE invariant 27: an unknown reasonCode is a 400, a refused decline (NOT_DECLINABLE / PEER_COLLECTED) a 409 carrying the code - valid-before leg: the file does not mention the decline at all (shoofi-server main before feat/driver-decline-reassign); drop it once that has merged"
+        },
+        {
+          "file": [
+            "services/delivery/driver-decline.js",
+            "routes/delivery/orders.js"
+          ],
+          "regex": "(?:const DECLINABLE_STATUSES = \\[\\s*DELIVERY_STATUS\\.WAITING_FOR_APPROVE,\\s*DELIVERY_STATUS\\.APPROVED,\\s*DELIVERY_STATUS\\.WAITING_IN_STORE,\\s*\\];|(?<![\\s\\S])(?![\\s\\S]*driver-decline))",
+          "desc": "CORE invariant 27: a courier may decline only before pickup (1, 2, 5) - valid-before leg: the file does not mention the decline at all (shoofi-server main before feat/driver-decline-reassign); drop it once that has merged"
+        },
+        {
+          "file": [
+            "services/delivery/driver-decline.js",
+            "routes/delivery/orders.js"
+          ],
+          "regex": "(?:const DECLINE_REASON_CODES = \\[\"far\", \"too_big\", \"shift_ending\", \"other\"\\];|(?<![\\s\\S])(?![\\s\\S]*driver-decline))",
+          "desc": "CORE invariant 27: the reasonCode enum - valid-before leg: the file does not mention the decline at all (shoofi-server main before feat/driver-decline-reassign); drop it once that has merged"
+        },
+        {
+          "file": [
+            "services/delivery/driver-decline.js",
+            "routes/delivery/orders.js"
+          ],
+          "regex": "(?:const PER_COURIER_FIELDS = \\[\\s*\"approvedAt\",\\s*\"activeOrderCount\",\\s*\"assignmentMetadata\",\\s*\"reassignedAt\",\\s*\"reassignedBy\",\\s*\"reassignmentMetadata\",\\s*\\];|(?<![\\s\\S])(?![\\s\\S]*driver-decline))",
+          "desc": "CORE invariant 27: the first courier's stamps cleared on decline - valid-before leg: the file does not mention the decline at all (shoofi-server main before feat/driver-decline-reassign); drop it once that has merged"
+        },
+        {
+          "file": [
+            "services/delivery/driver-decline.js",
+            "routes/delivery/orders.js"
+          ],
+          "regex": "(?:if \\(peer && isPastPickup\\(peer\\)\\) \\{\\s*return \\{ ok: false, code: \"PEER_COLLECTED\"|(?<![\\s\\S])(?![\\s\\S]*driver-decline))",
+          "desc": "CORE invariant 27: a single-mode twin whose peer is past pickup is refused with PEER_COLLECTED - valid-before leg: the file does not mention the decline at all (shoofi-server main before feat/driver-decline-reassign); drop it once that has merged"
+        },
+        {
+          "file": [
+            "services/delivery/driver-decline.js",
+            "routes/delivery/orders.js"
+          ],
+          "regex": "(?:status: DELIVERY_STATUS\\.WAITING_FOR_APPROVE,\\s*isPendingAssignment: true,\\s*driver: null,\\s*company: null,[\\s\\S]{0,800}?\\$addToSet: \\{ declinedDriverIds: driverOid \\},\\s*\\$push: \\{ declines: entry \\},|(?<![\\s\\S])(?![\\s\\S]*driver-decline))",
+          "desc": "CORE invariants 12 + 27: the decline re-mints the claim token with status 1, no driver, and records the courier on declinedDriverIds / declines[] - valid-before leg: the file does not mention the decline at all (shoofi-server main before feat/driver-decline-reassign); drop it once that has merged"
+        },
+        {
+          "file": "services/delivery/delayed-assignment.js",
+          "regex": "(?:allDrivers = allDrivers\\.filter\\(d => !excluded\\.has\\(String\\(d\\._id\\)\\)\\);|(?<![\\s\\S])(?![\\s\\S]*declinedDriverIds))",
+          "desc": "CORE invariant 27: findScoredDrivers drops excludeDriverIds before the capacity fallback - valid-before leg: the file does not mention the decline at all (shoofi-server main before feat/driver-decline-reassign); drop it once that has merged"
+        },
+        {
+          "file": "services/delivery/delayed-assignment.js",
+          "regex": "(?:excludeDriverIds: \\[\\s*\\.\\.\\.\\(delivery\\.declinedDriverIds \\|\\| \\[\\]\\),\\s*\\.\\.\\.\\(peerDelivery\\?\\.declinedDriverIds \\|\\| \\[\\]\\),\\s*\\]|(?<![\\s\\S])(?![\\s\\S]*declinedDriverIds))",
+          "desc": "CORE invariant 27: the scheduler excludes the booking's and its twin peer's declinedDriverIds - valid-before leg: the file does not mention the decline at all (shoofi-server main before feat/driver-decline-reassign); drop it once that has merged"
+        },
+        {
+          "file": "services/delivery/delayed-assignment.js",
+          "regex": "(?:peerDelivery\\.driver &&\\s*!peerDriverDeclinedHere|(?<![\\s\\S])(?![\\s\\S]*declinedDriverIds))",
+          "desc": "CORE invariants 5 + 27: the single-mode peer-copy never copies a courier on this booking's declinedDriverIds - valid-before leg: the file does not mention the decline at all (shoofi-server main before feat/driver-decline-reassign); drop it once that has merged"
         },
         {
           "file": [
@@ -879,6 +1261,32 @@
           "file": "components/delivery-driver/TwinOrderCard.tsx",
           "regex": "getLandmarkNote\\(primary\\.order\\?\\.order\\?\\.address\\)",
           "desc": "twins collapse into TwinOrderCard, so the landmark banner must be wired there too or it silently does not exist for twins"
+        },
+        {
+          "file": [
+            "utils/customer-notes.ts",
+            "components/delivery-driver/OrderCard.tsx"
+          ],
+          "regex": "(?:const raw = delivery\\?\\.order\\?\\.order\\?\\.commentToStore;|const raw = order\\?\\.order\\?\\.order\\?\\.commentToCourier;)",
+          "desc": "reference C1: the note to the restaurant is read from bookDelivery.order.order.commentToStore (2nd alternative = main before feat/driver-notes-visible; drop it once merged)"
+        },
+        {
+          "file": "components/delivery-driver/TwinOrderCard.tsx",
+          "regex": "(?:const sideCommentToStore = getCommentToStore\\(side\\);|const items = side\\.order\\?\\.order\\?\\.items \\|\\| \\[\\];)",
+          "desc": "reference C1: a twin shows each store's own note inside its pickup block, never in the shared header (2nd alternative = main before feat/driver-notes-visible)"
+        },
+        {
+          "file": "components/delivery-driver/OrderItemsModal.tsx",
+          "regex": "(?:getItemNote\\(item\\)|const OrderItemsModal: React\\.FC<OrderItemsModalProps> = \\(\\{)",
+          "desc": "reference C1: the courier's items list shows each meal's items[].note (2nd alternative = main before feat/driver-notes-visible)"
+        },
+        {
+          "file": [
+            "utils/courier-arrival.ts",
+            "consts/shared.ts"
+          ],
+          "regex": "(?:nearby: \\\"delivery/driver/order/nearby\\\",\\s*arrived: \\\"delivery/driver/order/arrived-at-customer\\\",|DELIVERY_STATUS)",
+          "desc": "reference C1: the task screen's customer taps post {orderId} to nearby / arrived-at-customer and never throw - valid-before leg is consts/shared.ts on main before shoofi-shoofir feat/courier-arrival-push; drop it once that PR (and the redesign line under it) has merged"
         }
       ]
     },
@@ -1003,6 +1411,16 @@
           "file": "src/components/Modals/CancelDeliveryModal.tsx",
           "regex": "(?:await onCancel\\(buildCancelDeliveryData\\(deliveryOrder, cancelReason\\.trim\\(\\), \"admin\"\\)\\);|bookId: deliveryOrder\\.bookId \\|\\| deliveryOrder\\._id,)",
           "desc": "CORE invariant 20: CancelDeliveryModal builds its body with buildCancelDeliveryData (never bookId alone) - valid-before leg is the old bookId-only payload on main before the code PR; drop it once shoofi-delivery-web fix/admin-cancel-delivery-by-original-id has merged"
+        },
+        {
+          "file": "src/components/Modals/AssignDriverModal.tsx",
+          "regex": "(?:supportsConfirmation: true,|driverId: selectedDriver,\\s*\\}\\);)",
+          "desc": "CORE invariant 24: the assign window says it can answer the 409, or the server never gates it - valid-before leg is main before shoofi-delivery-web fix/assign-modal-late-confirm; drop it once that has merged"
+        },
+        {
+          "file": "src/components/Modals/AssignDriverModal.tsx",
+          "regex": "(?:getAvailableDrivers\\(order\\._id, storeAppName\\)|getAvailableDrivers\\(order\\._id\\);)",
+          "desc": "CORE invariant 24: the assign window sends storeAppName so its list is ranked from the store order - valid-before leg is main before shoofi-delivery-web fix/assign-modal-late-confirm; drop it once that has merged"
         },
         {
           "file": [
