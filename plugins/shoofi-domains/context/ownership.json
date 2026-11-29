@@ -10,6 +10,8 @@
       "shoofi-server": [
         "routes/menu.js",
         "routes/product.js",
+        "services/audit/actor.js",
+        "services/audit/product-update-history.js",
         "routes/category.js",
         "routes/translations.js",
         "routes/global-search.js",
@@ -253,6 +255,28 @@
         "src/views/admin/users/",
         "src/components/ProtectedRoute.tsx",
         "src/components/RoleBasedAccess.tsx"
+      ]
+    },
+    "store-growth": {
+      "shoofi-server": [
+        "routes/partner-messages.js",
+        "services/partner-messages/",
+        "test/integration/partner-messages.js",
+        "docs/partner-messages.md"
+      ],
+      "shoofi-partner": [
+        "helpers/partner-inbox/",
+        "stores/partner-inbox/",
+        "components/partner-inbox/",
+        "components/global/PartnerInboxGlobal.tsx",
+        "screens/partner-inbox/",
+        "components/dashboard-v3/DashboardV3.tsx",
+        "utils/cross-store-alerts.ts",
+        "utils/notification-tap-intent.ts"
+      ],
+      "shoofi-delivery-web": [
+        "src/views/admin/partner-messages/",
+        "src/apis/admin/partner-messages.ts"
       ]
     }
   }

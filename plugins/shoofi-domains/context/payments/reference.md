@@ -269,6 +269,66 @@ reference C5.
 - Per-store `orders.ccPaymentRefData` — the union payment record (ZCredit vs HYP shapes) +
   injected `url`/`invoiceStatus`/`docId`. No dedicated `transactions` collection — payment
   state lives on the order + the session collections.
+- **Reading `ccPaymentRefData` on an order left at status `"0"`** (re-verified on server
+  `efc74c84`). This is what the admin customer page badge shows
+  (delivery-web `src/utils/failed-payment-reason.ts`):
+  - **Where the status sits.** HYP token, HYP wallet and the J5 authorize path store
+    `{provider, data:{CCode, errMsg}, status}` (`order.js` ~899-926 and ~1082-1099,
+    `order-authorization.js` 322-327 and 399-409). A ZCredit card stores the **whole
+    charge result** `{success, error, paymentData:{payload, data, status}}`, so its
+    status is `paymentData.status` (`order.js` 720-755, saved ~4583).
+  - **`failed` = a clean decline only when the decline answer is stored**
+    (`data.CCode` or ZCredit `paymentData.data`). Two "failed" records are not clean
+    declines:
+    - J5 hold placed, then the token step failed: no `data`; a hold was placed and a
+      release attempted (`order-authorization.js` 342-361).
+    - Twin capture: writes `failed` for timeouts and exceptions too
+      (`twin-payment-service.js` 189-205, 806-812).
+  - **`error`** = no usable provider answer, so the card **may** have been charged.
+    Check HYP.
+  - **`success` on a `"0"` order** = charged, but the order was never completed.
+  - **Missing / `null`** (exception branches, unverified hosted-page session) or a
+    ZCredit Apple Pay placeholder's `{success:false, error}` (the error the app
+    reported): **never** read as "not charged".
+  - `authorized` never appears on a `"0"` order: it is written in the same update that
+    moves the status on. `pending` is only ever `invoiceStatus`.
+  - ⚠️ The ZCredit record keeps the request `payload`, including the card token and CVV
+    (`order.js` 676-700). **Never render this object.**
+
+## 7b. Where a payment attempt is recorded, and the live alert that reads it
+`shoofi.orderFlowEvents` is the ONE central record of checkout charge attempts
+(`routes/order.js`, `eventType` `payment_success` / `payment_failed`,
+`timestamp` indexed). What each path writes:
+- ZCredit card: success and failure, `metadata.paymentMethod: "CREDITCARD"`, **no
+  `paymentProvider`**; failure `metadata.error` is ZCredit's text (no CCode field).
+- HYP saved card: `paymentProvider: "HYP_TOKEN"`; HYP wallet: `"HYP_APPLEPAY"` /
+  `"HYP_GOOGLEPAY"` + `walletType`. Failures carry `error` and `CCode` (HYP's
+  decline code). A J5 hold (`authorized`) logs `payment_success`.
+- ZCredit Apple Pay: `payment_success` only (`finalizeApplePayOrder`,
+  `paymentMethod: "APPLEPAY"`); a failed one leaves no flow event.
+- Twin capture (`twin-payment-service.js`): neither.
+- J5 capture: no flow event. A failed capture is `orders.paymentAuth.status:
+  "capture_failed"` + `captureAttemptedAt` + `captureError` on the store's order.
+
+**A failure with no CCode and an axios / node message** (`timeout of 30000ms exceeded`,
+`Client network socket disconnected before secure TLS connection was established`)
+is the gateway not answering, not a decline. The card **may** have been charged
+or held. Look the order up in the HYP panel by its `Info` (`shoofi-auth-<orderId>`
+for a J5 hold, `shoofi-charge-<orderId>` for an immediate charge). On 2026-11-29 HYP
+stopped answering our server from 13:58: 46 HYP payments failed like this over the
+day (0 on each of the five days before), while ZCredit worked. Five J5 captures failed
+the same way.
+
+**HQ's live payment alert reads these events** (shoofi-server
+`services/hq/live-health.js`, `docs/hq.md` *Live health*). Every 5 minutes it looks at
+the last 15 minutes, per provider (HYP = `paymentProvider` `HYP_*`, ZCredit = the rest).
+It is urgent, pushed once per incident, when:
+- 2 or more network errors;
+- more than 40% of 5 or more stores had every attempt fail;
+- 2 or more J5 captures failed.
+
+**Renaming these event types, dropping `paymentProvider`, or moving the error out of
+`metadata.error` silently blinds that alert.** Change both sides together.
 
 ## 8. Idempotency & invariants — sacred, never weaken
 1. **Single-capture**: Apple Pay finalize is atomic (`findOneAndUpdate {status:"0"}`) so the

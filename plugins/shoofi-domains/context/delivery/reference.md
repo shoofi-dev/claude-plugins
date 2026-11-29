@@ -422,7 +422,14 @@ sends the neutral delay push, max 3 per order; never writes `expectedDeliveryAt`
   `deliveryConfig` (collection `delivery-config`) documents by `type`: `driver-assignment`,
   `twin-order`, and `customer-tracking` = `{mapPilotPhones: [...]}`, the staff map pilot
   allowlist (digits compared, leading 972 = 0; absent/empty = map off; re-read at most once a
-  minute per server; edit with `$addToSet` / `$pull`, no deploy).
+  minute per server; no deploy). Edited in the admin site's הגדרות הקצאת נהגים screen
+  (`src/views/admin/settings/MapPilotCard.tsx`) through `routes/admin/customer-tracking-config.js`:
+  `GET /api/admin/customer-tracking-config` (each phone + the customer's `fullName` when one
+  has it), `POST …/map-pilot-phones {phone}`, `DELETE …/map-pilot-phones/:phone`; roles admin +
+  manager (master passes). Writes store the phone normalised, refuse anything not 9–10 digits
+  (400), never add a phone twice in another spelling, remove every stored spelling, refresh
+  this server's cache at once, and land in `admin-audit-log` (`add_map_pilot_phone` /
+  `remove_map_pilot_phone`). A hand `$addToSet` / `$pull` still works.
 
 ## 8. Cross-domain edges (hand off, don't reach in)
 - **ORDERS (you're the callee)**: at partner-accept `routes/order.js` builds `deliveryData`
@@ -582,7 +589,10 @@ This is where a human curates coverage — treat it as the source of truth UI fo
 
 ### C3. shoofi-partner — STORE-OWNER (booking trigger + coverage check)
 `app-type: shoofi-partner`. Books delivery: `order/book-delivery` (`{updateData:{isDeliverySent},
-orderId}`), `order/book-custom-delivery` (ad-hoc), reads `delivery/book/:bookId` +
+orderId}`; the server writes **only** `isDeliverySent` (boolean) — `BOOK_DELIVERY_UPDATE_FIELDS` in
+`routes/order.js` — drops and logs any other key, and answers 400 when nothing allowed is left; it
+used to `$set` the whole `updateData`. `readyMinutes` is read for the booking's `pickupTime`, never
+written), `order/book-custom-delivery` (ad-hoc), reads `delivery/book/:bookId` +
 `delivery/order/:orderId/driver` (`getOrderDriverDetails`: the order list v1/v2, school orders,
 and the delivery-only list, which passes the booking's own `_id`). The server answers only for
 the token's own store (`bookDelivery.appName = storeUsers.appName`, CORE invariant 19).

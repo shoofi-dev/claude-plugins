@@ -299,7 +299,10 @@ identity doc `req.auth.id` names, and **for a partner then mirrors it onto every
 `storeUsers` doc sharing that phone** (`updateMany`, self excluded). The mirror exists
 because a new-order push is addressed to the token on the doc of *the store that got the
 order*, while the app only ever registers the doc it is logged into — without it, a store
-the owner hasn't opened on this device never pushes at all. A partner registration may also carry the
+the owner hasn't opened on this device never pushes at all. Because of the mirror, a push to
+*several* stores at once must dedupe by token, or an owner's tablet gets one copy per store.
+The partner inbox push does this (`devicesFor` in shoofi-server
+`services/partner-messages/audience.js`, domain `store-growth`). A partner registration may also carry the
 tablet's alarm settings, `alarmSound` (one of the 8 bundled sound files) and `alarmRepeat`
 (boolean): `alarmDeviceFields` (`utils/partner-alarm-device.js`) keeps only valid values,
 they are `$set` next to the token on the same doc AND in the mirror (they belong to the
@@ -919,9 +922,10 @@ contacts and the download-link SMS.
   (`toStoreUserResponse`), which is exactly what the screens read. The customer lists keep
   their shape minus `token`, `authCode`, `notificationToken`, `refreshToken` and `password`.
 - Writes are audited (`create_store_user` / `update_store_user` / `delete_store_user` in
-  `services/audit/admin-audit-routes.js`). The audit middleware only logs an admin-token
-  write, so since the gate there is no unaudited way to create a partner account through the
-  API.
+  `services/audit/admin-audit-routes.js`). The audit middleware logs admin-dashboard writes and,
+  since 2026-11, partner-app writes (`actorType: "storeUser"`, menu-catalog CORE invariant 36);
+  customer and driver traffic is skipped. These routes take an admin token, so since the gate
+  there is no unaudited way to create a partner account through the API.
 Push campaigns (§5b): `views/admin/customer-campaigns/` has the list with the
 `PushCapSettings` panel, skip counts, the scheduled time and cancel-schedule. The form sends
 the schedule as an Israel wall-clock string and shows stored instants through
