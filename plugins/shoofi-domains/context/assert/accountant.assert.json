@@ -660,6 +660,16 @@
         },
         {
           "file": "services/coupons/coupon-drafts.js",
+          "regex": "(?:block\\(`הטיוטה נפתחה ל-\\$\\{preset\\.length\\} חנויות[^`]*`, 'presetStores'\\)|function computeDraftView\\(draft, ctx = \\{\\}\\) \\{)",
+          "desc": "CORE invariant 13: a locked preset on a template with no stores field is a blocker (presetStores) — the stores that agreed are never widened to every store — valid-before leg is computeDraftView on main before shoofi-server feat/coupon-draft-preset-stores (drop it once that has merged)"
+        },
+        {
+          "file": "services/coupons/coupon-drafts.js",
+          "regex": "(?:const params = withPresetStores\\(draft, template, \\{ \\.\\.\\.\\(draft\\.params \\|\\| \\{\\}\\) \\}\\);|const params = \\{ \\.\\.\\.\\(draft\\.params \\|\\| \\{\\}\\) \\};)",
+          "desc": "CORE invariant 13: the view resolves the template with stores = the locked preset whatever params hold, so the approval fields carry exactly it — valid-before leg is the plain params copy on main before shoofi-server feat/coupon-draft-preset-stores (drop it once that has merged)"
+        },
+        {
+          "file": "services/coupons/coupon-drafts.js",
           "regex": "const DRAFT_EXCLUDED_TEMPLATES = \\{(?:\\};|\\s*[\\r\\n]+\\s*store_percentage_off:)",
           "desc": "CORE invariant 13: DRAFT_EXCLUDED_TEMPLATES is EMPTY since the 2026-11-22 ruling let store_percentage_off in; the mechanism stays for the next template that must wait — valid-before leg is the store_percentage_off entry on main before shoofi-server fix/HIGH-RISK-percentage-coupon-store-billing (drop it once that has merged)"
         },
