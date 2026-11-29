@@ -106,7 +106,8 @@ check follows it, so accepting a `5` order overwrites it to `1` (or `14`/`15`);
 order is a 404. Anything else is **`409 {message: "הסטטוס כבר עודכן", code:
 "STATUS_ALREADY_CHANGED", currentStatus}`**, the same body the PENDING guard returns with a
 400. None of these early answers runs a side effect (websocket, `status_change` flow event,
-feedback push, customer or driver push). It exists because a stale partner card could write
+feedback push, customer or driver push); each writes only an `order_update_rejected` flow event,
+not awaited (CORE invariant 36). It exists because a stale partner card could write
 `10`/`11` over a support cancel (`7`): an un-cancel that left the COMP coupon, the compensation,
 the coins refund and the `-3` booking in place. A dashboard token (`roles`) is exempt on
 purpose, so support's behaviour is unchanged. Fields: `status`, `statusUpdatedAt`,
@@ -245,6 +246,17 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
   Before 2026-11-06 undo's group write went to `db.twinOrderGroups`, aliased to the empty
   `twin-order-groups`, so it never restored a group. All three write `orderFlowEvents` on both
   legs (`twin_cascade_cancel`, `twin_degrade`, `twin_undo_degrade`) with the admin as actor.
+- **The customer is told about a degrade (D6, CORE invariant 37, 2026-11-25).** The dropped leg is
+  cancelled directly by the service, never through `/api/order/update`, so no status push ever
+  reached the customer for it and the dropped order simply left the active list.
+  `degradeToSingle` now starts `notifyCustomerTwinPartCancelled` (not awaited, never throws): push
+  `type: twin_part_cancelled`, `data.orderId` = the KEPT order's `_id`, `data.cancelledAppName`,
+  `data.groupId`, product's text «تم إلغاء جزء من طلبك. لن تدفع ثمن الجزء الملغي من الطلب.» /
+  «חלק מההזמנה שלך בוטל. לא תחויב על החלק שבוטל.» in the kept order's language. Skipped when
+  the kept order is itself cancelled; nothing is sent on `undoDegrade`. The customer's active list
+  shows `twinPartCancelled { storeName, at }` on the kept order (§5). The `twin_group_degraded`
+  websocket frame carries `cancelledAppName` + `keptAppName` beside `cancelledSide`/`keepSide`,
+  and now reaches the customer app (`shoofi-shopping`; it was sent to `"shoofi-app"` and dropped).
 - Never route twin peer transitions through `/api/order/update` — use the services (recursion).
 
 ## 5. Data model — the join map (memorize the snapshot trap)
@@ -320,6 +332,13 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
   admin order-monitoring + the `investigate-order` skill. Traps:
   - **No TTL, no retention.** `cleanupOldEvents` (`centralized-flow-monitor.js`) is never
     called; history runs back to 2025-07-24 (~11.8M docs, 2026-10-06).
+  - **The customer phone is kept on purpose** (owner's call, 2026-11-29): `delivery_booked`
+    carries `metadata.customerPhone`, the delivery-side events `metadata.customerInfo.phone`
+    (`services/delivery/book-delivery.js`, `routes/delivery/*`). Support reads it off the event in
+    the monitoring screen — do not strip it as "unread PII" (server#721 did and was closed).
+  - **A failed write after the status is saved is not the route's answer:** `/api/order/update`
+    writes `status_change` through `trackOrderFlowEventSafe` (delivery CORE invariant on the
+    rethrow), so a monitor failure leaves the status changed, answered 200, with no event row.
   - **`status_change` from `/api/order/update` names the token's person since 2026-11-17**
     (CORE invariant 33, `resolveOrderUpdateActor`): `actorType` `store` (partner tablet, name from
     `shoofi.storeUsers`), `admin` (admin token, or the admin behind an impersonation token, with
@@ -329,9 +348,18 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
     `actorType: "shoofi_support"` (from the body). Readers handle both: the admin
     `OrderFlowDashboard` labels admin/store/system, `services/kopa/orders.js` reads `admin` and
     `shoofi_support` as support and treats `store admin` / `system` as unnamed.
-  - **`order_viewed` `metadata.previousStatus` is always wrong** — `/update/viewd` reads it
-    from the order re-fetched *after* its `$set`, so it equals the new status. Pre-accept
-    status (normally `6`) is not recorded there; take it from the prior event.
+  - **`order_viewed` `metadata.previousStatus` is wrong on rows before the
+    `feat/partner-action-trail` deploy** — `/update/viewd` read it from the order re-fetched
+    *after* its `$set`, so it equals the new status; take the pre-accept status (normally `6`)
+    from the prior event. Since then it is read before the write, and the row names the token's
+    person (`resolveOrderUpdateActor`; older rows say `"Store Admin"` / `actorType:
+    "store_admin"` for every accept) — CORE invariant 36.
+  - **The partner action trail** (CORE invariant 36): `order_update_rejected` (a refused
+    `order/update` or `order/update/viewd`; `status` is the order's UNCHANGED status, the ask is
+    `metadata.requestedStatus`), `order_printed`, `delivery_booking_requested` /
+    `delivery_booking_failed`, `order_item_collected`. These, `status_change`, `order_viewed`
+    and `order_amended` carry `metadata.appVersion` + `deviceId` (headers; `deviceId` null from a
+    build that does not send `device-id`). Join a device's presses on `metadata.deviceId`.
 - **`delivery-company.bookDelivery`** (Mongo collection `book-delivery`) carries three order keys:
   `bookId` = the order's short `orderId`, `originalBookId` = its full `originalOrderId`, and
   `appName` = the store's DB name. It mirrors `DELIVERY_STATUS` (`1` waiting_approve … `3`
@@ -363,7 +391,19 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
   - **Matched correctly:** `filterOutDeliveredOrders` (`utils/active-orders.js`, behind
     `GET /api/order/customer-active-orders`).
     - It reads delivered rows by `bookId ∈ …, appName ∈ …` (indexed) and projects `bookId`,
-      `appName`, `originalBookId` and `created`. It groups the rows by exact `appName|bookId`,
+      `appName`, `originalBookId`, `created`, and (since order tracking) `completedAt` +
+      `deliveredAt`.
+    - **The delivered card (D8, CORE invariant 37):** the endpoint passes
+      `keepDeliveredWithinMinutes: DELIVERED_CARD_WINDOW_MINUTES` (15). A delivered order whose
+      own row landed less than 15 min ago (`deliveredAt`, else `completedAt`; the later of two
+      rows) is KEPT and gets `order.deliveredAt` (ISO), set in place so the endpoint's
+      `storeOfOrder` Map still finds it. Older, or no readable instant: dropped as before. Default
+      window 0 = the old rule.
+    - **`twinPartCancelled`** (`attachTwinPartCancelled`, `services/order-tracking/twin-part-cancelled.js`,
+      after `attachFeedbackEligibility`): on an order with `twinGroup.degraded === true`,
+      `{ storeName: {ar, he} from shoofi.stores of twinGroup.peerAppName | null, at:
+      twinGroup.degradedAt ISO }`. One `shoofi.stores` read per page, only when needed; a failed
+      read gives null (the app hides the store line; the raw appName slug never reaches the card). It groups the rows by exact `appName|bookId`,
       because the two `$in`s are a cross product.
     - A row is the order's delivery (`isDeliveryOfOrder`) when `originalBookId ===
       order.originalOrderId`.
@@ -478,6 +518,20 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
 - **STOCK / menu**: `utils/order-stock.js` (shared with menu-catalog) — stock
   semantics only; coordinate on changes.
 - **NOTIFICATIONS**: `services/notification/*`, websocket, persistent-alerts, SMS.
+  **Customer order pushes (CORE invariant 37, `docs/order-tracking.md` in shoofi-server).** Every
+  push to the customer about an order carries `data = { type, orderId: <order _id>, orderNumber:
+  <short number>, appName: <store> }` (+ the sender's old keys, never overriding these four),
+  `type` ∈ `order_status` · `order_delay` · `twin_part_cancelled` · `order_delivered` ·
+  `courier_nearby` · `courier_arrived` (the courier's manual taps, delivery CORE invariant 23), and is sent
+  with `appType: "shoofi-shopping"`. `sendCustomerOrderPush` (`services/order-tracking/customer-push.js`)
+  does both and never throws; `customerOrderPushData` builds the data for a caller that sends
+  itself. `sendNotification` takes optional `localized: { ar: {title, body}, he: {title, body} }` +
+  `language` and picks the text by `language`, then the recipient's `customers.language`
+  (`"0"`/`"1"`), then Arabic. **appType:** `websocketService.sendToUser` matches the client's
+  registered appType exactly, and the customer app registers as `shoofi-shopping`; a sender
+  passing `"shoofi-app"` loses the websocket copy silently (the push still goes, because
+  `getCustomerByAppType` reads `shoofi.customers` for any appType but partner/driver). The rating
+  push (`feedback_request`) keeps its own data (`orderId` = short number, `orderObjectId`).
   ⚠️ The store-owner new-order alert does **not** come from `services/notification/*`
   directly — `sendStoreOwnerNotifications` (`routes/order.js`) delegates to
   `utils/persistent-alerts.js`, which inserts a `shoofi.persistentAlerts` doc and
@@ -724,6 +778,57 @@ Role: **places** the order and **tracks** it. The origin of the whole lifecycle.
 - **Tracking = POLLING every 30s** — **no websocket for customer order status** (WS is only
   used for store/menu refresh elsewhere). Detail: `screens/order/item`, timer `order-timer.tsx`
   keyed on status, ETA via `delivery/book/{bookId}`.
+  - **What the server gives the app for order tracking (CORE invariant 37, server
+    `feat/order-tracking`; the app half is a separate shoofi-app PR):** order pushes carry
+    `data { type, orderId (_id), orderNumber, appName }` to open the order on tap (today
+    `hooks/use-notifications.ts` acts only on `feedback_request` and push campaigns); the
+    `notification` websocket frames now arrive (they were sent to `"shoofi-app"` and dropped), and
+    the app deliberately raises no banner for them; `customer-active-orders` keeps an order 15 min
+    after delivery with `deliveredAt`, and puts `twinPartCancelled { storeName, at }` on the
+    surviving half of a degraded twin. The delivery-side fields (`customerEtaAt`, `isDelayed`,
+    the driver's first name, the map) come from `delivery/book/{bookId}` — delivery CORE.
+  - **The app half (shoofi-app `feat/order-tracking`, PR #171):** the reading rules are pure in
+    `helpers/order-tracking.ts` (`timerView`, `trackingStep`, `driverFirstName`, …); one ring for
+    every card (`components/order/tracking/order-timer.tsx`, the three old copies re-export it).
+    **A tapped order push opens `order-tracking`** (`utils/open-order-from-push.ts`), the
+    tracking screen. It is one screen per order: `getId` on the route in
+    `navigation/MainStackNavigator.tsx` is the `orderId`. A push for another order opens a fresh
+    screen over the open one, and a push for the order already open stays on it
+    (`screens/order/tracking`, map-first layout chosen 2026-11-28; it replaced
+    the full-screen ring of 2026-11-27). The top is an animation per stage drawn in code
+    (`components/order/tracking/tracking-scene.tsx`: cook / shop packing / courier riding /
+    delivered) or the staff map where offered; a floating status card has «باقي N دقيقة»
+    (Arabic count forms, `minutesLeftLabel`), the status or the delay sentence, and three bars;
+    a white sheet scrolls up with the driver's first name or the store, a Shoofi-support
+    WhatsApp button, the twin note, rating once delivered, the items (`order.order.items`),
+    store → `order.order.address` (+ `notes`), and the price summary
+    (`helpers/order-price-breakdown`, shared with the order screen). Shop vs restaurant for the
+    animation = `hasGeneralCategories` on the home store list by appName
+    (`helpers/tracking-scene-kind`); stores have no type field and an order's `storeData` does
+    not carry the flag, so a store missing from the list → the cook. It reads the
+    order from `ordersStore.activeOrders` and the booking via `useOrderBooking`; an order that
+    is not a delivery order, or is no longer on the active list, is handed to `order-item`
+    (`replace`). The active card opens it too («تتبع الطلب», and the ring; the delivered card
+    has no such button). `AppContainer` paints the status-bar band in the scenes' top colour on
+    that route and leaves the bottom inset to the sheet.
+  - **Courier 'close' / 'arrived' (Sari 2026-11-27, shoofi-app#172).** The booking fields
+    `customerNearbyAt` and `arrivedAtCustomerAt` are manual courier stamps. They never change
+    `bookDelivery.status` ("3" until "4") or `orders.status`, so they are not a transition. The
+    app reads them through `courierArrival(order, delivery)` in `helpers/order-tracking.ts`, only
+    while collected and not delivered. Arrived beats nearby, and delivered beats both. Arrived
+    replaces the countdown (`CountdownDisplay` kind `arrived`) and ends the delay state
+    (`isTrackingDelayed`). Push types `courier_nearby` and `courier_arrived` are in
+    `ORDER_PUSH_TYPES`: a tap opens `order-tracking` like every order push (and emits the refresh below). Any order push (websocket
+    message, a push received in the foreground, a tap) emits `utils/order-push-events.ts`, and
+    every mounted `useOrderBooking` re-reads `GET /api/delivery/book/:id` at once, without
+    matching the push's order id (twin cards). Strings: `tracking-courier-nearby`,
+    `tracking-courier-arrived`, `tracking-courier-arrived-ring` (DB-overridable, code defaults).
+    Server side: `services/delivery/courier-arrival.js`, delivery CORE invariant 23.
+    **On the tracking screen (2026-11-28, shoofi-app#172 on the map-first #171) the status
+    card carries it:** arrived → title «الكابتن وصل!» (`tracking-card-arrived-title`) with
+    «تقدر تطلع تستلم طلبك» (`tracking-card-arrived-sub`) under it, no minutes; nearby → title
+    «الكابتن قريب منك» with the minutes moved under it. Either replaces the delay sentence and
+    colour. The order cards keep showing it in the ring (`order-timer.tsx`).
   - **One list, one poll** (`stores/orders/index.tsx`): `ordersStore.activeOrders` is what the
     ActiveOrders tab (`screens/order/active/index.tsx`), the tab-bar order bubble
     (`components/layout/footer-tabs/BottomTabBar.tsx`) and the For-you chips all render.
@@ -866,7 +971,10 @@ Role: executes the **delivery leg**; drives `bookDelivery` status only — never
 ## C3. shoofi-partner — the STORE-OWNER app (React Native, MobX)
 Role: receives orders, **accepts**, prepares, prints, and drives status forward.
 - **API client**: axios (`utils/http-interceptor/index.ts`), token `@storage_userToken`
-  as `"Token …"`, `app-type: shoofi-partner`, `app-name` = `@storage_storeDB` (per-call overridable).
+  as `"Token …"`, `app-type: shoofi-partner`, `app-name` = `@storage_storeDB` (per-call overridable),
+  `app-version` (the build), and `device-id` (a stable per-install id) from the build that ships
+  `feat/partner-action-trail`; older builds send no `device-id`. The server records them on the
+  order action trail (CORE invariant 36).
 - **Endpoints** (`stores/orders/index.tsx`, controller `order/`): `admin/orders` (list; each
   DELIVERY row also carries `courier`, the delivery domain's summary — delivery
   `reference.md` §2c),
@@ -1207,6 +1315,20 @@ Role: receives orders, **accepts**, prepares, prints, and drives status forward.
     - The intent is consumed once, and an intent older than 60s is dropped.
     - Any new navigation the app makes on its own at startup must flush the intent the
       same way, or it will override a tap again.
+    - **An intent can carry params** (shoofi-partner#129). `requestRouteFromTap(route, now,
+      params)` records any route, `takeTapTarget` returns `{ route, params? }`, and
+      `takeTapIntent(now, navReady)` still returns the route alone. The home screen's flush
+      now asks for both (`takeTapIntent(…, { withParams: true })` →
+      `navigate(tapRoute.route, tapRoute.params)`). The new-orders intent has no params, so it
+      behaves as before.
+  - **A «رسائل شوفي» push (`type: "partner_message"`) is decided FIRST**, before every rule
+    above. `decideNotificationTap` returns `{ action: "open-message", messageId }` for every
+    store user, even when the payload names a store, and never `switch-store`.
+    `CrossStoreOrdersGlobal` opens it through the tap intent (`partner-message` +
+    `{ messageId }`). The type is in neither `ORDER_WAITING_NOTIFICATION_TYPES` nor
+    `IN_APP_ALARM_TYPES`, so it never opens the new-orders list and never rings. It belongs to
+    the `store-growth` domain (its CORE, Traps). When you add an order type, keep it below that
+    branch.
   - Multi-store `goToStore` (switch store, then open the list) still navigates directly.
     Its race with the same redirect, which a store switch re-triggers through
     `storeData.id`, has not been verified on a device.
@@ -1269,9 +1391,15 @@ Role: receives orders, **accepts**, prepares, prints, and drives status forward.
     replaced, by `components/orders-v3/*`. The accept handler `updateViewedOrder` is
     byte-identical to v2, so ACCEPT is still `ordersStore.updatOrderViewd` →
     `POST order/update/viewd`.
-  - **Flags.** `ORDERS_LIST_V3` / `NEW_ORDERS_V3` / `HEADER_V3` (`consts/feature-flags.ts`
-    ~23-44) are off in shipped builds. They turn on for one bundle when Metro/EAS runs with
-    `EXPO_PUBLIC_PARTNER_ORDERS_V3=1`. When on, v3 wins over v2 in `MainStackNavigator.tsx`.
+  - **Flags.** Every `*_V3` flag and `ORDER_MONEY_SETTLEMENT` (`consts/feature-flags.ts`, one
+    `V3_ON` constant) are **on in every bundle, production included, since 2026-11-29**
+    (shoofi-partner feat/v3-design-on-in-production). Before, they were on only for
+    `EXPO_PUBLIC_PARTNER_ORDERS_V3=1`, which only the eas.json `staging` profile set, so the 1.0.15
+    App Store build opened on the old screens (and `eas update` never reads a build profile's env).
+    Rollback: `EXPO_PUBLIC_PARTNER_ORDERS_V3=0 eas update --branch production --clear-cache` — one
+    bundle with all of it off; without `--clear-cache` Metro reuses the cached value and the bundle
+    stays on. Reaches only binaries on runtime 1.0.4 (1.0.15+). When on, v3 wins over v2 in
+    `MainStackNavigator.tsx`.
     `HEADER_V3` is the app's one top row (shoofi-partner feat/v3-shell-back-everywhere,
     owner feedback 2026-11-17), not only a restyle:
     - `components/layout/header/ShellBarV3.tsx` draws Back + the page name at the start edge
@@ -1296,7 +1424,8 @@ Role: receives orders, **accepts**, prepares, prints, and drives status forward.
       applied at once and not part of the save bar.
   - **Rules** come from `helpers/orders/order-rules.ts` (above).
   - **Money** is in `helpers/orders/order-money.ts`, read by the v3 screens and the ticket
-    (flags above / `ORDER_MONEY_SETTLEMENT`). The shipped v2 screens keep their two old formulas,
+    (flags above / `ORDER_MONEY_SETTLEMENT`). The v2 screens (shipped until 2026-11-29, now only in a
+    `=0` rollback bundle) keep their two old formulas,
     `getPartnerPaymentSummary` (`utils/order-payment.ts`: the v2 list, the legacy and Urovo
     tickets) and the v2 new-order screen's own inline one.
     - **A coupon share's unit** (CORE invariant 34, accountant invariant 7): a PERCENT split
