@@ -378,6 +378,11 @@
           "file": "src/views/admin/partner-messages/logic.ts",
           "regex": "export const reminderCountLabel = ",
           "desc": "reference §2 web: the results show «תזכורות» per store (CORE invariant 13)"
+        },
+        {
+          "file": "src/views/admin/partner-messages/logic.ts",
+          "regex": "(?:export function couponDraftLinkForAnswer\\(|export const PARTNER_MESSAGES_GUIDE_URL = )",
+          "desc": "owner decision + reference §2 web: a question's answer links to a coupon draft for those stores - valid-before leg is PARTNER_MESSAGES_GUIDE_URL on main before shoofi-delivery-web#474; drop that leg once #474 has merged"
         }
       ],
       "files": [
