@@ -790,7 +790,10 @@ Role: **places** the order and **tracks** it. The origin of the whole lifecycle.
     `helpers/order-tracking.ts` (`timerView`, `trackingStep`, `driverFirstName`, …); one ring for
     every card (`components/order/tracking/order-timer.tsx`, the three old copies re-export it).
     **A tapped order push opens `order-tracking`** (`utils/open-order-from-push.ts`), the
-    tracking screen (`screens/order/tracking`, map-first layout chosen 2026-11-28; it replaced
+    tracking screen. It is one screen per order: `getId` on the route in
+    `navigation/MainStackNavigator.tsx` is the `orderId`. A push for another order opens a fresh
+    screen over the open one, and a push for the order already open stays on it
+    (`screens/order/tracking`, map-first layout chosen 2026-11-28; it replaced
     the full-screen ring of 2026-11-27). The top is an animation per stage drawn in code
     (`components/order/tracking/tracking-scene.tsx`: cook / shop packing / courier riding /
     delivered) or the staff map where offered; a floating status card has «باقي N دقيقة»
