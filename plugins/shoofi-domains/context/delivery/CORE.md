@@ -1195,7 +1195,11 @@ token, another courier's delivery = 404) and `GET admin/issues`, `POST admin/iss
 - **DEAD CONFIG:** `ShiftService.isBookingWindowOpen` is hard `return true`, so
   `bookingWindow.opensDayOfWeek` / `opensForWeekOffset` do nothing, and
   `bookingClosesHoursBefore` is stored and admin-editable but read by **no server code**.
-  Real gating today is `cityAreas.bookingDisabledWeeks`.
+  Real gating today is `cityAreas.bookingDisabledWeeks`, plus time: `POST /shifts/book`
+  answers 400 `SHIFT_ALREADY_STARTED` once the slot's real Israel-time start has passed (a
+  `00:00`/`01:00` tail slot under day D is still bookable on D before midnight; details in the
+  waiting-list Booking bullet below). Admin `assign-driver` and joining the waiting list have no
+  such check.
 - **The waiting list OFFERS freed seats; it never books.** `utils/crons/shift-waiting-list-cron.js`
   (every minute, Redis lock `cron:shift-waiting-list`, only under `ENABLE_CRONS`) runs
   `services/driver-shift/waiting-list-offers.js` `runWaitingListPass`: for each shift not yet
