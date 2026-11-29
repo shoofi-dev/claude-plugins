@@ -13,6 +13,7 @@ domain spans all 5 repos) and ships work as **pull requests you review** — nev
 | `accountant` | **money OUT** — settlement reports, commission, tax invoices, driver payouts, MASAV | server + admin web |
 | `delivery` | driver assignment, area/coverage model, bookDelivery, shifts, location | full-stack |
 | `customers` | phone+OTP auth, tokens/sessions, profiles, addresses, referrals | full-stack |
+| `store-growth` | helping stores grow + Shoofi's messages to them: the partner inbox «رسائل شوفي» (later: growth suggestions) | server + partner + admin web |
 
 ## Layout
 

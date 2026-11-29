@@ -19,6 +19,9 @@ facts, avoid filtering, how a profile ranks suggestions — is menu-catalog's.
 Also **who a push campaign reaches** (§5b): `controllers/customerCampaignController.js`,
 `services/customer-campaigns/marketing-push-policy.js`, `routes/customer-marketing-preferences.js`,
 `utils/crons/scheduled-campaigns-cron.js`.
+Also the **Kopa customers and staff reads** (§5f): `routes/kopa/customers.js`,
+`services/kopa/customers.js`, and the till's waiter picker `routes/kopa/staff-till.js` +
+`services/kopa/staff-till.js`.
 **Not yours:** order history *content* (orders), coins/growth rewards (growth), driver
 coverage fields (delivery) — you own the identity record they hang off.
 
@@ -33,6 +36,10 @@ Everyone logs in with **phone + 4-digit OTP** (except admins, who use a password
 | `shoofi-shoofir` | driver app | **`delivery-company`** | `customers` |
 | `shoofi-admin` | admin web | `shoofi` | **`shoofiAdminUsers`** (password) |
 
+**Kopa (store till web) is a fifth way in, not a fifth audience:** `Authorization: Kopa <token>`
+on `/api/kopa/*` only resolves a `shoofi.kopaSessions` doc whose `staffId` is a `storeUsers` doc
+(§5g). It never reads or writes `storeUsers.token` and is not accepted by `auth.required`.
+
 ⚠️ **A missing/wrong `app-type` silently routes to `shoofi.customers`** — a common source of
 "user not found" bugs. Every customer endpoint branches on it (`customer.js` create/validate/
 details/update-notification-token/delete, `auth.js`).
@@ -44,7 +51,12 @@ for **orders** (joined via `order.appName`).
 
 ## 2. Customer auth flow (phone + OTP)
 1. **Request** — `POST /api/customer/create` (`customer.js`): generates a 4-digit
-   `authCode`, upserts the identity, sends SMS + WhatsApp (`user_verification` template).
+   `authCode`, upserts the identity, and sends the code. With no `channel` in the body (the
+   customer and partner apps, and every older build), it goes on **both** SMS and WhatsApp
+   (`user_verification` template). The courier app sends `channel: "sms" | "whatsapp"`, and
+   then **only the chosen one** goes out (`services/customer/otp-channel.js` `otpChannels`,
+   shoofi-server#541). WhatsApp-only has **no SMS fallback** when that send fails. That
+   fallback is pending Sari's decision (CORE Known status).
    Test phones (`config/test-phones.js`) skip SMS and accept a fixed code. The reply never
    carries the code. Until 2026-10-30 the new-customer branch echoed the whole new doc, code
    included. The login screens read only `phone` and `isBlocked`.
@@ -292,7 +304,16 @@ identity doc `req.auth.id` names, and **for a partner then mirrors it onto every
 `storeUsers` doc sharing that phone** (`updateMany`, self excluded). The mirror exists
 because a new-order push is addressed to the token on the doc of *the store that got the
 order*, while the app only ever registers the doc it is logged into — without it, a store
-the owner hasn't opened on this device never pushes at all. Only `notificationToken` is
+the owner hasn't opened on this device never pushes at all. Because of the mirror, a push to
+*several* stores at once must dedupe by token, or an owner's tablet gets one copy per store.
+The partner inbox push does this (`devicesFor` in shoofi-server
+`services/partner-messages/audience.js`, domain `store-growth`). A partner registration may also carry the
+tablet's alarm settings, `alarmSound` (one of the 8 bundled sound files) and `alarmRepeat`
+(boolean): `alarmDeviceFields` (`utils/partner-alarm-device.js`) keeps only valid values,
+they are `$set` next to the token on the same doc AND in the mirror (they belong to the
+device, like the token), and an old app that sends neither leaves what is stored alone.
+Other app types never store them. Readers: the new-order push sound and the late
+reminders (orders reference, NOTIFICATIONS). Only the token and those two fields are
 shared; each doc keeps its own `_id`, `token` and `roles`, so the per-store `recipientId`
 addressing is unchanged. Guarded on a truthy token (an empty registration can't wipe the
 siblings) and on the phone read off the *authenticated* doc, never the request body; a
@@ -520,6 +541,13 @@ body (test: "a client cannot set owner or inferred"). `inferred` is written only
 | `GET /api/admin/marketing/generate/:jobId/images/:imageId` | same | the bytes of a rendered image, fetched server-side from our CDN only (the CDN sends no CORS) |
 | `POST /api/admin/marketing/generate/:jobId/revise` | same | `{notes?, model?}` ≤ 600; `model` without notes = the same brief drawn by another model. No notes = re-render the same brief and words; notes = a new brief told what to change, through the guard. 202 the job; 400 notes too long / not an image job; 409 `busy` or not promotable; 429 image limit |
 | `POST /api/admin/marketing/generate/:jobId/versions/:versionId/restore` | same | 200 the job with that version current; the current result becomes a version. 404 no such version, 409 `busy` |
+| `POST /api/admin/marketing/creative/sets` | same | creation set: `{subject, places[banner\|story\|social\|popup\|note\|push], timing{mode: now\|schedule, start?, end?}, note?, styleMode?, useInstagram?, useFieldStyle?, model?, references?}` → 202 `{data: Set}`; ONE director call, one picture job per banner/story/social (popup reuses the story's), copy for note/push. Refusals `{code, message_he}`: `places_empty`, `place_unknown`, `reel_from_story`, `story_needs_store`, `timing_bad\|past\|far\|end`, `note_too_long`, `budget` |
+| `GET /api/admin/marketing/creative/sets/:id` | same | the poll: place `status` queued\|working\|ready\|failed + `stage_he`, derived from the jobs (no AI) |
+| `PUT /api/admin/marketing/creative/sets/:id` | same | `{places?, timing?, note?, retry?, copy?, look?, choices?}` — a place added later uses the SAME plan; `copy` (note / push words) passes the guard. `look` (`"people"` \| null) and `choices` (the picture's pinned choices, `creative/choices.js`) take effect on the next picture made and are resolved again then; the people look is drawn for the set's `social` / `story` places; its other pictures (a banner, a popup of its own) are made WITHOUT people in the same idea (`isPlain`, `plainSide`, `plainPlanFor` → `plainPlan`), and `look_bad` is only a set with no post and no story. The set's public shape says `look`, `lookPlaces`, `choices`, `choicesPicked` |
+| `PUT /api/admin/marketing/creative/sets/:id` (ideas) | same | «רעיון לפני ציור»: `POST …/sets {ideasFirst: true}` plans 3 ideas (one director call per angle, `focus.ideaAngles`), draws nothing and parks the set in phase `choosing` with `ideas[{id, concept_he, why_he, words}]`; the picture jobs wait (`waitingForIdea`, skipped by `reapStaleJobs`). `{idea: id \| "auto", ideaChange?}` makes the set with that idea's plan and words (`presetWords`); `{moreIdeas: true}` plans another round. Refusals: 409 `not_choosing`, 400 `idea_unknown` \| `idea_change`; a retry while choosing is 409 `set_busy`. No usable idea → made the old way |
+| `POST /api/admin/marketing/creative/sets` (post as a video) | same | `{postVideo: true}` (only with `social`; else 400 `post_video_bad`): the post is the presenters' reel — no picture job, `places[].reel / reelId`, started by `startReel` when the set is made (after the pick, with ideas first), caption by `runCopy`. The public place has `video: true` + `reel`; stage `approve` (status `queued`) while the stills wait for the person's yes; saved as a social post with `mediaType: "video"` (`copyVideoToManualMedia`) |
+| `GET /api/admin/marketing/creative/sets/options` | same | what the ONE creation screen offers beyond a set's fields: `{looks, lookPlaces, choices: publicChoices()}`. Owner 2026-11-22: every screen that creates goes through the creation screen — the admin's «צור» and the weekly plan render the same picker (`create/ChoicesPicker.tsx`) |
+| `POST /api/admin/marketing/creative/sets/:id/save` | same | `{approve}` → `{itemId, places[{place, docId, editPath, state, error_he}], approved, approveError}`; idempotent; drafts via each place's own writer (CORE invariant 17) |
 
 Data: `shoofi.marketingGenerations` `{what: "image", channel, subject, facts:{lines,name}, status,
 copy, brief, assets[{id, lang, aspectRatio, status pending\|queued\|rendering\|rendered\|failed,
@@ -582,6 +610,218 @@ Admin client: `shoofi-delivery-web` `src/apis/admin/marketing-social.ts`,
 `src/views/admin/marketing/social/SocialPostForm.tsx`, the item card's social preview
 (`MarketingItemCard.tsx`, `socialState` in `utils/marketing-approval.ts`).
 
+## 5f. Kopa: a store's customers and staff (`routes/kopa/customers.js`, read-only)
+
+Kopa is the store till back-office web app (repo `shoofi-kopa`). It calls the server **like the
+partner app**: a partner token (`Authorization: Token …`), `app-type: shoofi-partner`, the store
+in `app-name` — or, since phase 4a, its own session (`Authorization: Kopa <token>`, §5g). Either
+way the identity it proves is a `shoofi.storeUsers` doc. Logic is in
+`services/kopa/customers.js`, tests in `test/integration/kopa/customers.js`, gates in
+`services/kopa/access.js`. Nothing is written, and nothing is shared with an existing route.
+
+| Method | Path | Gate | Reply |
+|---|---|---|---|
+| GET | `/api/kopa/customers?page&limit&q&sort=spend\|orders\|last&from&to` | `KOPA_REPORTS` | `{ customers: [{ customerId, name, phone, orderCount, totalSpend, firstOrderAt, lastOrderAt }], totalCount, page, hasMore }` |
+| GET | `/api/kopa/customers/:customerId/orders` | `KOPA_REPORTS` | `{ customerId, orders: [{ _id, orderId, status, created, orderPrice, order: { receipt_method, payment_method } }], truncated }`, or **404** |
+| GET | `/api/kopa/staff` | `KOPA_OWNER` | `{ staff: [{ _id, fullName, phone, isAdmin, roles, createdAt? }] }` |
+| GET | `/api/kopa/staff/till` (phase 7c, `routes/kopa/staff-till.js`) | `KOPA_TILL` | `{ staff: [{ _id, fullName }] }` |
+
+- **Gates.** `KOPA_REPORTS` = `auth.required` + `requireStoreMembership()` +
+  `requireStoreRole("reports", "all")` (an owner holding `all` without `reports` passes);
+  `KOPA_OWNER` is the same with `"all"` only (`utils/store-membership.js`).
+  The store is `req.storeMembership.appName`, never the header again. A customer token with the
+  customer `app-type` passes `auth.required` and is 403 at membership; with `app-type:
+  shoofi-partner` it is a 401 (its id is not in `storeUsers`). `isAdmin` + a missing or empty
+  `roles` array passes both gates (the legacy rule), and `"all"` is not a superset: an owner
+  whose roles are `["all"]` only is 403 on the reports routes, as in the partner app.
+- **Who is the store's customer.** Built from THIS store's `orders`, `COMPLETED_STATUSES` only,
+  `isSchoolProject: {$ne: true}`, never from `customers.orders[]` (CORE invariant 5). Grouped on
+  `String(customerId)`, so string and ObjectId ids are one row. Orders without a `customerId` are
+  not counted. `from`/`to` (`YYYY-MM-DD`) are the store's business days
+  (`getBusinessDayBoundariesForDateRange` on `store{id:1}.openHours`, as the payments screen and
+  order history use); a bad date is a 400. First/last order are picked by instant, not by string.
+- **`totalSpend` = Σ `orderPrice`** (the charged items price) over the counted orders, rounded to
+  2 places. Not `total` (carries shipping, net of coupons and coins), not
+  `originalOrderPrice`, and **no drive-in fee**: so it is lower than the payments screen's revenue
+  for drive-in orders by design.
+- **Identity join.** Only `fullName` and `phone` are projected from `shoofi.customers`. A customer
+  with no central record still appears, named from the newest order's `customerDetails`
+  (`name`/`phone`). `q` matches the name (case-insensitive) or the phone digits; search, sort and
+  paging are on the server (limit max 200). Without `q`, only the page's rows are joined.
+- **One customer's orders**: completed + cancelled, school-project and superseded Apple Pay
+  placeholders excluded, newest first, capped at 500 (`truncated`). Both id forms are matched. No
+  orders in this store is a 404 with the same body as an unknown or malformed id; nothing outside
+  this store's `orders` is read, so the answer cannot say whether the person exists elsewhere.
+- **Staff never carries a secret.** `shoofi.storeUsers.find({ appName }, { projection:
+  STAFF_PROJECTION })` and then a field-by-field `toStaffRow`, so a `token`, `authCode`,
+  `notificationToken` (or any field added later) cannot ride along. `roles` is `null` (not `[]`)
+  for a doc with no roles array, because such an `isAdmin` doc passes every role gate.
+  `createdAt` is the doc's `created` (the admin insert writes `created`), omitted when absent.
+  The test asserts no `token` key with a fake that ignores projections.
+- **The till's waiter picker (`GET /api/kopa/staff/till`, phase 7c).** A cashier assigns a waiter
+  to a till order but cannot call the owner-only `/api/kopa/staff`, so this is a separate,
+  narrower read; `/api/kopa/staff` keeps `KOPA_OWNER`. Gate `KOPA_TILL` = `requireStoreRole("cashier",
+  "all")`, by partner `Token` or a Kopa session. It lists the store's `storeUsers` docs that would
+  pass that gate themselves: `find({ appName, isAdmin: true })`, then
+  `storeUserHasRole(doc, TILL_ROLES)` (`utils/store-membership.js`, the function the gate runs),
+  so `isAdmin` + `cashier`/`all`, or the legacy no-roles / empty-roles admin. Reports-only,
+  print-only and non-admin docs are not listed. The reply is `{ staff }` only, each row exactly
+  `{ _id, fullName }`, sorted by name. `TILL_STAFF_PROJECTION` is `{ _id, fullName, isAdmin,
+  roles }`: `isAdmin` and `roles` are read for the filter and dropped by `toTillStaffRow`;
+  `phone`, `token`, `authCode` and `notificationToken` are never read. The test
+  (`test/integration/kopa/staff-till.js`) pins that shape with a fake that ignores projections,
+  and mounts the whole Kopa router to prove neither `/staff` path shadows the other (both are
+  exact paths with no params). The list is narrower than what a till order accepts as `waiterId`
+  (any `storeUsers` doc of the store, `services/kopa/till-orders.js`); it changes nothing there.
+
+## 5g. Kopa phase 4a: staff sessions and PINs (`routes/kopa/auth.js`)
+
+Kopa logs staff in **beside** the partner tablet, never through the partner flow. That flow
+(`customer/create` → `validateAuthCode` → `switch-store`) rewrites `storeUsers.token`, and
+stored-token equality (CORE invariant 2) then signs the same phone out of the tablet. Kopa keeps
+its own sessions instead (CORE invariant 21). Logic: `services/kopa/auth.js` (code + sessions),
+`services/kopa/pins.js` (PINs); gate: `services/kopa/access.js`; tests:
+`test/integration/kopa/{auth,pins}.js`.
+
+| Method | Path | Gate | Body → reply |
+|---|---|---|---|
+| POST | `/api/kopa/auth/request-code` | public | `{ phone, appName }` → 200 `{ message, expiresInSec: 300 }` (same for non-staff), 400 bad phone/appName, 429 `{ message, retryAfterSec }` (per phone or per IP, same shape) |
+| POST | `/api/kopa/auth/verify` | public | `{ phone, appName, code: 6 digits }` → 200 `{ token, staff: { _id, fullName, phone, isAdmin, roles }, session: { _id, kind, expiresAt } }`, 401 for every miss |
+| POST | `/api/kopa/auth/logout` | `Kopa` header | deletes THIS session only (idempotent 200); any other header 401 |
+| PUT | `/api/kopa/auth/pin` | `KOPA_TILL` | `{ pin }` 4–6 digits → 200, 400, 409 (taken), 429 (too many 409s) |
+| POST | `/api/kopa/auth/switch` | Kopa session + `requireStoreMembership()` | `{ pin }` → 200 `{ token, staff, session }` (`kind: "pin"`, 12 h), 401 `{ attemptsLeft }`, 429 `{ retryAfterSec }` |
+| GET | `/api/kopa/auth/sessions` | `KOPA_OWNER` | `{ sessions: [{ _id, staffId, staffName, kind, createdAt, lastSeenAt, expiresAt, current }] }` |
+| DELETE | `/api/kopa/auth/sessions/:id` | `KOPA_OWNER` | 200, or 404 (also for another store's session) |
+
+- **Collections (central `shoofi`, `CENTRAL` in `services/kopa/store-data.js`).** `kopaSessions`
+  `{ tokenHash, staffId, appName, phone, kind: "device"|"pin", deviceSessionId?, createdAt,
+  lastSeenAt, expiresAt, pinFailures?, pinLockedUntil? }` (TTL on `expiresAt`, unique
+  `tokenHash`); `kopaOtps` `{ phone, appName, staffId|null, codeHash|null, salt, attempts,
+  createdAt, expiresAt, purgeAt, consumedAt, superseded? }` (TTL on `purgeAt`);
+  `kopaStaffPins` `{ appName, staffId, hash, updatedAt, setConflicts?, setLockedUntil? }`
+  (unique `appName + staffId`). Indexes are `ensureIndexes` background builds, never awaited.
+- **The token** is 32 random bytes, base64url, **opaque — not a JWT** (the platform JWT secret
+  is the shared literal; CORE Known status). Only `sha256(token)` is stored. A device session
+  lives 30 days (fixed, no sliding), a PIN session 12 hours. `lastSeenAt` is written at most once
+  a minute, fire-and-forget.
+- **The login code**: **6 digits** from `crypto.randomInt` (the partner login keeps its own 4;
+  a 4-digit code to Kopa is a 400), stored only as `sha256(salt:code)`, valid 5 minutes, 5 tries
+  (each try is spent atomically before the compare), single use, and a new request closes every
+  older open code for that phone + store. **For staff and non-staff alike** (a non-staff phone
+  gets an OTP doc with `codeHash: null`, the same reply, the same limits, and no SMS):
+  - request-code: 3 per phone per 10 minutes (counted on the OTP docs, across stores) and **20
+    per `req.ip` per hour**. Both answer the same 429 `{ message, retryAfterSec }`.
+  - verify: **at most 15 FAILED verifies per phone + store per 24 hours.** Each try takes a slot
+    first, a success gives it back; past the cap every verify is the same 401 as a wrong code
+    (the right code included, and the capped try never touches the OTP) until the window ends.
+  - The two counters are fixed-window docs in `kopaOtps`, `{ _id: "requestIp|<ip>" |
+    "verifyFail|<phone>|<appName>", kind: "limit", count, windowStart, purgeAt }`, chosen over an
+    in-memory LRU so every server instance shares them. They have no `phone` / `createdAt`, so the
+    OTP queries never match them, and the `purgeAt` TTL clears them. No index build is awaited.
+  - **`req.ip` is spoofable here**: app.js has `app.enable("trust proxy")`, so `req.ip` is the
+    left-most `X-Forwarded-For` entry, which a client can set unless the load balancer overwrites
+    it. The per-IP limit is a cost brake, not a security boundary; the per-phone and per-phone +
+    store limits are the ones a client cannot step around. The SMS is the
+  partner login's (`utils/sms.js` `sendSMS` + `getVerifyCodeContent`), sent after the reply is
+  decided and not awaited. No WhatsApp copy and **no test-phone bypass** (`config/test-phones.js`
+  is not honoured). `setCodeSender` swaps the sender under `NODE_ENV=test` only.
+- **The gate.** `KOPA_TILL` = `requireStoreRole("cashier", "all")`: **not `reports`**, so an
+  accountant-only account cannot set a PIN, look up or create a customer profile, take payments
+  or cancel at the till (same `isAdmin` + legacy no/empty-`roles` rule as every role gate).
+  `kopaSession()` runs first in `KOPA_REPORTS` / `KOPA_OWNER` / `KOPA_TILL`.
+  `Authorization: Kopa <token>` → the live session by hash (401 if none or expired), `app-name`
+  required (400) and equal to the session's `appName` (403 "Session is for another store", even
+  for a phone on both stores' staff), then `req.auth = { id: String(staffId), phone }` +
+  `req.kopaSession`, and `auth.required` is skipped. Any other scheme (`Token …`) falls through
+  to `auth.required` unchanged. `requireStoreMembership` / `requireStoreRole` then run as before,
+  so membership and roles are re-read from `storeUsers` on every request: a removed staff member
+  or a lost role takes effect at once. A Kopa token sent to a non-Kopa route is not a JWT:
+  `auth.required` answers 401, `auth.optional` treats the request as anonymous. A session-lookup error is a 503, not a 401, so a DB blip does not log the till out.
+- **PINs.** bcryptjs (10 rounds). Unique among the store's staff because the switch finds the
+  staff member by PIN alone, so a 409 reveals that a colleague has that PIN: after 3 collisions
+  in a row the caller's PIN setting is locked for an hour (429). The switch needs a Kopa session
+  (a partner token is 401). Wrong PINs count on the DEVICE session (a `pin` session points at it
+  via `deviceSessionId`): 5 wrong → 5 minutes locked, the right PIN included.
+- **`verifyManagerPin({ shoofiDb, appName, pin, session?, callerStaffId? })`** → `{ ok, staffId,
+  name }`. `ok` only for a live staff doc of `appName` that passes `storeUserHasRole(doc,
+  ["all"])` (so a legacy `isAdmin` doc with no/empty `roles` passes, `isAdmin: false` never
+  does). A non-manager's PIN answers exactly like nobody's. **Every call is limited:**
+  - with `session` (the caller's `req.kopaSession`): the device lockout shared with the switch;
+  - without one (a partner-token caller): `callerStaffId` (the caller's own `storeUsers._id`) is
+    required, and 5 wrong manager PINs lock that caller in that store for 5 minutes. The counter
+    is on the caller's `kopaStaffPins` doc (created with `hash: null` if the caller has no PIN; a
+    hash-less doc never matches a PIN);
+  - neither, or a `callerStaffId` that is not an id: `{ ok: false }` without reading any PIN.
+  A locked caller gets `{ ok: false, locked: true, retryAfterSec }`, the right PIN included.
+
+## 5h. Kopa phase 6: per-store customer profiles (`routes/kopa/customer-profiles.js`)
+
+A store's own card for a customer it knows at the till. Store DB, `kopaCustomerProfiles`
+(`STORE.CUSTOMER_PROFILES`), one doc per phone per store: `{ phone (0XXXXXXXXX, unique), name,
+tags: [], idNumber, birthday ("YYYY-MM-DD"), email, notes,
+standingDiscount: { type: "percent"|"fixed", value } | null, createdAt, updatedAt, createdBy,
+updatedBy? }`. Logic `services/kopa/customer-profiles.js`, tests
+`test/integration/kopa/customer-profiles.js`.
+
+| Method | Path | Gate | Reply |
+|---|---|---|---|
+| GET | `/api/kopa/customer-profiles?q&tag&page` | `KOPA_REPORTS` | `{ profiles, totalCount, page, hasMore }` (50 a page, newest `updatedAt` first) |
+| GET | `/api/kopa/customer-profiles/by-phone/:phone` | `KOPA_TILL` | `{ profile }`: this store's profile, else `{ profile: null }`. No `hint` field |
+| POST | `/api/kopa/customer-profiles` | `KOPA_TILL` | `{ phone, name }` only → 201 `{ profile }`, 409 `{ profileId }` |
+| PATCH | `/api/kopa/customer-profiles/:id` | `KOPA_OWNER` | any of name, phone, tags, idNumber, birthday, email, notes, standingDiscount → `{ profile }` |
+| POST | `/api/kopa/customer-profiles/bulk` | `KOPA_OWNER` | `{ ids (≤ 500), set: { tags?, standingDiscount? } }` → `{ matchedCount, modifiedCount }` |
+
+- **A store cannot look up a Shoofi customer by phone (owner decision, 2026-11-12).** These
+  routes never read or write `shoofi.customers`; `profileByPhone`, `createProfile` and
+  `updateProfile` take no central db handle at all. What a store sees is what it typed itself:
+  - by-phone answers the same `{ profile: null }` for an unknown phone whether or not it has a
+    Shoofi account, so it reveals neither a name nor that an account exists;
+  - no profile stores or returns a central id. The `centralCustomerId` link (the first phase 6
+    build) was dropped because nothing read it, and a non-null id in a reply said "this phone has
+    a Shoofi account";
+  - replies are built field by field (`toProfile`), so a stray field on a stored doc never rides
+    along.
+
+  The store's own app customers are named only in `GET /api/kopa/customers` (§5f), which joins
+  `shoofi.customers` for ids in this store's own completed `orders`. Linking a profile to them
+  later must go through those orders, never a central lookup by the typed phone. Pinned by
+  `test/integration/kopa/customer-profiles.js`: `shoofi.customers` there is a spy that fails any
+  call, and every reply is checked for central markers, `hint` and `centralCustomerId`.
+- **Validation.** Phone: Israeli, normalised (`+972`, dashes, spaces). Name 1–80. Tags ≤ 20 of ≤
+  30 chars, trimmed, de-duplicated, `set` replaces the array. `idNumber` ≤ 20 letters / digits /
+  dashes. `birthday` a real past date ≥ 1900. Email ≤ 120. Notes ≤ 1000. Discount: percent 0–100,
+  fixed 0–100000, rounded to 2 places. Unknown keys are a 400, so the till cannot send tags or a
+  discount. The unique phone is checked before the insert (the index may not exist yet), and a
+  duplicate-key race is the same 409.
+- **`standingDiscount` is stored only.** Nothing in this phase applies it to a sale.
+
+## 5i. Story media per language (`routes/stories.js`, CORE invariant 11)
+
+shoofi-server `docs/stories.md`; the rules live in `services/marketing/story-media.js`
+(`resolveStoryMedia`, `STORY_UPLOAD_FIELDS`), pinned by
+`test/integration/story-media-per-language.js`.
+
+| Field | Shape | Notes |
+|---|---|---|
+| `media` / `thumbnail` | `{uri, size, mimetype}` / `{uri}` | the shared file; with none of its own, a COPY of `mediaAR` (else `mediaHE`) — same uri |
+| `mediaAR` / `thumbnailAR` | same / `null` | Arabic file, words + voice baked in |
+| `mediaHE` / `thumbnailHE` | same / `null` | Hebrew file |
+| `mediaType` | `image` \| `video` | one for every file; a mix is 400 `MEDIA_TYPE_MISMATCH` |
+
+Add / update take the six files as multipart fields (50 MB, mp4 / mov / jpeg / png / webp);
+update also `removeMedia=1`, `removeMediaAR=1`, `removeMediaHE=1`. No file left is 400
+`MEDIA_REQUIRED`. A new or cleared file takes its thumbnail with it unless a new one is sent.
+The drafts list's story `preview` (`services/marketing/approval-queue.js`) carries
+`mediaAR`, `mediaHE`, `thumbnailAR`, `thumbnailHE`.
+
+Clients: shoofi-app `components/stories/media.ts` (`storyMedia`, `storyThumbnail`,
+`storyCaption`), used by `StoryViewer.tsx` and `StoriesBar.tsx`; shoofi-delivery-web
+`AddEditStory.tsx` (three slots), `utils/marketing-prefill.ts` (`PrefillVideo.lang`,
+`PrefillVideos` = one video or a lang-tagged list, `singleVideo` → Arabic for a social post),
+`ReelPanel.tsx` `reelContent(reel, n, channel)` (a story gets both languages of a two-language
+reel), `apis/admin/marketing-media.ts` `picksOf` (a story's Arabic + Hebrew made together are one
+pick), `place-step.ts` `savedContentOf` (`videos` per language), `StoriesList.tsx` `storyThumbs`.
+
 ## 6. Referrals (`routes/customer-referrals.js`)
 8-char code (ambiguity-free alphabet) + TinyURL short link with `/r/:code` fallback. Config on
 `shoofi.store {id:1}.referralConfig` (reward amounts, `minFriendOrderAmount`, validity,
@@ -630,6 +870,12 @@ request gets scoped to the right store. Supports multi-store membership (`stores
 Same OTP flow; `app-name` defaults to **`delivery-company`**, and `customer/details` is
 fetched with that app-name, so the identity resolves to `delivery-company.customers`.
 Driver profile via `delivery/company/employee/{driverId}`.
+The only app that picks the OTP channel (shoofi-shoofir#38). The login screen has an
+SMS / WhatsApp toggle, remembered as `@otp_channel` (default SMS), and sends it as `channel`.
+The code screen resends on this screen, on the same channel or the other one. It allows one
+request at a time, and the countdown starts on the tap. A reply with `isBlocked` stores
+`@storage_user_b` and goes back to login, as the first request does. Words per channel and
+language: `utils/otp-channel-text.ts`.
 
 ### C4. shoofi-delivery-web (admin) — `app-type: shoofi-admin`
 **Password login** `admin/users/login` → `{user, token}`; `isFirstLogin` forces a password
@@ -687,9 +933,10 @@ contacts and the download-link SMS.
   (`toStoreUserResponse`), which is exactly what the screens read. The customer lists keep
   their shape minus `token`, `authCode`, `notificationToken`, `refreshToken` and `password`.
 - Writes are audited (`create_store_user` / `update_store_user` / `delete_store_user` in
-  `services/audit/admin-audit-routes.js`). The audit middleware only logs an admin-token
-  write, so since the gate there is no unaudited way to create a partner account through the
-  API.
+  `services/audit/admin-audit-routes.js`). The audit middleware logs admin-dashboard writes and,
+  since 2026-11, partner-app writes (`actorType: "storeUser"`, menu-catalog CORE invariant 36);
+  customer and driver traffic is skipped. These routes take an admin token, so since the gate
+  there is no unaudited way to create a partner account through the API.
 Push campaigns (§5b): `views/admin/customer-campaigns/` has the list with the
 `PushCapSettings` panel, skip counts, the scheduled time and cancel-schedule. The form sends
 the schedule as an Israel wall-clock string and shows stored instants through
@@ -706,7 +953,9 @@ Do not "fix" them opportunistically; they are scheduled work, not bugs to discov
    attempt counter, no lockout; the `apiLimiter` (5/5min) is defined but **not wired**.
    **Planned work (do not implement unasked):** (a) add a **max-retry limit on requesting a
    code**, and (b) let the user **choose WhatsApp vs SMS** as the delivery channel. Design
-   changes here should keep both in mind.
+   changes here should keep both in mind. (b) is built (owner's decision, 2026-11-10;
+   shoofi-server#541 + shoofi-shoofir#38; §2 step 1). It applies only when the client sends
+   `channel`, and choosing WhatsApp has no SMS fallback, pending Sari (CORE Known status).
 3. **KNOWN:** `search-customer` (`customer.js`) projects `token` + `authCode` and has no
    `auth.required`. Accepted for now. Verified still true on 2026-10-30: the reply carries the
    pending OTP as `status.authCode`, and all three RN apps plus the admin web call it.
@@ -739,6 +988,13 @@ Do not "fix" them opportunistically; they are scheduled work, not bugs to discov
     (`deleteAccount` → `aiHelperStore.clear()`). Since the customer `_id` survives deletion
     (CORE invariant 8), a login after deletion finds the old profile again. Handling it touches
     `routes/customer.js` — its own HIGH-RISK draft PR, not a drive-by.
+11. **KNOWN — fix pending in shoofi-server#613 + shoofi-shoofir#48 (2026-11-14):** the OTP
+    provider error logs print the whole axios error, request body (the code) and provider auth
+    header included. The anchors are `utils/sms.js` `sendSMS` `.catch` (`"SMS catch"`,
+    `'Error sending sms:'`), the two `'WhatsApp API error for … customer:'` logs in
+    `POST /api/customer/create`, and the driver `screens/verify-code` `onVerifyCode` `.catch`. It
+    predates the OTP channel choice and is not part of shoofi-server#541. Full note in CORE Known
+    status.
 
 ## 8. Definition of done
 Inherit `_shared-guardrails.md` §7. For identity specifically: **never log OTPs/tokens/secrets**;

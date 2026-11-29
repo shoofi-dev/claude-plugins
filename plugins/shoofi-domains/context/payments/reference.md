@@ -97,7 +97,7 @@ delivery price (`type: 'delivery_price'`) rules are in CORE; this is the call-si
 | Twin | `/api/twin-order/place` + `digital-place-pending` → `enforceTwinSideDeliveryPrice` | primary fee only; secondary's claim removed |
 | Shadow | `utils/order-pricing-shadow.js` | observation only; the total uses the client's coupon |
 | Charge | `processCreditCardPayment` / `processHypTokenPayment` / `processHypWalletPayment` / `finalizeApplePayOrder` / `captureCombined` | charge `order.total` (or the combined persisted totals); nothing recomputes a coupon |
-| J5 | `services/payments/order-authorization.js` | hold = `computeAuthAmount(total)`; capture reads `order.total` |
+| J5 | `services/payments/order-authorization.js` | hold = `computeAuthAmount(total)`; capture reads `order.total`; a refused release keeps `heldAmount` = the hold (CORE invariant 13) |
 | Amend | `routes/order-amend.js` → `calculateOrderPricing` | re-prices from the order's coupon SNAPSHOT, never the document; this type may shrink, never grow (`amendedDeliveryPriceDiscount`); split re-written with it; non-numeric total → 409 `AMEND_UNPRICEABLE` (orders owns amend) |
 | Refund / recharge | `refundOrderPayment`, `services/payments/order-recharge.js` | `capturedAmount` / `order.total` — no coupon math |
 
@@ -145,15 +145,120 @@ Until 2026-10-30, `pending`, `retry` and `process-all` carried lib/auth `restric
 hangs the request (CORE invariant 11), so none of them answered.
 
 ## 6. Refunds (customer-side — you own these)
-- **Per-order refund** (`order.js addRefund`) = **bookkeeping only** — pushes
-  `refundData[]`, **no provider reversal**. A real refund is manual/deferred by default.
-  Since HQ #1a2f9e (2026-11-03) **no client calls it** — its only caller was the removed
-  client-side refund dialog — and no store DB holds a `refundData` row. The route has no auth.
+- **`POST /api/order/addRefund` is GONE** — removed in shoofi-server 29ed5252 (HQ #7e2d32,
+  2026-11-03). It was bookkeeping only (pushed `refundData[]`, no provider reversal, no auth);
+  its only callers were the client refund dialogs removed under HQ #1a2f9e, and no store DB
+  held a `refundData` row. Do not look for it or restore it. A cancel's money is decided by
+  `settleCancelledOrderMoney` in `routes/order.js` (`cancelMoneyDecision`: `refund` →
+  `orderAuthorization.refundOrderPayment` releases a hold or flags a settled charge for a
+  person; `keep` → the charge is captured/kept and `services/payments/cancel-compensation.js`
+  issues a Shoofi-paid `COMP-*` coupon). A twin leg's refund is always flagged for a person
+  (`refund_twin_order_manual`). Note: the comment above `CANCEL_MONEY_DECISION` still says
+  KEEP's coupon is created by hand — stale since cancel-compensation.js; the code issues it.
 - **Twin combined capture** (`services/twin-order/twin-payment-service.js`): one ZCredit
   charge for primary+secondary+combination fee (`captureCombined`, money IN); retryable.
   `refundPartial` (negative `TransactionSum`) is gated behind `twinOrderConfig.degradeAutoRefund`,
   ZCredit field shape **unverified across terminals — sandbox first**.
 → **Store/driver payouts (MASAV) and settlement refunds are the `accountant` domain, not yours.**
+
+## 6b. Kopa till money (phase 4d) — bookkeeping, separate from HYP charges
+shoofi-server `services/kopa/till-money.js`, `routes/kopa/till-money.js`, and the totals and
+payment idempotency in `services/kopa/till-orders.js` (`feat/kopa-phase1`, 2026-11-12).
+Tests: `test/integration/kopa/till-money.js`. The till order is orders CORE invariant 30 /
+reference C5.
+- **What it is NOT.** It processes no card and calls no gateway. It writes only
+  `kopaTillOrders` (store DB), plus the PIN try counter in central `kopaSessions` /
+  `kopaStaffPins`. The test spies fail on ANY call to `orders`, `paymentAuth` or
+  `creditCards`, and on any write outside `kopa*`. A till refund records that the store gave
+  money back from its drawer, its own terminal or by transfer. It never reverses a provider
+  charge, and it is unrelated to §6, the cancel money decision and the money ledger.
+- **Every route is `KOPA_TILL`** (cashier or all). The store comes from
+  `req.storeMembership.appName`.
+  - `POST /api/kopa/till/orders/:id/discount`
+    - Body: `{ type: percent|fixed, value, reason, managerPin }`. Returns 200 `{ order }`.
+    - percent is > 0 and ≤ 100. fixed is > 0 and ≤ subtotal (else 400 `DISCOUNT_TOO_LARGE`).
+    - 409 `STAFF_MEAL`, `EMPTY_ORDER`, `ORDER_NOT_OPEN` or `BELOW_PAID`.
+    - Applying again replaces the discount, and the old one goes into `discountLog` (last 20).
+  - `DELETE …/:id/discount` with `{ managerPin }`.
+    - Sets `discount: null` and logs the removed discount with `removalApprovedBy`.
+    - 409 `NO_DISCOUNT` when there is none.
+  - `GET …/:id/discount/suggest` is read only. It returns `{ suggestion: null | { source:
+    "standing", profileId, type, value, amount, needsManagerPin, applicable, code } }`.
+  - `POST …/:id/tip` with `{ type, value }`. `value: 0` removes the tip. No PIN.
+    - 409 `STAFF_MEAL`, `EMPTY_ORDER` or `BELOW_PAID`.
+  - `POST …/:id/refunds`
+    - Body: `{ lines?: [{ lineId, qty }], amount?, method: CASH|EXTERNAL_CARD|TRANSFER|OTHER,
+      reason, managerPin, clientRefundId? }`.
+    - Returns 201 `{ order, refund, replay: false }`, or 200 with `replay: true` for a repeated
+      `clientRefundId`.
+    - **Needs an open till session** (shoofi-server@feat/kopa-phase5 407a0533): otherwise 409
+      `{ code: "NO_OPEN_SESSION", message: "Start the shift before taking money" }`. This is
+      checked after the order's own refusals and BEFORE the manager PIN, so no try is spent. A
+      `clientRefundId` replay needs no session. The same rule holds for a till payment with a
+      money method (`POST …/:id/payments`, all methods but UNPAID). See accountant reference §12.
+- **Document fields** (on `kopaTillOrders`):
+  - `discount = { type, value, amount, reason, source: manual|standing, profileId?,
+    approvedBy: { staffId, name } | null, by: { staffId, staffName }, at }`.
+  - `tip = { type, value, amount, by, at }`.
+  - `refunds[] = { refundId, amount, method, lines, reason, sessionId, approvedBy, by, at,
+    clientRefundId? }`, plus `refundedAmount`. `sessionId` = the till session the refund was
+    taken in (tracing). `at` is the time reserved on that session.
+  - On a refunded line: `refundedQty` and `refunded`.
+  - On a payment: `clientPaymentId?`, `sessionId` (ObjectId, or null for an UNPAID with no
+    session).
+  - On the order: `amountDue`.
+- **Money math** (`computeTotals` in till-orders.js, agorot integers).
+  - discount = percent of the subtotal (`round(subtotalC × value×100 / 10000)`, half-up) or
+    fixed, then capped at the subtotal.
+  - total = subtotal − discount, or 0 for a staff meal.
+  - tip = percent of total, or fixed.
+  - amountDue = total + tip. balance = amountDue − paidAmount.
+  - Every line change re-computes the discount and the tip. A fixed discount cannot push
+    the total below 0 after a line is cancelled.
+  - A discount, tip or line change that would make amountDue < paidAmount is 409
+    `BELOW_PAID`. An open order is never refunded.
+- **Paid.** An order is paid when the non-UNPAID payments reach `amountDue`, not `total`.
+  UNPAID records the whole `balance`, tip included.
+- **Manager PIN.** `verifyManagerPin` (customers reference 5g) is called with
+  `session: req.kopaSession` when the caller has a Kopa session. Otherwise it is called with
+  `callerStaffId: req.storeMembership.me._id`.
+  - No PIN → 403 `MANAGER_PIN_REQUIRED`, and no try is spent.
+  - Wrong PIN or a non-manager's PIN → 403 `MANAGER_PIN_INVALID`.
+  - Locked → 429 `PIN_LOCKED` with `Retry-After`.
+  - The PIN is checked after the cheap validation and after a pre-read of the order. The
+    write then re-validates everything.
+- **Standing discount without a PIN (a decision).** All of these must hold:
+  - the order's `customer.profileId` is a `kopaCustomerProfiles` doc;
+  - its `standingDiscount` has the same type and value as the request (compared in agorot);
+  - the profile phone equals the order's customer phone (`normalizePhone`).
+
+  The owner set that discount on the profile, so applying it unchanged is not a new
+  decision. Anything else needs the PIN. A PIN sent anyway is verified and recorded.
+  Residual risk: the cashier chooses which profile is on the order. That is why
+  `source: "standing"` and `profileId` are stored, so that reports can surface it.
+- **Refund amount.**
+  - `amount` wins when it is sent.
+  - Otherwise the amount is the lines' value at the order's discount ratio:
+    `round(Σ unitPriceC×qty × totalC / subtotalC)`.
+  - Σ refunds ≤ paidAmount (409 `REFUND_TOO_LARGE` or `NOTHING_REFUNDABLE`, with
+    `refundable`).
+  - A line qty above `qty − refundedQty` is 409 `REFUND_QTY_TOO_LARGE`. A cancelled line is
+    409 `LINE_CANCELLED`. A non-paid order is 409 `ORDER_NOT_PAID`.
+  - `status` stays `paid`. Lines are never removed or cancelled, so subtotal and total do
+    not move.
+- **Idempotency.**
+  - Every money write is CAS `{ _id, status, rev }` + `$inc: { rev: 1 }`, with 0 retries.
+    Of two concurrent writes, one wins and the other gets 409 `CONFLICT`.
+  - `clientPaymentId` / `clientRefundId` (uuid, compared lower-cased) are checked inside the
+    CAS read, so a replay writes nothing. A replay also works on a paid order.
+  - On a lost CAS, the order is re-read. If the twin request's entry is there, the loser
+    answers it with 200 `replay: true`.
+  - The same id with another method, amount or set of lines is 409
+    `CLIENT_PAYMENT_ID_REUSED` / `CLIENT_REFUND_ID_REUSED`.
+  - A replay needs no PIN. It writes nothing and returns only what a `KOPA_TILL` GET returns.
+  - `POST /:id/payments` now answers 201 for a new payment and 200 for a replay.
+- **Not built:** receipts or tax documents for till refunds and discounts (till receipts are off:
+  orders CORE invariant 30, phase 6), and any link from a till refund to a provider.
 
 ## 7. Data model (central `shoofi` unless noted)
 - `store {id:1}.credentials` — the platform payment creds (§1).
@@ -164,6 +269,66 @@ hangs the request (CORE invariant 11), so none of them answered.
 - Per-store `orders.ccPaymentRefData` — the union payment record (ZCredit vs HYP shapes) +
   injected `url`/`invoiceStatus`/`docId`. No dedicated `transactions` collection — payment
   state lives on the order + the session collections.
+- **Reading `ccPaymentRefData` on an order left at status `"0"`** (re-verified on server
+  `efc74c84`). This is what the admin customer page badge shows
+  (delivery-web `src/utils/failed-payment-reason.ts`):
+  - **Where the status sits.** HYP token, HYP wallet and the J5 authorize path store
+    `{provider, data:{CCode, errMsg}, status}` (`order.js` ~899-926 and ~1082-1099,
+    `order-authorization.js` 322-327 and 399-409). A ZCredit card stores the **whole
+    charge result** `{success, error, paymentData:{payload, data, status}}`, so its
+    status is `paymentData.status` (`order.js` 720-755, saved ~4583).
+  - **`failed` = a clean decline only when the decline answer is stored**
+    (`data.CCode` or ZCredit `paymentData.data`). Two "failed" records are not clean
+    declines:
+    - J5 hold placed, then the token step failed: no `data`; a hold was placed and a
+      release attempted (`order-authorization.js` 342-361).
+    - Twin capture: writes `failed` for timeouts and exceptions too
+      (`twin-payment-service.js` 189-205, 806-812).
+  - **`error`** = no usable provider answer, so the card **may** have been charged.
+    Check HYP.
+  - **`success` on a `"0"` order** = charged, but the order was never completed.
+  - **Missing / `null`** (exception branches, unverified hosted-page session) or a
+    ZCredit Apple Pay placeholder's `{success:false, error}` (the error the app
+    reported): **never** read as "not charged".
+  - `authorized` never appears on a `"0"` order: it is written in the same update that
+    moves the status on. `pending` is only ever `invoiceStatus`.
+  - ⚠️ The ZCredit record keeps the request `payload`, including the card token and CVV
+    (`order.js` 676-700). **Never render this object.**
+
+## 7b. Where a payment attempt is recorded, and the live alert that reads it
+`shoofi.orderFlowEvents` is the ONE central record of checkout charge attempts
+(`routes/order.js`, `eventType` `payment_success` / `payment_failed`,
+`timestamp` indexed). What each path writes:
+- ZCredit card: success and failure, `metadata.paymentMethod: "CREDITCARD"`, **no
+  `paymentProvider`**; failure `metadata.error` is ZCredit's text (no CCode field).
+- HYP saved card: `paymentProvider: "HYP_TOKEN"`; HYP wallet: `"HYP_APPLEPAY"` /
+  `"HYP_GOOGLEPAY"` + `walletType`. Failures carry `error` and `CCode` (HYP's
+  decline code). A J5 hold (`authorized`) logs `payment_success`.
+- ZCredit Apple Pay: `payment_success` only (`finalizeApplePayOrder`,
+  `paymentMethod: "APPLEPAY"`); a failed one leaves no flow event.
+- Twin capture (`twin-payment-service.js`): neither.
+- J5 capture: no flow event. A failed capture is `orders.paymentAuth.status:
+  "capture_failed"` + `captureAttemptedAt` + `captureError` on the store's order.
+
+**A failure with no CCode and an axios / node message** (`timeout of 30000ms exceeded`,
+`Client network socket disconnected before secure TLS connection was established`)
+is the gateway not answering, not a decline. The card **may** have been charged
+or held. Look the order up in the HYP panel by its `Info` (`shoofi-auth-<orderId>`
+for a J5 hold, `shoofi-charge-<orderId>` for an immediate charge). On 2026-11-29 HYP
+stopped answering our server from 13:58: 46 HYP payments failed like this over the
+day (0 on each of the five days before), while ZCredit worked. Five J5 captures failed
+the same way.
+
+**HQ's live payment alert reads these events** (shoofi-server
+`services/hq/live-health.js`, `docs/hq.md` *Live health*). Every 5 minutes it looks at
+the last 15 minutes, per provider (HYP = `paymentProvider` `HYP_*`, ZCredit = the rest).
+It is urgent, pushed once per incident, when:
+- 2 or more network errors;
+- more than 40% of 5 or more stores had every attempt fail;
+- 2 or more J5 captures failed.
+
+**Renaming these event types, dropping `paymentProvider`, or moving the error out of
+`metadata.error` silently blinds that alert.** Change both sides together.
 
 ## 8. Idempotency & invariants — sacred, never weaken
 1. **Single-capture**: Apple Pay finalize is atomic (`findOneAndUpdate {status:"0"}`) so the
@@ -180,6 +345,14 @@ hangs the request (CORE invariant 11), so none of them answered.
 5. **Coins/coupons settle only AFTER payment success**; failures are logged CRITICAL for
    manual reconciliation, never rolled back against an irreversible capture.
 6. **Order dedup lock** (Redis `SET NX` + fallback + 30s window) prevents double charges.
+7. **Cancel money is settled once, and "nobody decided" is recorded as such** (CORE invariant
+   12, orders CORE invariant 27): `cancelMoneyDecision` ∈ keep/refund/undecided;
+   `paymentAuth.refundRequiredReason` reasons written on cancel are `captured_before_cancel`,
+   `release_refused_ccode_*`, `release_error` (release), `refund_*` (explicit refund) and
+   `cancel_no_decision` (an undecided settled single charge, written by `routes/order.js`).
+   A refused release (`release_failed`) is retried by the hourly capture sweep and expires
+   after the hold window; `paymentAuth.refundRequiredResolution` then says why the flag was
+   cleared (`released_on_retry` | `hold_lapsed`). Full rules: CORE invariant 13.
 
 ## App — shoofi-app (customer) payment client
 - **Method resolution**: `helpers/get-supported-payment-methods.ts` → GET `payment-methods`;
@@ -265,7 +438,8 @@ CLAUDE.md do-not-touch list in §0. (Reporting/settlement/invoicing routes belon
 ## 10. Known status (human-confirmed) — do NOT silently "fix"
 - **KNOWN, migration in progress — hands off:** CVV is stored in plaintext today only
   because the platform is **mid-migration from ZCredit to HYP** (§2). HYP tokenization
-  does not store CVV (HYP cards already save `cvv:''`); plaintext CVV goes away as ZCredit
+  does not store CVV (HYP cards are saved with no `cvv` key since 2026-11-20; before, `''`);
+  old orders and flow events also carried it — see CORE Known status; plaintext CVV goes away as ZCredit
   is retired. **Do NOT independently rip out CVV handling** — it's tied to the migration.
   When touching card code, prefer HYP and never add new CVV storage.
 - **CONFIRMED — REMOVE (backlog #1):** `hyp-test-soft` debug endpoint (`hyp-pay.js`)

@@ -1,10 +1,11 @@
 {
   "doc": "payments",
-  "lastVerified": "shoofi-app@design/round-2 b581604 (#87, reference Coupons: couponSuppressed covers a delivery coupon on pickup / drive-in) / 2026-11-07; shoofi-server@feat/coupon-detail-link + shoofi-app@feat/coupon-detail-link / 2026-10-30 (CORE public coupon page); shoofi-server@fed9fee3 (feat/coupon-fixed-delivery-price) / 2026-10-26",
+  "lastVerified": "shoofi-server@feat/hq-live-health / 2026-11-29 (reference 7b: where a payment attempt is recorded — orderFlowEvents payment_success/payment_failed per provider, capture_failed on the order — and the HQ live-health alert that reads them); shoofi-server@fix/j5-token-hold-release / 2026-11-20 (CORE invariant 13: refused J5 release — getToken retry on 920, hourly retry, expired, audit check; Known status CVV on orders/flow events); shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12 (CORE Kopa till money + reference 6b: a till payment with a money method and every till refund need an open till session, 409 NO_OPEN_SESSION, checked before the manager PIN; sessionId on each entry); shoofi-server@feat/kopa-phase1 (phase 4d, uncommitted) / 2026-11-12 (CORE Kopa till money + reference §6b: bookkeeping-only discount / tip / refunds on kopaTillOrders, tip outside total, clientPaymentId / clientRefundId replay, CAS rev writes); shoofi-app@design/round-2 b581604 (#87, reference Coupons: couponSuppressed covers a delivery coupon on pickup / drive-in) / 2026-11-07; shoofi-server@feat/coupon-detail-link + shoofi-app@feat/coupon-detail-link / 2026-10-30 (CORE public coupon page); shoofi-server@fed9fee3 (feat/coupon-fixed-delivery-price) / 2026-10-26",
   "repos": {
     "shoofi-server": {
       "files": [
         "routes/payments.js",
+        "services/hq/live-health.js",
         "routes/payments/validate-card.js",
         "routes/creditCard.js",
         "routes/hyp-pay.js",
@@ -13,6 +14,8 @@
         "utils/invoice-mail.js",
         "services/payments/invoice-config.js",
         "services/payments/order-invoices.js",
+        "utils/crons/invoice-retry-cron.js",
+        "services/payments/cancel-compensation.js",
         "utils/hyp.js",
         "lib/schemas/creditCard.json",
         "services/twin-order/twin-payment-service.js",
@@ -24,9 +27,17 @@
         "services/twin-order/twin-delivery-price.js",
         "utils/client-features.js",
         "services/coupons/public-coupon.js",
-        "routes/coupon.js"
+        "routes/coupon.js",
+        "services/kopa/till-money.js",
+        "routes/kopa/till-money.js",
+        "services/kopa/till-orders.js",
+        "test/integration/kopa/till-money.js",
+        "services/payments/order-authorization.js",
+        "utils/crons/order-capture-cron.js"
       ],
       "symbols": {
+        "services/kopa/till-money.js": ["applyDiscount", "removeDiscount", "suggestDiscount", "setTip", "addRefund", "approveByManager", "standingDiscountOf", "verifyManagerPin", "clientRefundId", "discountLog"],
+        "services/kopa/till-orders.js": ["computeTotals", "discountCents", "tipCents", "percentOfCents", "amountDue", "clientPaymentId", "cleanClientId", "replaySignal"],
         "utils/hyp-pay.js": [
           "buildCcPaymentRefData",
           "chargeToken"
@@ -52,8 +63,15 @@
         "services/payments/order-invoices.js": [
           "issueInvoicesForOrder",
           "issueInvoicesForTwin",
+          "retryTwinOrderInvoices",
+          "twinAtCapture",
+          "INVOICES_HELD_FIELD",
           "reconcileToCharge",
           "customerDocType"
+        ],
+        "utils/crons/invoice-retry-cron.js": [
+          "runInvoiceRetrySweep",
+          "buildQuery"
         ],
         "utils/school-payment-methods.js": [
           "filterSchoolPaymentMethods",
@@ -88,6 +106,53 @@
         ]
       },
       "patterns": [
+        {"file": "routes/order.js", "regex": "eventType: 'payment_failed',", "desc": "reference 7b: a failed checkout charge is a payment_failed flow event (the HQ live payment alert counts them)"},
+        {"file": "routes/order.js", "regex": "paymentProvider: 'HYP_TOKEN',", "desc": "reference 7b: HYP saved-card flow events carry paymentProvider HYP_TOKEN — how the live alert tells HYP from ZCredit"},
+        {"file": "services/hq/live-health.js", "regex": "eventType: \\{ \\$in: \\[\"payment_success\", \"payment_failed\"\\] \\}", "desc": "reference 7b: HQ live health reads payment_success / payment_failed from orderFlowEvents"},
+        {"file": "services/hq/live-health.js", "regex": "\"paymentAuth.status\": \"capture_failed\", \"paymentAuth.captureAttemptedAt\"", "desc": "reference 7b: a failed J5 capture is read from the store order (no flow event)"},
+        {"file": "services/payments/order-authorization.js", "regex": "const HYP_CCODE_CANNOT_CANCEL = \"920\";", "desc": "CORE invariant 13: a 920 on a saved-card hold gets getToken + one more CancelTrans (attemptHoldRelease)"},
+        {"file": "services/payments/order-authorization.js", "regex": "\\$push: \\{ \"paymentAuth\\.releaseAttempts\": \\{ \\$each: attempts \\} \\}", "desc": "CORE invariant 13: every CancelTrans answer is kept in paymentAuth.releaseAttempts"},
+        {"file": "services/payments/order-authorization.js", "regex": "\"paymentAuth\\.status\": AUTH_STATUS\\.EXPIRED,", "desc": "CORE invariant 13: retryHoldRelease is the only writer of expired (refused hold past expiresAt + grace)"},
+        {"file": "services/payments/order-authorization.js", "regex": "const HOLD_LAPSE_GRACE_HOURS = 48;", "desc": "CORE invariant 13: a refused hold is called lapsed 48h after our own expiresAt"},
+        {"file": "utils/crons/order-capture-cron.js", "regex": "await retryRefusedReleases\\(db, appName, appDb\\);", "desc": "CORE invariant 13: the hourly capture sweep retries refused releases per store"},
+        {"file": "services/hq/money-audit/checks-money-in.js", "regex": "id: \"hold-release-refused\",", "desc": "CORE invariant 13: the HQ money audit lists refused releases as their own check"},
+        {"file": "services/hq/money-audit/checks-money-in.js", "regex": "\\.filter\\(\\(o\\) => !isRefusedRelease\\(o\\)\\)", "desc": "CORE invariant 13: refund-anomaly does not count a CancelTrans refusal as a failed refund"},
+        {"file": "routes/creditCard.js", "regex": "delete creditCardData\\.cvv;", "desc": "CORE Known status: an HYP card is saved with no cvv"},
+        {
+          "file": "services/kopa/till-orders.js",
+          "regex": "const dueC = totalC \\+ tipC;",
+          "desc": "CORE Kopa till money: the tip is NOT in total; amountDue = total + tip"
+        },
+        {
+          "file": "services/kopa/till-orders.js",
+          "regex": "if \\(toCents\\(next\\.paidAmount\\) >= toCents\\(next\\.amountDue\\)\\) \\{",
+          "desc": "CORE Kopa till money: a till order is paid when the payments cover amountDue (total + tip)"
+        },
+        {
+          "file": "services/kopa/till-orders.js",
+          "regex": "\\{ _id, status: current\\.status, rev: current\\.rev \\}",
+          "desc": "CORE Kopa till money: every till money write is CAS on { _id, status, rev }"
+        },
+        {
+          "file": "services/kopa/till-money.js",
+          "regex": "const isStanding = !!standing && standing\\.phoneMatches && sameAdjustment\\(standing, adj\\);",
+          "desc": "CORE Kopa till money: a discount skips the manager PIN only when it is the profile's standingDiscount exactly and the phone matches"
+        },
+        {
+          "file": "services/kopa/till-money.js",
+          "regex": "if \\(amountC > refundableC\\) \\{",
+          "desc": "CORE Kopa till money: total refunds never exceed paidAmount"
+        },
+        {
+          "file": "services/payments/order-invoices.js",
+          "regex": "if \\(order\\?\\.twinGroup\\?\\.groupId\\) \\{\\s*return await retryTwinOrderInvoices\\(",
+          "desc": "CORE invariant 10: a twin leg never reaches planSingleOrderInvoices — issueInvoicesForOrder routes it to the twin retry (delivery doc + combination fee on the primary only)"
+        },
+        {
+          "file": "utils/crons/invoice-retry-cron.js",
+          "regex": "\\[INVOICES_HELD_FIELD\\]: \\{ \\$exists: false \\}",
+          "desc": "CORE invariant 10: the retry cron skips an order held for review (order.invoicesHeld) until a person clears it"
+        },
         {
           "file": "services/payments/order-invoices.js",
           "regex": "ISSUED: \"issued\",",
@@ -299,6 +364,11 @@
           "desc": "CORE: where it works = checkout's applicableTo.stores rule (empty = every store)"
         },
         {
+          "file": "routes/coupon.js",
+          "regex": "\\.find\\(\\{ _id: \\{ \\$in: ids \\} \\}, \\{ projection: \\{ cityId: 1, city_id: 1 \\} \\}\\)[\\s\\S]{0,200}?const c = a\\.cityId \\|\\| a\\.city_id;",
+          "desc": "CORE 'Who a coupon applies to': a coupon's supportedCities is matched against the order's AREA cityId (resolveCityIdsFromAreaIds) — the area's PICKUP zone, i.e. where the store is, never the customer's town; customer targeting is supportedAreas"
+        },
+        {
           "file": "services/coupons/public-coupon.js",
           "regex": "const UPCOMING_WINDOW_DAYS = 30;",
           "desc": "CORE: an upcoming coupon shows only within 30 days of its start"
@@ -361,9 +431,11 @@
     },
     "shoofi-delivery-web": {
       "files": [
-        "src/views/admin/schools/SchoolSettings.tsx"
+        "src/views/admin/schools/SchoolSettings.tsx",
+        "src/utils/money-summary.ts"
       ],
       "patterns": [
+        {"file": "src/utils/money-summary.ts", "regex": "הלקוח לא חויב · \\$\\{nis\\(s\\.heldAmount\\)\\} עדיין תפוסים בכרטיס", "desc": "CORE invariant 13: the refused-release chip says the customer was not charged and shows the held amount"},
         {
           "file": "src/views/admin/schools/SchoolSettings.tsx",
           "regex": "admin/school-settings",
