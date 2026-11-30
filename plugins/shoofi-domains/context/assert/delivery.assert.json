@@ -170,6 +170,12 @@
         ]
       },
       "patterns": [
+        {"file": ["utils/courier-task-sound.js", "utils/partner-alarm-device.js"], "regex": "(?:if \\(appType !== \"shoofi-shoofir\"\\) return \\{\\};\\s*if \\(soundType !== DEFAULT_COURIER_TASK_SOUND\\) return \\{\\};\\s*if \\(!data \\|\\| data\\.taskAlarm !== true\\) return \\{\\};|const DEFAULT_PARTNER_ALARM_SOUND = \"store\\.wav\";)", "desc": "CORE invariant 28: only a courier push that asked for driver.wav AND carries data.taskAlarm === true takes the courier's picked sound - valid-before leg is shoofi-server main before feat/courier-task-sound; drop it once that has merged"},
+        {"file": ["utils/courier-task-sound.js", "utils/partner-alarm-device.js"], "regex": "(?:isCourierTaskSound\\(sound\\) \\? sound\\.replace\\(/\\\\\\.wav\\$/, \"\"\\) : null|const DEFAULT_PARTNER_ALARM_SOUND = \"store\\.wav\";)", "desc": "CORE invariant 28: the Android channel id is the sound file name without .wav - the same rule as shoofi-shoofir taskChannelId - valid-before leg is shoofi-server main before feat/courier-task-sound; drop it once that has merged"},
+        {"file": "services/notification/notification-service.js", "regex": "(?:soundType: pushSoundFor\\(\\{ appType, soundType, dataType: data\\?\\.type, user \\}\\),[\\s\\S]{0,400}?\\.\\.\\.courierTaskPushFor\\(\\{ appType, soundType, data, user \\}\\),|soundType: pushSoundFor\\(\\{ appType, soundType, dataType: data\\?\\.type, user \\}\\),)", "desc": "CORE invariant 28: the courier rule is laid over the push data after the partner one - valid-before leg is shoofi-server main before feat/courier-task-sound; drop it once that has merged"},
+        {"file": "services/notification/notification-service.js", "regex": "(?:\\.\\.\\.\\(data\\?\\.channelId \\? \\{ channelId: data\\.channelId \\} : \\{\\}\\),|volume: 1\\.0 // Maximum volume \\(0\\.0 to 1\\.0\\))", "desc": "CORE invariant 28: the Expo message names a channel only when one was chosen - valid-before leg is shoofi-server main before feat/courier-task-sound; drop it once that has merged"},
+        {"file": "services/delivery/book-delivery.js", "regex": "(?:\\.\\.\\.push\\.data,\\s*taskAlarm: true,|\\.\\.\\.push\\.data,)", "desc": "CORE invariant 28: the engine's assignment push is marked as a new task - valid-before leg is shoofi-server main before feat/courier-task-sound; drop it once that has merged"},
+        {"file": "routes/delivery/admin.js", "regex": "(?:payment_method: order\\?\\.order\\?\\.payment_method,\\s*// Same shape as an assignment[^\\n]*\\n\\s*taskAlarm: false,|title: \\\"تم إلغاء تعيين الطلب\\\",)", "desc": "CORE invariant 28: the admin reassign's push to the old courier is marked NOT a new task (it has an assignment's shape) - valid-before leg is shoofi-server main before feat/courier-task-sound; drop it once that has merged"},
         {
           "file": "consts/consts.js",
           "regex": "DELIVERY_STATUS",
@@ -1331,6 +1337,8 @@
         "utils/address-details.ts"
       ],
       "patterns": [
+        {"file": ["utils/notification/task-sound.ts", "utils/notification/index.ts"], "regex": "(?:isPickedTaskSound\\(sound\\) \\? sound\\.replace\\(/\\\\\\.wav\\$/, \"\"\\) : null|setNotificationChannelAsync\\(\\x27default\\x27)", "desc": "CORE invariant 28: the app's channel id rule is the server's (file name without .wav) - valid-before leg is shoofi-shoofir main before feat/courier-alarm-sounds (#68); drop it once that has merged"},
+        {"file": "utils/notification/index.ts", "regex": "(?:setNotificationChannelAsync\\('default', \\{[\\s\\S]{0,200}?\\}\\);\\s*(?://[^\\n]*\\n\\s*)*await createTaskChannels\\(Notifications\\.setNotificationChannelAsync, Notifications\\.AndroidImportance\\.MAX\\);|setNotificationChannelAsync\\('default', \\{)", "desc": "CORE invariant 28: the per-sound channels are created right after the unchanged default channel - valid-before leg is shoofi-shoofir main before feat/courier-alarm-sounds (#68); drop it once that has merged"},
         {
           "file": "consts/shared.ts",
           "regex": "DELIVERY_STATUS",

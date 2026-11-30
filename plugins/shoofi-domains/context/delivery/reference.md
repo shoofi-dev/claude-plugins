@@ -183,6 +183,27 @@ The only substitution that would zero the deviation is `storeLocation` itself, w
 it as a fallback position.
 **Idempotency**: de-dupe on `originalBookId`; never bypass the atomic claim.
 
+## 3b. New-task push sound (the courier's pick, CORE invariant 28)
+| | no pick (default) | a picked sound |
+|---|---|---|
+| server push | `sound: driver.wav`, no `channelId` | `sound: task_*.wav`, `channelId: task_*` |
+| iPhone, locked / closed | `driver.wav` | the picked file |
+| Android 8+, locked / closed | unchanged: no `channelId` is sent, so whatever channel rang before (the app's `default` channel has no sound of its own, so the phone's notification sound) | the picked sound's own channel |
+| either, app open | iOS: `driver.wav` played by the app at media volume; Android: the `default` channel | the app plays the pick at media volume, the push's own ring held back |
+
+- **Stored:** `delivery-company.customers.taskAlarmSound` (string from `COURIER_TASK_SOUNDS`, or
+  `null`), written only by `update-notification-token` for `app-type: shoofi-shoofir`
+  (`courierTaskSoundFields`; missing key = untouched, so an older app changes nothing).
+- **It belongs to the courier record, not the device.** A courier signed in on a second phone
+  with an older app (no channels, no `task_*.wav` files) gets the same `sound` / `channelId`:
+  iOS then rings its default tri-tone and Android the expo fallback channel, until that phone
+  runs the new app and registers again.
+- **Firebase tokens:** the Firebase path sets `android.notification.channelId` the same way,
+  but FCM `data` must be all strings and courier push data is not (ObjectIds, booleans), so
+  that path is unproven for couriers; the courier app registers Expo tokens.
+- Tests: shoofi-server `test/integration/courier-task-sound.js`; shoofi-shoofir
+  `utils/__tests__/task-sound-channels.test.ts`, `task-alarm-sound.test.ts`.
+
 ## 4. Coverage / price / ETA
 `findBestDeliveryCompany` (`book-delivery.js`) selects the store→company by **haversine
 vs `company.coverageRadius`** (not a geo index) then load+distance. ⚠️ **In production this
