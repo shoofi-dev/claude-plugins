@@ -135,8 +135,9 @@ recompute** (`enforceDeliveryPriceCoupon`, CORE invariant 14). Each one corrects
 and never rejects → **percent-split shares re-resolved on the posted discount**
 (`enforcePercentSplit`, CORE invariant 34; attribution only, `total` untouched) → build `orderDoc` → shadow pricing (`serverPricing`) →
 **insert into store `orders`** (authoritative) →
-`[shippingPriceCheck]` fired and **never awaited** (log-only; a DELIVERY fee below the area
-tariff → one warn line + `order.shippingPriceCheck`, CORE invariant 20) →
+`[shippingPriceCheck]` fired and **never awaited** (observe-only; a DELIVERY fee below or above
+the area tariff → one warn line; every checked order gets `order.shippingPriceCheck.result`,
+CORE invariant 20) →
 **stock decrement if status≠"0"** → first-order attribution → Apple Pay session
 self-heal → fraud persistence → **push `customers.orders[]` snapshot (central)** (+ seed
 `addresses[]` for a customer with none — a real address only, with an `_id`:
@@ -278,10 +279,13 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
   `serverTotal` subtracts the client's coupon amount and the coins the server ACCEPTED. Not
   shown to anyone: `driftDetected` fires on any agora. A `totalDrift` equal to
   `usedCoins.shekelValue` = coins debited but `total` not reduced. CORE invariants 11, 32.
-- **`orders.shippingPriceCheck`** = `{ expected, submitted, areaId, paused, checkedAt }`,
-  `$set` after the insert ONLY when a DELIVERY order's posted `shippingPrice` is below its
-  area's tariff (paused areas included). Absent on every other order, so
-  `find({ shippingPriceCheck: { $exists: true } })` lists the flagged ones. Diagnostic only:
+- **`orders.shippingPriceCheck`** = `{ result, ... }`, `$set` after the insert on every
+  DELIVERY order the check ran on: `result: "mismatch"` (+ `direction` under|over, `expected,
+  submitted, areaId, paused, checkedAt`; paused areas included), `"unresolved"` (+ `reason,
+  submitted, checkedAt`) or `"ok"` (+ `checkedAt`). Absent on exempt orders (not DELIVERY,
+  delivery-only, twin), when the check errored, and on orders created before HQ #b75b00 ships.
+  Flagged = `{ "shippingPriceCheck.result": "mismatch" }` plus the one pre-change row with no
+  `result` (GCP 8706-1776); `$exists` alone no longer means flagged. Diagnostic only:
   no reader, no index, money unchanged. A `book-delivery.order` snapshot taken before the `$set`
   lands does not carry it. CORE invariant 20.
 - **`orders.isFirstOrderAtStore`** (top level, boolean or ABSENT) = "the customer's first
