@@ -1101,11 +1101,12 @@ token, another courier's delivery = 404) and `GET admin/issues`, `POST admin/iss
     - **Who marks it:** the assignment pushes. `book-delivery.js` and `delayed-assignment.js`
       (the courier's «تم تعيين طلب جديد» and the company admins' «طلب جديد»), `driver.js`
       `order_assigned` (company-admin reassign, the new courier), `admin.js` reassign (new
-      courier) and `/admin/assign`. The admin reassign's push to the OLD courier («تم إلغاء
-      تعيين الطلب») has the very shape of an assignment, so it carries `taskAlarm: false`; the
-      courier app reads the flag first (`isNewTaskPush`). A new assignment push site that
-      forgets the flag rings `driver.wav` on a locked phone. **Known gap:** the twin admin
-      assign / unassign pushes in `routes/twin-order.js` (orders domain) carry no flag yet.
+      courier) and `/admin/assign`, and the twin admin `POST /api/twin-order/admin/assign-driver`
+      (`routes/twin-order.js`, orders domain: `notifyNewDriver`, each chosen courier). The admin
+      reassign's push to the OLD courier («تم إلغاء تعيين الطلب», in `admin.js` and the twin
+      route's `notifyOldDriver`) has the very shape of an assignment, so it carries
+      `taskAlarm: false`; the courier app reads the flag first (`isNewTaskPush`). A new
+      assignment push site that forgets the flag rings `driver.wav` on a locked phone.
     - **Channel ids are a contract between two repos.** The app creates one channel per
       picked sound right after `default` (`TASK_CHANNELS` / `createTaskChannels`) with the
       same id rule. A channel's sound can never change once it exists on a phone: a new or
