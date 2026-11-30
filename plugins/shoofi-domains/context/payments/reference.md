@@ -56,6 +56,9 @@ For these: write the analysis + the exact diff you *would* make + the risks, ope
 - **HYP / EZcount** — two hats: (a) **Pay/charge** via `utils/hyp-pay.js` → `pay.hyp.co.il`
   (`APISign SIGN`, `VERIFY`, `getToken`, `action=soft` token charge); (b) **Invoicing/OAuth**
   via `utils/hyp.js` → `api.ezcount.co.il` (createInvoice, distributor accounts, OAuth).
+  Every Pay call goes over `utils/hyp-http.js` `hypRequest`, which retries only an attempt whose
+  TLS handshake never completed (CORE invariant 15). An order error starting `HYP not reached,
+  no TLS connection` was provably not charged.
 - **GreenInvoice** (`utils/greeninvoice.js`) — the default invoice provider;
   `invoice-provider.getActiveProvider(req)` selects `greeninvoice` vs `hyp` from
   `shoofi.amazonconfigs {app:"invoiceProvider"}`.
