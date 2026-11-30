@@ -1112,9 +1112,10 @@ token, another courier's delivery = 404) and `GET admin/issues`, `POST admin/iss
       changed sound file needs a NEW name (and a store build), never a reused one. A
       `channelId` the phone does not have rings expo-notifications' fallback channel, not
       nothing.
-    - Status, ready-for-pickup, late, cancel and notes pushes keep `driver.wav`. The app's
-      «صوت المهام الجديدة» off silences a push only while the app is OPEN; the server does
-      not know that setting, so a locked phone still rings (as before this feature).
+    - Status, ready-for-pickup, late, cancel and notes pushes keep `driver.wav`. The courier
+      app has NO "silence new tasks" switch (owner, 2026-11-30: a courier who wants quiet uses
+      the phone's own settings). `newTaskSound` is always true in `courier-prefs.ts`; do not
+      bring the switch back.
 
 ## Known status (human-confirmed — do NOT "fix")
 - **NOT ROLLED OUT (as of 2026-09-18):** prod `shoofi.store {id:1}` has **no**
