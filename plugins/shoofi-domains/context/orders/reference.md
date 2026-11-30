@@ -836,6 +836,9 @@ Role: **places** the order and **tracks** it. The origin of the whole lifecycle.
     - **More than one active order** (a twin pair counts as one): tabs at the top of the view
       switch between them, newest first; with one order there are none. The tab-bar order
       bubbles navigate with `{ orderId }` so each opens its own order.
+    - **While the tab shows an order the bottom tab bar is hidden** (`BottomTabBar`, using the
+      same `dropExpiredActive` as the tab, so a list whose orders all expired on the app's clock
+      keeps the bar) and the view's close button navigates to `homeScreen`.
     - The sheet also carries what the old card had: call the store, coins earned
       (`earnedCoins`), invoice links (`isShowInvoice`), the amended-order note.
     - **Rollback without an app update:** `activeOrdersLegacyCard: true` on the shoofi store
