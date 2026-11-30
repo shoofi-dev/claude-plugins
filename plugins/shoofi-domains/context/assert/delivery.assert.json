@@ -1110,8 +1110,18 @@
         },
         {
           "file": "services/delivery/assignDriver.js",
-          "regex": "has no active admin — falling back to auto-assignment",
-          "desc": "CORE invariant 6: a manual-only company with no ACTIVE admin falls back to auto-assignment (console.warn only, no alert)"
+          "regex": "has no (?:active admin|admin to route to) — falling back to auto-assignment",
+          "desc": "CORE invariant 6: a manual-only company with nobody to route to falls back to auto-assignment (console.warn only, no alert) - the 'active admin' leg is main before shoofi-server feat/offline-company-admin; drop it once that has merged"
+        },
+        {
+          "file": "services/delivery/assignDriver.js",
+          "regex": "(?:function pickManualAdmin\\(admins, blockedIds = new Set\\(\\)\\) \\{|role: 'admin',\\s*isActive: true,\\s*\\}\\);)",
+          "desc": "CORE invariant 6: the routed admin may be switched off - pickManualAdmin prefers a switched-on admin, else the first switched-off one by _id that is not blocked - valid-before leg is main before shoofi-server feat/offline-company-admin; drop it once that has merged"
+        },
+        {
+          "file": "routes/delivery/driver.js",
+          "regex": "(?:if \\(!newDriver\\.isActive && !isSelf\\) \\{|if \\(!newDriver\\.isActive\\) \\{\\s*return res\\.status\\(400\\)\\.json\\(\\{ message: \"Cannot assign to inactive driver\" \\}\\);)",
+          "desc": "CORE invariant 6: the company admin's reassign refuses a switched-off courier but lets the admin assign himself while switched off - valid-before leg is main before shoofi-server feat/offline-company-admin; drop it once that has merged"
         },
         {
           "file": "services/delivery/delayed-assignment.js",

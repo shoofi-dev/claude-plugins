@@ -146,7 +146,9 @@ are live today: the canonical one, `["2","3","5"]` at `routes/delivery/driver.js
 `routes/delivery/company.js:324`) per driver, drops those
 at `maxOrdersByAdmin`, sorts ascending by load, **random tie-break**.
 **Manual-admin routing**: companies with `isControlledByAdmin && manualAssignmentOnly`
-route the order to a company **admin**, not a driver (`assignmentMethod:'manual-admin-routed'`).
+route the order to a company **admin**, not a driver (`assignmentMethod:'manual-admin-routed'`) —
+a switched-on admin first, else a switched-off one (`pickManualAdmin`, CORE invariant 6); the
+switched-off admin is never a candidate himself.
 **Immediate vs delayed**: `book-delivery.js` picks delayed (`createPendingDelivery`,
 `isPendingAssignment:true`, `assignDriverAt = pickupTime − assignmentWindowMinutes`) when
 `config.useDelayedAssignment` (code default off, **`true` in production** — see CORE
@@ -582,7 +584,10 @@ redacted (`response-redaction.js`), but anyone can read or write as any driver o
 company (`profile.role === 'admin'`, `screens/delivery-driver/index.tsx`) gets `isAdmin`
 passed into `OrderCard`, which renders the assigned-driver row + `DriverReassignModal` →
 `POST delivery/admin/:adminId/order/:orderId/reassign`. This is the **only** mobile surface
-that picks a driver. The same admin manages its own fleet in `screens/delivery-driver/manage-drivers.tsx`
+that picks a driver. The admin's «متصل» switch does not gate any of it: switched off he keeps the
+tabs, the «بانتظار التعيين» alert and the picker (an info banner «أنت غير متصل ككابتن»,
+`adminOfflineNote` in `utils/admin-dispatch.ts`), and the picker lists switched-on couriers plus
+himself (`pickableDrivers`). The same admin manages its own fleet in `screens/delivery-driver/manage-drivers.tsx`
 (`delivery/admin/:adminId/{drivers, driver/add, driver/update/:driverId, driver/:driverId}`), and
 `payments.tsx` reads `delivery/admin/:adminId/drivers` for its driver picker. All five send
 `adminId = userDetails.customerId`, which is the token's own id. The server requires exactly that
