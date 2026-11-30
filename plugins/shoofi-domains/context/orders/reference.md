@@ -807,10 +807,47 @@ Role: **places** the order and **tracks** it. The origin of the whole lifecycle.
     (`helpers/tracking-scene-kind`); stores have no type field and an order's `storeData` does
     not carry the flag, so a store missing from the list → the cook. It reads the
     order from `ordersStore.activeOrders` and the booking via `useOrderBooking`; an order that
-    is not a delivery order, or is no longer on the active list, is handed to `order-item`
-    (`replace`). The active card opens it too («تتبع الطلب», and the ring; the delivered card
-    has no such button). `AppContainer` paints the status-bar band in the scenes' top colour on
-    that route and leaves the bottom inset to the sheet.
+    is no longer on the active list (and was never seen on the screen) is handed to `order-item`
+    (`replace`). `AppContainer` paints the status-bar band in the scenes' top colour on that
+    route, and on the ActiveOrders tab while it shows an order, and leaves the bottom inset to
+    the sheet.
+  - **The tracking design for every active order (Sari 2026-11-30, shoofi-app
+    `feat/active-order-tracking-design`).**
+    The screen body is `components/order/tracking/order-tracking-view.tsx`, shared by the
+    `order-tracking` route (`screens/order/tracking`, now a thin wrapper) and the ActiveOrders tab
+    (`screens/order/active/index.tsx`), which shows it directly for every active order — delivery
+    and pickup; there is no «تتبع الطلب» button any more.
+    - **Pickup / drive-in / table** walk `PICKUP_STEPS` (waiting → preparing → ready) from the
+      store's own status (`trackingStep`: `6`/`13` waiting, `1` preparing, `2`/`3`/`11` ready;
+      `10` stays "ready", it is not a reliable end — invariant 2). Preparing counts to
+      `orderDate`; the store's delay shows the new time when `orderDate` is past
+      `originalOrderDate` (`isPickupDelayed`, invariant 10 — never `delayMinutes`). Ready: the
+      shop-front scene, Waze directions from `storeData.location`, call `storeData.phone`; a
+      drive-in order gets «وصلت» (`POST /api/order/drive-in-arrival`, moved from the old card)
+      and its car details. **A ready pickup order leaves the tab 3 hours after `completedAt`**
+      (`PICKUP_READY_MS`, `dropExpiredActive`) — the app's own cut; the server keeps it 6 h
+      after `orderDate`.
+    - **Future (`14`), iftar (`15`) and school orders** show a "scheduled" state
+      (`scheduledKind`; calendar / crescent scene, no bars); a school order stays scheduled
+      throughout, as the old card showed it no timer.
+    - **A twin pair is ONE view** (`groupActiveOrders`, `twinTrackingStep`): the later of the two
+      times, the slower side's step, a line per store with its own stage (`twinSideStage`) in the
+      sheet, both stores' items and one summary (sum of `orderPriceBreakdown`). No map for twins.
+    - **More than one active order** (a twin pair counts as one): tabs at the top of the view
+      switch between them, newest first; with one order there are none. The tab-bar order
+      bubbles navigate with `{ orderId }` so each opens its own order.
+    - **While the tab shows an order the bottom tab bar is hidden** (`BottomTabBar`, using the
+      same `dropExpiredActive` as the tab, so a list whose orders all expired on the app's clock
+      keeps the bar) and the view's close button navigates to `homeScreen`.
+    - The sheet also carries what the old card had: call the store, coins earned
+      (`earnedCoins`), invoice links (`isShowInvoice`), the amended-order note.
+    - **Rollback without an app update:** `activeOrdersLegacyCard: true` on the shoofi store
+      document (`shoofiAdminStore.storeData`) brings the old list (`LegacyActiveOrdersList`:
+      `order-header.tsx`, the twin header, the delivered card) back.
+    - The order screen's `OrderTrackingPanel` keeps its delivery-only step row.
+    - Tests (shoofi-app): `__tests__/screens/order-tracking-screen.test.tsx` (pickup, drive-in,
+      scheduled, twin), `__tests__/components/active-orders-tracking.test.tsx` (the tab),
+      `__tests__/helpers/order-tracking.test.ts`.
   - **Courier 'close' / 'arrived' (Sari 2026-11-27, shoofi-app#172).** The booking fields
     `customerNearbyAt` and `arrivedAtCustomerAt` are manual courier stamps. They never change
     `bookDelivery.status` ("3" until "4") or `orders.status`, so they are not a transition. The
