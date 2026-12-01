@@ -872,6 +872,15 @@ server answers, and reverts on a failed save. ON = receives campaigns. Its copy 
 (`shoofiAdminStore.setStoreDBName`) and resets menu/orders/cart. That's how every later
 request gets scoped to the right store. Supports multi-store membership (`stores[]`,
 `hasMultipleStores`) and an `isDriver` dual-mode.
+`stores[]` holds only stores with a `shoofi.stores` record, and `switch-store` answers 404
+`STORE_NOT_FOUND` for one without (CORE invariant 4). A switch is committed only if the new
+store loads: `doSwitchStore` persists the store name, then the token, then loads user details,
+store data and menu (`loadActiveStore`); if user details or store data fail it writes the
+previous store name and token back in the same order and rethrows, and the switcher dialog
+shows `failed-to-switch-store`. A menu that fails to load is not fatal (`getMenu` resolves
+`false`). The previous store's token is still valid on the server, because `switch-store` only
+writes the target doc's token. At launch the `App.tsx` bootstrap clears the splash whatever
+fails; see CORE invariant 4 for the fallback when the token's own store does not load.
 
 ### C3. shoofi-shoofir (driver) — `app-type: shoofi-shoofir`
 Same OTP flow; `app-name` defaults to **`delivery-company`**, and `customer/details` is
