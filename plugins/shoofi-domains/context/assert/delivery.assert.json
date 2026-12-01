@@ -1,6 +1,6 @@
 {
   "doc": "delivery",
-  "lastVerified": "shoofi-server@feat/courier-road-route + shoofi-shoofir@feat/courier-fullscreen-offer / 2026-12-01 (reference C1: POST driver/route, Mapbox Directions road route on the offer, token in amazonconfigs {app:mapbox}, 10-min LRU, sandbox, usage counter); shoofi-server + shoofi-shoofir @feat/courier-fullscreen-offer / 2026-12-01 (reference C1: a courier gets his own status-1 rows only when his list asks; the full-screen new-task offer, one Accept, no decline / countdown); shoofi-server@fix/coverage-alert-pickup-zones / 2026-12-01 (CORE: the coverage alert counts pickup zones with an open visible store, two runs, quiet close on switch-off; utils/hidden-stores.js); shoofi-server@fix/driver-route-hardening / 2026-11-16 (CORE invariant 19: the driver-own record routes gated, driver/stats id shapes; reference C1: status 1 hidden from a driver's list, NoteModal path undefined); shoofi-server + shoofi-delivery-web@feat/courier-task-info-routes / 2026-11-16 (reference 5b courier task info + problem reports, levels, day-summary, C1 delivery/list status-1 filter + driver/stats zeros); shoofi-server@fix/admin-assign-existing-booking + shoofi-delivery-web@fix/assign-modal-late-confirm / 2026-11-28 (CORE invariant 24: ranked pickers, admin/assign reuses a live booking, confirmation behind supportsConfirmation, store-order ranking via storeAppName, booking pickup = pickupFromStoreOrder as minutes-from-now); shoofi-server@feat/courier-arrival-push + shoofi-shoofir@feat/courier-arrival-push / 2026-11-27 (CORE invariant 23: the courier's nearby / arrived-at-customer taps; reference C1, C4, §7); shoofi-server@feat/order-tracking / 2026-11-25 (CORE invariant 22: customerEtaAt forward-only + expectedDeliveryAt never written for the customer, customer-eta cron, customer book view, staff map pilot, driver location token auth, drivers/locations gate; invariant 21 book/:bookId both order._id forms); shoofi-server@fix/delivery-only-towns-no-town-fallback / 2026-11-20 (delivery-only /towns: a covered area with no town falls back to its city or its own polygon, source town|city|area); shoofi-server@fix/cancelled-delivery-hide-courier / 2026-11-20 (CORE invariant 21: a cancelled delivery names nobody to the store); shoofi-shoofir + shoofi-server @feat/driver-notes-visible / 2026-11-20 (driver card shows the note to the restaurant and meal notes; reference C1); shoofi-server@fix/delivery-side-row-by-original-id + shoofi-delivery-web@fix/admin-cancel-delivery-by-original-id / 2026-11-08 (CORE invariant 20); shoofi-shoofir@feat/driver-sees-address-note / 2026-11-10 (driver card shows floor / apartment / entrance + the landmark note order.order.address.notes, a booking-time snapshot; reference C1); shoofi-server@327fa80 / 2026-09-18",
+  "lastVerified": "shoofi-server@feat/courier-inbox (open PR, not merged) / 2026-12-01 (CORE Courier inbox + invariant 29, reference 5c / 7 / 10.8: courier-messages, the courier audience, go-online stamping in setDriverActiveStatus, shift-auto copies; every pin naming a file the PR adds carries a valid-before leg so it holds on main before AND after the merge); shoofi-server@feat/courier-road-route + shoofi-shoofir@feat/courier-fullscreen-offer / 2026-12-01 (reference C1: POST driver/route, Mapbox Directions road route on the offer, token in amazonconfigs {app:mapbox}, 10-min LRU, sandbox, usage counter); shoofi-server + shoofi-shoofir @feat/courier-fullscreen-offer / 2026-12-01 (reference C1: a courier gets his own status-1 rows only when his list asks; the full-screen new-task offer, one Accept, no decline / countdown); shoofi-server@fix/coverage-alert-pickup-zones / 2026-12-01 (CORE: the coverage alert counts pickup zones with an open visible store, two runs, quiet close on switch-off; utils/hidden-stores.js); shoofi-server@fix/driver-route-hardening / 2026-11-16 (CORE invariant 19: the driver-own record routes gated, driver/stats id shapes; reference C1: status 1 hidden from a driver's list, NoteModal path undefined); shoofi-server + shoofi-delivery-web@feat/courier-task-info-routes / 2026-11-16 (reference 5b courier task info + problem reports, levels, day-summary, C1 delivery/list status-1 filter + driver/stats zeros); shoofi-server@fix/admin-assign-existing-booking + shoofi-delivery-web@fix/assign-modal-late-confirm / 2026-11-28 (CORE invariant 24: ranked pickers, admin/assign reuses a live booking, confirmation behind supportsConfirmation, store-order ranking via storeAppName, booking pickup = pickupFromStoreOrder as minutes-from-now); shoofi-server@feat/courier-arrival-push + shoofi-shoofir@feat/courier-arrival-push / 2026-11-27 (CORE invariant 23: the courier's nearby / arrived-at-customer taps; reference C1, C4, §7); shoofi-server@feat/order-tracking / 2026-11-25 (CORE invariant 22: customerEtaAt forward-only + expectedDeliveryAt never written for the customer, customer-eta cron, customer book view, staff map pilot, driver location token auth, drivers/locations gate; invariant 21 book/:bookId both order._id forms); shoofi-server@fix/delivery-only-towns-no-town-fallback / 2026-11-20 (delivery-only /towns: a covered area with no town falls back to its city or its own polygon, source town|city|area); shoofi-server@fix/cancelled-delivery-hide-courier / 2026-11-20 (CORE invariant 21: a cancelled delivery names nobody to the store); shoofi-shoofir + shoofi-server @feat/driver-notes-visible / 2026-11-20 (driver card shows the note to the restaurant and meal notes; reference C1); shoofi-server@fix/delivery-side-row-by-original-id + shoofi-delivery-web@fix/admin-cancel-delivery-by-original-id / 2026-11-08 (CORE invariant 20); shoofi-shoofir@feat/driver-sees-address-note / 2026-11-10 (driver card shows floor / apartment / entrance + the landmark note order.order.address.notes, a booking-time snapshot; reference C1); shoofi-server@327fa80 / 2026-09-18",
   "repos": {
     "shoofi-server": {
       "files": [
@@ -1328,6 +1328,98 @@
           "file": "routes/driver-shift-manager.js",
           "regex": "isSameOrAfter\\(bookWindow\\[0\\]\\)\\) \\{\\s*return res\\.status\\(400\\)\\.json\\(\\{[\\s\\S]{0,120}?code: 'SHIFT_ALREADY_STARTED'",
           "desc": "CORE shifts (waiting list, Booking): /shifts/book refuses a slot whose real start (slotWindow) has passed - 400 SHIFT_ALREADY_STARTED (server #549)"
+        },
+        {
+          "file": "app.js",
+          "regex": "(?:app\\.use\\(\"/\", courierMessagesRoutes\\);|app\\.use\\(\"/\", partnerMessagesRoutes\\);\\napp\\.use\\(\"/\", courierApplicationsRoutes\\);)",
+          "desc": "CORE Courier inbox: the courier-messages router is mounted at / in app.js - valid-before leg is app.js on main before shoofi-server feat/courier-inbox; drop it (and app.js from the file list) once that PR has merged, and list the new files under `files`"
+        },
+        {
+          "file": [
+            "routes/courier-messages.js",
+            "app.js"
+          ],
+          "regex": "(?:const COURIER = driverSelfAction;|app\\.use\\(\"/\", partnerMessagesRoutes\\);\\napp\\.use\\(\"/\", courierApplicationsRoutes\\);)",
+          "desc": "CORE Courier inbox: courier routes take driverSelfAction (identity = the token's own id) - valid-before leg is app.js on main before shoofi-server feat/courier-inbox; drop it (and app.js from the file list) once that PR has merged, and list the new files under `files`"
+        },
+        {
+          "file": [
+            "routes/courier-messages.js",
+            "app.js"
+          ],
+          "regex": "(?:const ADMIN = \\[auth\\.required, checkAdminRole\\(\\[\"admin\", \"manager\"\\]\\)\\];|app\\.use\\(\"/\", partnerMessagesRoutes\\);\\napp\\.use\\(\"/\", courierApplicationsRoutes\\);)",
+          "desc": "CORE Courier inbox: admin routes take checkAdminRole([admin, manager]); master passes through hasAdminRole - valid-before leg is app.js on main before shoofi-server feat/courier-inbox; drop it (and app.js from the file list) once that PR has merged, and list the new files under `files`"
+        },
+        {
+          "file": [
+            "services/courier-messages/audience.js",
+            "app.js"
+          ],
+          "regex": "(?:\\$and: \\[\\{ \\$or: \\[\\{ role: \"driver\" \\}, \\{ isDriver: true \\}\\] \\}, \\{ role: \\{ \\$ne: \"admin\" \\} \\}\\]|app\\.use\\(\"/\", partnerMessagesRoutes\\);\\napp\\.use\\(\"/\", courierApplicationsRoutes\\);)",
+          "desc": "CORE Courier inbox: a courier is role driver or isDriver, never a company admin (role admin) - valid-before leg is app.js on main before shoofi-server feat/courier-inbox; drop it (and app.js from the file list) once that PR has merged, and list the new files under `files`"
+        },
+        {
+          "file": [
+            "services/courier-messages/audience.js",
+            "app.js"
+          ],
+          "regex": "(?:getBlockedDriverIds\\(deliveryDb, unique\\.map|app\\.use\\(\"/\", partnerMessagesRoutes\\);\\napp\\.use\\(\"/\", courierApplicationsRoutes\\);)",
+          "desc": "CORE Courier inbox: blocked couriers (a driver block in force) are dropped from every audience - valid-before leg is app.js on main before shoofi-server feat/courier-inbox; drop it (and app.js from the file list) once that PR has merged, and list the new files under `files`"
+        },
+        {
+          "file": [
+            "services/courier-messages/audience.js",
+            "app.js"
+          ],
+          "regex": "(?:personalSupportedAreas: \\{ \\$in: allVariants\\(connections\\.map|app\\.use\\(\"/\", partnerMessagesRoutes\\);\\napp\\.use\\(\"/\", courierApplicationsRoutes\\);)",
+          "desc": "CORE Courier inbox: the areas audience also reaches a courier through personalSupportedAreas -> areas.cityId (string pickup zone) - valid-before leg is app.js on main before shoofi-server feat/courier-inbox; drop it (and app.js from the file list) once that PR has merged, and list the new files under `files`"
+        },
+        {
+          "file": [
+            "services/courier-messages/message-service.js",
+            "app.js"
+          ],
+          "regex": "(?:set\\.offlineAtSend = couriers\\.filter\\(\\(c\\) => c\\.isActive !== true\\)|app\\.use\\(\"/\", partnerMessagesRoutes\\);\\napp\\.use\\(\"/\", courierApplicationsRoutes\\);)",
+          "desc": "CORE invariant 29: a go-online call freezes offlineAtSend at send - valid-before leg is app.js on main before shoofi-server feat/courier-inbox; drop it (and app.js from the file list) once that PR has merged, and list the new files under `files`"
+        },
+        {
+          "file": [
+            "services/courier-messages/go-online.js",
+            "app.js"
+          ],
+          "regex": "(?:kind: \"go-online\",\\s*status: \"sent\",\\s*offlineAtSend: courierId,\\s*sentAt: \\{ \\$lte: now \\},\\s*\"goOnline\\.until\": \\{ \\$gt: now \\},|app\\.use\\(\"/\", partnerMessagesRoutes\\);\\napp\\.use\\(\"/\", courierApplicationsRoutes\\);)",
+          "desc": "CORE invariant 29: the stamp counts only sent go-online calls the courier was offline for, between sentAt and goOnline.until - valid-before leg is app.js on main before shoofi-server feat/courier-inbox; drop it (and app.js from the file list) once that PR has merged, and list the new files under `files`"
+        },
+        {
+          "file": [
+            "services/courier-messages/receipts.js",
+            "app.js"
+          ],
+          "regex": "(?:setIfMissing\\(r, messageId, courierId, \"wentOnlineAt\"|app\\.use\\(\"/\", partnerMessagesRoutes\\);\\napp\\.use\\(\"/\", courierApplicationsRoutes\\);)",
+          "desc": "CORE invariant 29: only the FIRST switch is kept (wentOnlineAt set only where missing) - valid-before leg is app.js on main before shoofi-server feat/courier-inbox; drop it (and app.js from the file list) once that PR has merged, and list the new files under `files`"
+        },
+        {
+          "file": [
+            "services/courier-messages/indexes.js",
+            "app.js"
+          ],
+          "regex": "(?:createIndex\\(receipts, \\{ messageId: 1, courierId: 1 \\}, \\{ unique: true \\}\\)|app\\.use\\(\"/\", partnerMessagesRoutes\\);\\napp\\.use\\(\"/\", courierApplicationsRoutes\\);)",
+          "desc": "reference 5c: one receipt per (messageId, courierId), unique - valid-before leg is app.js on main before shoofi-server feat/courier-inbox; drop it (and app.js from the file list) once that PR has merged, and list the new files under `files`"
+        },
+        {
+          "file": "services/delivery/driver-status-service.js",
+          "regex": "(?:if \\(normalizedNew\\) \\{\\s*noteCourierWentOnline\\(deliveryDb, driver\\._id, \\{ source \\}\\);|await deliveryDb\\.driverStatusHistory\\.insertOne\\(record\\);)",
+          "desc": "CORE invariant 29: setDriverActiveStatus calls noteCourierWentOnline on an ON transition, not awaited - valid-before leg is main's history insert in the same file; drop it once shoofi-server feat/courier-inbox has merged"
+        },
+        {
+          "file": "services/driver-shift/shift-notification-service.js",
+          "regex": "(?:await postShiftNoticeToInbox\\(appDb, 'booking_open', drivers|const type = 'shift_booking_open';)",
+          "desc": "reference 5c: booking-open also posts the shift-auto inbox copy after its push - valid-before leg is main's push type line in the same file; drop it once shoofi-server feat/courier-inbox has merged"
+        },
+        {
+          "file": "services/database/DatabaseInitializationService.js",
+          "regex": "(?:db\\.courierMessages = db\\.collection\\('courier-messages'\\);|db\\.partnerMessageReceipts = db\\.collection\\('partner-message-receipts'\\);)",
+          "desc": "reference 7: db.courierMessages is bound to the hyphenated courier-messages - valid-before leg is main's partner receipts binding; drop it once shoofi-server feat/courier-inbox has merged"
         }
       ]
     },
