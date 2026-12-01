@@ -1464,8 +1464,8 @@
             "utils/task-offer.ts",
             "stores/delivery-driver/index.ts"
           ],
-          "regex": "(?:if \\(!me \\|\\| !role \\|\\| role === \"admin\"\\) return \\[\\];|: \\['2', '3', '4', '5', '-1'\\];\\s*// Regular drivers don't see pending)",
-          "desc": "reference C1: the full-screen new-task offer is never for a company admin or an unknown role (utils/task-offer.ts offerTasks). Valid-before leg = the pre-offer courier status list without '1'; drop it once shoofi-shoofir feat/courier-fullscreen-offer has merged"
+          "regex": "(?:if \\(!me \\|\\| !role\\) return \\[\\];|if \\(!me \\|\\| !role \\|\\| role === \"admin\"\\) return \\[\\];)",
+          "desc": "reference C1: the full-screen new-task offer needs a known role and, since 2026-12-02, includes a company admin's own tasks (utils/task-offer.ts offerTasks). Valid-before leg = the admin exclusion; drop it once shoofi-shoofir feat/offer-for-company-admins has merged"
         },
         {"file": ["utils/notification/task-sound.ts", "utils/notification/index.ts"], "regex": "(?:isPickedTaskSound\\(sound\\) \\? sound\\.replace\\(/\\\\\\.wav\\$/, \"\"\\) : null|setNotificationChannelAsync\\(\\x27default\\x27)", "desc": "CORE invariant 28: the app's channel id rule is the server's (file name without .wav) - valid-before leg is shoofi-shoofir main before feat/courier-alarm-sounds (#68); drop it once that has merged"},
         {"file": "utils/notification/index.ts", "regex": "(?:setNotificationChannelAsync\\('default', \\{[\\s\\S]{0,200}?\\}\\);\\s*(?://[^\\n]*\\n\\s*)*await createTaskChannels\\(Notifications\\.setNotificationChannelAsync, Notifications\\.AndroidImportance\\.MAX\\);|setNotificationChannelAsync\\('default', \\{)", "desc": "CORE invariant 28: the per-sound channels are created right after the unchanged default channel - valid-before leg is shoofi-shoofir main before feat/courier-alarm-sounds (#68); drop it once that has merged"},

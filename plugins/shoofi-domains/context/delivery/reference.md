@@ -658,7 +658,13 @@ branch is untouched. The courier app asks for `1` (`stores/delivery-driver/index
 step), stops, straight-line distance printed with `~`, cash collect / pay store, the full order, ONE
 button «اقبل المهمة» («اقبل الاثنين» for a single-mode twin pair = one offer) → the existing
 `driver/order/approve`. **No decline and no countdown** (owner, 2026-12-01; `DECLINE_ENABLED` stays
-false). Never for `role === "admin"` (or an unknown role) and never for a `manual-admin-routed` row.
+false). A company admin (`role === "admin"`) delivers too (owner, 2026-12-02): he gets the offer for
+a task assigned to HIM (his list also carries his company's other "1" rows; `isMyOffer` drops them by
+`driver._id`); never for a `manual-admin-routed` row (a hand-on request: stays in his bell) or an
+unknown role. Accepting anywhere marks that task's unread `type: "order"` notification read on the
+server (`services/delivery/approve-clears-notifications.js`, called un-awaited by
+`driver/order/approve` for the booking and its single-mode twin peer, also on `alreadyApproved`), so the
+bell never offers «موافقة» for a task already his.
 One at a time, oldest `created` first. It reads the order list only, so it appears whenever the list
 refreshes: the new-task push / websocket frame, app start, back to the foreground, a tapped new-task
 push (`hooks/use-task-offer-triggers.ts`, mounted once in `main.tsx`). A task no longer his
