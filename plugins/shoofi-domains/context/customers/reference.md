@@ -884,6 +884,32 @@ request at a time, and the countdown starts on the tap. A reply with `isBlocked`
 `@storage_user_b` and goes back to login, as the first request does. Words per channel and
 language: `utils/otp-channel-text.ts`.
 
+**Typing the code (shoofi-shoofir feat/courier-otp-native-keyboard, 2026-12-01).** The code
+screen uses the phone's own number pad, not a drawn keypad: one `TextInput` under the four
+boxes (`OtpCodeInput`, `components/courier-ui/controls.tsx`), focused on open. Cleaning is
+`nextOtpValue` / `sanitizeOtpInput` in `utils/otp-code.ts` (unit-tested). It keeps digits only,
+at most 4, turns Arabic-Indic digits into 0-9, and a pasted or autofilled whole code replaces
+digits typed before it. There is no native `maxLength`, because it would cut a pasted message
+before its digits. The code is sent on its own once it is complete, and a ref stops a second
+send while one is out. What reaches the field:
+- **SMS, iOS:** `textContentType="oneTimeCode"`, so the keyboard can offer the code
+  "From Messages". The SMS text is Hebrew (`getVerifyCodeContent`, shoofi-server
+  `utils/sms.js`). Whether iOS detects a code in that text has **not** been tried on a phone.
+- **SMS, Android:** `autoComplete="sms-otp"`. The suggestion comes from the phone's autofill
+  service or keyboard (Google/Gboard), so it depends on the device. Not tried on a phone. The
+  SMS carries no app hash, so the SMS Retriever API (zero-tap) cannot work.
+- **WhatsApp, both:** nothing is offered. iOS suggests codes only from Messages and Mail.
+  Android one-tap or zero-tap needs four things: a WhatsApp **authentication** template with a
+  ONE_TAP or ZERO_TAP button tied to the app's package `com.shoofi.shoofir` and its signing-key
+  hash, the app sending the WhatsApp OTP handshake intent before it asks for the code
+  (WhatsApp's `whatsapp-otp-android-sdk`, so native code and a store build), a receiver for the
+  code, and the server sending that template. Whether respond.io can send those buttons is
+  unchecked. Today the server sends `user_verification` with the code as button 0's parameter
+  (`sendWhatsAppTemplate` sends it as a `url` button, which is how a Cloud API copy-code button
+  is filled). The template's real button type is unchecked. The courier copies the code and
+  pastes it: a long-press on the boxes pastes. The app never reads the clipboard itself, so
+  iOS shows no "allow paste" prompt.
+
 ### C4. shoofi-delivery-web (admin) — `app-type: shoofi-admin`
 **Password login** `admin/users/login` → `{user, token}`; `isFirstLogin` forces a password
 change. Token in `localStorage['@storage_userToken']` + `adminUser`, sent as
