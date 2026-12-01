@@ -642,7 +642,7 @@ URL or an axios error). **Cache:** in-process LRU, 500 entries, 10 min, per cont
 off); key = the waypoints, the courier's `from` snapped to a ~300 m grid (0.0027°), booking ids NOT
 in the key (couriers share). No separate per-order store→customer cache. **Sandbox:**
 `E2E_SANDBOX` → no outbound call. **Usage:** `delivery-company.courier-route-usage
-{_id:"mapbox:YYYY-MM"}` `$inc` calls / ok / failed / cacheHits + one log line per call. **App**
+{_id:"mapbox:YYYY-MM"}` `$inc` calls / ok / failed / cacheHits + one log line per call. **HQ Slack alerts** (`services/delivery/courier-route-alerts.js`, `urgent` via `services/hq/notify.js`): Mapbox failing — `no_token` / `http_401|403|429` at once, anything else after 3 in a row per container, ≤1 an hour across containers (claim `{_id:"mapbox:alerts"}.failAlertAt`); and the month's `calls` at 80% / 100% of `amazonconfigs {app:"mapbox"}.MONTHLY_FREE` (default 100,000), each once a month (`limitAlert80/100` on the month doc). **App**
 (`utils/courier-route.ts`, `getCourierRoute`): asked once when the offer opens and once more if the
 courier's fix arrives later; `TaskMap roadPath` draws the road (courier → store dashed, rest solid)
 and the sheet prints «إلى المطعم 6 د · 2.1 كم»; loading / `none` / an older server's 404 keep the
