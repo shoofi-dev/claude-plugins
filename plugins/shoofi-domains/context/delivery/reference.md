@@ -602,10 +602,28 @@ the token: a different body `driverId` is a 403, and a delivery not assigned to 
 invariant 19). The order list is `POST delivery/list {customerId}` (own id; a company admin of an
 `isControlledByAdmin` company gets its company's rows). Order details are `GET delivery/order/:id`,
 for the driver's own deliveries and, for a company admin, its company's.
-**A plain driver never sees status `1` in that list**: for `role` `driver`/`employe` the server
-REPLACES the status filter with `{$ne: "1"}` (`routes/delivery/orders.js`, the `/delivery/list`
-handler), whatever `statusList` the app sends. An assigned-but-unapproved job reaches him only as
-the "تم تعيين طلب جديد" push, and tapping it approves (`notifications.tsx`).
+**Status `1` reaches a plain driver only when his app asks for it** (shoofi-server
+`services/delivery/driver-list-scope.js`, called from the `/delivery/list` handler in
+`routes/delivery/orders.js`): for `role` `driver`/`employe`, a `statusList` containing `"1"` drops
+the status filter entirely (every own row in the 28h window, `1` included); any other `statusList`
+(every app before the offer) keeps the old behaviour — the status filter REPLACED by `{$ne: "1"}`,
+the client's list ignored. Replaced, not narrowed, on both branches: the app reads `-2`/`-3` rows it
+never asked for to say "cancelled". Scope stays `driver._id` = the signed-in courier; the company-admin
+branch is untouched. The courier app asks for `1` (`stores/delivery-driver/index.ts`
+`defaultStatusList`) and shows such a task as a **full-screen new-task offer**
+(`components/courier-offer/TaskOfferOverlay.tsx`, rules in `utils/task-offer.ts`, unit-tested): map
+(store, customer, straight line, courier), payout (`courierEarnings`, as the task screen's offer
+step), stops, straight-line distance printed with `~`, cash collect / pay store, the full order, ONE
+button «اقبل المهمة» («اقبل الاثنين» for a single-mode twin pair = one offer) → the existing
+`driver/order/approve`. **No decline and no countdown** (owner, 2026-12-01; `DECLINE_ENABLED` stays
+false). Never for `role === "admin"` (or an unknown role) and never for a `manual-admin-routed` row.
+One at a time, oldest `created` first. It reads the order list only, so it appears whenever the list
+refreshes: the new-task push / websocket frame, app start, back to the foreground, a tapped new-task
+push (`hooks/use-task-offer-triggers.ts`, mounted once in `main.tsx`). A task no longer his
+(`ORDER_CANCELLED`, 404) closes the offer with «المهمة لم تعد متاحة». The bell's «موافقة»
+(`notifications.tsx`) still approves too, and the offer then closes by itself. Against an older
+server there are no `1` rows: no offer, the bell as before. Admin assigns of a pending booking and
+company-admin reassigns still land at `2` (no offer).
 Own records, all gated to the signed-in driver since 2026-11-16 (CORE invariant 19):
 `delivery/company/employee/:id` (profile, own id), `delivery/driver/stats`,
 `delivery/driver/notifications`, `delivery/driver/earnings` (no screen calls it).
