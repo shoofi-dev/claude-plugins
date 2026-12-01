@@ -1,6 +1,6 @@
 {
   "doc": "delivery",
-  "lastVerified": "shoofi-server@fix/driver-route-hardening / 2026-11-16 (CORE invariant 19: the driver-own record routes gated, driver/stats id shapes; reference C1: status 1 hidden from a driver's list, NoteModal path undefined); shoofi-server + shoofi-delivery-web@feat/courier-task-info-routes / 2026-11-16 (reference 5b courier task info + problem reports, levels, day-summary, C1 delivery/list status-1 filter + driver/stats zeros); shoofi-server@fix/admin-assign-existing-booking + shoofi-delivery-web@fix/assign-modal-late-confirm / 2026-11-28 (CORE invariant 24: ranked pickers, admin/assign reuses a live booking, confirmation behind supportsConfirmation, store-order ranking via storeAppName, booking pickup = pickupFromStoreOrder as minutes-from-now); shoofi-server@feat/courier-arrival-push + shoofi-shoofir@feat/courier-arrival-push / 2026-11-27 (CORE invariant 23: the courier's nearby / arrived-at-customer taps; reference C1, C4, §7); shoofi-server@feat/order-tracking / 2026-11-25 (CORE invariant 22: customerEtaAt forward-only + expectedDeliveryAt never written for the customer, customer-eta cron, customer book view, staff map pilot, driver location token auth, drivers/locations gate; invariant 21 book/:bookId both order._id forms); shoofi-server@fix/delivery-only-towns-no-town-fallback / 2026-11-20 (delivery-only /towns: a covered area with no town falls back to its city or its own polygon, source town|city|area); shoofi-server@fix/cancelled-delivery-hide-courier / 2026-11-20 (CORE invariant 21: a cancelled delivery names nobody to the store); shoofi-shoofir + shoofi-server @feat/driver-notes-visible / 2026-11-20 (driver card shows the note to the restaurant and meal notes; reference C1); shoofi-server@fix/delivery-side-row-by-original-id + shoofi-delivery-web@fix/admin-cancel-delivery-by-original-id / 2026-11-08 (CORE invariant 20); shoofi-shoofir@feat/driver-sees-address-note / 2026-11-10 (driver card shows floor / apartment / entrance + the landmark note order.order.address.notes, a booking-time snapshot; reference C1); shoofi-server@327fa80 / 2026-09-18",
+  "lastVerified": "shoofi-server@fix/coverage-alert-pickup-zones / 2026-12-01 (CORE: the coverage alert counts pickup zones with an open visible store, two runs, quiet close on switch-off; utils/hidden-stores.js); shoofi-server@fix/driver-route-hardening / 2026-11-16 (CORE invariant 19: the driver-own record routes gated, driver/stats id shapes; reference C1: status 1 hidden from a driver's list, NoteModal path undefined); shoofi-server + shoofi-delivery-web@feat/courier-task-info-routes / 2026-11-16 (reference 5b courier task info + problem reports, levels, day-summary, C1 delivery/list status-1 filter + driver/stats zeros); shoofi-server@fix/admin-assign-existing-booking + shoofi-delivery-web@fix/assign-modal-late-confirm / 2026-11-28 (CORE invariant 24: ranked pickers, admin/assign reuses a live booking, confirmation behind supportsConfirmation, store-order ranking via storeAppName, booking pickup = pickupFromStoreOrder as minutes-from-now); shoofi-server@feat/courier-arrival-push + shoofi-shoofir@feat/courier-arrival-push / 2026-11-27 (CORE invariant 23: the courier's nearby / arrived-at-customer taps; reference C1, C4, §7); shoofi-server@feat/order-tracking / 2026-11-25 (CORE invariant 22: customerEtaAt forward-only + expectedDeliveryAt never written for the customer, customer-eta cron, customer book view, staff map pilot, driver location token auth, drivers/locations gate; invariant 21 book/:bookId both order._id forms); shoofi-server@fix/delivery-only-towns-no-town-fallback / 2026-11-20 (delivery-only /towns: a covered area with no town falls back to its city or its own polygon, source town|city|area); shoofi-server@fix/cancelled-delivery-hide-courier / 2026-11-20 (CORE invariant 21: a cancelled delivery names nobody to the store); shoofi-shoofir + shoofi-server @feat/driver-notes-visible / 2026-11-20 (driver card shows the note to the restaurant and meal notes; reference C1); shoofi-server@fix/delivery-side-row-by-original-id + shoofi-delivery-web@fix/admin-cancel-delivery-by-original-id / 2026-11-08 (CORE invariant 20); shoofi-shoofir@feat/driver-sees-address-note / 2026-11-10 (driver card shows floor / apartment / entrance + the landmark note order.order.address.notes, a booking-time snapshot; reference C1); shoofi-server@327fa80 / 2026-09-18",
   "repos": {
     "shoofi-server": {
       "files": [
@@ -437,6 +437,26 @@
           "file": "services/database/DatabaseInitializationService.js",
           "regex": "db\\.deliveryCoverageAlerts = db\\.collection\\('delivery-coverage-alerts'\\)",
           "desc": "the coverage-alert cron's state lives in the shoofi DB collection delivery-coverage-alerts (hyphenated); deliveryCoverageAlerts is only the property name"
+        },
+        {
+          "file": "utils/crons/delivery-coverage-alert-cron.js",
+          "regex": "function buildZoneCoverage",
+          "desc": "the coverage alert evaluates per pickup zone (area.cityId), not per route (CORE: The coverage alert counts PICKUP ZONES)"
+        },
+        {
+          "file": "utils/crons/delivery-coverage-alert-cron.js",
+          "regex": "status: 'pending'",
+          "desc": "a coverage gap is first a pending record; the SMS goes only on the second run in a row (reference §6)"
+        },
+        {
+          "file": "utils/crons/delivery-coverage-alert-cron.js",
+          "regex": "outcome === 'covered'",
+          "desc": "the ✅ coverage-restored SMS goes only when a zone got a courier back, not when the region was switched off (CORE)"
+        },
+        {
+          "file": "utils/hidden-stores.js",
+          "regex": "business_visible: false \\}, \\{ isMockStore: true",
+          "desc": "one hidden-store rule for the HQ inbox and the coverage alert (CORE)"
         },
         {
           "file": "routes/order.js",
