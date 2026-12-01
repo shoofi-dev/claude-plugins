@@ -450,12 +450,36 @@ treats any failure (an older server's 404 included) as "leave that panel out".
 `assignment-scheduler` (60s — assign due pendings) · `delivery-pickup-checker` (3m) ·
 `delivery-completion-delay-checker` (4m) · `delivery-coverage-alert` (5m → `shoofi` DB, collection
 **`delivery-coverage-alerts`**; `db.deliveryCoverageAlerts` is only the property binding,
-`DatabaseInitializationService.js`) · `store-delivery-availability` · `driver-shift` (hourly
+`DatabaseInitializationService.js`; per pickup zone with an open visible store, see the block
+below and CORE "The coverage alert counts PICKUP ZONES") · `store-delivery-availability` · `driver-shift` (hourly
 deactivate off-shift / remind) · `driver-daily-hours` (precompute hours) ·
 `driver-inactivate` (**currently disabled** — commented out in app.js) · `customer-eta`
 (every minute, lock `cron:customer-eta` — raises `customerEtaAt` on the four delay signals and
 sends the neutral delay push, max 3 per order; never writes `expectedDeliveryAt`; CORE invariant
 22, shoofi-server `docs/order-tracking-delivery.md`).
+
+**`delivery-coverage-alert`: what one record means.** Type `coverage` (the platform switch is the
+separate `delivery_support` type, unchanged).
+- `status`: `pending` (first run that saw the gap; not shown anywhere, dropped if the next run
+  sees none) → `active` (second run in a row: SMS to the owner + email to `COVERAGE_ALERT_EMAIL`
+  with every route of each dark zone) → `resolved`. The pending→active flip is a conditional
+  `updateOne` on `{_id, status:"pending"}`, so only one run sends.
+- `details.regions[]`: `{ regionId, regionName (nameHE||nameAR), activeZoneCount,
+  uncoveredZones: [{ id, name, routeCount, reason: no_company|no_active_courier, routes, stores }] }`;
+  `signature` = sorted `regionId:zoneId`. A changed signature while active rewrites
+  `message`/`details` with no new SMS.
+- `message` (the SMS), one line per region: `⚠️ אין שליח לאיסוף – {region}: zoneA, zoneB (2 מתוך 8
+  אזורי איסוף)`, or `: כל האזורים` when every zone of the region with an active route is dark.
+- Close: `resolveKind` `covered` (✅ SMS) | `quiet` (zones switched off or their stores closed; no
+  SMS) | `legacy` (a record from before `details.regions`; ✅ SMS as before), with
+  `resolveZones[].outcome`.
+- Partly covered zones (some routes with a courier) are not reported: a store there still gets a
+  courier for some dropoffs. Prod 2026-11-24..12-01: 22 alerts, all Kfar Qasem, at ~09:05 and
+  ~18:00–20:00 daily, every one the three distant pickup zones served only by the خالد عامر company.
+- HQ inbox (`services/hq/inbox-sources.js` `coverage`): one-line title from `details.regions` (a
+  newline in a title breaks the Slack bold), the zones by reason as the detail, link
+  `/admin/hq/inbox?item=coverage:<id>`. The admin's HqInbox does not read `?item=` yet, so the link
+  lands on the inbox, not the card.
 
 **`store-delivery-availability`: the alerts are noisy on the hour.**
 - It runs every 30 minutes, around the clock, with no business-day gate, and writes `shoofi.store-delivery-availability-alerts`.
