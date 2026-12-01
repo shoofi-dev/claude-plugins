@@ -108,7 +108,7 @@ every route is `auth.required` first):
 | `GET order/:orderId` | all except accountant-only | order in its store DB | its (or its company's) `bookDelivery`, by `_id` or `order._id` | web `CardOrder`, `CompensationModal`; shoofir `payments.tsx` |
 | `GET driver/:driverId` | master/admin/manager | — | its own id | web `DriverPayments` (master); shoofir `compensations.tsx` |
 | `GET business/:storeId` | master/admin/manager | its `store._id`; query uses the token's `appName`, not the header | — | partner `screens/admin/compensations` |
-| `POST add` | all except accountant-only | order in its store DB, recipient `business` | its delivery, recipient itself | web `CompensationModal`; partner `BusinessCompensationRequestModal`; shoofir `CompensationRequestModal` |
+| `POST add` | all except accountant-only | order in its store DB, recipient `business` | its delivery, recipient itself | web `CompensationModal`; partner `BusinessCompensationRequestModal` (shoofir no longer asks: its `CompensationRequestModal` has no screen since 2026-12-01) |
 
 A partner/driver `add` is stamped server-side (`stampMobileCompensation`): pending, ₪0 approved,
 no approval fields, and `createdBy`, `order.appName`/`storeData.appName` (partner) and
