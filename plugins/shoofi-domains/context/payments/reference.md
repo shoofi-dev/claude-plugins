@@ -333,6 +333,20 @@ It is urgent, pushed once per incident, when:
 **Renaming these event types, dropping `paymentProvider`, or moving the error out of
 `metadata.error` silently blinds that alert.** Change both sides together.
 
+**Stolen-card declines are read from the same events** (shoofi-server
+`services/hq/stolen-cards.js` and `services/hq/money-audit/stolen-cards.js`, `docs/hq.md`
+*Stolen cards*). A decline counts as stolen when HYP answered `CCode` `"2"` («גנוב החרם כרטיס
+(2)») or ZCredit's `metadata.error` starts with «גנוב». ZCredit puts no CCode on its flow
+event, and the card's last digits are on the order at
+`ccPaymentRefData.paymentData.data.Card4Digits`. There are two readers:
+- an urgent HQ push, one per customer + card while the last decline is under 45 minutes old;
+- the nightly money audit's `stolen-card-suspect` / `stolen-card` checks. A suspect is card
+  cycling (3+ cards a day), 2+ stores a day, or 3+ days in 60.
+
+Banks send this code for any card reported lost or stolen. Most cases are a regular
+customer's old card still saved in the app: from 2026-10-02 to 2026-11-30 there were 92
+declines from 46 customers, and every one of them paid later.
+
 ## 8. Idempotency & invariants — sacred, never weaken
 1. **Single-capture**: Apple Pay finalize is atomic (`findOneAndUpdate {status:"0"}`) so the
    verify endpoint and the ZCredit callback can't double-charge. Twin capture gated on `status:"0"`.
