@@ -446,6 +446,44 @@ treats any failure (an older server's 404 included) as "leave that panel out".
   (`lib/payments/calc.js`, the per-delivery figure behind `payments/driver/summary`
   `totalEarnings`) over delivered, non-delivery-only rows **completed** in the window.
 
+## 5c. Courier inbox «رسائل شوفي» (Dec 2026)
+Shoofi → couriers, in shoofir. Repo doc **`shoofi-server/docs/courier-messages.md`** (the full
+contract); CORE "Courier inbox" + invariant 29. A copy of the partner inbox
+(`services/partner-messages/*`, store-growth domain): same How-Tos blocks with https-only images,
+same two-step receipt upsert, same never-awaited index build — but its own files.
+- **Files**: `routes/courier-messages.js`; `services/courier-messages/{validation,audience,receipts,
+  push,go-online,shift-auto,indexes,message-service}.js`; hook lines in
+  `services/delivery/driver-status-service.js` (`noteCourierWentOnline`) and
+  `services/driver-shift/shift-notification-service.js` (`postShiftNoticeToInbox`); test
+  `test/integration/courier-messages.js` (fake db + one real-Mongo group through
+  `update-active-status`).
+- **Courier routes** (`driverSelfAction`, identity = token id): `GET /api/courier-messages`
+  (`{messages, unread}`, pinned first then newest), `GET …/unread-count` (`{unread, pinned:[ids]}`),
+  `GET …/:id`, `POST …/:id/{seen,dismiss,answer}`. Answer errors are **400** (`NOT_A_QUESTION`,
+  `UNKNOWN_OPTION`, `QUESTION_CLOSED`); anything not visible is 404.
+- **Admin routes** (`checkAdminRole(["admin","manager"])`, master passes):
+  `GET|POST /api/admin/courier-messages` (list filters `status`/`kind`/`source`),
+  `POST …/audience-preview` (`{count, offline, sample}`), `GET …/targets` (companies, city areas,
+  couriers with `online`), `GET|PATCH|DELETE …/:id` (drafts only for PATCH/DELETE),
+  `POST …/:id/{send,archive}`, `GET …/:id/results` (`{counts, pushStats, rows, responders}` —
+  responders ranked by `wentOnlineAt`).
+- **Send**: one conditional `draft → sent` update (second press 409), audience frozen in
+  `resolvedCourierIds` (strings), go-online also freezes `offlineAtSend` and fills
+  `goOnline.until` (default +2h; it is also `expiresAt`). Delivery runs AFTER the response: a
+  websocket frame `{type:"courier_message", data:{messageId, kind}}` to every targeted courier,
+  and with `push: true` one `notificationService.sendNotification` per courier with a token
+  (appType `shoofi-shoofir`, type `courier_message`, `localized` ar/he, device-default sound,
+  8 at a time). `pushStats` lands on the message afterwards. `E2E_SANDBOX` pushes nothing.
+- **Shift-auto**: `postShiftNoticeToInbox(appDb, notice, drivers, keyParts)` after each of
+  `sendBookingOpenNotification` / `sendDailyAvailabilityReminder` / `sendWeeklyReminder`; never
+  throws, so the push result is unchanged. `autoKey` (unique sparse) =
+  `booking_open:<cityAreaId>:<weekStart>` | `daily_reminder:<date>` | `weekly_reminder:<weekStart>`.
+  The push audience is unchanged (booking-open still pushes every `customers` doc of the
+  region's companies, admins included); the inbox copy drops admins and blocked couriers.
+  A freed waiting-list seat (`waiting-list-offers.js` `makeOfferNotifier`) also posts to that one
+  courier's inbox after its push (`notice "waiting_list_offer"`, autoKey
+  `waiting_list_offer:<shiftId>:<driverId>:<offerExpiresAt>`, expires with the 10-minute offer).
+
 ## 6. Crons (prod-only, Redis-locked; `docs/distributed-cron-jobs.md`)
 `assignment-scheduler` (60s — assign due pendings) · `delivery-pickup-checker` (3m) ·
 `delivery-completion-delay-checker` (4m) · `delivery-coverage-alert` (5m → `shoofi` DB, collection
@@ -520,6 +558,10 @@ separate `delivery_support` type, unchanged).
   `delivery_waiting_in_store` flow event; otherwise `driverLocationHistory` within 150 m of
   `storeLocation`. Assignment lag =
   `assignedAt − max(assignDriverAt, created)` (CORE invariant 2), never `− assignDriverAt`.
+- `courier-messages` / `courier-message-receipts` (`db.courierMessages` /
+  `db.courierMessageReceipts`) — the courier inbox (§5c). Receipts are unique on
+  `(messageId, courierId)` with `courierId` a STRING; `wentOnlineAt` / `wentOnlineSource` only on
+  go-online calls (CORE invariant 29).
 - `store` (company) — `supportedCities[ObjectId], supportedAreas
   [{areaId,price,minOrder,eta}], isControlledByAdmin, manualAssignmentOnly, accounting,
   nameHE, nameAR`.
@@ -867,6 +909,14 @@ taps as `courier_nearby` / `courier_arrived` (CORE invariant 23; read by shoofi-
    return zeros for everyone (string-vs-ObjectId filter); it now matches both id shapes (CORE
    invariant 19), and the driver-own record routes are gated. The redesign still reads
    `me/stats` (§5b). The driver routes still without auth are listed in C1.
+
+8. **FLAGGED (2026-12-01, not fixed):** the daily and weekly shift reminders are dead twice
+   over. Their crons are commented out in `app.js` (`shift-availability-daily-checker`,
+   `shift-availability-weekly-reminder`), and both senders throw first anyway:
+   `getUnfilledShiftsForDateRange` reads `shift.cityId` off a `DriverShift`, which carries only
+   `cityAreaId`, so any unfilled shift is a TypeError. Only booking-open (an admin action) pushes today, so only
+   it posts the courier-inbox copy (§5c). Switching the reminders on starts daily pushes to
+   couriers — needs the owner's word.
 
 ## 11. Definition of done
 Inherit `_shared-guardrails.md` §7. For delivery specifically: any change to assignment,
