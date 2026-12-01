@@ -167,6 +167,9 @@ job: `lastRunAt`, `lastOkAt`, `lastError`, `intervalMs`), `boot:server` (the API
 - the login ending soon (`ai-bridges.claudeAuth.loginExpiresAt` within 3 days; a fixed date set at
   `claude auth login`, about monthly — refreshing never moves it): one line with the date, not a
   fault and no ticket — the owner re-logs in early; HQ pushes on the last day by itself;
+- an MCP connector the bridge relies on needing a reconnect (`ai-bridges.mcpAuth`, Artlist
+  `needs_auth`; hourly `claude mcp list`): paid picture/reel steps stop until the owner reconnects it
+  in claude.ai → Settings → Connectors — HQ already pushed; one line, no ticket;
 - a job failing or late: one bullet each, with its code owner (the file name says which domain).
   "Late" is judged from the job's cron expression (`services/hq/cron-interval.js`), never from
   `intervalMs`: every container beats the same job, so that learned gap collapses (hourly jobs
