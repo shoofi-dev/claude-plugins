@@ -342,6 +342,13 @@ event, and the card's last digits are on the order at
 - an urgent HQ push, one per customer + card while the last decline is under 45 minutes old;
 - the nightly money audit's `stolen-card-suspect` / `stolen-card` checks. A suspect is card
   cycling (3+ cards a day), 2+ stores a day, or 3+ days in 60.
+- checkout (`services/payments/stolen-card-suspect.js`, from `routes/order-fraud-checks.js`):
+  the same suspect rule over the customer's own declines holds their card / wallet order
+  (never cash) in FRAUD_REVIEW (`13`) for support to call and verify the card. It reads the
+  events by `metadata.customerId`, which `payment_failed` carries since 2026-12-01 (older ones
+  by `scripts/backfill-flow-event-customer-id.js`; ZCredit's flow event also gets
+  `metadata.last4Digits`). Approving the held order stamps `customers.stolenCardVerifiedAt`, and
+  declines before it stop counting. Fails open.
 
 Banks send this code for any card reported lost or stolen. Most cases are a regular
 customer's old card still saved in the app: from 2026-10-02 to 2026-11-30 there were 92
