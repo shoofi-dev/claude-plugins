@@ -313,7 +313,14 @@ tablet's alarm settings, `alarmSound` (one of the 8 bundled sound files) and `al
 they are `$set` next to the token on the same doc AND in the mirror (they belong to the
 device, like the token), and an old app that sends neither leaves what is stored alone.
 Other app types never store them. Readers: the new-order push sound and the late
-reminders (orders reference, NOTIFICATIONS). Only the token and those two fields are
+reminders (orders reference, NOTIFICATIONS). A **courier** registration
+(`app-type: shoofi-shoofir`, the `delivery-company.customers` doc) may carry
+`taskAlarmSound`, the new-task sound the courier picked: `courierTaskSoundFields`
+(`utils/courier-task-sound.js`) stores one of the 7 bundled `task_*.wav` names, stores
+`null` when the body sends `null` (the courier went back to the default), and stores
+nothing when the key is missing (an older courier app) or the value is anything else. It
+is `$set` on the courier's own doc only (no mirror). Reader: the courier new-task push
+(delivery CORE invariant 28). Only the token and those two fields are
 shared; each doc keeps its own `_id`, `token` and `roles`, so the per-store `recipientId`
 addressing is unchanged. Guarded on a truthy token (an empty registration can't wipe the
 siblings) and on the phone read off the *authenticated* doc, never the request body; a

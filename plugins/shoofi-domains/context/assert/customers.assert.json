@@ -262,6 +262,7 @@
         ]
       },
       "patterns": [
+        {"file": "routes/customer.js", "regex": "(?:const courierFields = appType === \"shoofi-shoofir\" \\? courierTaskSoundFields\\(req\\.body\\) : \\{\\};[\\s\\S]{0,300}?\\$set: \\{ notificationToken: req\\.body\\.notificationToken, \\.\\.\\.alarmFields, \\.\\.\\.courierFields \\},|\\$set: \\{ notificationToken: req\\.body\\.notificationToken, \\.\\.\\.alarmFields \\},)", "desc": "reference Push tokens: a courier registration stores taskAlarmSound on its own doc only (delivery CORE invariant 28) - valid-before leg is shoofi-server main before feat/courier-task-sound; drop it once that has merged"},
         {"file": "services/marketing/creative/catalogue.js", "regex": "const on = \\(await listLayouts\\(db, channel\\)\\)\\.filter\\(\\(l\\) => l\\.enabled\\);", "desc": "CORE invariant 16: a layout the owner switched off is never picked"},
         {"file": "services/marketing/creative/layouts.js", "regex": "const DROP_SCORE = -4;", "desc": "CORE invariant 16: a layout a store kept rejecting (👎 design twice) is no longer picked for it"},
         {"file": "services/marketing/creative/feedback.js", "regex": "const scoreDelta = \\(verdict, reason\\) => \\(verdict === \"up\" \\? 1 : reason === \"design\" \\? -2 : 0\\);", "desc": "CORE invariant 16: only a design 👎 lowers a layout's score; 👍 raises it"},

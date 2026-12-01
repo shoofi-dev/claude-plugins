@@ -576,6 +576,9 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
   the push token (`POST /api/customer/update-notification-token`, `alarmDeviceFields`
   validates; customers reference, Push tokens) and are mirrored to the owner's other store
   docs with it. Android ignores it (the channel's sound).
+  The courier app has the same thing for a new task, in its own rule
+  (`courierTaskPushFor`, `utils/courier-task-sound.js`, laid over the push data right after
+  `pushSoundFor`): delivery CORE invariant 28.
   **The websocket copy names the device the push goes to.** When a notification is sent on
   both channels, the frame carries `data.pushedTo` = the last 8 characters of the
   recipient's push token (`pushTokenTail`); absent when no push is sent. The partner app
