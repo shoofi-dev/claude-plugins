@@ -624,6 +624,29 @@ push (`hooks/use-task-offer-triggers.ts`, mounted once in `main.tsx`). A task no
 (`notifications.tsx`) still approves too, and the offer then closes by itself. Against an older
 server there are no `1` rows: no offer, the bell as before. Admin assigns of a pending booking and
 company-admin reassigns still land at `2` (no offer).
+**Road route + ETA on the offer — `POST /api/delivery/driver/route`** (shoofi-server
+`routes/delivery/driver-route.js` → `services/delivery/courier-route.js`, `docs/courier-road-route.md`;
+gate `driverSelfAction`). Body `{bookId | twinGroupId, from?: {lat,lng}}`; only the courier's OWN
+live bookings (`driver._id` = him, status 1/2/3/5, string or int), else **404**; a single-mode twin
+side brings its peer. ONE Mapbox Directions v5 request per uncached call
+(`GET …/directions/v5/mapbox/driving-traffic/{lng,lat;…}?geometries=geojson&overview=full&steps=false&alternatives=false`,
+6 s timeout): waypoints courier (`from`) → each store not collected (status ≠ 3) in
+`twinPickupSequence` order → the customer (no customer stop for a store-booked
+`isApproximateLocation` town point). Answer `{provider:"mapbox", legs:[{fromKind,toKind,toBookId?,
+durationSec,distanceM,startIndex,endIndex}], geometry:[[lat,lng]…], durationSec, distanceM, cached}`
+— indexes split the geometry at Mapbox's snapped waypoints — or `{provider:"none", reason}`
+(`no_token`, `sandbox`, `timeout`, `network`, `http_<n>`, `mapbox_<code>`); **never a 5xx**.
+**Token:** `shoofi.amazonconfigs {app:"mapbox"}.ACCESS_TOKEN` (or env `MAPBOX_ACCESS_TOKEN`, which
+wins), re-read every 5 min; never in a response, never logged (the URL carries it — never log the
+URL or an axios error). **Cache:** in-process LRU, 500 entries, 10 min, per container (Redis may be
+off); key = the waypoints, the courier's `from` snapped to a ~300 m grid (0.0027°), booking ids NOT
+in the key (couriers share). No separate per-order store→customer cache. **Sandbox:**
+`E2E_SANDBOX` → no outbound call. **Usage:** `delivery-company.courier-route-usage
+{_id:"mapbox:YYYY-MM"}` `$inc` calls / ok / failed / cacheHits + one log line per call. **App**
+(`utils/courier-route.ts`, `getCourierRoute`): asked once when the offer opens and once more if the
+courier's fix arrives later; `TaskMap roadPath` draws the road (courier → store dashed, rest solid)
+and the sheet prints «إلى المطعم 6 د · 2.1 كم»; loading / `none` / an older server's 404 keep the
+straight lines and "~" figures. Not on the task screen yet (the to-customer leg is the next ask).
 Own records, all gated to the signed-in driver since 2026-11-16 (CORE invariant 19):
 `delivery/company/employee/:id` (profile, own id), `delivery/driver/stats`,
 `delivery/driver/notifications`, `delivery/driver/earnings` (no screen calls it).
