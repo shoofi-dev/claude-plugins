@@ -480,6 +480,9 @@ same two-step receipt upsert, same never-awaited index build — but its own fil
   `booking_open:<cityAreaId>:<weekStart>` | `daily_reminder:<date>` | `weekly_reminder:<weekStart>`.
   The push audience is unchanged (booking-open still pushes every `customers` doc of the
   region's companies, admins included); the inbox copy drops admins and blocked couriers.
+  A freed waiting-list seat (`waiting-list-offers.js` `makeOfferNotifier`) also posts to that one
+  courier's inbox after its push (`notice "waiting_list_offer"`, autoKey
+  `waiting_list_offer:<shiftId>:<driverId>:<offerExpiresAt>`, expires with the 10-minute offer).
 
 ## 6. Crons (prod-only, Redis-locked; `docs/distributed-cron-jobs.md`)
 `assignment-scheduler` (60s — assign due pendings) · `delivery-pickup-checker` (3m) ·
