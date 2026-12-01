@@ -703,6 +703,10 @@ could break" section. Payments/invoicing files stay off-limits — hand off in t
 - **BY DESIGN — leave it:** fraud **rejection** is intentionally off. `performFraudChecks`
   routes risky orders to FRAUD_REVIEW(`13`) for manual handling; `shouldBlockCustomer`
   exists but the hard-block path stays disabled on purpose. Do not turn it on.
+  Two holds always run, even when the fraud config is off: a blocked customer (`isBlocked`)
+  and a stolen-card suspect's card order (`stolenCardCheck` on the order, reason «חשד לכרטיס
+  גנוב»; payments reference 7b). Approving the latter (13 → 6) stamps
+  `customers.stolenCardVerifiedAt`.
 - **Awareness (not a bug):** coins-redeem-after-charge failure → CRITICAL log +
   manual reconciliation, not auto-refund (`order.js`).
 - **Awareness (not a bug):** HYP "verified=false but paid" → logged paid-but-stuck; no auto-recovery.
