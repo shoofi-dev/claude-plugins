@@ -188,7 +188,8 @@ boundary and say so in the PR.
      answers `409 { code: "PRODUCT_REFERENCED_BY_COMBO", data: { combos: [{ _id, nameHE, nameAR,
      blockedProductIds }] } }` (query on `combo.sections.options.productId`). Deleting the
      combo together with its parts in one request is allowed — the combo is excluded from the
-     lookup.
+     lookup. Any throw is `500 PRODUCT_DELETE_FAILED` (it was a `200` until 2026-12, so the
+     partner app said "deleted" when nothing was); reference §7k has every answer.
    - **The menu snapshot is resolved with ONE find, ignoring `isHidden`.**
      `services/menu/combo-snapshots.js` `resolveComboSnapshots` attaches `option.product`
      (`SNAPSHOT_PROJECTION`, run through `applyProductDiscount` so its `price` is the number on
@@ -1341,7 +1342,8 @@ boundary and say so in the PR.
       Written by `POST /api/admin/product/update` (`source: "update"`), `update/isInStore`,
       `update/quantity`, `update/isHidden` (one `findOne` with a projection before the write) and
       `update/isInStore/byCategory` (one row per product that changed, at most 500, with
-      `categoryId`). The Kopa mounts of the same handlers write it too. `img` is never tracked; a
+      `categoryId`). `POST /api/admin/product/delete` writes one `source: "delete"`, `deleted: true`
+      row per deleted product (id + name, who, when). The Kopa mounts of the same handlers write it too. `img` is never tracked; a
       `data:` string or a Buffer becomes `"[BINARY_OMITTED]"`, a value over 20 KB of JSON
       `{ _truncated, size }`. No product matched = no row. A failed old-value read still writes
       the row with `old: null` and `oldUnknown: true`. Every function there swallows and logs.

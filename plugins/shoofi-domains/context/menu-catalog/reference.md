@@ -195,9 +195,12 @@ _Verified 2026-11-28 against shoofi-server `feat/partner-action-trail` (uncommit
 - **`product-update-history`** (`db.productUpdateHistory`, else `db.collection(...)`; no index, so
   no index build races the first insert): `appName`, `productId` (string), `productName` (the
   Arabic name before the write, else the Hebrew), `source` (`update`, `update/isInStore`, `update/quantity`,
-  `update/isHidden`, `update/isInStore/byCategory`), `changes { field: {old,new} }`, `changedFields`,
+  `update/isHidden`, `update/isInStore/byCategory`, `delete`), `changes { field: {old,new} }`, `changedFields`,
   `categoryId` (byCategory only), `oldUnknown` (only when the read before the write failed), the
-  actor and app fields above, `timestamp` (Date). Tracked fields only (`TRACKED_FIELDS`); never
+  actor and app fields above, `timestamp` (Date). `POST /api/admin/product/delete` (and its Kopa
+  mount) writes one row per product that was in the store, after the `deleteMany`
+  (`recordProductDeletes`): `source: "delete"`, `deleted: true`, `changes: {}`,
+  `changedFields: ["deleted"]`, `productName` from the doc read before the delete. Tracked fields only (`TRACKED_FIELDS`); never
   `img`, a `data:` URL, a Buffer, a token, a phone or the request body.
 - **To answer "who did it":** filter the store's DB by `productId` (or `changedFields`) and sort by
   `timestamp`; a partner row's `storeUserId` is a `shoofi.storeUsers` `_id`, `deviceId` tells two
@@ -1609,8 +1612,13 @@ Code: `routes/kopa/menu-write.js` (thin), `services/kopa/menu-write.js`; tests
     string `"true"` would not hide, the menu matches `$ne: true`).
   - `POST /api/admin/product/update/order`, JSON `{ productsList: [{ _id }, …] }` (order = index; see §3
     for what it does NOT do). Partner Token only: no Kopa mount, so a Kopa session cannot reorder products.
-  - `POST /api/admin/product/delete`, JSON `{ productsIdsList: [id, …] }` → `200`, or `409
-    PRODUCT_REFERENCED_BY_COMBO`. A thrown error answers `200 { message: <error> }`, so check `message`.
+  - `POST /api/admin/product/delete`, JSON `{ productsIdsList: [id, …] }` → `200 { message: "Product
+    successfully deleted", appName }` (the Kopa client compares that exact message), `400
+    PRODUCT_IDS_REQUIRED` (list missing, empty, not an array, or an empty id), `409
+    PRODUCT_REFERENCED_BY_COMBO`, or `500 { message: "Product delete failed", code:
+    "PRODUCT_DELETE_FAILED", error }` when anything up to the delete throws. Until 2026-12 a throw
+    answered `200 { message: <error> }`. A failed search-index rebuild after the delete is logged and
+    still answers `200` (it used to leave the request unanswered).
   - **`POST /api/admin/images/upload` cannot set a product image.** It uploads into the `birthday`
     folder, inserts `images` docs `{ data: { uri }, type: "birthday", subType }` and returns only
     `{ message }`, no URI. Send product images through insert/update `img` instead.
