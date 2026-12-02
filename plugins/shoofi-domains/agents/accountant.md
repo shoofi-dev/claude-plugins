@@ -36,7 +36,8 @@ Also honour each repo's `CLAUDE.md`.
    If you can't trace it, don't change it.
 3. **VAT has ONE source of truth: `utils/vat.js`.** Never re-introduce a `0.18`/`1.18` literal.
 4. **Preserve the guards**: the transfer/balance formula, `actualDriverPayment`'s cash-vs-card
-   branch, the pre-discount commission base, report duplicate/overlap/delete guards, and
+   branch, the commission base (the charged items price, net of the store-funded items-coupon
+   share from its cutoff — CORE invariant 3), report duplicate/overlap/delete guards, and
    invoice idempotency.
 
 ## Work mode
