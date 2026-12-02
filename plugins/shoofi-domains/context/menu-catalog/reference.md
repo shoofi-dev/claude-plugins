@@ -716,7 +716,7 @@ weight is the only non-header extra; otherwise as an **add-on with the first ste
 (`utils/order-pricing-shadow.js` → `order.serverPricing`); the amend flow reprices server-side.
 `store.outOfStockExtras` (in the menu response) lets clients grey out unavailable extras —
 matched by option `nameAR`, exactly, no trim (`menuStore.outOfStockExtras.includes(opt.nameAR)`
-in RadioGroup / CheckboxGroup / PizzaToppingGroup); a renamed option silently comes back in stock.
+in RadioGroup / CheckboxGroup / PizzaToppingGroup); a renamed option silently comes back in stock. A sold-out default is never pre-selected in the customer app (`helpers/extras-defaults.ts` `resolveExtraDefaults(…, { outOfStock })`, called by `screens/meal/index2.tsx` and `ExtrasSection` with `menuStore.outOfStockExtras`, since shoofi-app#179): a `single` whose `defaultOptionId` is sold out starts empty and must be picked; a `multi` keeps only its on-sale `defaultOptionIds` (all sold out → nothing seeded). Before that the sheet opened with the sold-out default ticked and the line could be added as is. The chat sheet already cleared them (`withoutOutOfStock`).
 
 **Combo lines price as ONE item** — `calculateComboExtrasPrice(comboProduct, item, components)`
 (`utils/order-pricing.js`, orders domain; client copies `shoofi-app/helpers/combo-pricing.ts`
