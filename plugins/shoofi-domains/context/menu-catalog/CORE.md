@@ -1425,9 +1425,10 @@ against production (`shoofi.stores`, 255 docs; ~59k products across ~165 store D
   call zeroes the discount. Write category names with a targeted `$set`.
   (Verified still true 2026-11-11. Kopa's `PATCH /api/kopa/categories/:id` is that targeted
   `$set`, invariant 33.)
-- **FACT:** `maxCount: 0` on a `multi` means "no limit" to the app (`max && …`), but both admin
-  editors default it to 1 and refuse `<= 0`, so the lint reports `< 1` as `MAX_COUNT_INVALID`
-  (warning, not repaired).
+- **FACT:** `maxCount: 0` on a `multi` means "no limit" to the app (`max && …`); the lint reports
+  `< 1` as `MAX_COUNT_INVALID` (warning, not repaired). The partner editor (since shoofi-partner#130)
+  saves an empty limit as **no key** and refuses 0; before it, opening and saving a multi rewrote a
+  missing/0 `maxCount` to 1 ("any number" → "pick 1").
 - **Backlog (confirmed, safe to act on when asked):**
   1. `GET /api/menu` and `POST /api/menu/refresh` build the menu **differently** — `refresh` is a
      real admin-triggered action that re-caches under the same key, so clicking it degrades the
