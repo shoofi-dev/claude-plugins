@@ -683,7 +683,9 @@ documents **we issued** through HYP/EZcount, answered as JSON (`contentBase64` +
   appNameBackfill{pendingReportCarryover}, createdAt (BSON Date — the settlement clock)}`. Attributed to the
   report whose window contains `createdAt` (CORE invariant 10), locked once that report exists.
   `payingParty !== compensationFor` is enforced on add/edit
-  (`services/compensations/validate-parties.js`). `order._id` is the store order `_id` (admin web,
+  (`services/compensations/validate-parties.js`). `customer` needs only `_id` on add/edit — `name` is
+  display-only and may be empty (a customer who closed the app's name screen); the admin modal sends the
+  phone as `name` then. `order._id` is the store order `_id` (admin web,
   partner) or the `bookDelivery._id` (driver-filed). `createdBy` is an admin `_id` or, on mobile rows,
   the store's or driver's name. `requestedByBusiness` / `requestedByDriver` flag mobile rows: 49 and
   279 in prod, the newest driver row dated 2026-05-27. `compensationFor:'shoofi'` = the store (or driver) owes
