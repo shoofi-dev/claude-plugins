@@ -1058,6 +1058,19 @@ Role: receives orders, **accepts**, prepares, prints, and drives status forward.
   `partner-v3.action-handed-over`, he «נמסרה»). The transition is the same `3 → 11`; only
   the one-tap and the wording change. Order 7129-4235 (2026-11-19): the store tapped «the driver
   took it» under a red «delivery cancelled» line and a paid order with no courier left the board.
+  **One status send per order** (`utils/order-status-lock.ts`, shoofi-partner
+  fix/order-status-inflight-lock, 2026-12-03): `updateOrderStatus` / `updateOrderToPrevStatus`
+  claim the order (keyed on `_id`) before posting. While its request runs, every other status
+  press for that order sends nothing and resolves. After a success the SAME status is held
+  for `RECENT_SEND_HOLD_MS` (15s); a different status (the refreshed card's next step, back
+  to preparing) goes at once. A failure releases with no hold. Every screen handler returns
+  early on a blocked press (`statusPressBlocked`), and `OrderCardV3` / `SchoolOrderCardV3`
+  show the next / back buttons disabled. Why: prod (2026-12) one tablet sent `3` 7× in ~2s
+  and 68× in 52s for one order, each send a push. No client loop: the button stayed live
+  during the request, and the tablet board (`OrdersBoardV3`) keeps the card in «preparing»
+  with its stale status until the board refetches. The server's same-status skip is the
+  other half. Accept (`order/update/viewd`) is not covered by this lock; the new-orders
+  screens have their own `markOrderProcessing`.
 - **Order rules helper** (on main since the v3 rules landed): `helpers/orders/order-rules.ts`,
   pinned by `helpers/orders/__tests__/order-rules.test.ts`. `updateOrderStatus` /
   `updateOrderToPrevStatus` call `nextStatusFor` / `prevStatusFor` from it. It also exports
