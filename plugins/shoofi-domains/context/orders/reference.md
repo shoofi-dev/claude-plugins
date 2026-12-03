@@ -110,7 +110,14 @@ feedback push, customer or driver push); each writes only an `order_update_rejec
 not awaited (CORE invariant 36). It exists because a stale partner card could write
 `10`/`11` over a support cancel (`7`): an un-cancel that left the COMP coupon, the compensation,
 the coins refund and the `-3` booking in place. A dashboard token (`roles`) is exempt on
-purpose, so support's behaviour is unchanged. Fields: `status`, `statusUpdatedAt`,
+purpose, so support's behaviour is unchanged. **A repeated status** (the body's `status` equals
+the order's, as strings; cancels `4,5,7,8,9` excluded) is answered the same `200 {unchanged:
+true}` for EVERY caller, dashboard included, with no side effect and no `completedAt` rewrite;
+other body fields are still written (`services/orders/repeat-status-guard.js`, CORE invariant 2,
+2026-12-03). It writes no `order_update_rejected` event (it is not a refusal), only a winston
+`order/update repeated status: no side effects` info line. The status write is a claim
+(`$nin` of the target), so concurrent same-status calls produce one transition and one set of
+pushes. Fields: `status`, `statusUpdatedAt`,
 `statusUpdateReason`, `completedAt`, `viewdAt`, `isViewd`, `isPrinted`, `orderDate`.
 **`readyMinutes` is NOT an order field** — accept takes it as a request param and does not
 persist it (~0% of prod orders carry it; only `/update-start-preparing` writes it, on future
