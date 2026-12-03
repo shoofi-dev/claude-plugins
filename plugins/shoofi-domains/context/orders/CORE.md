@@ -1740,7 +1740,9 @@ Payments/invoicing files stay off-limits — describe the fix and hand off.
       `twin_group_degraded` frame now names `cancelledAppName` / `keptAppName`.
     - **Known gap:** a store delay can push twice — the store's own update-delay push
       (`order_delay`, "delayed by N minutes") and the delivery cron's D4 push once the estimate is
-      more than 5 min past the booking promise. Nothing links them yet.
+      more than 5 min past the booking promise. Nothing links them yet. (Since 2026-12-03 the
+      cron's push is once per order and a missed pickup counts only after 15 min late — delivery
+      CORE invariant 22; a store delay still counts at once.)
     - Also fixed on the way: the courier's "delivered" scheduled the rating push for the store order
       found by the short number alone (invariant 22), so a same-number order's customer could be
       asked to rate; it now uses the booking's `order._id` (full id as the fallback).
