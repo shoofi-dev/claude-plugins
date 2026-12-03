@@ -1064,13 +1064,27 @@ Role: receives orders, **accepts**, prepares, prints, and drives status forward.
   press for that order sends nothing and resolves. After a success the SAME status is held
   for `RECENT_SEND_HOLD_MS` (15s); a different status (the refreshed card's next step, back
   to preparing) goes at once. A failure releases with no hold. Every screen handler returns
-  early on a blocked press (`statusPressBlocked`), and `OrderCardV3` / `SchoolOrderCardV3`
-  show the next / back buttons disabled. Why: prod (2026-12) one tablet sent `3` 7× in ~2s
-  and 68× in 52s for one order, each send a push. No client loop: the button stayed live
-  during the request, and the tablet board (`OrdersBoardV3`) keeps the card in «preparing»
-  with its stale status until the board refetches. The server's same-status skip is the
-  other half. Accept (`order/update/viewd`) is not covered by this lock; the new-orders
-  screens have their own `markOrderProcessing`.
+  early on a blocked press (`statusPressBlocked`; the v3 list/board screen uses
+  `statusPressDropped`, below). `OrderCardV3` / `SchoolOrderCardV3` show the pressed button
+  BUSY (spinner + «جارٍ التحديث…» / «מעדכן…», `partner-v3.updating`, same size; the lock's
+  `pendingStatus`) while it is in flight or held, and the other button disabled. Cards
+  subscribe per order (`useOrderStatusLock(order._id)`). Why: prod (2026-12) one tablet sent
+  `3` 7× in ~2s and 68× in 52s for one order, each send a push. No client loop: the button
+  stayed live during the request, and the tablet board (`OrdersBoardV3`) kept the card in
+  «preparing» with its stale status until the board refetched. The server's same-status skip
+  is the other half. Accept (`order/update/viewd`) is not covered by this lock; the
+  new-orders screens have their own `markOrderProcessing`.
+  **Tablet board moves the card on the server's answer** (same branch): `orderStatusLock.onSent`
+  fires after every successful send and the board moves that card to the column of the new
+  status at once (`helpers/orders/board-move.ts` `moveOrderOnBoard`; ready stamps a local
+  `completedAt`), discarding an older board refresh still in flight; the screen's refetch
+  then reconciles. Not optimistic: a failed or refused send moves nothing. iPad sim, 300 ms
+  simulated round trip: tap → card out of «preparing» 1190 → 450 ms.
+  **Layout-shift guard** (`LAYOUT_SHIFT_GUARD_MS` 700 ms): when the board moves a card the
+  cards under it slide up, and a repeated tap landed on the NEXT order's «ready» (iPad sim:
+  7 taps sent `3` for two orders). For 700 ms after a board move, a status press on ANY order
+  is dropped (screen `statusPressDropped` and the store's `begin`), and each dropped press
+  restarts the window, so a burst is dropped to its end; the first press after a pause goes.
 - **Order rules helper** (on main since the v3 rules landed): `helpers/orders/order-rules.ts`,
   pinned by `helpers/orders/__tests__/order-rules.test.ts`. `updateOrderStatus` /
   `updateOrderToPrevStatus` call `nextStatusFor` / `prevStatusFor` from it. It also exports
