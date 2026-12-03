@@ -71,7 +71,10 @@ per-store body is `services/payments/store-sales.js` since 2026-11). The engine'
 them, for a request with `figures: "report"` (§4, CORE invariant 17). The POST forwards the generating admin's `authorization` + `app-type` (`selfCallHeaders`,
 `services/payments/settlement-access.js`), and a 401/403 from it throws (`throwIfSelfCallRefused`)
 instead of saving the report on ₪0 card revenue (CORE invariant 17).
-Commission base = the FINAL items price charged (CORE invariant 3). `vat = calculateVAT(totalCommission)` (`utils/vat.js`).
+Commission base = the FINAL items price charged (CORE invariant 3), minus `paymentData.totalStoreCouponsOutOfCommission`
+(the store-funded items-coupon share of orders from `COMMISSION_NET_OF_STORE_COUPON_FROM`, default 2026-11-01,
+`services/payments/commission-net-coupon.js`; shown as `reportData.storeCouponsOutOfCommission` when > 0).
+`vat = calculateVAT(totalCommission)` (`utils/vat.js`).
 
 **Windows** (`services/compensations/report-window.js`, CORE invariant 10): orders, coins,
 coupons and delivery-only fees use `storeReportBounds` → `[start, end]` business-day bounds
@@ -203,7 +206,8 @@ Read-only aggregations: `admin.js` `/overview`, `/drivers`.
 **`POST /stores-export-new` (`admin.js`) is the real revenue source** feeding store reports
 (the per-store body: `services/payments/store-sales.js` `computeStoreSalesRow` → `buildStoreSalesRow`):
 per store, over `orders` with `status ∈ {"2","3","10","11","12"}` (completed) in range —
-commission base = the charged `orderPrice` (CORE invariant 3 — not pre-discount since 2026-08-04), revenue by method **minus coins**
+commission base = the charged `orderPrice` (CORE invariant 3 — not pre-discount since 2026-08-04; from 2026-11-01 net of the
+store-funded items-coupon share, row key `totalStoreCouponsOutOfCommission`), revenue by method **minus coins**
 (`orderPrice - coinsValue`), coupon split from per-source `couponUsages` docs. `summaries.js`
 serves partner/driver self-service views. The partner ones (`partner/summary`,
 `partner/daily-orders`) answer two ways. **Without `figures: "report"`** in the body (every
@@ -844,7 +848,7 @@ approves, sends reports, and exports the MASAV Excel. (Full-stack: server comput
 Inherit `_shared-guardrails.md` §7. For accountant specifically: for ANY change to a payout or
 invoice amount, **trace the full money path** (who collected cash/card → who is owed what) and
 state it in the PR; preserve the `totalForTransfer`/`balance` formula, the `actualDriverPayment`
-cash-vs-CC branch, the pre-discount commission base, and the invoice idempotency guards; never
+cash-vs-CC branch, the commission base (CORE invariant 3), and the invoice idempotency guards; never
 introduce a new rounding/VAT point without reconciling the existing ones; and never claim an
 invoice or MASAV change is correct without a dry-run / sandbox. When in doubt on real money, stop and ask.
 
