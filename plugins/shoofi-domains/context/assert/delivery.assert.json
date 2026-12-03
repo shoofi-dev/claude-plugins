@@ -469,6 +469,11 @@
           "desc": "readyForPickupAt is written only when a driver is already assigned at store-ready, so it is partial; the complete source is orderFlowEvents status_change status 3 (CORE invariant 11)"
         },
         {
+          "file": "routes/order.js",
+          "regex": "(?:\\{ _id: deliveryRecord\\._id, isReadyForPickup: \\{ \\$ne: true \\} \\},[\\s\\S]{0,400}?if \\(readyClaim && readyClaim\\.modifiedCount === 1\\) await notificationService\\.sendNotification\\(\\{[\\s\\S]{0,200}?type: \\\"order_ready_pickup\\\"|\\{ _id: deliveryRecord\\._id \\},\\s*\\{\\s*\\$set: \\{\\s*isReadyForPickup: true,)",
+          "desc": "isReadyForPickup / readyForPickupAt are written once (the filter is the claim) and order_ready_pickup goes only with that write, modifiedCount === 1 (CORE invariant 11) - valid-before leg is the unconditional write on main before shoofi-server fix/order-update-same-status-dedupe; drop it once that has merged"
+        },
+        {
           "file": "utils/crons/delivery-completion-delay-checker.js",
           "regex": "order\\.driver\\?\\.name \\|\\| 'לא ידוע'",
           "desc": "the embedded driver has fullName, never name, so this push always says the driver is unknown; if this read is fixed, update the CORE invariant 11 note"
