@@ -494,7 +494,8 @@ deactivate off-shift / remind) · `driver-daily-hours` (precompute hours) ·
 `driver-inactivate` (**currently disabled** — commented out in app.js) · `customer-eta`
 (every minute, lock `cron:customer-eta` — raises `customerEtaAt` on the four delay signals and
 sends the neutral delay push, max 1 per order and a missed pickup only once > 15 min late
-(since 2026-12-03); never writes `expectedDeliveryAt`; CORE invariant
+(since 2026-12-03), and never for an order whose store pressed delay (the store's push claims
+`delayNotice`, `claimStoreDelayNotice`); never writes `expectedDeliveryAt`; CORE invariant
 22, shoofi-server `docs/order-tracking-delivery.md`).
 
 **`delivery-coverage-alert`: what one record means.** Type `coverage` (the platform switch is the
