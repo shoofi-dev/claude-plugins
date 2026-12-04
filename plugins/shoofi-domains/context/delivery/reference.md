@@ -486,13 +486,16 @@ same two-step receipt upsert, same never-awaited index build — but its own fil
 
 ## 6. Crons (prod-only, Redis-locked; `docs/distributed-cron-jobs.md`)
 `assignment-scheduler` (60s — assign due pendings) · `delivery-pickup-checker` (3m) ·
-`delivery-completion-delay-checker` (4m) · `delivery-coverage-alert` (5m → `shoofi` DB, collection
+`delivery-completion-delay-checker` (4m; its courier push names the promise on the Israel clock,
+`israelClockOf` — until 2026-12-04 it printed UTC, "10:25" for 12:25) · `delivery-coverage-alert` (5m → `shoofi` DB, collection
 **`delivery-coverage-alerts`**; `db.deliveryCoverageAlerts` is only the property binding,
 `DatabaseInitializationService.js`; per pickup zone with an open visible store, see the block
 below and CORE "The coverage alert counts PICKUP ZONES") · `store-delivery-availability` · `driver-shift` (hourly
 deactivate off-shift / remind) · `driver-daily-hours` (precompute hours) ·
 `driver-inactivate` (**currently disabled** — commented out in app.js) · `customer-eta`
-(every minute, lock `cron:customer-eta` — raises `customerEtaAt` on the four delay signals and
+(every minute, lock `cron:customer-eta` — re-sets `customerEtaAt` ONCE when the courier collects
+(`startedAt` + travel, marker `customerEtaCollectResetAt`, since 2026-12-04), skips a booking once
+`arrivedAtCustomerAt`, raises `customerEtaAt` on the four delay signals and
 sends the neutral delay push, max 1 per order and a missed pickup only once > 15 min late
 (since 2026-12-03), and never for an order whose store pressed delay (the store's push claims
 `delayNotice`, `claimStoreDelayNotice`); never writes `expectedDeliveryAt`; CORE invariant
@@ -540,6 +543,7 @@ separate `delivery_support` type, unchanged).
   twinPickupSequence, twinAssignmentMode, twinPeer, twinDegraded, *DelayNotified*,
   assignedAt, approvedAt, waitingInStoreAt(Date), startedAt, completedAt(Date), cancelledAt,
   isReadyForPickup, readyForPickupAt, customerEtaAt(Date), customerEtaHistory[],
+  customerEtaCollectResetAt(Date),
   delayNotice{count,lastToldEtaAt,lastNoticeAt}, deliveredAt(Date),
   customerNearbyAt(Date), arrivedAtCustomerAt(Date), declinedDriverIds
   [ObjectId], declines[{driverId, reason, reasonCode, fromStatus, assignedAt, approvedAt,
@@ -549,6 +553,8 @@ separate `delivery_support` type, unchanged).
   are not an arrival measurement (no GPS behind them).
   `customerEtaAt` is the customer's forward-only estimate — never confuse it with, or copy it
   into, `expectedDeliveryAt` (CORE invariant 22). Absent on bookings made before 2026-11.
+  `customerEtaCollectResetAt` marks the one collect reset (CORE invariant 22), absent before
+  2026-12-04 and until the cron sees the booking collected with a `startedAt`.
   ⚠️ `order._id` is an ObjectId on partner-accept bookings and a 24-hex **string** on bookings
   made over `POST /api/delivery/book` — query both forms (CORE invariant 21).
   ⚠️ Fields that are not what they look like (CORE invariant 11): `readyForPickupAt` exists
@@ -575,7 +581,11 @@ separate `delivery_support` type, unchanged).
 - `customers` (drivers) — `role, isActive, isOnline(sticky-true — NOT availability),
   companyId(string), currentLocation, lastLocationUpdate, lastFixAt, locationMetadata,
   personalSupportedAreas[areaId], maxOrdersByAdmin,
-  storeAssignmentMode, assignedStoreAppNames[]`.
+  storeAssignmentMode, assignedStoreAppNames[], lastAppVersion, lastAppPlatform,
+  lastAppVersionAt(Date)`. The last three are the courier's app build (since 2026-12-04, CORE
+  invariant 23): the STORE binary version from the `app-version` header (not the OTA), written
+  only on a change by `services/delivery/driver-app-version.js`; absent on a courier who has not
+  collected, delivered or opened his list since.
   ⚠️ `isOnline` is on the documents but means nothing, and
   `lastFixVerified` (bool, since feat/order-tracking) says whether a driver token signed the
   last fix; only a verified fix reaches a customer.
@@ -887,7 +897,7 @@ dialog, but every screen that polls this route already sits behind the auth-gate
 `order/customer-active-orders`. The app never calls `delivery/order/:orderId/driver`.
 **Since order tracking (CORE invariant 22)** a customer token gets `customerBookingView`, not
 the snapshot: `{_id, bookId, appName, status, created, pickupTime, expectedDeliveryAt,
-customerEtaAt, isDelayed, deliveredAt, startedAt, customerNearbyAt, arrivedAtCustomerAt,
+customerEtaAt, isDelayed (current estimate > promise + 5; false once arrived), deliveredAt, startedAt, customerNearbyAt, arrivedAtCustomerAt,
 mapAvailable, driver: {firstName}|null, order: {_id, orderId}, twinGroupId}` — `driver` only at status 3, never a phone or an id. The app
 should send the order's Mongo `_id` (unique; both stored forms match) and count down from
 `customerEtaAt`. With `mapAvailable` it polls
