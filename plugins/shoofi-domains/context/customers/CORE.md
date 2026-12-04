@@ -872,6 +872,12 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
           checks a face looks natural (it was «בלי פרצופים», no faces at all). The house rules
           (`creative/knowledge.md` «What wins with our customers») follow a study of local Instagram
           posts: no «one hero dish, close» rule; food in its real place and in use.
+          Every hand has its arm (from the camera side or a visible body). Since 2026-12-05 the
+          director picks a **scene** (`creative/scenes.js`: real_place, kitchen, served, sharing,
+          takeaway, store_page) from those code opens: never one of the store's last two
+          (`plan.scene`), no `sharing` for the pizza field, and the scene bounds `shot.hands` in code.
+          `store_page` = the look of the store's own Instagram page (needs its scan); the person's
+          `useInstagram` switch forces it. The store's words/logo layout is NOT copied yet.
         - **«אעלה בעצמי» — the person's own picture** (2026-11-18): `POST
           /api/admin/marketing/media/upload` (multipart `file` + `place` banner|story|popup|social +
           `lang` + the subject; `services/marketing/media-upload.js`, marketing roles) puts a JPEG /
