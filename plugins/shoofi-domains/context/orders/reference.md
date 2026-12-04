@@ -1035,8 +1035,15 @@ Role: receives orders, **accepts**, prepares, prints, and drives status forward.
   sends `readyMinutes` — not persisted, §2), `update` (forward/back status + note), `update-item-collected`,
   `start-preparing` / `update-start-preparing`, `update-delay`, `printed`,
   `book-delivery`, `*-custom-delivery`, `future-orders-ready`, `drive-in-arrival-confirm`,
-  and `admin/history` (`getOrderHistory(date)`, the v3 history tab; on shoofi-partner
-  `feat/orders-board-v3`, not on `main` as of 2026-11-08).
+  `admin/history` (`getOrderHistory(date)`, the v3 history tab) and `admin/history/order`
+  (`getHistoryOrder(id)`, the full order behind a tapped history row, 2026-12-04).
+  **v3 order lines show the product photo** (`OrderLinesView`, 2026-12-04): `item.img` (the copy
+  the customer app writes on every order item at checkout) first, then the live menu product's
+  `img`; `cdnUrl` + the server's `_160.webp` variant, the original on error, nothing when there
+  is no photo (no empty placeholder). A tapped history row opens `OrderDetailSheetV3`: read-only
+  — number, date, how it ended, customer, print, Shoofi support, lines, `MoneyBlock`. Its print
+  hands the fetched order straight to the printer and does NOT flip `isPrinted` to false (a
+  failed reprint of an old order must not leave it marked not printed).
   (`addRefund` is gone: the app dialog was deleted under HQ #1a2f9e and the server route removed
   in shoofi-server 29ed5252, 2026-11-03.)
 - **Transition rule**: ACCEPT goes through **`order/update/viewd`** (NOT `order/update`);
