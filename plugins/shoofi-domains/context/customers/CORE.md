@@ -678,7 +678,11 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
         one reason → the cheapest fix (free re-composition, or one redraw counted against the daily
         limit), and — unless `remember: null` — what is remembered: per-store layout scores (−4 drops
         the layout for that store), a stronger shade, or a lesson (`marketingLessons`) the next brief
-        or placement check follows. Lessons are listed and switchable («מה למדנו»).
+        or placement check follows. Lessons are listed and switchable («מה למדנו»). A note the
+        person TYPED with the 👎 goes to that picture's redraw, but is stored only as a lesson
+        suggestion (`proposed: true`, `enabled: false`, the reviewer's lesson from it too) until a
+        person turns it on; the reason's own fixed sentence is the lesson that is on (2026-12-04 —
+        a typed request had become a lesson for every store's banners).
     - **References: the store's logo and dishes** (2026-11-02, `services/marketing/generate/references.js`).
       Every subject with ONE store (store, new store, deal, product, a single-store coupon) sends
       the store's logo (`stores.storeLogo`, `{uri}` or a bare path) as a `logo` reference and up
