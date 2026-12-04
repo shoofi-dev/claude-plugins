@@ -812,7 +812,9 @@ Role: **places** the order and **tracks** it. The origin of the whole lifecycle.
     the full-screen ring of 2026-11-27). The top is an animation per stage drawn in code
     (`components/order/tracking/tracking-scene.tsx`: cook / shop packing / courier riding /
     delivered) or the staff map where offered; a floating status card has «باقي N دقيقة»
-    (Arabic count forms, `minutesLeftLabel`), the status or the delay sentence, and three bars;
+    (Arabic count forms, `minutesLeftLabel`), the status, and three bars (a late delivery order
+    only moves the time — no delay sentence or orange since 2026-12-04, orders CORE invariant 37;
+    a pickup order the store delayed says the new time);
     a white sheet scrolls up with the driver's first name or the store, a Shoofi-support
     WhatsApp button, the twin note, rating once delivered, the items (`order.order.items`),
     store → `order.order.address` (+ `notes`), and the price summary
@@ -867,8 +869,7 @@ Role: **places** the order and **tracks** it. The origin of the whole lifecycle.
     `bookDelivery.status` ("3" until "4") or `orders.status`, so they are not a transition. The
     app reads them through `courierArrival(order, delivery)` in `helpers/order-tracking.ts`, only
     while collected and not delivered. Arrived beats nearby, and delivered beats both. Arrived
-    replaces the countdown (`CountdownDisplay` kind `arrived`) and ends the delay state
-    (`isTrackingDelayed`). Push types `courier_nearby` and `courier_arrived` are in
+    replaces the countdown (`CountdownDisplay` kind `arrived`). Push types `courier_nearby` and `courier_arrived` are in
     `ORDER_PUSH_TYPES`: a tap opens `order-tracking` like every order push (and emits the refresh below). Any order push (websocket
     message, a push received in the foreground, a tap) emits `utils/order-push-events.ts`, and
     every mounted `useOrderBooking` re-reads `GET /api/delivery/book/:id` at once, without
@@ -878,8 +879,8 @@ Role: **places** the order and **tracks** it. The origin of the whole lifecycle.
     **On the tracking screen (2026-11-28, shoofi-app#172 on the map-first #171) the status
     card carries it:** arrived → title «الكابتن وصل!» (`tracking-card-arrived-title`) with
     «تقدر تطلع تستلم طلبك» (`tracking-card-arrived-sub`) under it, no minutes; nearby → title
-    «الكابتن قريب منك» with the minutes moved under it. Either replaces the delay sentence and
-    colour. The order cards keep showing it in the ring (`order-timer.tsx`).
+    «الكابتن قريب منك» with the minutes moved under it. Either replaces the pickup delay
+    colour (a delivery order has no delay sentence or colour since 2026-12-04). The order cards keep showing it in the ring (`order-timer.tsx`).
   - **One list, one poll** (`stores/orders/index.tsx`): `ordersStore.activeOrders` is what the
     ActiveOrders tab (`screens/order/active/index.tsx`), the tab-bar order bubble
     (`components/layout/footer-tabs/BottomTabBar.tsx`) and the For-you chips all render.
