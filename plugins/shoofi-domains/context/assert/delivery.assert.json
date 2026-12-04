@@ -1048,8 +1048,8 @@
             "services/delivery/customer-eta.js",
             "services/delivery/delivery-promise.js"
           ],
-          "regex": "(?:const firstName = status === DELIVERY_STATUS\\.COLLECTED_FROM_RESTAURANT \\? firstNameOf\\(booking\\?\\.driver\\?\\.fullName\\) : null;|function expectedDeliveryAtFrom\\(pickupTimeDate, minutes, offsetHours\\))",
-          "desc": "CORE invariant 22: a customer sees the courier as { firstName } only at status 3 - valid-before leg matches shoofi-server main before the code PR; drop it once shoofi-server feat/order-tracking has merged"
+          "regex": "(?:const phone = onTheWay \\? courierPhoneOf\\(booking\\?\\.driver\\?\\.phone\\) : null;|const firstName = status === DELIVERY_STATUS\\.COLLECTED_FROM_RESTAURANT \\? firstNameOf\\(booking\\?\\.driver\\?\\.fullName\\) : null;)",
+          "desc": "CORE invariant 22: a customer sees the courier as { firstName, phone } only at status 3 - valid-before leg (firstName-only line) matches shoofi-server main before feat/tracking-captain-pins-courier-wa; drop it once that PR has merged"
         },
         {
           "file": [

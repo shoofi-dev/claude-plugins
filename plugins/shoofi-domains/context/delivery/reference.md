@@ -888,7 +888,7 @@ dialog, but every screen that polls this route already sits behind the auth-gate
 **Since order tracking (CORE invariant 22)** a customer token gets `customerBookingView`, not
 the snapshot: `{_id, bookId, appName, status, created, pickupTime, expectedDeliveryAt,
 customerEtaAt, isDelayed, deliveredAt, startedAt, customerNearbyAt, arrivedAtCustomerAt,
-mapAvailable, driver: {firstName}|null, order: {_id, orderId}, twinGroupId}` — `driver` only at status 3, never a phone or an id. The app
+mapAvailable, driver: {firstName, phone}|null, order: {_id, orderId}, twinGroupId}` — `driver` only at status 3, never a last name or an id (the phone since 2026-12-04, for the courier WhatsApp button). The app
 should send the order's Mongo `_id` (unique; both stored forms match) and count down from
 `customerEtaAt`. With `mapAvailable` it polls
 `GET delivery/customer/order/:orderId/driver-location` every 10 s
