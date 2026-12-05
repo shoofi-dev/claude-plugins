@@ -811,10 +811,18 @@ Role: **places** the order and **tracks** it. The origin of the whole lifecycle.
     (`screens/order/tracking`, map-first layout chosen 2026-11-28; it replaced
     the full-screen ring of 2026-11-27). The top is an animation per stage drawn in code
     (`components/order/tracking/tracking-scene.tsx`: cook / shop packing / courier riding /
-    delivered) or the staff map where offered; a floating status card has «باقي N دقيقة»
-    (Arabic count forms, `minutesLeftLabel`), the status or the delay sentence, and three bars;
-    a white sheet scrolls up with the driver's first name or the store, a Shoofi-support
-    WhatsApp button, the twin note, rating once delivered, the items (`order.order.items`),
+    delivered) or the staff map where offered (two pins: the chosen address from
+    `order.order.geo_positioning`, else `address.location.coordinates`, and the courier — his
+    avatar on iOS, a dark-green native pin on Android; the region fits both, `regionFor`); a
+    floating status card has «باقي N دقيقة» (Arabic count forms, `minutesLeftLabel`), the
+    status, and three bars (a late delivery order only moves the time — no delay sentence or
+    orange since 2026-12-04, orders CORE invariant 37; a pickup order the store delayed says the
+    new time);
+    a white sheet scrolls up with the courier's first name (role «الكابتن» / «השליח») or the
+    store, a WhatsApp button — to the courier while on the way when the booking carries
+    `driver.phone` (`driverWhatsAppPhone`, 05x → 9725x; Sari 2026-12-04), else Shoofi support
+    (`waSupportPhone`; twins and «مشكلة في الطلب؟» always support) — the twin note, rating once
+    delivered, the items (`order.order.items`),
     store → `order.order.address` (+ `notes`), and the price summary
     (`helpers/order-price-breakdown`, shared with the order screen). Shop vs restaurant for the
     animation = `hasGeneralCategories` on the home store list by appName
@@ -867,8 +875,7 @@ Role: **places** the order and **tracks** it. The origin of the whole lifecycle.
     `bookDelivery.status` ("3" until "4") or `orders.status`, so they are not a transition. The
     app reads them through `courierArrival(order, delivery)` in `helpers/order-tracking.ts`, only
     while collected and not delivered. Arrived beats nearby, and delivered beats both. Arrived
-    replaces the countdown (`CountdownDisplay` kind `arrived`) and ends the delay state
-    (`isTrackingDelayed`). Push types `courier_nearby` and `courier_arrived` are in
+    replaces the countdown (`CountdownDisplay` kind `arrived`). Push types `courier_nearby` and `courier_arrived` are in
     `ORDER_PUSH_TYPES`: a tap opens `order-tracking` like every order push (and emits the refresh below). Any order push (websocket
     message, a push received in the foreground, a tap) emits `utils/order-push-events.ts`, and
     every mounted `useOrderBooking` re-reads `GET /api/delivery/book/:id` at once, without
@@ -878,8 +885,8 @@ Role: **places** the order and **tracks** it. The origin of the whole lifecycle.
     **On the tracking screen (2026-11-28, shoofi-app#172 on the map-first #171) the status
     card carries it:** arrived → title «الكابتن وصل!» (`tracking-card-arrived-title`) with
     «تقدر تطلع تستلم طلبك» (`tracking-card-arrived-sub`) under it, no minutes; nearby → title
-    «الكابتن قريب منك» with the minutes moved under it. Either replaces the delay sentence and
-    colour. The order cards keep showing it in the ring (`order-timer.tsx`).
+    «الكابتن قريب منك» with the minutes moved under it. Either replaces the pickup delay
+    colour (a delivery order has no delay sentence or colour since 2026-12-04). The order cards keep showing it in the ring (`order-timer.tsx`).
   - **One list, one poll** (`stores/orders/index.tsx`): `ordersStore.activeOrders` is what the
     ActiveOrders tab (`screens/order/active/index.tsx`), the tab-bar order bubble
     (`components/layout/footer-tabs/BottomTabBar.tsx`) and the For-you chips all render.
@@ -1101,9 +1108,19 @@ Role: receives orders, **accepts**, prepares, prints, and drives status forward.
   `tabCount` / `visibleTabs`, `isReadyTooEarly` (the `readyOrderUpdateStatusMinMinutes`
   guard), `prepTimeSlots` (the twin second-store window, below), `canAccept`,
   `buildAcceptUpdateData` (the `update/viewd` body), `timeLeft` and `suggestPrepMinutes`,
-  and `timeRingNumber` / `timeRingFill` (the v3 card's countdown circle, `TimeRing` in
-  `components/orders-v3/ui.tsx`: minutes left, minus minutes once late — `-3` — with a full
-  red ring; it replaced the time chip and the progress line on a preparing card).
+  and `timeRingClock` / `timeRingFill` (the v3 card's countdown circle, `TimeRing` in
+  `components/orders-v3/ui.tsx`: minutes:seconds left like the courier app's «جاهز خلال»
+  ring — `20:29`, minus once late — `-1:43` — with a full red ring; it replaced the time chip
+  and the progress line on a preparing card). `timeLeft` returns `seconds` (exact distance
+  from `orderDate`) next to the rounded-up `minutes`; `minutes` still drives the a11y words
+  and the ≤5-min "soon" colour. The ring re-renders on its own 1-second clock
+  (`LiveTimeRing` in `OrderCardV3.tsx`, only while the screen is focused and the app is in
+  front); the board's shared `nowTick` stays at one tick a minute so whole cards do not
+  re-render every second. The partner ring counts to `order.orderDate`, the courier's to the
+  delivery's `pickupTime` (HH:mm, server clock; on a twin plus the config's
+  `twinDeliveryBufferMin`, 10 min by default in `routes/admin/twin-order-config.js` — added in
+  `routes/order.js` around 6797-6899), so the two
+  can differ by up to a minute, and on a twin by that buffer.
   The live v2 screens still carry their own inline copies of these rules and are untouched
   by that branch. A rule change has to land in the screen copy as well until they import
   the helper.
