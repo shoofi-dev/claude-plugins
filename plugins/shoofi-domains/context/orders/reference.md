@@ -1152,19 +1152,37 @@ Role: receives orders, **accepts**, prepares, prints, and drives status forward.
   The live v2 screens still carry their own inline copies of these rules and are untouched
   by that branch. A rule change has to land in the screen copy as well until they import
   the helper.
-- **Card order inside a tab** (`sortOrdersForTab`, `newestFirstTabs` in `order-rules.ts`,
-  since shoofi-partner 1c844d9, 2026-11-21): sorted by `orderDate` (the ready time the card
-  shows). Tabs the store still works through — preparing «بالتحضير» (1), future (14), iftar
-  (15) — show the OLDEST first (the next one to make on top). Finished tabs — ready «جاهزة»
-  (2+3) and picked up «استلمت» (10+11) — show the NEWEST first, so the order just finished
-  is on top. Every write of the phone list (`screens/admin/order/list/index.v3.tsx`) and
-  every column of the tablet board (`OrdersBoardV3`) goes through `sortOrdersForTab`.
-  The phone screen's first paint from the store's cached page (`ordersStore.ordersList`,
-  the raw unsorted last page) goes through `ordersCacheSeed`: sorted for the tab, and never
-  once a fetch has landed. Before shoofi-partner fix/orders-list-seed-tab-order the seed
-  was `orderBy(…, "asc")` for every tab and stayed armed while the earlier tabs came back
-  empty, so «استلمت» painted oldest first and flipped to newest first on the next refresh
-  (Cacao, 2026-12-05, «الترتيب بتغير»).
+- **Card order inside a tab** (`sortOrdersForTab`, `tabSortTime`, `newestFirstTabs` in
+  `order-rules.ts`; newest-first since shoofi-partner 1c844d9, keys since
+  fix/orders-list-seed-tab-order, 2026-12-05). Tabs the store still works through —
+  preparing «بالتحضير» (1), future (14), iftar (15) — show the OLDEST first by `orderDate`
+  (the promised ready time; the next one to make on top). Finished tabs — ready «جاهزة»
+  (2+3) and picked up «استلمت» (10+11) — show the NEWEST first by **`completedAt`** (when
+  the order was made ready: the server writes it on 2 / 3, `routes/order.js` ~5685, and
+  `board-move` stamps it on the tablet), falling back to `orderDate` when it is missing
+  (past-day cron rows). `orderDate` is the promise — accept and every delay move it — so
+  it does not say which order was finished last. Nothing records the pick-up itself
+  (10 / 11), so «استلمت» also uses `completedAt`. Times compare as instants (moment), never
+  as strings (customer-sent / twin `orderDate`s can carry another offset, a day over a
+  clock change mixes +02/+03); no time sorts last; equal times tie-break by `_id`.
+  Every write of the phone list (`screens/admin/order/list/index.v3.tsx`), every column of
+  the tablet board (`OrdersBoardV3`) and `board-move` go through `sortOrdersForTab`.
+- **Which page comes first.** `POST /api/order/admin/orders/:page` pages 55 at a time
+  (`lib/paginateOptimized.js`), sorted `{ orderDate, _id }` in the direction of
+  `oderDirecton` (sic; `utils/orders-list-sort.js` — `-1`/`"-1"`/`"desc"` newest first,
+  anything else ascending; `_id` so a page boundary never repeats or drops orders that
+  share an `orderDate`). The partner sends `oderDirecton: -1` for the finished tabs only
+  (`serverSortDirectionForTab`, through `ordersStore.getOrders(…, sortDirection)` /
+  `getOrdersFromServer(…, { sortDirection })`), so page 1 of a busy «استلمت» is the newest
+  55 — before, it was the 55 oldest and the newest only appeared after scrolling to page 2.
+  Other tabs and the legacy screens send nothing (ascending, unchanged). The server pages
+  by `orderDate`; the order inside the loaded pages is `sortOrdersForTab`.
+- **First paint from the cache.** The phone screen's first paint from the store's cached
+  page (`ordersStore.ordersList`, the raw unsorted last page) goes through
+  `ordersCacheSeed`: sorted for the tab, and never once a fetch has landed. Before that
+  fix the seed was `orderBy(…, "asc")` for every tab and stayed armed while the earlier
+  tabs came back empty, so «استلمت» painted oldest first and flipped to newest first on
+  the next refresh (Cacao, 2026-12-05, «الترتيب بتغير»).
 - **Status constants** match server 0-15 (`consts/shared.ts`).
 - **Twin**: read-only from the order payload (`order.twinGroup`, `twinPeerInfo.orderDate`);
   the partner caps the **second store's** prep window (`TWIN_SECONDARY_EARLY_MAX_MIN=10`):
