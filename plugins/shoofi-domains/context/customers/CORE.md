@@ -886,6 +886,9 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
           top-down picture), and the reviewer redraws a pasted-in subject. The independent
           read (`review.SUBJECT_READS`) accepts `food` OR `goods` for product/store/deal — with `food` only, a
           serum or a can was forced to redraw after a pass.
+          A store's delivery bag is Shoofi's (owner 2026-12-05, every place): Shoofi's logo joins a store's
+          references with role `bag` (`own-brand.bagReference`, never `logo`), dropped when the brief's scene
+          has no bag; the bag is drawn per the brand guide (lime, dark-green logo, rounded-diamond pattern band).
         - **«אעלה בעצמי» — the person's own picture** (2026-11-18): `POST
           /api/admin/marketing/media/upload` (multipart `file` + `place` banner|story|popup|social +
           `lang` + the subject; `services/marketing/media-upload.js`, marketing roles) puts a JPEG /
