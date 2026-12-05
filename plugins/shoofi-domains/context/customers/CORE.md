@@ -918,6 +918,11 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
           itself (`startStoryVideo` → `creative/video.createVideo`, the same call as «הפוך לסרטון»).
           - **Triggers:** the job-ready hook `afterJobSettled` (queue.js `finishCompose` and review.js
             `afterCompose`), with the set poll as a fallback.
+          - **Both stories** (2026-12-05, server feat/social-story-video-ask): the one `storyVideo` choice
+            covers the in-app `story` AND the Instagram / Facebook `social_story`; the guided chat asks
+            «הסטורי: תמונה או סרטון?» (picture / video / video with AI motion) beside the post's question.
+            Each story has its own run: `storyVideoRun`, `socialStoryVideoRun`; an uploaded story is
+            `skipped` (code `uploaded`) while the other still makes its video.
           - **Once per picture:** the run is claimed on the set (`storyVideoRun`). The person's choice is the
             yes to AI motion's credits; a voice-over and Shadi are never started this way.
           - **Run states:** a picture the reviewer rejected is `skipped`; a refusal is `failed` with its code.
