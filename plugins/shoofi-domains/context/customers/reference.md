@@ -869,6 +869,23 @@ shoofi-delivery-web `AddEditStory.tsx` (checkbox `story-paid-first`, not shown f
 `shoofi-stories`, always sends the field), `StoriesList.tsx` (chip `story-paid-first-chip`), pinned
 by `AddEditStory.paid-first.test.tsx`.
 
+## 5k. The קידום page's «לוח» — one campaign's calendar (CORE invariant 17, 2026-12-04)
+
+| Endpoint | Gate | Notes |
+|---|---|---|
+| `POST /api/admin/marketing/creative/sets` `{ itemId, ownTiming: true, places, timing }` | master / admin / manager | a set for ONE date joining the item: keeps `timing`; each saved place's own timing. 400 `own_timing_needs_item` / `own_timing_bad` |
+| `PUT /api/admin/marketing/items/:id/places/:channel/:docId/time` `{ publishAt }` | same | `{ item }` (the item view). 404 `PLACE_NOT_FOUND` (not this item's), 400 `BAD_CHANNEL` / `PUBLISH_AT_PAST` / `PUBLISH_AT_FAR` / `PUBLISH_AT_SOCIAL_FAR` / `BAD_PUBLISH_AT`, 409 `NOT_MOVABLE` / `PLACE_CHANGED` |
+| `GET /api/admin/marketing/items[/:id]` | same | each `channels[]` row now also carries `setId` (the set that saved that place, else null) |
+
+Admin client (shoofi-delivery-web): the page's tab «לוח» (`MarketingItemPage.tsx`, `?view=calendar`, so `?back=`
+returns to it) mounts `src/views/admin/marketing-items/ItemCalendar.tsx` over the pure
+`item-calendar-model.ts` (`itemEntries`, `campaignDates` / `itemSpan` / `openingMonth`, `channelCounts`,
+`canMove`, `weekDays` Sunday first, `defaultTimeFor`): month + week, the counter strip, «+» on a day from today
+(`createLinksFor` = the card's `channelsForItem` list → `workspaceAddAtPath`, else the form + `?item=&at=`),
+a place's panel («ערוך» = `editLinkFor`, the card's same edit; «העבר» = `movePlaceTimeApi`). Not built (owner's
+next steps): an "N posts a week until a date" series, the store seeing it in the partner app, one social calendar
+across קידומים.
+
 ## 6. Referrals (`routes/customer-referrals.js`)
 8-char code (ambiguity-free alphabet) + TinyURL short link with `/r/:code` fallback. Config on
 `shoofi.store {id:1}.referralConfig` (reward amounts, `minFriendOrderAmount`, validity,
