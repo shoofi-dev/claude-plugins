@@ -878,6 +878,8 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
           (`plan.scene`), no `sharing` for the pizza field, and the scene bounds `shot.hands` in code.
           `store_page` = the look of the store's own Instagram page (needs its scan); the person's
           `useInstagram` switch forces it. The store's words/logo layout is NOT copied yet.
+          A banner never has a hand (code). A layout (`layouts.js`) gives only WHERE things sit, never the
+          place — `real_life`, `story_window`, `social_life` named a window/café table and caused "table by a window".
         - **«אעלה בעצמי» — the person's own picture** (2026-11-18): `POST
           /api/admin/marketing/media/upload` (multipart `file` + `place` banner|story|popup|social +
           `lang` + the subject; `services/marketing/media-upload.js`, marketing roles) puts a JPEG /
