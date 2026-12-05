@@ -892,7 +892,8 @@ mapAvailable, driver: {firstName, phone}|null, order: {_id, orderId}, twinGroupI
 should send the order's Mongo `_id` (unique; both stored forms match) and count down from
 `customerEtaAt`. With `mapAvailable` it polls
 `GET delivery/customer/order/:orderId/driver-location` every 10 s
-(`{available:false}` | `{available:true, lat, lng, at}`). The delay push arrives as
+(`{available:false}` | `{available:true, lat, lng, at}`). Since 2026-12-04 the app ignores
+`isDelayed` (no delay line for a delivery order; the push is the notice). The delay push arrives as
 `type: "order_delay"` with `data {type, orderId, orderNumber, appName}`; the courier's manual
 taps as `courier_nearby` / `courier_arrived` (CORE invariant 23; read by shoofi-app#172).
 
