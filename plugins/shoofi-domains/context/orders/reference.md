@@ -813,7 +813,7 @@ Role: **places** the order and **tracks** it. The origin of the whole lifecycle.
     (`components/order/tracking/tracking-scene.tsx`: cook / shop packing / courier riding /
     delivered) or the staff map where offered (two pins: the chosen address from
     `order.order.geo_positioning`, else `address.location.coordinates`, and the courier — his
-    avatar on iOS, a dark-green native pin on Android; the region fits both, `regionFor`); a
+    avatar on iOS, a dark-green native pin on Android; camera and touch below); a
     floating status card has «باقي N دقيقة» (Arabic count forms, `minutesLeftLabel`), the
     status, and three bars (a late delivery order only moves the time — no delay sentence or
     orange since 2026-12-04, orders CORE invariant 37; a pickup order the store delayed says the
@@ -833,6 +833,20 @@ Role: **places** the order and **tracks** it. The origin of the whole lifecycle.
     (`replace`). `AppContainer` paints the status-bar band in the scenes' top colour on that
     route, and on the ActiveOrders tab while it shows an order, and leaves the bottom inset to
     the sheet.
+    **The staff map** (D5 pilot; who gets it is the server's call — delivery CORE invariant 22,
+    the app only draws it while `useDriverLocation` returns a fix) is
+    `components/order/tracking/tracking-map.tsx`, shared with the order card's
+    `driver-map-pilot.tsx` (shoofi-app `fix/tracking-map-customer-pin`, Mohannad 2026-12-04:
+    "static, one pin, no zoom"). Two pins, the look from app#182: the courier (his avatar on
+    iOS, a dark-green native pin on Android, where custom marker views render blank) and the
+    customer's own delivery address as the red destination pin — `order.order.geo_positioning`,
+    else `order.order.address.location` GeoJSON `[lng, lat]`, else no second pin
+    (`customerPointOf` in `helpers/order-tracking.ts`, delivery orders only); never another drop
+    or a route. The camera is uncontrolled (`initialRegion`): it frames both
+    pins and follows new fixes only until the customer touches the map, then a re-center
+    button frames them again — never a controlled `region`, which native re-applies on every
+    new fix and snaps the camera back. On the tracking view the map sits in the sheet's scroll
+    content, not behind it: the full-screen scroll view would take every touch.
   - **The tracking design for every active order (Sari 2026-11-30, shoofi-app
     `feat/active-order-tracking-design`).**
     The screen body is `components/order/tracking/order-tracking-view.tsx`, shared by the
