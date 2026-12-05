@@ -609,8 +609,12 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       `caption.ar` / `caption.he` over it. A story can also hold a file per language (invariant
       11, `mediaAR` / `mediaHE`); the admin puts a job's lang-tagged pictures (`idAr` / `idHe`) and
       a reel made in both languages (a lang-tagged `video` LIST, web `PrefillVideos`) there. Social (2026-10-31, a marketing item's Facebook / Instagram
-      post, invariant 17) 1:1, ONE render with NO text and the story's layout — the caption
-      goes under it.
+      post, invariant 17) **4:5** (1:1 until 2026-12-05), ONE render with NO text and the story's layout — the caption
+      goes under it. **Social story** (`social_story`, «סטורי לאינסטגרם ופייסבוק», 2026-12-05): 9:16, the words
+      ON the picture (a story has no caption), Arabic only, safe area 14% / 20% / 6%; a set saves it as a
+      `socialPublications` draft with `format: "story"`; the weekly plan's story slot is made in it. Instagram
+      and Facebook share their sizes, so one creation serves both. A model with no 4:5 (GPT Image 2,
+      Seedream 5 — `image-models.drawAspect`) draws 3:4 and `renders.finish` cuts it to 4:5 (`asset.frame`).
     - **The creative engine** (2026-11-12, shoofi-server `services/marketing/creative/`,
       `docs/creative-engine.md`) draws banner / story / social pictures whenever a bridge
       heartbeats `compose` and `shoofi.store {id:1}.marketingCreativeEngine !== false` — else the
