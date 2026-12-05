@@ -811,12 +811,18 @@ Role: **places** the order and **tracks** it. The origin of the whole lifecycle.
     (`screens/order/tracking`, map-first layout chosen 2026-11-28; it replaced
     the full-screen ring of 2026-11-27). The top is an animation per stage drawn in code
     (`components/order/tracking/tracking-scene.tsx`: cook / shop packing / courier riding /
-    delivered) or the staff map where offered; a floating status card has «باقي N دقيقة»
-    (Arabic count forms, `minutesLeftLabel`), the status, and three bars (a late delivery order
-    only moves the time — no delay sentence or orange since 2026-12-04, orders CORE invariant 37;
-    a pickup order the store delayed says the new time);
-    a white sheet scrolls up with the driver's first name or the store, a Shoofi-support
-    WhatsApp button, the twin note, rating once delivered, the items (`order.order.items`),
+    delivered) or the staff map where offered (two pins: the chosen address from
+    `order.order.geo_positioning`, else `address.location.coordinates`, and the courier — his
+    avatar on iOS, a dark-green native pin on Android; the region fits both, `regionFor`); a
+    floating status card has «باقي N دقيقة» (Arabic count forms, `minutesLeftLabel`), the
+    status, and three bars (a late delivery order only moves the time — no delay sentence or
+    orange since 2026-12-04, orders CORE invariant 37; a pickup order the store delayed says the
+    new time);
+    a white sheet scrolls up with the courier's first name (role «الكابتن» / «השליח») or the
+    store, a WhatsApp button — to the courier while on the way when the booking carries
+    `driver.phone` (`driverWhatsAppPhone`, 05x → 9725x; Sari 2026-12-04), else Shoofi support
+    (`waSupportPhone`; twins and «مشكلة في الطلب؟» always support) — the twin note, rating once
+    delivered, the items (`order.order.items`),
     store → `order.order.address` (+ `notes`), and the price summary
     (`helpers/order-price-breakdown`, shared with the order screen). Shop vs restaurant for the
     animation = `hasGeneralCategories` on the home store list by appName
