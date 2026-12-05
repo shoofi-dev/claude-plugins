@@ -846,6 +846,29 @@ Clients: shoofi-app `components/stories/media.ts` (`storyMedia`, `storyThumbnail
 reel), `apis/admin/marketing-media.ts` `picksOf` (a story's Arabic + Hebrew made together are one
 pick), `place-step.ts` `savedContentOf` (`videos` per language), `StoriesList.tsx` `storyThumbs`.
 
+## 5j. Story bar order and the paid-story switch (`routes/stories.js` `/valid`, CORE invariant 11)
+
+shoofi-server `docs/stories.md`; the order lives in `services/marketing/story-bar-order.js`
+(`sortStoryGroups`, `groupPaidFirst`, `parsePaidFirst`), pinned by
+`test/integration/story-paid-first.js`.
+
+| Field | Where | Notes |
+|---|---|---|
+| `paidFirst` | `shoofi.stories` doc | boolean; `true` only from the admin's «ממומן — ראשון בשורת הסטוריז» switch; new docs get `false`; older docs lack it (= not paid) |
+| `paidFirst` | each `/valid` group | `true` when any of the group's visible stories has it |
+
+Tiers: `shoofi-stories` (0) → paid groups (1) → the rest (2); inside a tier
+`storyStoreOrder.order` ascending (nulls last), then `storeAppName`. Writes: multipart
+`paidFirst=true|false` on `POST /api/stories/add` and `/update/:id` (master / admin / manager);
+anything but `true` / `"true"` / `"1"` is false; an update without the field keeps the saved value.
+
+Clients: shoofi-app `components/stories/order.ts` `orderStoryGroups` (tiers first, then unseen →
+video first story → server order), `components/stories/types.ts` (`StoreStoryGroup.paidFirst`,
+`Story.paidFirst`), pinned by `__tests__/components/stories-bar-order.test.ts`;
+shoofi-delivery-web `AddEditStory.tsx` (checkbox `story-paid-first`, not shown for
+`shoofi-stories`, always sends the field), `StoriesList.tsx` (chip `story-paid-first-chip`), pinned
+by `AddEditStory.paid-first.test.tsx`.
+
 ## 6. Referrals (`routes/customer-referrals.js`)
 8-char code (ambiguity-free alphabet) + TinyURL short link with `/r/:code` fallback. Config on
 `shoofi.store {id:1}.referralConfig` (reward amounts, `minFriendOrderAmount`, validity,
