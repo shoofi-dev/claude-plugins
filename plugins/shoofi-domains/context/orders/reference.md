@@ -1101,9 +1101,19 @@ Role: receives orders, **accepts**, prepares, prints, and drives status forward.
   `tabCount` / `visibleTabs`, `isReadyTooEarly` (the `readyOrderUpdateStatusMinMinutes`
   guard), `prepTimeSlots` (the twin second-store window, below), `canAccept`,
   `buildAcceptUpdateData` (the `update/viewd` body), `timeLeft` and `suggestPrepMinutes`,
-  and `timeRingNumber` / `timeRingFill` (the v3 card's countdown circle, `TimeRing` in
-  `components/orders-v3/ui.tsx`: minutes left, minus minutes once late — `-3` — with a full
-  red ring; it replaced the time chip and the progress line on a preparing card).
+  and `timeRingClock` / `timeRingFill` (the v3 card's countdown circle, `TimeRing` in
+  `components/orders-v3/ui.tsx`: minutes:seconds left like the courier app's «جاهز خلال»
+  ring — `20:29`, minus once late — `-1:43` — with a full red ring; it replaced the time chip
+  and the progress line on a preparing card). `timeLeft` returns `seconds` (exact distance
+  from `orderDate`) next to the rounded-up `minutes`; `minutes` still drives the a11y words
+  and the ≤5-min "soon" colour. The ring re-renders on its own 1-second clock
+  (`LiveTimeRing` in `OrderCardV3.tsx`, only while the screen is focused and the app is in
+  front); the board's shared `nowTick` stays at one tick a minute so whole cards do not
+  re-render every second. The partner ring counts to `order.orderDate`, the courier's to the
+  delivery's `pickupTime` (HH:mm, server clock; on a twin plus the config's
+  `twinDeliveryBufferMin`, 10 min by default in `routes/admin/twin-order-config.js` — added in
+  `routes/order.js` around 6797-6899), so the two
+  can differ by up to a minute, and on a twin by that buffer.
   The live v2 screens still carry their own inline copies of these rules and are untouched
   by that branch. A rule change has to land in the screen copy as well until they import
   the helper.
