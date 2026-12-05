@@ -1,6 +1,6 @@
 # Accountant / Settlement / Payouts — Domain Context
 
-> last-verified §6b (the courier app's next payout, CORE invariant 22): shoofi-server@feat/courier-next-payout / 2026-11-16; §7a server invoice bank line (utils/bank-codes.js, the same 12-bank list and exact matching; utils/hyp.js + utils/greeninvoice.js import getBankNumber from it): shoofi-server@fix/HIGH-RISK-invoice-bank-list / 2026-11-15; §7a (the one bank list, stored NAME or CODE, exact match after normalising, unknown values flagged in the MASAV Excel): shoofi-delivery-web@fix/bank-codes-export + shoofi-shoofir@fix/bank-codes / 2026-11-14; §3 CASH coupon rule from the cutoff (CORE invariant 7): shoofi-server@fix/HIGH-RISK-cash-coupon-settlement / 2026-11-22; §4 Kopa QR table orders (CORE invariant 20: split off the sales row, `tableOrders*` only, every reader listed): shoofi-server@fix/HIGH-RISK-table-orders-no-commission / 2026-11-13; §4 (partner/summary + daily-orders validate their period first, 400 INVALID_PERIOD; reportPeriod guards its day loop): shoofi-server@fix/partner-summary-date-validation / 2026-11-12; §12 (Kopa till sessions, Z/X, drawer, till reports, receipts built-but-off; till money separate from settlement): shoofi-server@feat/kopa-phase1 / 2026-11-12; §12 "No money without a shift" (session gate, money leases, window end): shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12; §1/§4 (partner/summary + daily-orders = the store report's figures from generateStoreReportData in-process, opt-in via `figures: "report"`, else the legacy answer unchanged; stores-export-new's body in services/payments/store-sales.js): shoofi-server@fix/partner-summary-figures / 2026-11-09; §3/§4 (flat-15% routes deleted: partner/details, admin/partners, admin/analytics): shoofi-server@chore/remove-flat-15-commission-routes / 2026-11-08; §5 (send-invoice when Shoofi owes the store): shoofi-server@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK + shoofi-delivery-web@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK / 2026-11-08; §5 (send-invoice for an all-cash store): shoofi-server@fix/send-invoice-no-store-doc + shoofi-delivery-web@fix/send-invoice-no-store-doc / 2026-11-08; §5/§8/§9 (the owner's EZcount consent): shoofi-server@feat/tax-consent-renewal + shoofi-delivery-web@feat/tax-consent-renewal / 2026-11-07; §6/§8/§9/§10: shoofi-server@fix/report-problems-from-facts + shoofi-delivery-web@fix/report-problems-from-facts / 2026-11-06 (report state derived from the facts); §5/§8/§9/§10: shoofi-server@feat/invoice-allocation-guard + shoofi-delivery-web@feat/invoice-allocation-guard / 2026-11-05
+> last-verified §5/§8 one-time charge installments "(N מ- M)" (services/payments/installments.js; PDF, HYP line text, partner oneTimeChargesList; start date required): shoofi-server@fix/installment-number + shoofi-partner@fix/installment-number + shoofi-delivery-web@fix/installment-number / 2026-12-04; §6b (the courier app's next payout, CORE invariant 22): shoofi-server@feat/courier-next-payout / 2026-11-16; §7a server invoice bank line (utils/bank-codes.js, the same 12-bank list and exact matching; utils/hyp.js + utils/greeninvoice.js import getBankNumber from it): shoofi-server@fix/HIGH-RISK-invoice-bank-list / 2026-11-15; §7a (the one bank list, stored NAME or CODE, exact match after normalising, unknown values flagged in the MASAV Excel): shoofi-delivery-web@fix/bank-codes-export + shoofi-shoofir@fix/bank-codes / 2026-11-14; §3 CASH coupon rule from the cutoff (CORE invariant 7): shoofi-server@fix/HIGH-RISK-cash-coupon-settlement / 2026-11-22; §4 Kopa QR table orders (CORE invariant 20: split off the sales row, `tableOrders*` only, every reader listed): shoofi-server@fix/HIGH-RISK-table-orders-no-commission / 2026-11-13; §4 (partner/summary + daily-orders validate their period first, 400 INVALID_PERIOD; reportPeriod guards its day loop): shoofi-server@fix/partner-summary-date-validation / 2026-11-12; §12 (Kopa till sessions, Z/X, drawer, till reports, receipts built-but-off; till money separate from settlement): shoofi-server@feat/kopa-phase1 / 2026-11-12; §12 "No money without a shift" (session gate, money leases, window end): shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12; §1/§4 (partner/summary + daily-orders = the store report's figures from generateStoreReportData in-process, opt-in via `figures: "report"`, else the legacy answer unchanged; stores-export-new's body in services/payments/store-sales.js): shoofi-server@fix/partner-summary-figures / 2026-11-09; §3/§4 (flat-15% routes deleted: partner/details, admin/partners, admin/analytics): shoofi-server@chore/remove-flat-15-commission-routes / 2026-11-08; §5 (send-invoice when Shoofi owes the store): shoofi-server@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK + shoofi-delivery-web@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK / 2026-11-08; §5 (send-invoice for an all-cash store): shoofi-server@fix/send-invoice-no-store-doc + shoofi-delivery-web@fix/send-invoice-no-store-doc / 2026-11-08; §5/§8/§9 (the owner's EZcount consent): shoofi-server@feat/tax-consent-renewal + shoofi-delivery-web@feat/tax-consent-renewal / 2026-11-07; §6/§8/§9/§10: shoofi-server@fix/report-problems-from-facts + shoofi-delivery-web@fix/report-problems-from-facts / 2026-11-06 (report state derived from the facts); §5/§8/§9/§10: shoofi-server@feat/invoice-allocation-guard + shoofi-delivery-web@feat/invoice-allocation-guard / 2026-11-05
 
 > **Who you are:** the agent that owns **money OUT + the books** — computing what stores
 > and delivery companies/drivers are owed, issuing tax invoices, and generating bank
@@ -303,6 +303,12 @@ since then every `/api/hyp/admin` write is in `services/audit/admin-audit-routes
 `invoicing`, a test walks the router), so who switches, disconnects, issues or sends is recorded. `/api/hyp/oauth/callback` (HYP's OAuth redirect) stays open.
 - **Shoofi → store commission invoice**: amount = `totalOutcomes`. GreenInvoice type **320**
   (tax invoice+receipt, when `totalForTransfer>0`) else **305**; HYP always docType **305**, itemized.
+  HYP lines: עמלה, one line per one-time charge (`type`, + " (N מ- M)" when it is an installment
+  plan — §8 "Contract one-time charges"), חיובים חודשיים, קמפיינים, compensations, delivery-only
+  fees, drive-in Shoofi, and the two negative credits (Shoofi compensations / coupons); the credit
+  note (`cancel-invoice`) rebuilds its lines prefixed «זיכוי - », the one-time lines with the same
+  " (N מ- M)". The installment text is in `details` only; the prices are what
+  `settlementInvoiceLinePrices` (services/accountant-export/movein.js) mirrors.
 - **Store → Shoofi invoice (on behalf of store)** (`create-store-invoice`, `hyp.js`): amount =
   CC revenue + driveIn-CC (coins-CC is a line inside it, netted back out); **no ÷1.18 for any business type**
   since 2026-08-03 (CORE invariant 1); docType **300 (receipt) if exempt else 305**;
@@ -710,6 +716,26 @@ documents **we issued** through HYP/EZcount, answered as JSON (`contentBase64` +
   Who may write it: `POST /api/store/update` takes `accounting` (and `hyp`, `coinsSettings`) only from a
   dashboard token. A partner token's write is cut to its store-management toggles (menu-catalog CORE
   invariant 28). The billing-contacts screen saves through that route with the admin's own token.
+- **Contract one-time charges = installment plans** (`contract.onetimePayments[]`
+  `{id, type (dropdown label), name, amount, startDate, untilDate}`, dates `YYYY-MM-DD` from the
+  admin's ContractDetails.tsx). Billed in full in every settlement period the row's
+  `startDate..untilDate` overlaps (`isPaymentActiveInRange`, admin-reports.js); the report keeps the
+  raw rows it billed in `reportData.onetimePaymentsList`. Which payment of the plan a period carries
+  — "(N מ- M)" — comes from ONE helper, `services/payments/installments.js` `installmentOf(payment,
+  rangeStart, rangeEnd) → {n,total}|null` (`installmentSuffix` = the plain-text " (N מ- M)"):
+  calendar months as written (a `YYYY-MM…` string by its text, a Date by its UTC month), total =
+  start month..until month inclusive, n = start month..period-start month + 1 clamped to [1,total],
+  null for a blank/invalid start or until date or a one-month row. The LAST installment is shown
+  ("3 מ- 3") since 2026-12 — before, the PDF hid it and businesses read that as the note being gone
+  (team report 2026-12-04). Display only; it never decides billing. Where a business sees it: the
+  settlement PDF (`getInstallmentInfo` in `generateReportHTML`), the HYP tax invoice and its credit
+  note (`details` text of each one-time line in routes/hyp.js `create-invoice` / `cancel-invoice`;
+  the price is untouched, so allocation, totals and the movein export are unchanged; documents
+  issued before the change keep their old text), and the partner «מכירות» screen
+  (`figures.oneTimeChargesList`, CORE invariant 17). The admin's printable summaries
+  (delivery-web `generate-stores-summaries.tsx`) carry a mirror of the same rule. The contract
+  screen refuses to save a one-time row with no start date (2026-12): a row without one is billed
+  from the start of history and shows no installment number.
 - **`shoofi.tax-consent-settings`** — one doc `{_id:"settings", remindersEnabled (default false — the
   renewal reminder sends nothing), whatsappTemplate (null = legacy `tax_authority_approval`), updatedAt,
   updatedBy}`. Written only by `PUT /api/hyp/admin/tax-consent/settings` (master).

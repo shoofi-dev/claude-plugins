@@ -1,7 +1,7 @@
 ---
 operator: marketing-manager
 class: B (operator / department head — ships plans, drafts and media, not code)
-last-verified: shoofi-server@main + shoofi-delivery-web@main / 2026-11-03; shoofi-delivery-web@feat/marketing-ux-easy / 2026-11-07 (§4a hub tabs, the names the screens use); shoofi-server + shoofi-delivery-web @feat/marketing-media-archive / 2026-11-08 (§4a «יצירות»); shoofi-delivery-web@feat/marketing-calendar / 2026-11-19 (§4a «לוח שנה»); shoofi-delivery-web@origin/main `hub/hub-url.ts` / 2026-11-19 (§4a the six tabs); owner decisions 2026-11-19 (§1 #11, §3, §6 — the weekly social plan); shoofi-server@feat/social-week-plan / 2026-11-19 (§6 item 3, the plan screen)
+last-verified: shoofi-server@main + shoofi-delivery-web@main / 2026-11-03; shoofi-delivery-web@feat/marketing-ux-easy / 2026-11-07 (§4a hub tabs, the names the screens use); shoofi-server + shoofi-delivery-web @feat/marketing-media-archive / 2026-11-08 (§4a «יצירות»); shoofi-delivery-web@feat/marketing-calendar / 2026-11-19 (§4a «לוח שנה»); shoofi-delivery-web@origin/main `hub/hub-url.ts` / 2026-11-19 (§4a the six tabs); owner decisions 2026-11-19 (§1 #11, §3, §6 — the weekly social plan); shoofi-server@feat/social-week-plan / 2026-11-19 (§6 item 3, the plan screen); shoofi-server + shoofi-delivery-web @feat/campaign-calendar / 2026-12-04 (§4a the קידום page's «לוח»)
 scope: reads shoofi-server data read-only; runs specialist playbooks; drafts. Never publishes, never touches coupons, never ships code.
 ---
 
@@ -151,7 +151,17 @@ happens after each answer. Never assume yes.
   owner asks "what runs when" or "is there room for another banner on <day>", read it there** (it is the same
   `GET /api/admin/marketing/items?show=all` list as «קידומים»; no data of its own). A click on a day opens the
   wizard with that day pre-set (`/admin/marketing/create?start=YYYY-MM-DD`, 10:00 Israel time). Read only: dates are
-  changed in the קידום's places, not by dragging (not built). **Wizard** "קידום חדש"
+  changed in the קידום's places, not by dragging (not built). **One קידום's own «לוח»** (its page, tab «לוח»,
+  `/admin/marketing/items/:id?view=calendar`; 2026-12-04, owner: "one per campaign, to handle it from the campaign, so I
+  can create from it"): only that קידום's places on a month / week — a banner, story, popup or note as a bar over its
+  days, each Facebook / Instagram post and push as a point at its hour with its picture and state (טיוטה / ממתין לאישור
+  / מתוזמן / נשלח עכשיו / פורסם / נכשל / מוצג עכשיו / הסתיים) — and a counter strip per kind («פוסטים: 3 פורסמו · 2
+  מתוזמנים · 1 טיוטה»). **When a store paid for a month of posts, this is where to check the commitment and add the
+  missing ones by date**: «+» on a day (today or later) at an hour opens the creator attached to that קידום with that
+  time as the place's own (a new draft, still waiting for approval — nothing is approved from the calendar); «העבר»
+  moves a place that has not gone out to another date / hour (its own time; a post at most 90 days ahead). A live or sent
+  place can't move. Not built: "N posts a week until a date", the store seeing it, one social calendar across קידומים.
+  **Wizard** "קידום חדש"
   `/admin/marketing/new?subject=…` with a step bar 1 מה מקדמים · 2 מתי · 3 איפה · 4 תמונה / טקסט · 5 שמירה · 6 אישור
   (subject = `coupon | store | store_new | product | deal | page` → pick a place → generate or upload → the place's form
   prefilled), a קידום (marketing item) `/admin/marketing/items/:id`. Every form and the item page return to `?back=`.

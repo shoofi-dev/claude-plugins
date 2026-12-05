@@ -618,6 +618,22 @@ Admin client: `shoofi-delivery-web` `src/apis/admin/marketing-social.ts`,
 `src/views/admin/marketing/social/SocialPostForm.tsx`, the item card's social preview
 (`MarketingItemCard.tsx`, `socialState` in `utils/marketing-approval.ts`).
 
+**When a send fails** (2026-12-04, CORE invariant 17; shoofi-server `docs/social-posts.md`).
+Row fields: `targets.<t>.{transient, errorCode, errorSubcode, failedAt}`, `nextRetryAt`,
+`autoRetries`, `interrupted`, `instagramImageUrl`, `instagramFit: {from, to}`.
+
+| Meta answer | Kind | Source |
+|---|---|---|
+| codes 1, 2 (unknown / service) · 4, 17, 341 (throttling) · 32, 80001, 80002, 613 (rate limits) | transient | Graph "Handling Errors", "Rate Limiting" |
+| -1 / -2 with 2207001, 2207003 (*It takes too long to download the media*), 2207020, 2207032, 2207053 · 2207008 · 9007 / 2207027 · 9004 / 2207052 | transient | Instagram Platform "Error Codes" |
+| `is_transient: true`, an HTTP 5xx with no Graph body, any non-Graph error (network, our CDN read), our own "still processing; try again" / container EXPIRED | transient | — |
+| 190, 102, 10, 3, 200-299 (token, permission) · 368 policy · 506 duplicate · 100 invalid parameter · subcodes 2207004 / 005 / 006 / 009 / 010 / 023 / 026 / 028 / 042 (day's limit) / 050 / 051 / 057 · a container in ERROR · anything unknown | lasting | same tables |
+
+Schedule: 2, 5, 15 minutes after each failure, then final. A person's «נסה שוב» (`publish-now`)
+sends every unsent target and replaces a pending retry. `approval-queue.js` hands the item views
+`social.nextRetryAt`; the admin reads a failure with `hub/social-failure.ts` (soft «ינסה שוב לבד»
+chip while it is pending).
+
 ## 5f. Kopa: a store's customers and staff (`routes/kopa/customers.js`, read-only)
 
 Kopa is the store till back-office web app (repo `shoofi-kopa`). It calls the server **like the
@@ -829,6 +845,46 @@ Clients: shoofi-app `components/stories/media.ts` (`storyMedia`, `storyThumbnail
 `ReelPanel.tsx` `reelContent(reel, n, channel)` (a story gets both languages of a two-language
 reel), `apis/admin/marketing-media.ts` `picksOf` (a story's Arabic + Hebrew made together are one
 pick), `place-step.ts` `savedContentOf` (`videos` per language), `StoriesList.tsx` `storyThumbs`.
+
+## 5j. Story bar order and the paid-story switch (`routes/stories.js` `/valid`, CORE invariant 11)
+
+shoofi-server `docs/stories.md`; the order lives in `services/marketing/story-bar-order.js`
+(`sortStoryGroups`, `groupPaidFirst`, `parsePaidFirst`), pinned by
+`test/integration/story-paid-first.js`.
+
+| Field | Where | Notes |
+|---|---|---|
+| `paidFirst` | `shoofi.stories` doc | boolean; `true` only from the admin's «ממומן — ראשון בשורת הסטוריז» switch; new docs get `false`; older docs lack it (= not paid) |
+| `paidFirst` | each `/valid` group | `true` when any of the group's visible stories has it |
+
+Tiers: `shoofi-stories` (0) → paid groups (1) → the rest (2); inside a tier
+`storyStoreOrder.order` ascending (nulls last), then `storeAppName`. Writes: multipart
+`paidFirst=true|false` on `POST /api/stories/add` and `/update/:id` (master / admin / manager);
+anything but `true` / `"true"` / `"1"` is false; an update without the field keeps the saved value.
+
+Clients: shoofi-app `components/stories/order.ts` `orderStoryGroups` (tiers first, then unseen →
+video first story → server order), `components/stories/types.ts` (`StoreStoryGroup.paidFirst`,
+`Story.paidFirst`), pinned by `__tests__/components/stories-bar-order.test.ts`;
+shoofi-delivery-web `AddEditStory.tsx` (checkbox `story-paid-first`, not shown for
+`shoofi-stories`, always sends the field), `StoriesList.tsx` (chip `story-paid-first-chip`), pinned
+by `AddEditStory.paid-first.test.tsx`.
+
+## 5k. The קידום page's «לוח» — one campaign's calendar (CORE invariant 17, 2026-12-04)
+
+| Endpoint | Gate | Notes |
+|---|---|---|
+| `POST /api/admin/marketing/creative/sets` `{ itemId, ownTiming: true, places, timing }` | master / admin / manager | a set for ONE date joining the item: keeps `timing`; each saved place's own timing. 400 `own_timing_needs_item` / `own_timing_bad` |
+| `PUT /api/admin/marketing/items/:id/places/:channel/:docId/time` `{ publishAt }` | same | `{ item }` (the item view). 404 `PLACE_NOT_FOUND` (not this item's), 400 `BAD_CHANNEL` / `PUBLISH_AT_PAST` / `PUBLISH_AT_FAR` / `PUBLISH_AT_SOCIAL_FAR` / `BAD_PUBLISH_AT`, 409 `NOT_MOVABLE` / `PLACE_CHANGED` |
+| `GET /api/admin/marketing/items[/:id]` | same | each `channels[]` row now also carries `setId` (the set that saved that place, else null) |
+
+Admin client (shoofi-delivery-web): the page's tab «לוח» (`MarketingItemPage.tsx`, `?view=calendar`, so `?back=`
+returns to it) mounts `src/views/admin/marketing-items/ItemCalendar.tsx` over the pure
+`item-calendar-model.ts` (`itemEntries`, `campaignDates` / `itemSpan` / `openingMonth`, `channelCounts`,
+`canMove`, `weekDays` Sunday first, `defaultTimeFor`): month + week, the counter strip, «+» on a day from today
+(`createLinksFor` = the card's `channelsForItem` list → `workspaceAddAtPath`, else the form + `?item=&at=`),
+a place's panel («ערוך» = `editLinkFor`, the card's same edit; «העבר» = `movePlaceTimeApi`). Not built (owner's
+next steps): an "N posts a week until a date" series, the store seeing it in the partner app, one social calendar
+across קידומים.
 
 ## 6. Referrals (`routes/customer-referrals.js`)
 8-char code (ambiguity-free alphabet) + TinyURL short link with `/r/:code` fallback. Config on
