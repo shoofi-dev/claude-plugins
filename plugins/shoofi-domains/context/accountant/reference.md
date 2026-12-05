@@ -700,6 +700,23 @@ documents **we issued** through HYP/EZcount, answered as JSON (`contentBase64` +
   the store's or driver's name. `requestedByBusiness` / `requestedByDriver` flag mobile rows: 49 and
   279 in prod, the newest driver row dated 2026-05-27. `compensationFor:'shoofi'` = the store (or driver) owes
   Shoofi — store report outcome `compensationsToShoofi`, driver report `totalDriverCharges`; no coupon.
+  **Reason fields** (optional, per item; `services/compensations/reasons.js`, shoofi-server#639,
+  shoofi-delivery-web#426): `reasonCode` (`missing_items` | `return_delivery` | `delivery_cancellation` |
+  `quality_complaint` | `damaged_in_delivery` | `wrong_address` | `delayed_delivery`), `reasonVariant`
+  (`courier` | `coupon`, missing items only), `reasonItems[]` (the selected order lines, re-read from the
+  STORE DB order, never the client's copy) and three caps the server stamps itself — `deliveryFeeCap`
+  (wrong address: ≤ `shippingPrice`), `paidAmountCap` (product reasons paid to the customer: what the
+  customer paid for the selected lines = unit price × qty × min(1, orderPrice/Σ line gross), ≤ `total`)
+  and `paidTotalCap` (the item-capped items of one compensation together ≤ `total`). Client-sent caps are
+  discarded. The reason fixes the recipient and suggests the payer; every reason pair is an existing
+  settled pair, so settlement math is unchanged and `reason` still holds the Hebrew label reports print.
+  Checked on `add`, `edit/:id` (an older client's edit carries the stored reason fields) and item approval
+  (an approved amount may not pass a stamped cap); refusals are 400 `compensation_reason_invalid`, an
+  unknown code included. `delivery_cancellation` is card orders only (`payment_method` ≠ CASH). An item
+  with no `reasonCode` (the manual table, partner/driver apps, cancel-compensation.js) is accepted as
+  before, uncapped. Admin entry points: the order card's «פיצוי הזמנה» (reason step first, manual table
+  as fallback), and «בטל משלוח» on a card order, which after the cancel offers «פתח פיצוי» — the same
+  window opened on `delivery_cancellation` (shoofi-delivery-web follow-up to #426).
 - **Store `accounting`** (store's own DB): `accountantFileNumber` (the accountant's מספר תיק = the
   Hashavshevet customer account the movein export debits; also on `delivery-company.store`),
   `bankAccount{bank,branch,accountNumber,companyId,
