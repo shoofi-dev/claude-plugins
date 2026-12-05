@@ -685,7 +685,10 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       - **«הפוך לסרטון»** (`video.js`, `marketingCreativeVideos`): a finished engine STORY →
         one 6 s MP4 per language. Free zoom, or AI motion (Kling 4.0, 1,375: three shots with hard
         cuts planned from the picture — `motion.js`; the bridge's `clip-frames` frames are checked
-        and a clip that breaks the food is NOT used, the free zoom instead, no second render; no
+        and a clip with a fault a customer would notice — food that changes, broken physics, a
+        wrong hand, an arm without its person, a threatening figure, a still shot — is NOT used, the
+        free zoom instead, no second render; small things are notes on the row; the shots follow
+        what is promoted (a store its range, a delivery the courier handing over the order); no
         `creative-clip-frames` bridge → AI motion refused); the store's music; a voice line
         (Eleven v4); Shadi lip-synced (Wan 2.7, 800 per language). Switching an option on is the
         owner's approval of its estimate; every paid step carries `maxCredits` and the recorded
