@@ -123,7 +123,11 @@ draft should assume a per-town account exists.
     A person still presses approve — this operator does not create these rows either.
   An `ad` is refused (it belongs in Ads Manager); Instagram and stories need a rendered image.
   A target that went out is never re-sent, and a send interrupted mid-way is marked failed
-  for a person to check rather than retried. None of this changes this operator's job: it
+  for a person to check rather than retried. A target that failed for a passing reason (Meta
+  slow to fetch the picture, busy, rate-limited) is retried by the server at 2, 5 and 15 minutes;
+  a final failure is an urgent HQ item (2026-12-04). **The Instagram feed takes 4:5 … 1.91:1**:
+  a taller picture (a 9:16 story picture) is posted with side bands, not cropped — when a post
+  needs its own picture, ask for 1:1 or 4:5. None of this changes this operator's job: it
   still produces drafts and stops at the human gate.
 - **Deleting a draft is an archive** (2026-11-02): **מחק** on the posts board sets
   `archived: true` (`PATCH /api/admin/social-posts/:id/archived`, `setArchived` in
