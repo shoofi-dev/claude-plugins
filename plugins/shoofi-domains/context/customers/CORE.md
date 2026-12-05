@@ -912,6 +912,27 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
           no reviewer; note required); `modelWords` = the model draws each language into the scene,
           read back (`readWords`) and checked against the words asked for (`afterModelWords`, one
           redraw, then `words_drawn_wrong`). **The words guard is never a switch.**
+          Since 2026-12-04 `faces` is «פרצופים טבעיים»: people are allowed by default and the rule
+          checks a face looks natural (it was «בלי פרצופים», no faces at all). The house rules
+          (`creative/knowledge.md` «What wins with our customers») follow a study of local Instagram
+          posts: no «one hero dish, close» rule; food in its real place and in use.
+          Every hand has its arm (from the camera side or a visible body). Since 2026-12-05 the
+          director picks a **scene** (`creative/scenes.js`: real_place, kitchen, served, sharing,
+          takeaway, store_page) from those code opens: never one of the store's last two
+          (`plan.scene`), no `sharing` for the pizza field, and the scene bounds `shot.hands` in code.
+          `store_page` = the look of the store's own Instagram page (needs its scan); the person's
+          `useInstagram` switch forces it. The store's words/logo layout is NOT copied yet.
+          A banner never has a hand (code). A layout (`layouts.js`) gives only WHERE things sit, never the
+          place — `real_life`, `story_window`, `social_life` named a window/café table and caused "table by a window".
+          A store whose profile `kind` is grocery/flowers/gifts/toys/other gets "product photography" in the
+          image prompt (`engine.PRODUCT_KINDS`), not "food photography"; the picture follows the dish photo's
+          angle (`SAME_ANGLE` + the brief: the model keeps the photo's angle, so a top-down photo means a
+          top-down picture), and the reviewer redraws a pasted-in subject. The independent
+          read (`review.SUBJECT_READS`) accepts `food` OR `goods` for product/store/deal — with `food` only, a
+          serum or a can was forced to redraw after a pass.
+          A store's delivery bag is Shoofi's (owner 2026-12-05, every place): Shoofi's logo joins a store's
+          references with role `bag` (`own-brand.bagReference`, never `logo`), dropped when the brief's scene
+          has no bag; the bag is drawn per the brand guide (lime, dark-green logo, rounded-diamond pattern band).
         - **«אעלה בעצמי» — the person's own picture** (2026-11-18): `POST
           /api/admin/marketing/media/upload` (multipart `file` + `place` banner|story|popup|social +
           `lang` + the subject; `services/marketing/media-upload.js`, marketing roles) puts a JPEG /
