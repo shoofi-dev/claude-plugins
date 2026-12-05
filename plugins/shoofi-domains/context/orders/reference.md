@@ -1124,6 +1124,19 @@ Role: receives orders, **accepts**, prepares, prints, and drives status forward.
   The live v2 screens still carry their own inline copies of these rules and are untouched
   by that branch. A rule change has to land in the screen copy as well until they import
   the helper.
+- **Card order inside a tab** (`sortOrdersForTab`, `newestFirstTabs` in `order-rules.ts`,
+  since shoofi-partner 1c844d9, 2026-11-21): sorted by `orderDate` (the ready time the card
+  shows). Tabs the store still works through — preparing «بالتحضير» (1), future (14), iftar
+  (15) — show the OLDEST first (the next one to make on top). Finished tabs — ready «جاهزة»
+  (2+3) and picked up «استلمت» (10+11) — show the NEWEST first, so the order just finished
+  is on top. Every write of the phone list (`screens/admin/order/list/index.v3.tsx`) and
+  every column of the tablet board (`OrdersBoardV3`) goes through `sortOrdersForTab`.
+  The phone screen's first paint from the store's cached page (`ordersStore.ordersList`,
+  the raw unsorted last page) goes through `ordersCacheSeed`: sorted for the tab, and never
+  once a fetch has landed. Before shoofi-partner fix/orders-list-seed-tab-order the seed
+  was `orderBy(…, "asc")` for every tab and stayed armed while the earlier tabs came back
+  empty, so «استلمت» painted oldest first and flipped to newest first on the next refresh
+  (Cacao, 2026-12-05, «الترتيب بتغير»).
 - **Status constants** match server 0-15 (`consts/shared.ts`).
 - **Twin**: read-only from the order payload (`order.twinGroup`, `twinPeerInfo.orderDate`);
   the partner caps the **second store's** prep window (`TWIN_SECONDARY_EARLY_MAX_MIN=10`):
