@@ -317,6 +317,13 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
      events; batches cap at 50; it always answers 200. `marketingEvents` has a 180-day TTL and its
      indexes are requested in the background, never awaited on the write. Results:
      `GET /api/admin/marketing/results` (every dashboard role).
+   - **Banner picture test** (`services/marketing/banner-ab.js`, 2026-12-05): ONE banner, picture A or B per
+     person. `GET /api/ads/valid` runs `auth.optional` and swaps in `ads.abTest.b`'s images for the B arm,
+     `holdoutBucket(adId, viewerKey) < 5000` (push holdout's hash). `viewerKey` is computed exactly like the
+     events route's (customer id from a `Token …` customer token, else `device:<device-id>`), so the app is
+     unchanged and results re-hash each viewerKey from `marketingEvents`. `abTest` never reaches the app.
+     Start `POST /api/ads/ab/:id`, end `POST /api/ads/ab/:id/end {keep}`, read `GET /api/ads/ab/:id/results`
+     (master/admin/manager). Changing how the events route keys a viewer breaks this split's results.
    - **The handle must be registered.** `db.marketingEvents = db.collection('marketingEvents')`
      in `DatabaseInitializationService`. The route catches everything and answers
      `accepted: 0`, so a missing registration drops EVERY event silently. It shipped that way
