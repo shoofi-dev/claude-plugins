@@ -710,13 +710,13 @@
         },
         {
           "file": "services/coupons/coupon-drafts.js",
-          "regex": "(?:block\\(`הטיוטה נפתחה ל-\\$\\{preset\\.length\\} חנויות[^`]*`, 'presetStores'\\)|function computeDraftView\\(draft, ctx = \\{\\}\\) \\{)",
-          "desc": "CORE invariant 13: a locked preset on a template with no stores field is a blocker (presetStores) — the stores that agreed are never widened to every store — valid-before leg is computeDraftView on main before shoofi-server feat/coupon-draft-preset-stores (drop it once that has merged)"
+          "regex": "block\\(`הטיוטה נפתחה ל-\\$\\{preset\\.length\\} חנויות[^`]*`, 'presetStores'\\)",
+          "desc": "CORE invariant 13: a locked preset on a template with no stores field is a blocker (presetStores) — the stores that agreed are never widened to every store"
         },
         {
           "file": "services/coupons/coupon-drafts.js",
-          "regex": "(?:const params = withPresetStores\\(draft, template, \\{ \\.\\.\\.\\(draft\\.params \\|\\| \\{\\}\\) \\}\\);|const params = \\{ \\.\\.\\.\\(draft\\.params \\|\\| \\{\\}\\) \\};)",
-          "desc": "CORE invariant 13: the view resolves the template with stores = the locked preset whatever params hold, so the approval fields carry exactly it — valid-before leg is the plain params copy on main before shoofi-server feat/coupon-draft-preset-stores (drop it once that has merged)"
+          "regex": "const params = withPresetStores\\(draft, template, \\{ \\.\\.\\.\\(draft\\.params \\|\\| \\{\\}\\) \\}\\);",
+          "desc": "CORE invariant 13: the view resolves the template with stores = the locked preset whatever params hold, so the approval fields carry exactly it"
         },
         {
           "file": "services/coupons/coupon-drafts.js",
