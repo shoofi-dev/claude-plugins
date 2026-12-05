@@ -666,7 +666,7 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
         one 6 s MP4 per language. Free zoom, or AI motion (500); the store's music; a voice line
         (Eleven v4); Shadi lip-synced (Wan 2.7, 800 per language). Switching an option on is the
         owner's approval of its estimate; every paid step carries `maxCredits` and the recorded
-        credits are capped at it. The voice is transcribed and compared with the script's
+        credits are capped at it. The cap is applied in `steps.js`, the step runner `video.js` and `reel.js` share. The voice is transcribed and compared with the script's
         numbers before use: re-voiced once with the numbers spelled out, then dropped (with
         Shadi) and said on the row. The video model never draws the words — the browser's
         overlay is laid over the motion.
