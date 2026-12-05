@@ -880,6 +880,11 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
           `useInstagram` switch forces it. The store's words/logo layout is NOT copied yet.
           A banner never has a hand (code). A layout (`layouts.js`) gives only WHERE things sit, never the
           place — `real_life`, `story_window`, `social_life` named a window/café table and caused "table by a window".
+          A store whose profile `kind` is grocery/flowers/gifts/toys/other gets "product photography" in the
+          image prompt (`engine.PRODUCT_KINDS`), not "food photography"; every dish line asks for the scene's
+          own camera angle (`SAME_ANGLE`), and the reviewer redraws a pasted-in subject. The independent
+          read (`review.SUBJECT_READS`) accepts `food` OR `goods` for product/store/deal — with `food` only, a
+          serum or a can was forced to redraw after a pass.
         - **«אעלה בעצמי» — the person's own picture** (2026-11-18): `POST
           /api/admin/marketing/media/upload` (multipart `file` + `place` banner|story|popup|social +
           `lang` + the subject; `services/marketing/media-upload.js`, marketing roles) puts a JPEG /
