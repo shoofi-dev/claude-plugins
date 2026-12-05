@@ -1042,8 +1042,22 @@ Role: receives orders, **accepts**, prepares, prints, and drives status forward.
   sends `readyMinutes` — not persisted, §2), `update` (forward/back status + note), `update-item-collected`,
   `start-preparing` / `update-start-preparing`, `update-delay`, `printed`,
   `book-delivery`, `*-custom-delivery`, `future-orders-ready`, `drive-in-arrival-confirm`,
-  and `admin/history` (`getOrderHistory(date)`, the v3 history tab; on shoofi-partner
-  `feat/orders-board-v3`, not on `main` as of 2026-11-08).
+  `admin/history` (`getOrderHistory(date)`, the v3 history tab) and `admin/history/order`
+  (`getHistoryOrder(id)`, the full order behind a tapped history row, 2026-12-04).
+  **Product photos live only in the order window** (`OrderDetailSheetV3`; Sari 2026-12-05: never
+  on the board). `OrderLinesView` draws a photo only with `showImages`, so the board card, the
+  new-order screen and the school card stay text-only. The photo is `item.img` (the copy the
+  customer app writes on every order item at checkout) first, then the live menu product's `img`,
+  loaded through `components/custom-fast-image` (resized copy, fallback when a pre-2026-06-17
+  photo has none); nothing when there is no photo (no empty placeholder). Two ways in:
+  - a history row tap → the window fetches the full order (`admin/history/order`) and shows how it
+    ended; its print hands the fetched order straight to the printer and does NOT flip
+    `isPrinted` to false (a failed reprint of an old order must not stay marked not printed);
+  - a long-press on a board card, or «open with photos» in the expanded card → the window shows
+    the order the board holds (no fetch, no status chip); its print is the board's `printOrder`
+    (marks it un-printed, so the print loop retries a failure).
+  No print for a cancelled order either way. The window reads `utils/print-failures` and says
+  whether its print failed or went through. Read-only: no status, delay, amend or courier actions.
   (`addRefund` is gone: the app dialog was deleted under HQ #1a2f9e and the server route removed
   in shoofi-server 29ed5252, 2026-11-03.)
 - **Transition rule**: ACCEPT goes through **`order/update/viewd`** (NOT `order/update`);
