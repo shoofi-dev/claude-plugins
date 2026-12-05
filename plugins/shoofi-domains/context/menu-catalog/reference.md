@@ -183,6 +183,30 @@ registry) while `/api/menu` keeps returning none. The copy-from-mock-store flow
 escapes this by setting both documents explicitly. Same shape as the
 `isDeliveryOnlySupport` bug fixed in shoofi-server PR #185.
 
+### `store-update-history` + `product-update-history` — who changed the store or a product (CORE invariant 36)
+_Verified 2026-11-28 against shoofi-server `feat/partner-action-trail` (uncommitted worktree on origin/main 2b31f1d2)._
+- **`store-update-history`** (`db.storeUpdateHistory`), one row per `POST /api/store/update` that
+  changed a key: `timestamp` (Israel-offset string), `appName`, `storeId`, `changes { key: {old,new} }`,
+  `oldValues`, `newValues`, `changedFields`, `userAgent`, `ipAddress`, `isStatusChanging`, and since
+  2026-11 `callerKind` (`admin` / `partner`), `actorType`, `adminUserId`, `storeUserId`, `actorName`,
+  `appType`, `appVersion`, `deviceId`. The timed-status cron writes rows here too, with
+  `source: "store-timed-status-cron"` and no actor. Read by `services/store-analytics/busy-time.js`
+  (`changedFields: "isBusy"`).
+- **`product-update-history`** (`db.productUpdateHistory`, else `db.collection(...)`; no index, so
+  no index build races the first insert): `appName`, `productId` (string), `productName` (the
+  Arabic name before the write, else the Hebrew), `source` (`update`, `update/isInStore`, `update/quantity`,
+  `update/isHidden`, `update/isInStore/byCategory`, `delete`), `changes { field: {old,new} }`, `changedFields`,
+  `categoryId` (byCategory only), `oldUnknown` (only when the read before the write failed), the
+  actor and app fields above, `timestamp` (Date). `POST /api/admin/product/delete` (and its Kopa
+  mount) writes one row per product that was in the store, after the `deleteMany`
+  (`recordProductDeletes`): `source: "delete"`, `deleted: true`, `changes: {}`,
+  `changedFields: ["deleted"]`, `productName` from the doc read before the delete. Tracked fields only (`TRACKED_FIELDS`); never
+  `img`, a `data:` URL, a Buffer, a token, a phone or the request body.
+- **To answer "who did it":** filter the store's DB by `productId` (or `changedFields`) and sort by
+  `timestamp`; a partner row's `storeUserId` is a `shoofi.storeUsers` `_id`, `deviceId` tells two
+  tablets of one store apart. The same write also has a `shoofi.adminAuditLog` row (route, body,
+  status code), where a partner row has `actorType: "storeUser"`.
+
 ### `menu-import-issues` — the operator worklist: what an import could not bring in, and what the catalog lint found
 `runId`, `fileName`, `phase`, `code`, `row`, `detail`, `reason`, `resolved`, `resolvedAt`;
 lint rows add `severity` (`critical` | `warning`), `productId`, `productName`, `extraId`,
@@ -222,6 +246,54 @@ take `extraName`/`productName` from the app event (Arabic), `groupName`/`optionN
 Resolution: `utils/catalog-lint.js` (`displayName`), copied by `toLintRow`; the write boundary passes
 the product's category ids so its rows get `categoryName` too.
 
+**The Excel product import — what it checks before, and reports after** (shoofi-delivery-web
+`src/views/admin/stores/ImportCategoriesProducts.tsx`, branch `feat/import-warnings`, 2026-11-22).
+Background: on candy-mix (2026-11-21) a first import saved 329 products with the Hebrew title as
+`nameAR`, `img: []` and price 0 and said nothing; a re-import with "update existing" off only linked
+them to categories (`setProductCategories`), also silently; a re-import with it on froze at "1 / 332"
+because the admin axios instance has no timeout and the loop is sequential.
+- **Before: the file against the template** — `checkImportFile` in `src/utils/import-file-check.ts`
+  (pure, tested). It reads the header row on its own (`sheet_to_json(ws, { header: 1 })[0]`):
+  `sheet_to_json` keys a row by the header's **exact** text, so `"Price "` or `"image url"` makes
+  `row["Price"]` undefined on every row, exactly like a missing column. It lists missing template
+  columns, unknown ones (with the template column a loose match points at), and counts the product
+  rows (v2: `PRODUCT` rows only) that left `Product Title (Arabic)`, `Image URL` or `Price` blank
+  (Price: `parseImportedPrice` → `null`, so unreadable text counts as blank). A required / counted /
+  expected column (`COLUMN_ROLE`) that is missing or blank on every product row gets the red banner
+  with what it does to the products. Subcategory, description and barcode columns are optional.
+- **No silent Hebrew-as-Arabic.** `ProductData.nameAR` is the raw Arabic cell (`""` when blank).
+  The import button stays disabled until the operator ticks "ייבא N מוצרים בלי שם בערבית (יוצג השם
+  בעברית)"; only then does **create** write `nameAR || nameHE` (an empty `nameAR` renders a nameless
+  card to Arabic customers). **Update** never sends a blank `nameAR` — the route writes only the keys
+  it receives, so an existing product keeps its own Arabic name.
+- **Per-request time limit.** `IMPORT_REQUEST_TIMEOUT_MS` (90 s, `src/utils/import-run-summary.ts`)
+  on product insert / update / `setProductCategories`; 30 s on the category writes and the read-back.
+  A request that never answers becomes a failed row and the loop goes on. A **Stop** button aborts
+  the request in flight (`AbortController`) and starts no new row. A timed-out or aborted **insert**
+  is registered in the run's product index with no id, so a later row for the same product is
+  reported (`PRODUCT_CATEGORY_NOT_LINKED`) instead of creating a second copy — no answer is not
+  "not created".
+- **After: a summary that stays on screen** (`ImportRunSummaryPanel`; the screen no longer navigates
+  to the stores list when the run ends): created / updated / failed; with "update existing" off,
+  "N products already existed — only linked to categories, not updated" (distinct product ids, plus
+  linked vs unchanged rows); failed rows by product title with `describeImportFailure` —
+  `IMAGE_DOWNLOAD_FAILED` (422 from `POST /api/admin/product/update`, §7) as "the image could not be
+  downloaded: <imageUrl>", `IMAGE_UPLOAD_FAILED`, a timeout as "may still have been saved — check
+  before importing again", anything else the server's own message and status. Products whose stored
+  price was left alone (blank cell / by-weight) are listed by name.
+- **The insert route's silent `img: []`** (§7: a failed `imageUrl` on insert still saves and answers
+  200) is caught client-side: every product created with a non-Spaces `imageUrl` is read back with
+  `GET /api/admin/product/:id`; an empty `img` lands in the summary as "created without image". The
+  read-back is a check, not a write — its failure never fails the row.
+- **Worklist rows** (`phase: "import"`, saved in the one `POST /api/admin/menu-import-issues` call
+  per run): `PRODUCT_IMPORT_FAILED` / `SUBCATEGORY_CREATE_FAILED` / `CATEGORY_CREATE_FAILED` (reason
+  from `failureToRecord`, which now uses the Hebrew of `describeImportFailure` for a timeout, a stop
+  and the two image codes), `PRICE_NOT_UPDATED_*`, and two new codes:
+  `PRODUCT_CREATED_WITHOUT_IMAGE` and `PRODUCT_CATEGORY_NOT_LINKED`.
+- A product created in the run is added to the "already refreshed" set, so with "update existing"
+  on its later rows (other categories) only link — they no longer re-send the same fields and
+  download the image a second time.
+
 ### central `shoofi.translations` — i18n labels, one flat key space for every app
 _Verified 2026-10-26 against shoofi-server `routes/translations.js` and the feat/coupon-drafts worktree,
 with local Mongo for the counts. These are not prod counts._
@@ -248,7 +320,18 @@ with local Mongo for the counts. These are not prod counts._
   unrelated.
 - **When apps see a change: at boot.**
   - Customer app (`stores/translations`): fetches in `prepare()` at cold start and on the
-    offline-dialog path. It has no AsyncStorage copy and does not refetch on foreground.
+    offline-dialog path. It has no AsyncStorage copy. Since shoofi-app `fix/coupon-badge-raw-key`
+    it also refetches (`refreshTranslations`, at most once a minute, merged with
+    `addResourceBundle`, bumps `translationsStore.version`) when the app returns to the front
+    (`App.tsx` AppState listener) and when `/coupons/active` on home brings a `storeTagName` the
+    loaded copy lacks (`screens/explore.tsx`, `helpers/coupon-store-tag.ts`
+    `isUnresolvedCouponTag`). Before that, a coupon approved while a phone had the app open
+    showed its raw `coupon.<draftId>.store` key on the home card until a full restart
+    (Alam Al-Bahr, 2026-11-23).
+  - The home store card's coupon tag (`screens/stores/components/item.tsx`) goes through
+    `couponTagLabel`: a key-shaped tag with no loaded text prints a generic «عرض» / «מבצע»
+    (panel key `store-offer-tag`), free text is shown as typed, and with several running coupons
+    for one store `pickStoreCoupon` takes the newest one whose tag has text.
   - Partner and driver apps (identical `utils/translations-boot.ts`): apply the AsyncStorage
     `@storage_translations` copy first, then the server payload, retrying on backoff up to 6
     times. They reload at boot and on `PREPARE_APP` / NetInfo.
@@ -633,7 +716,7 @@ weight is the only non-header extra; otherwise as an **add-on with the first ste
 (`utils/order-pricing-shadow.js` → `order.serverPricing`); the amend flow reprices server-side.
 `store.outOfStockExtras` (in the menu response) lets clients grey out unavailable extras —
 matched by option `nameAR`, exactly, no trim (`menuStore.outOfStockExtras.includes(opt.nameAR)`
-in RadioGroup / CheckboxGroup / PizzaToppingGroup); a renamed option silently comes back in stock.
+in RadioGroup / CheckboxGroup / PizzaToppingGroup); a renamed option silently comes back in stock. A sold-out default is never pre-selected in the customer app (`helpers/extras-defaults.ts` `resolveExtraDefaults(…, { outOfStock })`, called by `screens/meal/index2.tsx` and `ExtrasSection` with `menuStore.outOfStockExtras`, since shoofi-app#179): a `single` whose `defaultOptionId` is sold out starts empty and must be picked; a `multi` keeps only its on-sale `defaultOptionIds` (all sold out → nothing seeded). Before that the sheet opened with the sold-out default ticked and the line could be added as is. The chat sheet already cleared them (`withoutOutOfStock`).
 
 **Combo lines price as ONE item** — `calculateComboExtrasPrice(comboProduct, item, components)`
 (`utils/order-pricing.js`, orders domain; client copies `shoofi-app/helpers/combo-pricing.ts`
@@ -785,7 +868,7 @@ the cache read.
 - `POST /api/admin/catalog-lint/run` — `{ appName }` for one store, else every store; admin token; returns the run stats
 - Menu spellcheck (`routes/admin/menu-spellcheck.js`; `auth.required` + `checkAdminRole(["master","admin","manager"])`, POSTs in the audit route map): `GET /api/admin/menu-spellcheck/issues?status=open|accepted|dismissed|resolved|stale&appName=&lang=ar|he` → `{ issues (≤2000), truncated, counts, lastRun }`; `POST /api/admin/menu-spellcheck/run [{ appName }]` → `202 { started, runId }` / `409 locked` / `503 no-api-key`; `POST /api/admin/menu-spellcheck/accept { ids, fixes? }` → `{ accepted, stale, failed, outOfStockKept, rows[] }`; `POST /api/admin/menu-spellcheck/dismiss { ids }` → `{ dismissed }` (§7e)
 - `GET  /api/getTranslations` → `{ arTranslations, heTranslations }`. It reads the central DB through a header literally named `shoofi` that no client sends, so it is always `shoofi` (§9).
-- `POST /api/translations/{update,add,delete}` — the admin Translations panel (`shoofi-delivery-web` `src/views/admin/translations/TranslationsList.tsx`, body `{ key, ar, he }`, sends `app-name: 'shoofi'`). Every write answers with the whole re-read map.
+- `POST /api/translations/{update,add,delete}` — the admin Translations panel (`shoofi-delivery-web` `src/views/admin/translations/TranslationsList.tsx`, body `{ key, ar, he }`, sends `app-name: 'shoofi'`). Every write answers with the whole re-read map. Each write with an admin token is in the admin audit log (`services/audit/admin-audit-routes.js`, actions `add_translation` / `update_translation` / `delete_translation`, category `settings`, resource id = `key`) since shoofi-server `fix/audit-coupon-translation-routes`.
   - **These pick the DB from the `app-name` header** (default `shoofi`), not the `shoofi` header the read uses.
   - **No auth** on any of the four routes, and they are not in the admin audit route map.
   - `update` is `updateOne({ key }, { $set: { ar, he, updatedAt } })` with no upsert: a missing key is a silent no-op, and only one row of a duplicated key changes.
@@ -1496,6 +1579,32 @@ Code: `routes/kopa/menu-write.js` (thin), `services/kopa/menu-write.js`; tests
     `imageUrl`; update does NOT read a JSON `img`. → `200 { message: "Successfully saved", product,
     lintIssues? }`; `400 "Failed to update product"` when the id is unknown. JSON bodies break here:
     `extras`/`supportedCategoryIds`/`price` go through `JSON.parse`, so they must be strings.
+    An `imageUrl` that fails saves NOTHING from that request (no partial update — names and price
+    in the same body are dropped too) and answers instead of hanging (a stalled download gives up after
+    30 s of socket silence per hop): download failed (HTTP error, timeout,
+    refused, HTML instead of an image) → `422 { code: "IMAGE_DOWNLOAD_FAILED", message: "Image
+    download failed: <reason>", imageUrl }`; Spaces upload failed → `502 { code:
+    "IMAGE_UPLOAD_FAILED", … }`. Any other throw → `500 { code: "PRODUCT_UPDATE_FAILED" }` (the
+    handler is wrapped; before server PR fix/product-update-image-error an image failure was
+    re-thrown out of the async handler, the request never answered and the Excel import hung on
+    that row). A failed reindex after a good save still answers `200`. The insert route is
+    different: a failed `imageUrl` there still saves the product with `img: []` and answers `200`.
+  - **Who downloads an import's images** (admin Excel import, `shoofi-delivery-web`
+    `views/admin/stores/ImportCategoriesProducts.tsx` + `utils/import-image-download.ts`, branch
+    `feat/import-browser-image-download`, stacked on `feat/import-warnings`): for every
+    non-Spaces `Image URL` — insert, "update existing" and "עדכן תמונות למוצרים קיימים" — the
+    admin's **browser** fetches the image first (`mode: "cors"`, no cookies, no referrer, 20 s,
+    `image/*` only, max 10 MB) and sends it as the `img` file; only when the browser cannot read it
+    (no CORS, network/HTTP error, not an image, too large) does it send `imageUrl` for the server
+    to download, as before. Why: the prod server's IP gets `HTTP 403` from Wix
+    (`static.wixstatic.com`, 2026-11-21) while Wix answers browsers with
+    `access-control-allow-origin: *`. Haat's `im.haat.delivery` (Azure blob behind Cloudflare) has
+    **no CORS rule**, so Haat rows still go through the server. Shoofi-Spaces URLs are unchanged
+    (`img` as JSON `[{ uri }]`). No third-party CORS proxy is used (the screen's old
+    `downloadImageViaProxy` is dead code). A fallback that the server then refuses names both
+    reasons in the run summary and the saved `menu-import-issues` row; the "created without image"
+    read-back runs only for rows the server downloaded. While a run is going the screen asks before
+    the admin leaves (`beforeunload` + a confirm on in-admin links, `hooks/useLeaveGuard.ts`).
   - `POST /api/admin/product/update/isInStore`, JSON `{ productId, isInStore: <boolean>,
     outOfStoreUntil? }` (ISO; only with `false`; `true` clears it). The raw value is `$set`, so send a
     real boolean.
@@ -1503,8 +1612,13 @@ Code: `routes/kopa/menu-write.js` (thin), `services/kopa/menu-write.js`; tests
     string `"true"` would not hide, the menu matches `$ne: true`).
   - `POST /api/admin/product/update/order`, JSON `{ productsList: [{ _id }, …] }` (order = index; see §3
     for what it does NOT do). Partner Token only: no Kopa mount, so a Kopa session cannot reorder products.
-  - `POST /api/admin/product/delete`, JSON `{ productsIdsList: [id, …] }` → `200`, or `409
-    PRODUCT_REFERENCED_BY_COMBO`. A thrown error answers `200 { message: <error> }`, so check `message`.
+  - `POST /api/admin/product/delete`, JSON `{ productsIdsList: [id, …] }` → `200 { message: "Product
+    successfully deleted", appName }` (the Kopa client compares that exact message), `400
+    PRODUCT_IDS_REQUIRED` (list missing, empty, not an array, or an empty id), `409
+    PRODUCT_REFERENCED_BY_COMBO`, or `500 { message: "Product delete failed", code:
+    "PRODUCT_DELETE_FAILED", error }` when anything up to the delete throws. Until 2026-12 a throw
+    answered `200 { message: <error> }`. A failed search-index rebuild after the delete is logged and
+    still answers `200` (it used to leave the request unanswered).
   - **`POST /api/admin/images/upload` cannot set a product image.** It uploads into the `birthday`
     folder, inserts `images` docs `{ data: { uri }, type: "birthday", subType }` and returns only
     `{ message }`, no URI. Send product images through insert/update `img` instead.
@@ -1715,7 +1829,7 @@ flag, `productLabels.deleteMany({appName: target, "copiedFrom.runId"})`, and the
   `GET shoofiAdmin/explore/categories-with-stores-v2` (`screens/explore.tsx`). `stores/shoofi-admin`
   still defines v1 explore, `explore/clear-cache` and `explore/cache-stats` calls, but nothing calls
   those methods.
-- **Partner app** (`shoofi-partner`): product write + ordering endpoints; sends `app-type: shoofi-partner` to see hidden products; listens for `product_updated`. The product calls are all in `stores/menu/index.ts`, made with `Authorization: Token` and `app-name` set to the current store (`@storage_storeDB`, set together with the token by `switchStore`). They are: `insert`/`update` (`screens/admin/product/add`), `delete` (`screens/menu/components/categoryItemsList.tsx`), `update/isInStore` (stock screen, product items, the order list), `update/isInStore/byCategory`, `update/quantity`, `update/activeTastes` (`screens/admin/stock-management`), `update/isHidden` (product items) and `update/order` (`screens/admin/products-order`). These are exactly the **[admin|own store]** routes (§7). `GET extras` is defined there but nothing calls it. Categories (verified 2026-10-30): only the two public reads, `POST shoofiAdmin/category/list` (`App.tsx` boot, `stores/shoofi-admin`) and `GET category/general/all` (`screens/explore.tsx`); it writes no category (CORE invariant 27).
+- **Partner app** (`shoofi-partner`): product write + ordering endpoints; sends `app-type: shoofi-partner` to see hidden products; listens for `product_updated`. The product calls are all in `stores/menu/index.ts`, made with `Authorization: Token` and `app-name` set to the current store (`@storage_storeDB`, set together with the token by `switchStore`). They are: `insert`/`update` (`screens/admin/product/add`), `delete` (v1 `screens/menu/components/categoryItemsList.tsx`; in v3 «حذف المنتج» at the bottom of the product screen, with a confirm, a 409 `PRODUCT_REFERENCED_BY_COMBO` listing the combos, since shoofi-partner#130), `update/isInStore` (stock screen, product items, the order list), `update/isInStore/byCategory`, `update/quantity`, `update/activeTastes` (`screens/admin/stock-management`), `update/isHidden` (v1 product items; v3 sends it from the product screen's «مخفي عن الزبائن» switch after the main save succeeds, edit mode only) and `update/order` (`screens/admin/products-order`). These are exactly the **[admin|own store]** routes (§7). `GET extras` is defined there but nothing calls it. **Extras editor** (verified 2026-12-01, shoofi-partner#130): the v3 product screen (`screens/admin/product/add/index.v3.tsx`) renders `components/admin/ExtrasManager` (`embedded`) in its last card, «الإضافات (اختياري)», on the same `extras` state its save sends — so the save writes the card's list (`[]` after deleting all) and a product nobody touched there keeps its extras as loaded; the weight extra is hidden there (`hideWeightExtra`) and still rebuilt by the weight section. Between 2025-09-03 (v1 block commented out) and that PR the partner app had **no** extras editor. `ExtraEditModal` keeps extra-level fields its form does not show (`unit`, `freeCount`, import fields) when the type is unchanged; a type change starts clean. Checks (shoofi-partner#130, `helpers/menu/extras-validate.ts`): the editor runs `validateExtra` on the extra being edited and saves nothing until it passes — a single/multi with ≥1 option; Arabic **and** Hebrew names on the extra (a grouped member may leave its own empty) and on every option; option/area prices finite, ≥ 0, ≤ 2 decimals (typed as strings, "2,5" accepted, numbers on save); no duplicate `nameAR` in one extra; multi `maxCount` an integer ≥ 1 or absent (= no limit; empty field drops the key — v1 rewrote missing/0 to 1) and `defaultOptionIds.length ≤ maxCount`; counter/weight `step > 0`, `min ≥ 0`, `max > min`, `min ≤ defaultValue ≤ max`, `price ≥ 0` (counters now have a unit-price field; before, a partner-made counter always cost ₪0) and no `options`. The product screen runs only `serverRejects` (exactly the server's `REJECT_CODES`, pinned by a test that reads `utils/catalog-lint.js`) over the whole list before sending, so a legacy gap the server accepts never blocks an unrelated edit; a `400 CATALOG_INVALID` lists the refused issues by extra/option name (the body's `issues` also carries warnings and repaired ones, which are dropped). A save that succeeds with `lintIssues` (the codes the server keeps, minus `autoRepaired`) shows them in an alert in the owner's words (`fromServerWarnings`): «تمام» goes back, «ابقَ وصلّح» stays (edit mode only). A group's title/order/`freeCount` come from its `isGroupHeader` row (before #130 from `extras[0]`, which on imported menus is an unnamed member — the card showed a blank title and «تعديل المجموعة» wrote the empty names onto the header). Deleting an extra or a group asks first; the screen warns that the popup's «حفظ» still needs «حفظ التغييرات» and asks before leaving with unsaved changes. v3 offers no «وزن» type for a new extra (weight is the product's own section). The reuse chips («البحث عن إضافات موجودة», v3) are built by `helpers/menu/existing-extras.ts` from the extras on the store's OTHER products in `menuStore.categories` (one chip per titled group or ungrouped extra, merged by type + title + option names with a `usedIn` count; combos, weight extras, untitled groups and what the product already has are left out); a tap copies it with new extra/group ids (option ids kept, so `defaultOptionId(s)` still match). Before that (v1 still) they came from central `shoofi.categories[].extras` matched against a menu category id and were almost always empty. Out of stock follows a rename (shoofi-partner#130, `helpers/menu/out-of-stock-rename.ts`): after a v3 product save, an option matched by extra id + option id whose loaded `nameAR` was in `outOfStockExtras` and whose name changed gets the new name written sold out (`{ name, outOfStock: true }`); the old name is kept, as the server's spellcheck accept does (CORE invariant 17), since another product may still use it. Best effort after the save; v1 and other apps still have the old behaviour (a rename there puts the option back on sale). The v3 card marks sold-out options «غير متوفر». Categories (verified 2026-10-30): only the two public reads, `POST shoofiAdmin/category/list` (`App.tsx` boot, `stores/shoofi-admin`) and `GET category/general/all` (`screens/explore.tsx`); it writes no category (CORE invariant 27).
 - **Admin web** (`shoofi-delivery-web`/`shoofi-admin`): category CRUD, product ordering/migration, translations CRUD, store config toggles (`isStockManagment`, `hasGeneralCategories`). "סוגי מנות (בשבילך)" at `/admin/dish-types` (`src/views/admin/dish-types/DishTypes.tsx`, API wrappers `src/apis/admin/dish-taxonomy.ts`): approve/reject/edit dish types, the "מוצרים לבדיקה" review list, run history with token counts, and a manual run. Platform flags `isChatSuggestEnabled` / `isChatVoiceEnabled` / `isChatSuggestForAll` ("For You — Open To All Customers"; off = Shoofi employees only) under Settings → Shoofi, and the AI helper's `isAiHelperEnabled` / `isAiHelperForAll` / `isAiHelperOnboardingEnabled` / `isChatOrderingEnabled` beside them (`src/views/admin/settings/ShoofiSettings.tsx`, §7f), then the chat's `isChatMinimizeEnabled` / `isChatMinimizeForAll` (§7g). Product routes it calls, all through `utils/http-interceptor` (`Bearer`, `app-type: shoofi-admin`): `GET admin/product/:id`, `insert`, `update` (`views/admin/product.tsx`), the same three plus `import-index` (`views/admin/stores/ImportCategoriesProducts.tsx`), `delete`, `order/:categoryId`, `update/order-per-category`, `reset-order/:categoryId`, `migrate-orders` (`views/admin/Products.tsx`), and `product/mock-store/:x` + `product/create-from-mock` (`views/admin/stores/CreateProductFromMock.tsx`). The "העתקת תפריט" screen (`/admin/stores/menu-copy`, `src/apis/admin/menu-copy.ts`, shoofi-delivery-web branch `feat/admin-menu-copy`) is the only caller of `admin/menu/copy` and `admin/menu/copy/:runId/rollback` (§7n). It does NOT call `update/quantity` or the other availability toggles; those come from the partner app. `src/apis/admin/product/product-order.ts` (`bulk-reorder`, `update/order`) is imported by nothing. The store form's "تاريخ الافتتاح" (`launchDate`, `src/views/admin/stores/StoreForm.tsx`) and Settings → Shoofi → "New Stores" (`newStoreWindowDays`) drive the store card's "new" badge (CORE invariant 25). Category and explore routes (verified 2026-10-30, all through `axiosInstance`, the **[admin]** routes of CORE invariant 27): `views/admin/categories.tsx` + `AddCategory.tsx` (`shoofiAdmin/category/*`, `category/by-general/:id`), `CouponForm.tsx` / `CouponTemplatePicker.tsx` (`GET shoofiAdmin/category/list`), `general-categories/{GeneralCategoriesList,GeneralCategoryForm}.tsx` (`category/general/*`), `store-categories/{StoreCategoriesList,StoreCategoryForm}.tsx` (`store-category/*`), `stores/ImportCategoriesProducts.tsx` and `StoresList.tsx` (both families), `components/admin/MockProductSelector.tsx` (`all/by-store`), `ApiMonitor.tsx` (`explore/{cache-stats,clear-cache,clear-cache-keys}`). The exception: `apis/admin/category/get-categories.ts` (`GET admin/categories/:page`, `StoreForm.tsx`) uses plain `axios` with no token. `GET /api/store/get/:appName` (all through `axiosInstance`): `components/Navbars/AdminNavbar.js`, `DriverAvailabilityMonitor.tsx`, `settings/ShoofiSettings.tsx` (`shoofi`), `accounting/{AccountantFileNumber,BankAccountDetails,ContractDetails}.tsx`, `generate-stores-summaries.tsx`, `product.tsx`, `stores/StoreData.tsx`.
 
 ## 9. Known status (human-confirmed) — what's a bug vs. by-design

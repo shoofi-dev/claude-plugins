@@ -1,6 +1,6 @@
 # Accountant / Settlement / Payouts — Domain Context
 
-> last-verified §4 Kopa QR table orders (CORE invariant 20: split off the sales row, `tableOrders*` only, every reader listed): shoofi-server@fix/HIGH-RISK-table-orders-no-commission / 2026-11-13; §4 (partner/summary + daily-orders validate their period first, 400 INVALID_PERIOD; reportPeriod guards its day loop): shoofi-server@fix/partner-summary-date-validation / 2026-11-12; §12 (Kopa till sessions, Z/X, drawer, till reports, receipts built-but-off; till money separate from settlement): shoofi-server@feat/kopa-phase1 / 2026-11-12; §12 "No money without a shift" (session gate, money leases, window end): shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12; §1/§4 (partner/summary + daily-orders = the store report's figures from generateStoreReportData in-process, opt-in via `figures: "report"`, else the legacy answer unchanged; stores-export-new's body in services/payments/store-sales.js): shoofi-server@fix/partner-summary-figures / 2026-11-09; §3/§4 (flat-15% routes deleted: partner/details, admin/partners, admin/analytics): shoofi-server@chore/remove-flat-15-commission-routes / 2026-11-08; §5 (send-invoice when Shoofi owes the store): shoofi-server@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK + shoofi-delivery-web@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK / 2026-11-08; §5 (send-invoice for an all-cash store): shoofi-server@fix/send-invoice-no-store-doc + shoofi-delivery-web@fix/send-invoice-no-store-doc / 2026-11-08; §5/§8/§9 (the owner's EZcount consent): shoofi-server@feat/tax-consent-renewal + shoofi-delivery-web@feat/tax-consent-renewal / 2026-11-07; §6/§8/§9/§10: shoofi-server@fix/report-problems-from-facts + shoofi-delivery-web@fix/report-problems-from-facts / 2026-11-06 (report state derived from the facts); §5/§8/§9/§10: shoofi-server@feat/invoice-allocation-guard + shoofi-delivery-web@feat/invoice-allocation-guard / 2026-11-05
+> last-verified §6b (the courier app's next payout, CORE invariant 22): shoofi-server@feat/courier-next-payout / 2026-11-16; §7a server invoice bank line (utils/bank-codes.js, the same 12-bank list and exact matching; utils/hyp.js + utils/greeninvoice.js import getBankNumber from it): shoofi-server@fix/HIGH-RISK-invoice-bank-list / 2026-11-15; §7a (the one bank list, stored NAME or CODE, exact match after normalising, unknown values flagged in the MASAV Excel): shoofi-delivery-web@fix/bank-codes-export + shoofi-shoofir@fix/bank-codes / 2026-11-14; §3 CASH coupon rule from the cutoff (CORE invariant 7): shoofi-server@fix/HIGH-RISK-cash-coupon-settlement / 2026-11-22; §4 Kopa QR table orders (CORE invariant 20: split off the sales row, `tableOrders*` only, every reader listed): shoofi-server@fix/HIGH-RISK-table-orders-no-commission / 2026-11-13; §4 (partner/summary + daily-orders validate their period first, 400 INVALID_PERIOD; reportPeriod guards its day loop): shoofi-server@fix/partner-summary-date-validation / 2026-11-12; §12 (Kopa till sessions, Z/X, drawer, till reports, receipts built-but-off; till money separate from settlement): shoofi-server@feat/kopa-phase1 / 2026-11-12; §12 "No money without a shift" (session gate, money leases, window end): shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12; §1/§4 (partner/summary + daily-orders = the store report's figures from generateStoreReportData in-process, opt-in via `figures: "report"`, else the legacy answer unchanged; stores-export-new's body in services/payments/store-sales.js): shoofi-server@fix/partner-summary-figures / 2026-11-09; §3/§4 (flat-15% routes deleted: partner/details, admin/partners, admin/analytics): shoofi-server@chore/remove-flat-15-commission-routes / 2026-11-08; §5 (send-invoice when Shoofi owes the store): shoofi-server@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK + shoofi-delivery-web@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK / 2026-11-08; §5 (send-invoice for an all-cash store): shoofi-server@fix/send-invoice-no-store-doc + shoofi-delivery-web@fix/send-invoice-no-store-doc / 2026-11-08; §5/§8/§9 (the owner's EZcount consent): shoofi-server@feat/tax-consent-renewal + shoofi-delivery-web@feat/tax-consent-renewal / 2026-11-07; §6/§8/§9/§10: shoofi-server@fix/report-problems-from-facts + shoofi-delivery-web@fix/report-problems-from-facts / 2026-11-06 (report state derived from the facts); §5/§8/§9/§10: shoofi-server@feat/invoice-allocation-guard + shoofi-delivery-web@feat/invoice-allocation-guard / 2026-11-05
 
 > **Who you are:** the agent that owns **money OUT + the books** — computing what stores
 > and delivery companies/drivers are owed, issuing tax invoices, and generating bank
@@ -71,7 +71,10 @@ per-store body is `services/payments/store-sales.js` since 2026-11). The engine'
 them, for a request with `figures: "report"` (§4, CORE invariant 17). The POST forwards the generating admin's `authorization` + `app-type` (`selfCallHeaders`,
 `services/payments/settlement-access.js`), and a 401/403 from it throws (`throwIfSelfCallRefused`)
 instead of saving the report on ₪0 card revenue (CORE invariant 17).
-Commission base = the FINAL items price charged (CORE invariant 3). `vat = calculateVAT(totalCommission)` (`utils/vat.js`).
+Commission base = the FINAL items price charged (CORE invariant 3), minus `paymentData.totalStoreCouponsOutOfCommission`
+(the store-funded items-coupon share of orders from `COMMISSION_NET_OF_STORE_COUPON_FROM`, default 2026-11-01,
+`services/payments/commission-net-coupon.js`; shown as `reportData.storeCouponsOutOfCommission` when > 0).
+`vat = calculateVAT(totalCommission)` (`utils/vat.js`).
 
 **Windows** (`services/compensations/report-window.js`, CORE invariant 10): orders, coins,
 coupons and delivery-only fees use `storeReportBounds` → `[start, end]` business-day bounds
@@ -108,7 +111,7 @@ every route is `auth.required` first):
 | `GET order/:orderId` | all except accountant-only | order in its store DB | its (or its company's) `bookDelivery`, by `_id` or `order._id` | web `CardOrder`, `CompensationModal`; shoofir `payments.tsx` |
 | `GET driver/:driverId` | master/admin/manager | — | its own id | web `DriverPayments` (master); shoofir `compensations.tsx` |
 | `GET business/:storeId` | master/admin/manager | its `store._id`; query uses the token's `appName`, not the header | — | partner `screens/admin/compensations` |
-| `POST add` | all except accountant-only | order in its store DB, recipient `business` | its delivery, recipient itself | web `CompensationModal`; partner `BusinessCompensationRequestModal`; shoofir `CompensationRequestModal` |
+| `POST add` | all except accountant-only | order in its store DB, recipient `business` | its delivery, recipient itself | web `CompensationModal`; partner `BusinessCompensationRequestModal` (shoofir no longer asks: its `CompensationRequestModal` has no screen since 2026-12-01) |
 
 A partner/driver `add` is stamped server-side (`stampMobileCompensation`): pending, ₪0 approved,
 no approval fields, and `createdBy`, `order.appName`/`storeData.appName` (partner) and
@@ -135,20 +138,51 @@ This recipient rule is the STORE path only. Driver reports pick their recipients
   twin **single-mode primary** adds `combinationFeeBase` once (one driver, both pickups); split/secondary = base only.
 - **`couponDeliveryPortion`**  peels coupon-covered delivery out of cash/CC buckets.
 - **Fixed delivery price coupons** (`type: 'delivery_price'`) flow through `couponDeliveryPortion` /
-  `couponDeliverySplit` unchanged: `discountType: 'delivery'`, a non-`percentage` type, and shares
+  `couponDeliverySplit` unchanged: `discountType: 'delivery'`, never a points share, and shares
   already resolved in shekels on the order. The discount math is `computeDeliveryPriceDiscount`
   (`utils/coupon-discount.js`). The split is `resolveCouponSplit`, which moved from `routes/coupon.js`
   to the same file. The creation guard is `services/coupons/delivery-price-enforcement.js`.
   Worked numbers and the rules are in CORE invariant 15.
-- **`shoofiCouponCredit({shoofiDiscount, couponType, orderPrice, appliedAmount})`** (`calc.js`)
+- **The unit of a coupon share — one rule** (owner ruling 2026-11-22, CORE invariant 7; `calc.js`):
+  `couponShareIsPercentPoints({couponType, splitType})` = `type === 'percentage'` WITHOUT a percent
+  split → percentage points of `orderPrice`; a percent split is shekels whatever its type.
+  `couponShareAmount(share, {couponType, splitType, orderPrice})` applies it;
+  `couponSplitOf(appliedCoupon, couponDoc?)` = the split a share is in (the snapshot's, or the
+  document's when the share was read from it); `percentSplitStoreShare({storeDiscount, storePercent,
+  appliedAmount})` = a percent split's store share, the carried shekels bounded by
+  `round2(applied × storePercent/100)` and derived that way when absent;
+  `storeCouponShare({...})` = what `campaigns` bills (percent split → `percentSplitStoreShare`, else
+  `couponShareAmount`). Readers: `services/payments/store-sales.js`, `couponDeliverySplit` /
+  `isPercentageStoreDeliveryCoupon`, `shoofiCouponCredit`, `services/exec-dashboard/coupon-funding.js`
+  (→ HQ money audit), `services/payments/partner-summary-legacy.js`, legacy `/stores-export` and the
+  admin coupon-orders list (`routes/order.js`). The last two read only the top-level share. For a
+  percent split they take `percentSplitOrderStoreShare(appliedCoupon, couponDoc)` instead: the order's
+  own share as store-sales reads it, or `null` when the share is not in a percent split, in which case
+  their old reading applies unchanged.
+- **`shoofiCouponCredit({shoofiDiscount, couponType, splitType, orderPrice, appliedAmount})`** (`calc.js`)
   = the per-order `couponsFromShoofi` credit for a customer-specific `order_items` coupon:
-  `min(nominal, applied)`, nominal = `shoofiDiscount` (percentage → `/100 * orderPrice`),
+  `min(nominal, applied)`, nominal = `couponShareAmount(shoofiDiscount)` (points → `/100 * orderPrice`),
   applied = **`appliedCouponAmount(appliedCoupon)`** (`discountAmount ?? coupon.discountAmount`);
   applied missing → nominal (legacy). `stores-export-new` pushes the row as
   `{amount, itemsAmount: amount, deliveryAmount: 0}`. An empty `shoofiDiscount` on a
   customer-specific coupon falls back to `coupon.value` — deliberately, so a store-paid
   `COMP-*` compensation coupon is credited back against its one-time
   `compensationsToCustomers` charge (CORE invariant 7).
+- **CASH coupon rule from the cutoff** (`services/payments/cash-coupon-settlement.js`, CORE
+  invariant 7 "CASH from the cutoff"): `cashCouponRuleApplies(order)` = `order.order.payment_method
+  === 'CASH'` and the order's `created || createdAt || orderDate` ≥ `cashCouponSettlementFrom()`
+  (env `CASH_COUPON_SETTLEMENT_FROM`, default `2026-12-01T00:00:00+02:00`).
+  `cashItemsCouponSettlement({storeShare, appliedAmount})` → `{storeBilled: max(0, S − D),
+  shoofiCredit: max(0, D − S)}`, or null when D is unknown (today's path). store-sales uses it for a
+  public `order_items` coupon, and bills a `full_discount`'s `storeItemsAmount` as 0 on such an order;
+  `orderCouponFunding` reports the credit as `shoofiItems`.
+  `cashItemsCouponRuleApplies(order)` = `isItemsOnlyCoupon(appliedCoupon.coupon)` (`utils/coupon-discount.js`)
+  and `cashCouponRuleApplies(order)`. It is the gate for both ITEMS rules, so a `type: 'free_delivery'`
+  snapshot (D = the fee) or one with no `type` keeps today's path. The money audit's «פעמיים» finding
+  is gated on it too. The `full_discount` rule stays on `cashCouponRuleApplies`.
+  `cashCustomerSpecificItemsCredit({appliedAmount})` → `max(0, D)`, or null when D is unknown. It is the
+  credit for a CUSTOMER-SPECIFIC `order_items` coupon on such an order (follow-up ruling 2026-11-22),
+  replacing `shoofiCouponCredit`'s `min(H, D)`, and `orderCouponFunding` reports it as `shoofiItems`.
 - **`getDateRange`**  — business-day boundaries via `store.openHours` (March-2026 transition fix).
 - **Cost-bearers:** store bears commission+VAT+fees+its coupon share+store-paid comps; Shoofi
   bears customer coupons (reimburses store), Shoofi comps, driver min-guarantee, drive-in cut;
@@ -172,7 +206,8 @@ Read-only aggregations: `admin.js` `/overview`, `/drivers`.
 **`POST /stores-export-new` (`admin.js`) is the real revenue source** feeding store reports
 (the per-store body: `services/payments/store-sales.js` `computeStoreSalesRow` → `buildStoreSalesRow`):
 per store, over `orders` with `status ∈ {"2","3","10","11","12"}` (completed) in range —
-commission base = the charged `orderPrice` (CORE invariant 3 — not pre-discount since 2026-08-04), revenue by method **minus coins**
+commission base = the charged `orderPrice` (CORE invariant 3 — not pre-discount since 2026-08-04; from 2026-11-01 net of the
+store-funded items-coupon share, row key `totalStoreCouponsOutOfCommission`), revenue by method **minus coins**
 (`orderPrice - coinsValue`), coupon split from per-source `couponUsages` docs. `summaries.js`
 serves partner/driver self-service views. The partner ones (`partner/summary`,
 `partner/daily-orders`) answer two ways. **Without `figures: "report"`** in the body (every
@@ -371,6 +406,40 @@ only by the dashboard-only `/api/shoofiAdmin/driver-bonuses*` routes, CORE invar
 `payingParty` decides direction), **min-hourly guarantee top-up** (`max(0, hours*minPerHour - earned)`,
 hours from `driverDailyHours` nightly cron w/ live fallback), exempt `÷1.18`.
 `netTotal = totalDriverPayment + bonuses + compensations + minGuaranteeTopUp - driverCharges`.
+
+**Courier RULE bonuses** (CORE invariant 21, shoofi-server `docs/courier-bonuses.md`, 2026-11). Off by
+default (`shoofi.store {id:1}.courierBonusesEnabled === true` is on). Rules in
+`delivery-company.courier-bonus-rules` (`type: "peak"`; `days` 0-6, `from`/`to` Israel HH:mm on the
+booking's CREATION time, `cityIds` = pickup zones on `area.cityId`, `peakShiftsOnly` = a booked
+`isPeakHour` shift at delivery time, `amountKind` multiplier (fee × (value − 1), 1–3) | fixed (₪0–100),
+`validFrom`/`validTo`, soft delete). The sweeper writes the ledger `delivery-company.drivers-rule-bonuses`
+`{ bookingId (unique), bookId, appName, driverId, companyId, cityId, ruleId, ruleType, ruleName_ar,
+ruleName_he, ruleAmountKind, ruleValue, fee, amount, bookingCreatedAt, bookingCreated, deliveredAt,
+createdAt, paidToBonusesAt, [twinGroupId, twinKey (unique), twinBookingIds | coveredBy, amount 0],
+[voidedAt, voidedAmount, voidReason "order-cancelled" | cancelHold { at, reportId, reportStatus,
+cancelledBookingIds } | movedFrom, amountBefore, recomputedAt, staleDraftReportId], [revivedAt, revivals: [{ voidedAt, voidedAmount, voidReason, previousDriverId, revivedAt }]] }` (the second
+bracket: a delivery cancelled after earning, CORE invariant 21) —
+a same-courier twin is one unit paid once on the sum of its fees — and PAYS it as `drivers-bonuses` rows
+(`source: "courier-bonus-rules"`, one per courier/company/Israel calendar day of booking creation,
+amount recomputed from the ledger, unique partial index), which this report reads as `totalBonuses` —
+no new report key, no invoice change. Routes:
+- admin (`settlementDashboard`): `GET|PUT /api/shoofiAdmin/courier-bonuses/settings` → `{ enabled }`;
+  `GET .../rules[?includeDeleted=1]` → `{ rules }`; `POST .../rules` → 201 `{ rule }`;
+  `PUT|DELETE .../rules/:id` → `{ rule }` (409 editing a deleted rule); `GET .../rules/:id/preview?days=30`
+  → `{ deliveries, amount, couriers, days }` (read-only, earning units, ignores the switch, the rule's
+  dates and other rules); `GET .../ledger?month=YYYY-MM[&driverId]` → `{ month, rows (+ driverName,
+  payment: paid|pending|missing|differs|covered|voided|cancelled-after-report), total, count (paying
+  rows) }`; `GET .../by-booking/:bookingId` → `{ bonus: null | ledger row + payment, driverName,
+  coveredByBookId }` (the order card; historic rows with the switch off too).
+- courier (`driverSelfAction`): `GET /api/delivery/driver/me/bonuses` → `{ enabled: false }` or
+  `{ enabled: true, rules: [{ id, type, name_ar, name_he, days, from, to, amountKind, value,
+  peakShiftsOnly, validFrom, validTo }] (active, started, not expired, cities ∩ company supportedCities),
+  month: { reportMonth, ruleBonuses, count, manualBonuses (without the source rows) }, today: { date,
+  ruleBonuses, count } }` — `today` is `me/day-summary`'s business day: D = `businessDate(now)`, rows
+  booked in `[D 09:00, D+1 02:00)`. `GET .../me/bonuses/by-booking?ids=a,b` (max 50) → `{ enabled: false }`
+  or `{ enabled: true, bonuses: { [bookingId]: { amount, state: paid|pending|covered|voided|cancelled-after-report,
+  ruleName_ar, ruleName_he, ruleAmountKind, ruleValue, fee, voidedAmount, coveredByBookId, isTwin } } }` —
+  the token's own rows only.
 Cash fees are reported as receipts but are **NOT** in the transfer (already in the driver's pocket).
 
 **Who a driver report and its invoices are sent to** (`delivery-company.store`, verified 2026-11-05):
@@ -427,6 +496,22 @@ reports, 2026-11-02). The company **gross** fees are **`feesByCash` / `feesByCre
 cash is not. Never read the company `earningsByCash` as "cash collected": the financial overview did,
 and showed "מזומן נטו" = ₪0 for 10/2026 (real ₪97,716).
 
+## 6b. The courier's next payout (driver app) — `services/courier-payout/courier-payout.js`
+`GET /api/delivery/driver/me/payout` (`routes/delivery/driver-payout.js`, mounted in `routes/delivery.js`;
+gate `driverSelfAction` — shoofir token, the courier is `req.auth.id`). Answer:
+`{ payoutDay: number|null, nextPayoutDate: ISO|null, reportMonth: "YYYY-MM", amount: number|null }`,
+e.g. `{ "payoutDay": 10, "nextPayoutDate": "2026-12-10T00:00:00+02:00", "reportMonth": "2026-11", "amount": 30 }`.
+Client: shoofir `utils/courier-api.ts` `getMyPayout` (type `MyPayout`). Rules: CORE invariant 22.
+- `parsePayoutDay` — the platform doc's `courierPayoutDay`, integer 1–28 else null (admin web mirror:
+  `src/views/admin/settings/courierPayoutDay.ts`, the «שליחים» card on `ShoofiSettings.tsx`, saved by the
+  existing `POST /api/shoofiAdmin/store/update`).
+- `nextPayout(now, day)` — Israel calendar; `nextPayoutDate` is 00:00 Israel on that date with ITS offset.
+- `planMonthCoverage` — stored reports inside the month (by their Israel dates) + the gaps; a report
+  across the month or overlapping reports → `ambiguous`.
+- `resolveDirectPayee` — one driver record, no company admin, not `isControlledByAdmin`.
+- `courierPayoutAmount` — Σ stored `netTotal` + the engine per gap; engine runs cached in-process 5 min
+  per company + day range (stored reports are read on every call). Rounded to agorot, never clamped.
+
 ## 7. MASAV bank payouts — `routes/admin/masav.js`
 `POST /api/admin/masav/generate`  — **decoupled from the reports**: consumes a
 **manually-built Excel** (payee `Name, ID(9), Bank, Branch, Account, Amount`), not the report docs
@@ -435,6 +520,42 @@ summary(5)/closing(9); amounts → agorot (`Math.round(amount*100)`); Hebrew nam
 **CP862 (DOS-Hebrew) encoding** for Bank Leumi. Bank/branch/account originate from store/company
 `accounting.bankAccount` (via the Excel). **There is no automated report→MASAV linkage in code** —
 a human bridges it. Payout amount = store `balance` / driver `netTotal`.
+
+### 7a. Bank codes — one list, exact match (shoofi-delivery-web#382, shoofi-shoofir#35, shoofi-server#615)
+*Pending merge of those three PRs; until then main still has the substring copies below.*
+- **The single list is `shoofi-delivery-web/src/utils/israeli-banks.ts`** (12 Bank of Israel
+  codes: 4 יהב, 9 הדואר, 10 לאומי, 11 דיסקונט, 12 הפועלים, 14 אוצר החייל, 17 מרכנתיל,
+  18 וואן זירו, 20 מזרחי טפחות, 31 הבנק הבינלאומי, 46 מסד, 54 ירושלים). The courier app's picker
+  (`shoofi-shoofir/utils/israeli-banks.ts`, used by `screens/delivery-driver/profile.tsx`) carries
+  the same 12, and so does the server's `utils/bank-codes.js` (invoice text, below); keep the three
+  identical. Never copy the list into a screen.
+- **`accounting.bankAccount.bank` may be a NAME or a CODE.** The admin forms (store accounting,
+  delivery company) save the name; the courier app's picker saves the code.
+- **Matching is exact after normalising, never a substring** (`findBank` / `bankCodeFor`):
+  quotes dropped, hyphens and dashes read as spaces, a trailing "בע״מ" / "בע"ם" / "בעמ" dropped,
+  a leading "בנק" / "הבנק" dropped, then equal to a name, an alias (Pepper/פפר and "לאומי לישראל"
+  → 10, "הבינלאומי הראשון לישראל" → 31, …) or a list code. The old copies matched by substring, so
+  "הבינלאומי" exported as Leumi (it contains "לאומי"), and labelled 31 "בנק ערבי ישראלי", 13 "יובנק",
+  52 "בנק דקסיה". Those legacy names are never matched.
+- **Unknown values fail safely in the MASAV Excel.** The three payment spreadsheets (store reports
+  `ReportsList.tsx`, company reports `DriverReportsList.tsx`, `DriverPayments.tsx`) put
+  `bankCodeFor(bank)` in the בנק column: a known bank gives its code; an unknown name is written as
+  stored (it cannot be keyed as a code); an unknown value with digits (13, 52, 99) is written as
+  "קוד בנק לא ברשימה: 13". Both admin bank forms and the courier profile ask for the bank to be
+  picked again for a legacy or unknown value. The legacy `generate-stores-summaries.tsx` statement
+  prints the stored value for people, not a code.
+- **The server's invoice bank line uses the same list** — `shoofi-server` `utils/bank-codes.js`
+  (`getBankNumber`, `findBank`, `normalizeBankName`, the 12 rows and the legacy wrong names, ported
+  line for line from the web's `israeli-banks.ts`). `utils/hyp.js` and `utils/greeninvoice.js`
+  (guarded) only import `getBankNumber` from it; their own copies (13/31/52 under the old names, no
+  First International row, null for a stored code, a substring fallback that sent "הבינלאומי", a
+  blank or "בנק" alone to 10) are gone. It fills only the `bank_name` (EZcount) / `bankName`
+  (GreenInvoice) of the `payment_type: 4` line on invoice documents — document text; no amount,
+  balance or MASAV file reads it. A stored code now prints (it printed nothing); an unknown or
+  legacy value still prints no bank, as an unknown name did before. On 2026-11-15 one prod record
+  changed the other way: store `alnajah-library` stores "מרכנתיל 17", which the substring match read
+  as 17 and the exact match leaves unknown (re-pick it in the form). Tests:
+  `test/integration/invoice-bank-codes.js`.
 
 ## 7b. Hashavshevet export (movein.dat) — `services/accountant-export/`, `utils/hashavshevet-movein.js`
 `GET /api/payments/admin/accountant/movein?month=YYYY-MM&tab=stores|drivers[&docs=k1,k2]` (route in
@@ -543,6 +664,12 @@ documents **we issued** through HYP/EZcount, answered as JSON (`contentBase64` +
   allocationMissing}}`), `stepCategory`, `taxAuthority`, `companyReportPhone`, `companyInvoicePhone`, and
   `stepCounts` with `includeStepCounts=true`. `delivery-company.store` carries
   `hyp.taxAuthority` and `hyp.taxUrlSendLog[]` like a store.
+- **`delivery-company.courier-bonus-rules`** / **`delivery-company.drivers-rule-bonuses`** — courier
+  rule bonuses: the rules, and the frozen per-unit ledger only the sweeper writes (§6, CORE invariant 21).
+  Indexes built by the sweeper: `bookingId` unique, `twinKey` unique (partial), `{companyId, bookingCreated}`,
+  `{driverId, bookingCreatedAt}`, `{driverId, deliveredAt}`, `{bookingCreatedAt}`, `{paidToBonusesAt}`.
+  The payable rows go to **`delivery-company.drivers-bonuses`** with `source: "courier-bonus-rules"`
+  (unique partial index `{source, driverId, deliveryCompanyId, date}`); every other row there is a manual bonus.
 - **`shoofi.driverReports`** (collection `driver-reports`) — `{deliveryCompanyId (string), dateRange, reportData{totalDeliveries,
   totalDriverPayment, earningsBy*, totalBonuses, totalCompensations, totalDriverCharges,
   totalDeliveryBookingDriverFees, totalMinGuaranteeTopUp, netTotal, driverPayments[]}, status,
@@ -560,7 +687,9 @@ documents **we issued** through HYP/EZcount, answered as JSON (`contentBase64` +
   appNameBackfill{pendingReportCarryover}, createdAt (BSON Date — the settlement clock)}`. Attributed to the
   report whose window contains `createdAt` (CORE invariant 10), locked once that report exists.
   `payingParty !== compensationFor` is enforced on add/edit
-  (`services/compensations/validate-parties.js`). `order._id` is the store order `_id` (admin web,
+  (`services/compensations/validate-parties.js`). `customer` needs only `_id` on add/edit — `name` is
+  display-only and may be empty (a customer who closed the app's name screen); the admin modal sends the
+  phone as `name` then. `order._id` is the store order `_id` (admin web,
   partner) or the `bookDelivery._id` (driver-filed). `createdBy` is an admin `_id` or, on mobile rows,
   the store's or driver's name. `requestedByBusiness` / `requestedByDriver` flag mobile rows: 49 and
   279 in prod, the newest driver row dated 2026-05-27. `compensationFor:'shoofi'` = the store (or driver) owes
@@ -590,7 +719,9 @@ documents **we issued** through HYP/EZcount, answered as JSON (`contentBase64` +
 - **`shoofi.couponUsages`** — per-source discount rows (store/shoofi × items/delivery).
 - **`shoofi.coupon-drafts`** (`db.couponDrafts`) — support's coupon drafts, central DB only:
   `status draft → approving → created | discarded`, `templateId`, `params`, `funding{mode, shoofiPercent?}`
-  (always stored on the coupon as `splitType: 'percentage'`, CORE invariant 13), `approval{code, fields, at, by, translationKeys}`, `coupon{_id, code, at}`. Holds NO money
+  (always stored on the coupon as `splitType: 'percentage'`, CORE invariant 13), `approval{code, fields, at, by, translationKeys}`, `coupon{_id, code, at}`,
+  `presetStores[]` (appNames the draft was opened for), `origin{kind:'partner-message', messageId, optionId} | null`,
+  `presetReleased{at, by, reason:'stores-edited'|'dropped'} | null` (null = the preset is the coupon's stores). Holds NO money
   of its own — the coupon it produces is an ordinary `shoofi.coupons` doc written by
   `POST /api/admin/coupon/create`, and settlement never reads the draft. Schema and lifecycle:
   shoofi-server `docs/coupon-drafts.md`; money rules: CORE invariant 13.
@@ -660,10 +791,13 @@ approves, sends reports, and exports the MASAV Excel. (Full-stack: server comput
    10580, both ₪545.04). Our DB knows only the later one. Unless cancelled at HYP, those stores were
    invoiced twice for June. Found 2026-09-27 — needs a human to check HYP and decide.
 
-9. **Percentage-split percentage coupons are billed as percent points** (`services/payments/store-sales.js:198-199`,
-   CORE invariant 7 + Known status). Found 2026-10-26 while designing coupon drafts; ₪0 exposure in prod
-   today (2 coupons, both `storePercent: 0`). Drafts exclude `store_percentage_off`; the ordinary form
-   does not. Needs an owner ruling before either path makes one with a store share.
+9. **RULED 2026-11-22 (owner) — percentage-split percentage coupons were billed as percent points**
+   (CORE invariant 7 + Known status). Found 2026-10-26 while designing coupon drafts; ₪0 exposure in prod
+   (2 coupons, both `storePercent: 0`). Ruling: a percent split's shares are shekels whatever the `type`;
+   `couponShareIsPercentPoints` / `storeCouponShare` in `lib/payments/calc.js` decide it for every reader,
+   a percent split is bounded by its own order's `applied × storePercent` (twin legs) and derived that way
+   when the order carries no share. Drafts now offer `store_percentage_off` and ask its cap. Prod replay
+   of 23,754 coupon orders through main and the patch: 0 differences.
 10. **The #320 template picker's fixed default split** (`services/coupons/coupon-templates.js`
     `SPLIT_FIELDS`) does not follow the amount. Too low → 422 (`COUPON_TEMPLATE_INVARIANT`); too high →
     silently leaves part of the value unassigned (CORE invariant 13). Drafts replace it with a percent
@@ -714,7 +848,7 @@ approves, sends reports, and exports the MASAV Excel. (Full-stack: server comput
 Inherit `_shared-guardrails.md` §7. For accountant specifically: for ANY change to a payout or
 invoice amount, **trace the full money path** (who collected cash/card → who is owed what) and
 state it in the PR; preserve the `totalForTransfer`/`balance` formula, the `actualDriverPayment`
-cash-vs-CC branch, the pre-discount commission base, and the invoice idempotency guards; never
+cash-vs-CC branch, the commission base (CORE invariant 3), and the invoice idempotency guards; never
 introduce a new rounding/VAT point without reconciling the existing ones; and never claim an
 invoice or MASAV change is correct without a dry-run / sandbox. When in doubt on real money, stop and ask.
 

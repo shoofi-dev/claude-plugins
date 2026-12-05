@@ -1,6 +1,6 @@
 ---
 domain: accountant
-last-verified: shoofi-server@fix/hyp-company-create-email-exists + shoofi-delivery-web@fix/hyp-company-create-error-reason / 2026-11-19 (ref §5 delivery-company create-account: accounting email wins and is shown, one EZcount user per email, 409 codes, real reason shown); shoofi-server@feat/coupon-draft-edit + shoofi-delivery-web@feat/coupon-draft-edit / 2026-11-18 (invariant 13: a created coupon is edited from its draft — reopen / cancel-edit, update-mode approval through the unchanged update route, carried-over fields, settle by comparison, past orders not re-billed); shoofi-server@fix/coupon-draft-customer-area + shoofi-delivery-web@fix/coupon-form-zone-labels / 2026-11-17 (invariant 13 targeting: supportedCities = the store's pickup zone, customer targeting = supportedAreas, the never-matches draft blocker, assistant rule 4a); shoofi-server@fix/HIGH-RISK-table-orders-no-commission / 2026-11-13 (invariant 20: Kopa QR table orders, `source: "kopa-qr"`, shown as tableOrdersCount / tableOrdersRevenue and in no settlement figure; invariant 3 + 17 pointers); shoofi-server@fix/partner-summary-date-validation / 2026-11-12 (invariant 17 partner/summary + daily-orders validate period/month/startDate/endDate/date before any read, 400 INVALID_PERIOD; shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12 (Kopa till sessions: no money without a shift, ref §12); shoofi-server@fix/invoice-retry-twin-aware / 2026-11-06 (invariant 6 — cancelled excluded from settlement, keep → Shoofi COMP credited at redemption, customer documents fixed at capture); shoofi-server@fix/partner-summary-figures / 2026-11-09 (invariant 17 partner/summary = the store report's figures from generateStoreReportData run in-process, OPT-IN via body `figures: "report"`; without it the legacy answer, main's handlers verbatim in services/payments/partner-summary-legacy.js; stores-export-new's body moved to services/payments/store-sales.js — invariant 7/13/14/15 line refs repointed; ref §4); shoofi-server@chore/remove-flat-15-commission-routes / 2026-11-08 (invariant 17 partner/details deleted with admin/partners + admin/analytics, the flat-15% routes; ref §3/§4); shoofi-server@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK + shoofi-delivery-web@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK / 2026-11-08 (invariant 19 when Shoofi owes the store, the store's invoice goes out alone; ref §5); shoofi-server@fix/send-invoice-no-store-doc + shoofi-delivery-web@fix/send-invoice-no-store-doc / 2026-11-08 (invariant 19 an all-cash store's Shoofi invoice goes out alone; ref §5); shoofi-server@feat/tax-consent-renewal + shoofi-delivery-web@feat/tax-consent-renewal / 2026-11-07 (invariant 19 the owner's EZcount consent: two grants, live check, instructions message, send log, renewal reminder off by default; ref §5/§8/§9); shoofi-server@feat/code-coupons-filter + shoofi-delivery-web@feat/code-coupons-filter / 2026-11-07 (invariant 14 code coupons out of funder buckets, kind=code, ref); shoofi-server@feat/gift-coupons-filter + shoofi-delivery-web@feat/gift-coupons-filter / 2026-11-07 (invariant 14 gift cards out of funder buckets, kind filter, gift balance, ref); shoofi-server@fix/coupons-active-hides-expired + shoofi-delivery-web@fix/coupons-active-hides-expired / 2026-11-07 (invariant 14 isActive=live/expired, ref); shoofi-server@fix/report-problems-from-facts + shoofi-delivery-web@fix/report-problems-from-facts / 2026-11-06 (invariant 19 one derivation from the facts + bounded period, ref §6/§8/§9/§10); shoofi-server@feat/company-invoice-steps + shoofi-delivery-web@feat/company-invoice-steps / 2026-11-06 (invariants 18 sending + 19 companies, ref §6/§8/§9/§10); shoofi-server@feat/reports-row-redesign + shoofi-delivery-web@feat/reports-row-redesign / 2026-11-06 (invariant 19 filter chips, ref §8/§9); shoofi-server@feat/invoice-allocation-guard + shoofi-delivery-web@feat/invoice-allocation-guard / 2026-11-05 (invariant 19, invariant 17 audit note, Known status); shoofi-server@3396b09b + shoofi-delivery-web@6449ee8 (feat/driver-reports-bulk-invoice-send) / 2026-11-05 (invariant 18 sending bullet, ref §6/§8/§9); shoofi-server@58e5406b (fix/company-invoice-negative-additions) / 2026-11-03 (invariant 18, ref §7b/§8); shoofi-server@5fee4df2 (fix/financial-overview-cash-net) / 2026-11-02 (invariant 2 name trap, ref §4/§6); shoofi-server@ca73c7d8 (fix/payments-open-auth) / 2026-10-30 (invariant 17); shoofi-server@c27add49 (fix/payments-open-auth) / 2026-10-30 (invariant 17); shoofi-server@7d8c3ebc (fix/accountant-admin-auth) / 2026-10-30 (invariant 17); shoofi-server@cba297cd (fix/compensations-auth) / 2026-10-29
+last-verified: shoofi-server@feat/report-store-coupon-as-lower-income + shoofi-delivery-web@feat/report-store-coupon-as-lower-income / 2026-12-02 (invariant 23: the store-funded ITEMS part of a coupon lowers «הכנסות באשראי/במזומן» and leaves «קמפיינים» from STORE_COUPON_NET_INCOME_FROM 2026-11-01 — transfer unchanged, both tax invoices drop by the card share; invariants 1 and 7 pointers; the settlement matrix's invariant 8); shoofi-server@feat/commission-net-of-store-coupon / 2026-12-02 (invariant 3: commission net of the store-funded items-coupon share from COMMISSION_NET_OF_STORE_COUPON_FROM, services/payments/commission-net-coupon.js; invariant 11 items-deal commission line corrected to the charged price; settlement matrix commission invariant + October run; DoD wording); shoofi-server@feat/courier-next-payout / 2026-11-16 (invariant 22: the courier app's next payout = the driver report's netTotal, courierPayoutDay, the direct-payee rule; scope); shoofi-server@feat/courier-bonus-rules / 2026-11-27 (invariant 21: a revived delivery earns again on its row, a revived twin side rejoins the bonus, differs = whole day); shoofi-server@feat/courier-bonus-rules / 2026-11-26 (invariant 21: a cancelled delivery loses its bonus automatically unless its company report is settled; VAT ruling; the bonus on the order routes); shoofi-server@feat/courier-bonus-rules / 2026-11-25 (invariant 21: courier rule bonuses — off-by-default switch, sweeper-written frozen ledger, paid through drivers-bonuses → totalBonuses (report and invoices unchanged), a twin pays once; ref §6/§8); shoofi-server@feat/coupon-draft-preset-stores / 2026-11-29 (invariant 13: a draft opened with preset stores keeps exactly them - presetStoresOf, MAX_PRESET_STORES, the presetStores blocker on a template with no stores field); shoofi-server@test/settlement-matrix / 2026-11-22 (the settlement matrix section, recipe step 4, DoD: test/settlement-matrix in npm test, scripts/e2e/settlement-matrix live runner); shoofi-server@fix/HIGH-RISK-cash-coupon-settlement / 2026-11-22 (invariants 7, 13, 14 + mental model + Known status: CASH orders from CASH_COUPON_SETTLEMENT_FROM — a public order_items coupon is credited Shoofi's share and not billed the store's; full_discount bills only the store's delivery share; follow-up: a customer-specific order_items coupon is credited the whole D; both items rules gated on isItemsOnlyCoupon; services/payments/cash-coupon-settlement.js); shoofi-server@fix/HIGH-RISK-percentage-coupon-store-billing c6020ade / 2026-11-22 (invariants 7, 13: percent split billed in shekels; the legacy /stores-export and the admin coupon-orders list read a percent split via percentSplitOrderStoreShare); shoofi-server@fix/hyp-company-create-email-exists + shoofi-delivery-web@fix/hyp-company-create-error-reason / 2026-11-19 (ref §5 delivery-company create-account: accounting email wins and is shown, one EZcount user per email, 409 codes, real reason shown); shoofi-server@feat/coupon-draft-edit + shoofi-delivery-web@feat/coupon-draft-edit / 2026-11-18 (invariant 13: a created coupon is edited from its draft — reopen / cancel-edit, update-mode approval through the unchanged update route, carried-over fields, settle by comparison, past orders not re-billed); shoofi-server@fix/coupon-draft-customer-area + shoofi-delivery-web@fix/coupon-form-zone-labels / 2026-11-17 (invariant 13 targeting: supportedCities = the store's pickup zone, customer targeting = supportedAreas, the never-matches draft blocker, assistant rule 4a); shoofi-server@fix/HIGH-RISK-table-orders-no-commission / 2026-11-13 (invariant 20: Kopa QR table orders, `source: "kopa-qr"`, shown as tableOrdersCount / tableOrdersRevenue and in no settlement figure; invariant 3 + 17 pointers); shoofi-server@fix/partner-summary-date-validation / 2026-11-12 (invariant 17 partner/summary + daily-orders validate period/month/startDate/endDate/date before any read, 400 INVALID_PERIOD; shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12 (Kopa till sessions: no money without a shift, ref §12); shoofi-server@fix/invoice-retry-twin-aware / 2026-11-06 (invariant 6 — cancelled excluded from settlement, keep → Shoofi COMP credited at redemption, customer documents fixed at capture); shoofi-server@fix/partner-summary-figures / 2026-11-09 (invariant 17 partner/summary = the store report's figures from generateStoreReportData run in-process, OPT-IN via body `figures: "report"`; without it the legacy answer, main's handlers verbatim in services/payments/partner-summary-legacy.js; stores-export-new's body moved to services/payments/store-sales.js — invariant 7/13/14/15 line refs repointed; ref §4); shoofi-server@chore/remove-flat-15-commission-routes / 2026-11-08 (invariant 17 partner/details deleted with admin/partners + admin/analytics, the flat-15% routes; ref §3/§4); shoofi-server@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK + shoofi-delivery-web@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK / 2026-11-08 (invariant 19 when Shoofi owes the store, the store's invoice goes out alone; ref §5); shoofi-server@fix/send-invoice-no-store-doc + shoofi-delivery-web@fix/send-invoice-no-store-doc / 2026-11-08 (invariant 19 an all-cash store's Shoofi invoice goes out alone; ref §5); shoofi-server@feat/tax-consent-renewal + shoofi-delivery-web@feat/tax-consent-renewal / 2026-11-07 (invariant 19 the owner's EZcount consent: two grants, live check, instructions message, send log, renewal reminder off by default; ref §5/§8/§9); shoofi-server@feat/code-coupons-filter + shoofi-delivery-web@feat/code-coupons-filter / 2026-11-07 (invariant 14 code coupons out of funder buckets, kind=code, ref); shoofi-server@feat/gift-coupons-filter + shoofi-delivery-web@feat/gift-coupons-filter / 2026-11-07 (invariant 14 gift cards out of funder buckets, kind filter, gift balance, ref); shoofi-server@fix/coupons-active-hides-expired + shoofi-delivery-web@fix/coupons-active-hides-expired / 2026-11-07 (invariant 14 isActive=live/expired, ref); shoofi-server@fix/report-problems-from-facts + shoofi-delivery-web@fix/report-problems-from-facts / 2026-11-06 (invariant 19 one derivation from the facts + bounded period, ref §6/§8/§9/§10); shoofi-server@feat/company-invoice-steps + shoofi-delivery-web@feat/company-invoice-steps / 2026-11-06 (invariants 18 sending + 19 companies, ref §6/§8/§9/§10); shoofi-server@feat/reports-row-redesign + shoofi-delivery-web@feat/reports-row-redesign / 2026-11-06 (invariant 19 filter chips, ref §8/§9); shoofi-server@feat/invoice-allocation-guard + shoofi-delivery-web@feat/invoice-allocation-guard / 2026-11-05 (invariant 19, invariant 17 audit note, Known status); shoofi-server@3396b09b + shoofi-delivery-web@6449ee8 (feat/driver-reports-bulk-invoice-send) / 2026-11-05 (invariant 18 sending bullet, ref §6/§8/§9); shoofi-server@58e5406b (fix/company-invoice-negative-additions) / 2026-11-03 (invariant 18, ref §7b/§8); shoofi-server@5fee4df2 (fix/financial-overview-cash-net) / 2026-11-02 (invariant 2 name trap, ref §4/§6); shoofi-server@ca73c7d8 (fix/payments-open-auth) / 2026-10-30 (invariant 17); shoofi-server@c27add49 (fix/payments-open-auth) / 2026-10-30 (invariant 17); shoofi-server@7d8c3ebc (fix/accountant-admin-auth) / 2026-10-30 (invariant 17); shoofi-server@cba297cd (fix/compensations-auth) / 2026-10-29
 scope: shoofi-server (computation) + shoofi-delivery-web (the admin cockpit)
 reference: ./reference.md   # report internals, invoice types, MASAV format, data model
 ---
@@ -32,7 +32,9 @@ its amounts are EZcount's per-line rounding, never `round2(totalOutcomes)`). Cou
 support team's coupon drafts (`services/coupons/coupon-drafts.js`, `routes/admin/coupon-drafts.js`,
 invariant 13) — the coupon itself is still written by `routes/coupon.js` (not yours). Who may call
 the settlement/payout routes that had no auth until 2026-10-30: `services/payments/settlement-access.js`
-and, for the partner/driver earnings reads, `services/payments/earnings-access.js` (invariant 17). Client: the
+and, for the partner/driver earnings reads, `services/payments/earnings-access.js` (invariant 17). The
+courier's NEXT payout shown in the driver app: `services/courier-payout/courier-payout.js` +
+`routes/delivery/driver-payout.js` (invariant 22 — read only, it runs the driver report engine). Client: the
 reports/payout screens and `views/admin/financial-overview/` in `shoofi-delivery-web`.
 **🔒 CLAUDE.md do-not-touch overlap:** `routes/hyp.js`, `utils/hyp.js`,
 `utils/invoice-provider.js`, `lib/payments/`. You depend on `routes/order.js` for order
@@ -48,6 +50,12 @@ collected the money**:
   **keeps the delivery fee in cash** (`actualDriverPayment = 0` from Shoofi) and **owes the
   store the items money**. Shoofi still earns commission on cash orders — it recovers that by
   **deducting it from the store's card-based bank transfer**.
+  **A coupon on a CASH order:** the courier keeps the fee minus the coupon's DELIVERY part
+  (Shoofi repays him that part) and hands the store the items minus the coupon's ITEMS part.
+  So the store's result is `(P − items part) − campaigns + couponsFromShoofi`, against
+  `totalRevenueCreditCard − campaigns + couponsFromShoofi` on card. Orders created from
+  `CASH_COUPON_SETTLEMENT_FROM` (2026-12-01) settle that way end to end; older ones do not
+  (invariant 7, "CASH from the cutoff").
 
 **Consequence:** a store's transfer is computed from **credit-card revenue only, minus ALL
 outcomes** (including commission on cash orders). A mostly-cash store can have a **negative
@@ -58,6 +66,8 @@ balance** (owes Shoofi) → settled via a credit note (docType 330).
    `totalForTransfer = creditCardRevenue + driveInCreditCard − totalOutcomes`;
    `balance = totalForTransfer` — **no VAT adjustment, for any `businessType`**.
    `totalForInvoice = creditCardRevenue + driveInCreditCard`.
+   From orders created 2026-11-01 `creditCardRevenue` is NET of the store-funded items-coupon
+   share (invariant 23), so `totalForInvoice` drops by it while `totalForTransfer` does not move.
    **`exempt` (עוסק פטור) does NOT mean ÷1.18.** Such a store charges no VAT, so the
    collected price has no VAT component to strip — ₪100 taken on the card is ₪100 owed.
    The store invoices Shoofi for that same undivided amount (`vatType: 'NON'`, docType
@@ -74,7 +84,8 @@ balance** (owes Shoofi) → settled via a credit note (docType 330).
    `actualEarningsByCash` — coupon part + store delivery deal), NOT the cash collected; per driver
    the same name is the gross. The company gross cash fee is `feesByCash` (reference §6).
 3. **Commission base is the FINAL items price actually charged** — `order.orderPrice`,
-   after the store's own product discounts. Store commission is **tiered**
+   after the store's own product discounts, and — for orders from the commission cutoff — after
+   the STORE-funded part of an items coupon too (below). Store commission is **tiered**
    (`calculateCommissionTiered`, from `store.accounting.contract.commissionTiers`); the flat
    15% in dashboards is **not** the authoritative settlement number.
    `stores-export-new` carries both `totalRevenueCreditCard/Cash` (= what Shoofi captured)
@@ -82,11 +93,48 @@ balance** (owes Shoofi) → settled via a credit note (docType 330).
    reported for visibility only** — it enters neither `revenueForCommission` nor
    `totalIncomes` / `totalForTransfer` / `totalForInvoice`. A store discounting its own
    items therefore reduces Shoofi's cut proportionally, and that is intended.
+   **Store-funded items coupons are out of the base (owner ruling, Sari 2026-12-02), from
+   `COMMISSION_NET_OF_STORE_COUPON_FROM`** (env, default `2026-11-01T00:00:00+02:00`, compared to
+   the ORDER's `created || createdAt || orderDate`; `services/payments/commission-net-coupon.js`).
+   "An items coupon the store funds is just the store selling cheaper", exactly like its own product
+   discount. Per order, `Si` = the store's share of the coupon's ITEMS discount, never more than
+   that items discount (`storeItemsShareOutOfCommission`):
+   - public `order_items` coupon with `isItemsOnlyCoupon` (type `fixed_amount`/`percentage`):
+     `Si = min(storeCouponShare(...), D)` — the same share a card order is billed as `campaigns`;
+   - `full_discount`: `Si` = the store's `storeItemsAmount` (couponUsages rows, else
+     `getFullDiscountMatrix`), taken BEFORE the cash rule zeroes what it bills, capped at
+     `D − breakdown.deliveryAmount`. Its delivery share is never in the base (the base has no fee);
+   - card AND cash alike (the matrix asserts cash commission = card commission);
+   - unchanged: Shoofi's share H (Shoofi pays it to the store, so it stays IN the base), delivery /
+     `delivery_price` coupons, customer-specific `order_items` coupons (Shoofi's — their store share
+     is never billed), a legacy `type: 'free_delivery'` snapshot filed as `order_items`, store items
+     deals (already netted into `orderPrice`, invariant 11), coins, every order before the cutoff.
+
+   `buildStoreSalesRow` (`services/payments/store-sales.js`) sums it as
+   `totalStoreCouponsOutOfCommission` (key present only when > 0, so every other row is unchanged);
+   `generateStoreReportData` subtracts it in `revenueForCommission` and shows it as
+   `reportData.storeCouponsOutOfCommission` (details block, only when > 0, never in a total). VAT
+   follows: `vatOnCommission = calculateVAT(totalCommission)` — no new VAT point. Nothing else in the
+   report moves (revenue, `campaigns`, `couponsFromShoofi`, incomes, invoice); the transfer rises by
+   exactly the commission + VAT saved. ⚠️ Never move the cutoff earlier than a period whose report
+   has gone out; rollback = set it far in the future (`9999-01-01T00:00:00Z`) and restart.
+   November 2026 sizing (read-only, the real engine with and without the rule; rollback = main on all
+   99 stores): 8 stores, ₪5,400.20 out of the base, **₪540.18 commission + ₪97.23 VAT = ₪637.42**
+   back to stores — all of it coupon 6BO5PF3S (20% items, store 100%).
+   Known edge: a TWIN `full_discount` leg's breakdown files the whole leg discount as items (the
+   primary's ₪15 fee share included, `deliveryAmount: 0`), so that store's share of the fee leaves
+   the base too. Prod November had no such order with a store share.
    Still **inside** the commission base: coupon money Shoofi reimburses to the store
    (`totalCustomerSpecificCoupons`), Shoofi compensations, and drive-in — the latter read
    as `order.driveInPrice || order.driveInPricing?.price` (`routes/payments/admin.js`
    `stores-export-new`), the fallback chain older documents need. Coins are commissioned
    separately at `coinsCommissionPercent`.
+   **Coins are the STORE's cost (owner ruling, Sari 2026-11-22, confirming 2026-11-11).** The
+   transfer is right as it is: card revenue is the charged price minus coins, and coins never
+   enter `totalForTransfer`. «מטבעות» listed under incomes in the store report (and inside
+   `totalIncomes`, shown by the partner sales screen) is **for information only**: it tells the
+   store where the sale's money came from (card / cash / coins). It is not money Shoofi owes.
+   The commission on coins is intended. Do NOT flag this as a report/transfer mismatch.
    **Outside it: Kopa QR table orders** (`source: "kopa-qr"`), whole: they are in no revenue
    line at all (invariant 20).
    **Outside it: `shippingPrice`.** The delivery fee is the courier's money — it is
@@ -164,86 +212,218 @@ balance** (owes Shoofi) → settled via a credit note (docType 330).
      (`retryTwinOrderInvoices`) — a twin's delivery document (shipping + combination fee)
      exists once, on the primary; an unprovable twin retry is held (`order.invoicesHeld`).
 7. **A store's coupon cost (`reportData.campaigns`) is the coupon's NOMINAL
-   `storeDiscount`, never the waiver the customer actually got**, and the gate that
-   decides it is **blind to `discountType`** (`services/payments/store-sales.js:196-202`,
-   feeding `totalAppliedCouponsSum` → `campaignsTotal` → `campaigns`):
-   `if (storeDiscount && !isSpecificToCustomers && discountType !== 'full_discount')`.
+   `storeDiscount`, never the waiver the customer actually got** (a percent split is the
+   exception: its share is resolved against the real discount, below), and the gate that
+   decides it is **blind to `discountType`** (`buildStoreSalesRow` in
+   `services/payments/store-sales.js`, feeding `totalAppliedCouponsSum` → `campaignsTotal` →
+   `campaigns`): `if (storeDiscount && !isSpecificToCustomers && discountType !== 'full_discount')`,
+   the amount from `storeCouponShare` (`lib/payments/calc.js`).
+   **From orders created 2026-11-01 the store's share of an ITEMS discount is no longer in
+   `campaigns`** (invariant 23): it lowers the income lines instead. `campaigns` keeps the store
+   share of delivery coupons / `delivery_price`, store delivery deals («מבצע»), a nominal
+   share's excess over the discount, `full_discount`'s DELIVERY share, and cash items shares
+   before the cash cutoff. `totalAppliedCouponsSum` from `stores-export-new` is unchanged (still
+   gross); `generateStoreReportData` subtracts the card share.
    Three consequences that keep getting rediscovered:
-   - **No cap against the thing discounted.** `storeDiscount: 20` on a ₪10 shipping fee
-     bills the store ₪20, even though `appliedCoupon.discountAmount` was capped at ₪10
-     when the coupon was applied. Any read-time "who paid for this" derivation therefore
-     produces a small **negative** Shoofi share on such orders. That is real over-billing
-     surfacing — **do not clamp it at zero**, which only hides it.
-   - **A `percentage`-type coupon is billed as `(storeDiscount / 100) * orderPrice`**,
-     where `orderPrice` is the **items subtotal** (`originalOrderPrice` — no shipping, no
-     drive-in) — *even when the coupon's `discountType` is `delivery`*. So what the
-     store report charges for a percentage delivery coupon is not a delivery amount.
+   - **No cap against the thing discounted** — for a SHEKEL split. `storeDiscount: 20` on a
+     ₪10 shipping fee bills the store ₪20, even though `appliedCoupon.discountAmount` was
+     capped at ₪10 when the coupon was applied. Any read-time "who paid for this" derivation
+     therefore produces a small **negative** Shoofi share on such orders. That is real
+     over-billing surfacing — **do not clamp it at zero**, which only hides it. (A percent
+     split is bounded by its own order's `applied × storePercent`, `percentSplitStoreShare`.)
+   - **A share in percentage POINTS is billed as `(storeDiscount / 100) * orderPrice`** —
+     that is a `type: 'percentage'` coupon WITHOUT a percent split
+     (`couponShareIsPercentPoints`) — where `orderPrice` is the **items subtotal**
+     (`originalOrderPrice` — no shipping, no drive-in) — *even when the coupon's
+     `discountType` is `delivery`*. So what the store report charges for such a percentage
+     delivery coupon is not a delivery amount.
      **A percentage `storeDiscount` means a SHARE, not an amount** (owner ruling,
      2026-08-12): the delivery fee differs from city to city, so the same coupon must
      cost the store more where the fee is higher, which a fixed shekel value cannot
      express. `couponDeliverySplit` (`lib/payments/calc.js`) therefore takes that
      percentage off **`order.shippingPrice`** — the same base `computeDiscountCap`
      strikes a delivery coupon's own `value` against (`utils/coupon-discount.js:34-42`),
-     which is the exact parallel of `:199` using `orderPrice` for an items coupon. NOT
-     off the waiver (that halves a partial discount's store share) and NOT off
+     which is the exact parallel of `couponShareAmount` using `orderPrice` for an items
+     coupon. NOT off the waiver (that halves a partial discount's store share) and NOT off
      `effectiveDeliveryFee` (a coupon can never touch the twin combination fee). It
-     **deliberately diverges from `:198-199` for these coupons**;
+     **deliberately diverges from the store report for these points coupons**;
      `isPercentageStoreDeliveryCoupon` counts them so the divergence is measurable
      (`percentageShareCoupons` on the exec-dashboard month detail) rather than
      invisible. Fixing the report's base to match is a **live billing change** — it
      moves what stores are charged, and belongs to its own ticket.
-   - **`storeDiscount` carries two different units and no field says which.**
-     Shekels normally; percentage points when `type === 'percentage'`. There is no
-     validation bounding it to 0-100 in that case — `lib/schemas/newCoupon.json` sets
-     only `minimum: 0`, and `routes/coupon.js:1549` (create) / `:1797` (update) bound the
-     split only for `fixed_amount`. **`splitType: 'percentage'` is the exception:** those coupons
-     resolve the share into shekels before the order is written
-     (`resolveCouponSplit`, now in `utils/coupon-discount.js`, called at `routes/coupon.js:411`
-     typed and `:1314` auto-apply, and re-run at order creation for `delivery_price` coupons —
-     invariant 15), so `storeDiscount` on
-     the applied snapshot is already an amount (prod check 2026-10-26: P147T5LK on a ₪118
-     brixta order carries `shoofiDiscount: 71.5, storeDiscount: 0`). Any reader dividing by
-     100 must exclude them. **`stores-export-new` itself does not** (`:198-199` checks only
-     `type`; nothing under `routes/payments/` or `lib/payments/` reads `splitType`): a
-     `type: 'percentage'` + `splitType: 'percentage'` coupon with a store share bills
-     `storeDiscount × orderPrice / 100`: a ₪30 share on a ₪200 order bills ₪60, and the bill is
-     right only when `orderPrice` is exactly ₪100. **OPEN, awaiting an owner ruling** (Known
-     status). Exposure today is nil: prod has 2 such coupons (P147T5LK, OTWX1AR6, both
-     `storePercent: 0`), so the gate never fires. Coupon drafts exclude `store_percentage_off`
-     for this reason (invariant 13). `splitType: 'percentage'` is also the built-for-purpose
-     way to express a varying-fee split — prefer it over `type: 'percentage'` when
-     configuring delivery campaigns. **`type: 'fixed_amount'` + `splitType: 'percentage'` is
-     the safe way to give a store a share of a coupon** (verified 2026-10-26). Every reader
-     treats `storeDiscount` as percent points only when `type === 'percentage'`:
-     `stores-export-new` (`services/payments/store-sales.js:198-202`), the legacy export `routes/payments/admin.js:979-984`, `couponDeliverySplit`
-     (`lib/payments/calc.js:156-161`), `services/payments/partner-summary-legacy.js:132-135` (the legacy partner/summary, no `figures`) and
-     `services/exec-dashboard/coupon-funding.js:207`. Prod has 12 such coupons, all auto-applied
-     delivery coupons (ICF86DOX joker 20/80, YNM83RFF 50/50, the vapego coupons 0/100). All
-     333 orders checked carry `storeDiscount = discountAmount × storePercent`, and the sent
-     reports bill exactly that (vapego ₪20/₪28 = the actual fee; joker ₪16; snooshy ₪6.80 on a
-     ₪17 fee). A **shekel** split is billed nominally instead: ₪4/₪16 on a ₪15 fee bills ₪16
-     (Shoofi −₪1), and a store-funded ₪40 ceiling bills ₪40 on a ₪20 fee. Two limits:
-     never combine it with `type: 'percentage'` (the OPEN item above), and never use it on a
-     `full_discount` partial-use coupon, whose breakdown treats the snapshot split as a running
-     budget (`services/coupons/coupon-usage.js:424-425`).
-   - **The row pushed at `:214` carries no items/delivery split** (unlike the
-     `full_discount` rows at `:302`), so `campaignsList` is not splittable for
+   - **`storeDiscount` / `shoofiDiscount` carry two units and no field says which — ONE
+     helper decides** (owner ruling, Sari 2026-11-22, closing the 2026-10-26 OPEN item;
+     shoofi-server `fix/HIGH-RISK-percentage-coupon-store-billing`).
+     `couponShareIsPercentPoints({ couponType, splitType })` in `lib/payments/calc.js` is
+     true only for `type === 'percentage'` with NO percent split: those shares are
+     PERCENTAGE POINTS of `orderPrice` (legacy, unchanged). **A percent split
+     (`splitType: 'percentage'`) is SHEKELS whatever its `type`** — `resolveCouponSplit`
+     (`utils/coupon-discount.js`) resolved `storePercent` against the discount actually
+     given before the order was written — and is billed / credited as shekels, never
+     `÷100 × orderPrice`. Everything else is shekels. Every reader asks it, never `type`
+     alone: `storeCouponShare` (store-sales `campaigns`, and the exec/HQ mirror
+     `orderCouponFunding` in `services/exec-dashboard/coupon-funding.js`),
+     `couponShareAmount` (`services/payments/partner-summary-legacy.js`; the legacy
+     `/stores-export` in `routes/payments/admin.js` and the admin coupon-orders list in
+     `routes/order.js` for every share NOT in a percent split — a percent split's share they
+     take from `percentSplitOrderStoreShare`, the store-sales reading), `couponDeliverySplit` /
+     `isPercentageStoreDeliveryCoupon`, and `shoofiCouponCredit` (takes `splitType`).
+     - **The split travels with the share** (`couponSplitOf`): a share read off the order's
+       snapshot is in the snapshot's split; a share filled from the coupon DOCUMENT is in
+       the document's split. The `coupon.value` and `coupon.discountAmount` fallbacks are
+       not shares, so they carry no split and keep their old unit (a customer-specific
+       percent coupon's `value` 20 still credits 20% of the items). A snapshot with no
+       `splitType` predates percent splits and stays points; no extra document lookup is
+       made to ask.
+     - **A percent split's store share is `percentSplitStoreShare`:** the shekels the order
+       carries, bounded by THIS order's own `round2(applied × storePercent / 100)` — the
+       same formula as `resolveCouponSplit`, so a normal order bills its carried share
+       exactly. The bound exists for twin orders: the app spreads the whole cart's shares
+       onto each leg and splits only `discountAmount` (prod twin 9QJL51VS: `shoofiDiscount`
+       5 on both legs, applied 2.51 + 2.49), so without it each store of a multi-store
+       coupon was billed the whole cart's share. The orders domain now re-resolves per leg
+       at creation (orders CORE invariant 34); the bound covers orders already written and
+       any path that skips that. When the order carries NO share (the document of a percent
+       split stores `storeDiscount: null`), it is derived the same way, capped at `applied`
+       — in store-sales, `orderCouponFunding` and `couponDeliverySplit` alike.
+       `storePercent` or `applied` unknown → the carried share as is, or ₪0.
+     - **Worked example** (20% off items, cap ₪40, Shoofi 70 / store 30 — the
+       `store_percentage_off` draft): ₪200 order → ₪40 off → snapshot `storeDiscount: 12` →
+       store billed **₪12** (before the ruling: 12% × 200 = ₪24). ₪500 order → capped at ₪40
+       → ₪12. ₪60 order → ₪12 off → ₪3.60 (before: 3.6% × 60 = ₪2.16). Twin ₪150 + ₪50 with
+       the cart's ₪12 on both legs, applied 30 / 10 → ₪9 + ₪3 = ₪12 (without the bound:
+       ₪12 + ₪12). `campaigns` is an outcome, so it comes off the store's card-based
+       transfer — on CARD; on a CASH order created from the cutoff a public items coupon's
+       share is not billed at all (next bullet).
+     - **Prod, 2026-11-22 (read-only):** 4 `type: 'percentage'` coupons — P147T5LK
+       (full_discount) and OTWX1AR6 (order_items), both percent split at `storePercent: 0`;
+       QZABIYDH (`splitType: 'fixed'`, `storeDiscount: 80` points, no orders); one
+       customer-specific with no split. 23,754 coupon orders in 184 stores (21,556 settled)
+       replayed through main's code and the patched code: **0 differences** in the
+       store-sales rows (per store and per order), `orderCouponFunding`, `couponDeliverySplit`
+       and `isPercentageStoreDeliveryCoupon`. All 1,674 percent-split orders carry
+       `splitType` + `storePercent` on `appliedCoupon.coupon` (prod orders carry only
+       `coupon`, `discountAmount`, `breakdown`, `message`, `remainingBalance` at the top
+       level); none lacks its store share; none carries a share above its own
+       `applied × storePercent`; none is customer-specific.
+     - **Still true:** nothing bounds a points share to 0-100 — `lib/schemas/newCoupon.json`
+       sets only `minimum: 0`, and `routes/coupon.js` create/update bound the split only for
+       `fixed_amount`. **`type: 'fixed_amount'` + `splitType: 'percentage'` stays a safe way
+       to give a store a share of a coupon** (verified 2026-10-26; prod 2026-11-22 has 15 such
+       docs, all delivery — 9 at `storePercent: 100`, ICF86DOX + PDWYJ8LM 80, 3P6L2U1Z 70,
+       FAVHO1G7 60, YNM83RFF 50, 9JE89FN1 0 — plus 4 `delivery_price` at 80). All 333 orders
+       checked on 2026-10-26 carry `storeDiscount = discountAmount × storePercent`, and the
+       sent reports bill exactly that (vapego ₪20/₪28 = the actual fee; joker ₪16; snooshy
+       ₪6.80 on a ₪17 fee). A **shekel** split is billed nominally instead: ₪4/₪16 on a ₪15 fee
+       bills ₪16 (Shoofi −₪1), and a store-funded ₪40 ceiling bills ₪40 on a ₪20 fee. Never
+       use a percent split on a `full_discount` partial-use coupon, whose breakdown treats the
+       snapshot split as a running budget (`services/coupons/coupon-usage.js`,
+       `remainingStoreDiscount`).
+     - Pinned by shoofi-server `test/integration/percentage-coupon-settlement.js` (every prod
+       shape above, the twin legs, the fallback, every reader).
+   - **CASH from the cutoff — the store's coupon share is not billed twice** (owner ruling,
+     Sari 2026-11-22, "only from now"; shoofi-server `fix/HIGH-RISK-cash-coupon-settlement`,
+     `services/payments/cash-coupon-settlement.js`). The oracle for every coupon order, before
+     commission/VAT/fees (P = items, D = discount, S/H = the store's/Shoofi's share): the store
+     ends at P − S, the courier at the full fee, Shoofi at −H. CARD always did. CASH did not,
+     because the store had already given the discount at the door:
+     - **A PUBLIC `order_items` coupon** (any funding, percent split included): the store was
+       billed S again as `campaigns`, and Shoofi's H was never credited (the credit was
+       customer-specific only). ₪55 of items, 20% = ₪11, store 70%: the store ended at ₪36.30
+       instead of ₪47.30.
+     - **`full_discount` with a store share:** the store's ITEMS share was billed again.
+       ₪40 split 28/12 on ₪55 of items: −₪1 instead of +₪27.
+     - **A CUSTOMER-SPECIFIC `order_items` coupon with a partial Shoofi share** (follow-up
+       ruling, Sari 2026-11-22: "cash ends where card ends"). Such a coupon is Shoofi's (a
+       compensation): its store share is never billed, so its S is 0 and on CARD the store ends
+       at P. On cash only `min(H, D)` was credited, out of the P − D the store collected:
+       ₪10 of a ₪15 coupon left the store at P − ₪5.
+
+     **From the cutoff, CASH only:** a public `order_items` coupon is billed `max(0, S − D)`
+     (0 unless a shekel share is nominally above the discount, so cash still ends where card
+     does) and credited `max(0, D − S)` as a `couponsFromShoofi` row (`itemsAmount = amount`,
+     `deliveryAmount: 0`) plus a `cashCouponsPassed` entry, exactly like a customer-specific
+     coupon. S is `storeCouponShare` (the card bill), D is `appliedCouponAmount`; with no D the
+     order keeps today's path. A customer-specific `order_items` coupon is credited the WHOLE D
+     (`cashCustomerSpecificItemsCredit`) instead of `min(H, D)`, through the same row and
+     `cashCouponsPassed` entry as before, so the store ends at P as on card. On a twin each leg
+     carries the whole cart's H beside its own D, and is credited its own D: the two legs add up
+     to the coupon once. **Both items rules need a real items discount**
+     (`cashItemsCouponRuleApplies` = `isItemsOnlyCoupon(appliedCoupon.coupon)`: `discountType:
+     'order_items'` AND `type` `fixed_amount`/`percentage`). A `type: 'free_delivery'` snapshot
+     computes D = the delivery fee whatever its `discountType` says, so it keeps today's path.
+     Prod has them stored as `order_items` (see Known status). A `full_discount` bills only `storeDeliveryAmount` (in both the
+     `couponUsages` and the `getFullDiscountMatrix` branch), because Shoofi repays the courier
+     the delivery part. That includes a customer-specific `full_discount` with a store share
+     (prod: cacao 1706-1681), which the `full_discount` branch bills whatever the audience.
+     **Unchanged:** every CARD order; delivery coupons, `delivery_price` and store delivery deals
+     (Shoofi repays the courier, so the store's delivery share is owed); a customer-specific
+     `order_items` coupon whose Shoofi share already covers D (credited D before and after);
+     any `type: 'free_delivery'` or type-less snapshot; Shoofi-only `full_discount` and gift
+     vouchers; every order before the cutoff.
+     - **The cutoff** is `CASH_COUPON_SETTLEMENT_FROM`, default `2026-12-01T00:00:00+02:00`,
+       overridable by that env var (an unreadable value falls back to the default). It is
+       compared with the ORDER's creation time (`created || createdAt || orderDate`, the date
+       on each coupon row); an order with none keeps today's path. **Never move it earlier
+       than a period whose report has gone out** — a regenerated report would differ from the
+       one the store holds. Rollback without a deploy: set it far in the future and restart.
+     - **Commission does not move.** The credit enters `revenueForCommission` through
+       `totalCustomerSpecificCoupons` (the code's own rule: "coupon money Shoofi reimburses to
+       the store" is inside the base, invariant 3) and leaves `cashRevenue` by the same amount
+       (`cashCouponsPassed`), so the base stays P — as it was, and as on card. `totalIncomes`
+       does not move either; `totalOutcomes` falls by D, so the transfer rises by D;
+       `totalForInvoice` is unchanged.
+     - **Mirrors that follow it:** the exec-dashboard / HQ money-audit split
+       (`orderCouponFunding`): such an order's `shoofiItems` is the credit, its `storeItems`
+       stays S (the store still funds its share, at the door). A customer-specific items coupon's
+       `shoofiItems` is the whole D, the figure settlement credits. On CARD the mirror still
+       reports `min(H, D)` there although Shoofi in fact bears D: a pre-existing card gap,
+       unchanged. `full_discount` was already a 2×2 and does not move. The money audit's
+       «במזומן החנות משלמת עליו פעמיים» finding (`checks-settlement.js`, `coupon-funding`) fires
+       only where the items rule does not apply (before the cutoff, or not an items snapshot).
+       `partner-summary-legacy.js` is frozen by design and does not follow; the partner app's
+       `helpers/orders/order-money.ts` is the partner domain's.
+     - **Prod replay 2026-11-22 (read-only, 23,771 coupon orders, 185 stores):** with the default
+       cutoff, **0 differences** in any store-sales row or funding split. With the cutoff moved to
+       2025-01-01: 50 orders change, all CASH; 47 are settled (45 in a sent report, 1 in an approved
+       one, 1 — test-store-a — in none), stores +₪1,316.59 in total — 26 `STACKED_FULL_DISCOUNT` orders +₪906.79, 21 public items
+       orders +₪409.80 (brixta OTWX1AR6 at `storePercent: 0` ₪169.80, greg UNX26RLC 6 × ₪20,
+       pizza-bella-vitta 0K6GTLVC 2 × ₪20, o-studio 2 × ₪20, afndena-taibe WELCOME30 ₪30,
+       test-store-a ₪30), commission base drift 0. Past reports are not changed.
+       **Follow-up (customer-specific, same day, same 23,772 orders):** 0 differences at the default
+       cutoff, and **0 extra orders even at 2025-01-01**. No prod customer-specific items order
+       has D above its Shoofi share; the only ones with D > credit are 6 cash UNX26RLC orders
+       (March 2026, `type: 'free_delivery'` stored as `order_items`, D = `shippingPrice`), which
+       the items gate keeps on today's path. Without the gate they would have been credited
+       +₪75 on a waived delivery fee. The branch as a whole still moves exactly the 50 orders /
+       ₪1,316.59 above (2025-01-01 vs the parent).
+     - Pinned by shoofi-server `test/integration/cash-coupon-settlement.js` (18 tests): 42 shapes ×
+       CARD/CASH × before/after (168 orders) through `buildStoreSalesRow` and
+       `generateStoreReportData`. Every order before the cutoff, and every CARD order, equals the
+       parent branch's golden output (142 orders). The 26 changed ones are CASH-after. Every order
+       after the cutoff meets the oracle and equals its card twin, except the two
+       `free_delivery`-type shapes, which are pinned to the parent.
+   - **The `appliedCouponsData` row the storeDiscount gate pushes carries no items/delivery
+     split** (unlike the `full_discount` rows), so `campaignsList` is not splittable for
      `delivery`/`order_items` coupons. `full_discount` is the **only** coupon type with a
      stored 2×2 split (`getFullDiscountMatrix`); everything else must be re-derived from
      the order at read time — see `couponDeliverySplit` in `lib/payments/calc.js`.
    `campaigns` is an **outcome** feeding `totalOutcomes` → `totalForTransfer`, so this is
    live money. Do not "fix" the percentage base as a side effect of another change — it
    moves what stores are charged. **Ask.**
-   *(Do not mirror `admin.js:953-986` either — that is the legacy `/stores-export`
-   endpoint, which bills `storeDiscount` for every coupon including customer-specific and
-   `full_discount`. Settlement uses `/stores-export-new`.)*
+   *(Do not mirror the legacy `/stores-export` in `routes/payments/admin.js` either — it
+   bills `storeDiscount` for every coupon including customer-specific and `full_discount`,
+   and reads only top-level snapshot fields (absent on every prod order, so it reads the
+   coupon document). The one exception is a percent split: there it takes the order's own
+   share via `percentSplitOrderStoreShare`, as store-sales does. Every other share follows
+   the unit rule (`couponShareAmount`) and nothing else. Settlement uses `/stores-export-new`.)*
 
    **The other direction — `couponsFromShoofi` (Shoofi credits the store) — is the APPLIED
    amount, capped by Shoofi's share** (owner decision 2026-10). For a customer-specific
    `order_items` coupon, `stores-export-new` credits
    `min(nominal, applied)` via `shoofiCouponCredit` (`lib/payments/calc.js`), where
-   `nominal = shoofiDiscount` (or `(shoofiDiscount/100) * orderPrice` for `type:
-   'percentage'`) and `applied = appliedCoupon.discountAmount ?? appliedCoupon.coupon.discountAmount`
+   `nominal = couponShareAmount(shoofiDiscount)` — `(shoofiDiscount/100) * orderPrice` only
+   for a `type: 'percentage'` coupon WITHOUT a percent split, the shekels otherwise — and `applied = appliedCoupon.discountAmount ?? appliedCoupon.coupon.discountAmount`
    (`appliedCouponAmount`). `applied` missing (legacy orders) → the nominal, unchanged.
    Before this, every redemption was credited the nominal value, so a **partial-use**
    coupon paid out its full value at every store it touched (IMGOJRNG: ₪200 credited for a
@@ -334,8 +514,10 @@ balance** (owes Shoofi) → settled via a credit note (docType 330).
 11. **A store promotion is store-funded and needs no coupon branch** (`order.promotions`,
     shoofi-server `docs/promotions.md`). Never look for it in `appliedCoupon`.
     - **Items deal** — already netted into `orderPrice` with `originalOrderPrice` at list price,
-      i.e. it IS the store product discount: revenue uses the charged price, **commission the
-      list price**, the gap is reported as `productDiscounts`. Putting it in `appliedCoupon`
+      i.e. it IS the store product discount: revenue AND commission use the charged price (since
+      2026-08-04, invariant 3 — this line said "commission the list price" until 2026-12-02, which
+      the code had not done since then; the matrix's P1 pins commission = 10% of the deal price),
+      the gap is reported as `productDiscounts`. Putting it in `appliedCoupon`
       too would bill the store twice (lower revenue AND `campaigns`). Two **combined** items
       deals (`promotions.items.combined`, both `combinable`) are still ONE netted amount in
       `orderPrice` — settlement needs no per-deal branch.
@@ -385,7 +567,8 @@ balance** (owes Shoofi) → settled via a credit note (docType 330).
       0/100 (`.store`) or `split` `{shoofiPercent: X}` → X / 100−X. `shoofiDiscount` and
       `storeDiscount` are null, and `assertTemplateInvariants` is re-run on the overridden
       prefill. This applies to `delivery_free_over_min`, `delivery_reduced_price`,
-      `delivery_happy_hour`, `store_fixed_off_items` and `delivery_fixed_price` (`needsFunding`
+      `delivery_happy_hour`, `store_fixed_off_items`, `store_percentage_off` and
+      `delivery_fixed_price` (`needsFunding`
       — a template carrying `shoofiDiscount` OR `shoofiPercent` fields). `delivery_fixed_price`
       maps its funding value to `maxDiscount` (`VALUE_FIELD`) and is built percent-split from
       the start; it never has a shekel split to fall back to (invariant 15). Why percent and not
@@ -393,7 +576,7 @@ balance** (owes Shoofi) → settled via a credit note (docType 330).
       (`resolveCouponSplit` in `utils/coupon-discount.js`; `routes/coupon.js:411` typed, `:1314`
       auto-apply), so the store pays its share
       of the real fee under the ceiling. A shekel split is billed NOMINALLY
-      (`services/payments/store-sales.js:200-202`), which over-bills whenever the fee is below the
+      (`services/payments/store-sales.js`, `storeCouponShare`), which over-bills whenever the fee is below the
       ceiling, and that is the usual case (fees seen: 17, 18, 20, 28, 32, 35). It is safe end
       to end; see the prod evidence at invariant 7. 100/0 is settled the same as the old
       `shoofiDiscount = value` shape (the store is billed 0 and Shoofi's delivery cost is
@@ -405,15 +588,83 @@ balance** (owes Shoofi) → settled via a credit note (docType 330).
       they derive from their own amount.
     - **`SHOOFI_FUNDED_TEMPLATES` = `compensation_items_only`, `gift_voucher`**: always
       `shoofiDiscount = amount, storeDiscount = 0`, no question. Why: a customer-specific coupon's
-      store share is never billed (`services/payments/store-sales.js:196` `!isSpecificToCustomers`), and
+      store share is never billed (`services/payments/store-sales.js` `!isSpecificToCustomers`), and
       an empty/0 `shoofiDiscount` there is credited to the store at `coupon.value`
       (`:188-189`). A "store-funded" customer coupon is therefore fiction that Shoofi pays —
       **a store-paid compensation is a compensations row** (`payingParty: business` →
       `compensationsToCustomers`, invariant 8), never a coupon split.
-    - **`DRAFT_EXCLUDED_TEMPLATES.store_percentage_off`** — invariant 7's OPEN
-      percentage-split question. Lift it only with the owner's ruling AND a matching change at
-      `services/payments/store-sales.js:198-199`, never by deleting the entry alone. The ordinary
-      coupon form still creates such coupons.
+    - **`DRAFT_EXCLUDED_TEMPLATES` is EMPTY since 2026-11-22** (it held `store_percentage_off`
+      until the owner ruled on invariant 7's percent-split unit; the matching settlement change
+      landed with it). The mechanism stays — one entry holds a template back, by hand
+      (`computeDraftView` blocker), from Claude (`applyProposal` drops it) and on the route
+      (`PATCH` 400). Never lift an entry without the settlement change that makes it safe.
+    - **`store_percentage_off` — "X% off items, up to ₪Y, at one store or several"** — is a
+      normal FUNDING template: `type: 'percentage'`, `discountType: 'order_items'`, `value` =
+      X, `maxDiscount` = the cap, percent split from the funding answer, `applicableTo.stores`
+      = every store that joins (`stores` is a multi-pick), **auto-applied** (`isAutoApply: true`,
+      owner default 2026-11-22: the cart applies it at the joined stores, on their items; nobody
+      types a code — and, as an auto-apply coupon, it sits in a funder bucket, invariant 14). Its cap is **asked**, never the template's ₪30 default (`DRAFT_ASKED_FIELDS`:
+      a blocker on `maxDiscount` until the draft's params carry one): the cap is the most one
+      order can cost, and so the store's exposure. With a store share and two or more stores
+      the summary adds «כל חנות מממנת את חלקה רק בהזמנות שלה» — true by settlement:
+      each order bills its own resolved shekels, bounded by its own discount (invariant 7).
+      **A store share with NO stores is a blocker** (field `stores`, once funding is answered and
+      Shoofi's percent < 100): an empty list is every store on the platform, auto-applied, each
+      billed without having joined. Shoofi alone may fund an all-stores one.
+      **A store the coupon does not list is billed 0%**: at creation and per twin leg the split
+      resolves with `storeAppName` (`withResolvedPercentSplit`, orders CORE invariant 34), so a
+      coupon that reaches another store's order (a twin leftover, a stale quote) is Shoofi's.
+      The assistant's rule 4c maps "X% off" to it, asks the cap with options, and never calls
+      it excluded.
+    - **A draft opened with preset stores keeps exactly those stores** (shoofi-server
+      `docs/coupon-drafts.md` "Preset stores"; 2026-11-29, the «הודעות לעסקים» results button
+      "create a coupon for the stores that answered"). `POST /api/admin/coupon-drafts { stores,
+      origin }` keeps only appNames the stores lookup knows (unknown dropped → `presetDropped`;
+      none known or more than `MAX_PRESET_STORES` = 300 → 400, never truncated) and saves
+      `presetStores` / `origin` / `presetReleased: null`. While `presetReleased` is null
+      (`presetStoresOf`) the template's stores field IS the preset — in `computeDraftView`
+      (so the approval fields carry it), in `applyProposal` (the model's stores are overwritten)
+      and on a PATCH template switch. Only a person releases it: a hand edit of `params.stores`
+      that differs, or `PATCH { releasePreset: true }`, both audited. **A template with no stores
+      field is a blocker** (`presetStores`) while the preset is locked. Why it is money: on a
+      store-funded or split coupon every listed store is billed its share of its own orders
+      (invariant 7), so a model that widened "the stores that agreed" to more stores — or to
+      every store — would bill stores that never agreed.
+    - **Known gaps (accountant review 2026-11-22, not fixed):**
+      - **A public items coupon on a CASH order** — the store takes the discount less at the door,
+        is ALSO billed its share as campaigns (`store-sales.js`), and Shoofi's share of a PUBLIC
+        coupon is never credited back (only customer-specific). Pre-existing
+        (found 2026-11-11); auto-apply makes every cash order at a joined
+        store hit it. **RULED 2026-11-22 (Sari), fixed for orders created from
+        `CASH_COUPON_SETTLEMENT_FROM` (2026-12-01) only** — invariant 7, "CASH from the cutoff".
+        Orders before the cutoff keep the double charge; their reports are not regenerated.
+      - Prod replay 2026-11-22 (all 10 readers incl. legacy export, partner-summary-legacy, the
+        coupon-orders list and 21,122 book-delivery rows; 23,755 orders / 185 stores): 0 differences
+        from main, before the reader fix below.
+    - **FIXED in the same PR (accountant review 2026-11-22): the two top-level-only readers show
+      a percent split's share.** Legacy `/stores-export` (`routes/payments/admin.js`,
+      PaymentManagement "סך קופונים שהוחלו") and the admin coupon-orders list (`routes/order.js`,
+      `AppliedCoupons` / `generate-stores-summaries`) read only the top-level
+      `appliedCoupon.storeDiscount`. Percent-split orders never have it (the share is on
+      `appliedCoupon.coupon`), and the document holds null, so both showed **₪0**. Both now ask
+      `percentSplitOrderStoreShare(appliedCoupon, couponDoc)` (`lib/payments/calc.js`). It reads
+      the share the way store-sales does: the order's own share in the snapshot's split, the
+      document only when the order carries none, then `storeCouponShare` (twin-bounded, derived
+      when absent). It returns `null` for any share that is not in a percent split, and the route
+      then takes its old path unchanged (points for `type: 'percentage'`, the share otherwise;
+      a legacy snapshot over a now-percent document still shows the document's null).
+      Prod replay (23,766 orders, main vs fix):
+      - **Legacy export:** 1,258 orders change. All are percent-split delivery coupons
+        (`fixed_amount` + percent split and `delivery_price`, single and twin), ₪100 → ₪18,863.40.
+        Every new value equals the store-sales bill for that order (1,258 / 1,258).
+      - **The list:** 1,682 orders change, the same ₪100 → ₪18,863.40, plus 424 orders at
+        `storePercent: 0` whose null becomes 0.
+      - Every other shape: 0 differences.
+
+      The ₪100 is ALBFSBN7: it was a 70% percent split and was later switched to a fixed
+      ₪10/₪4 split. Its orders from the percent-split period carry ₪14, which is what
+      store-sales bills; the old readers showed the document's current ₪10.
+      Display only: settlement was already right.
     - **A created coupon can be edited from its draft** (`POST …/:id/reopen` → chat / manual edits →
       `approve` returns `mode: 'update'` fields → the admin web posts them to the unchanged
       `POST /api/admin/coupon/update` → `confirm`; `cancel-edit` restores the draft). The router still
@@ -427,7 +678,9 @@ balance** (owes Shoofi) → settled via a credit note (docType 330).
       order's snapshot (`order.appliedCoupon.*`); the live coupon only fills a share the snapshot
       holds as null (`services/payments/store-sales.js`), and a draft-made coupon never has one
       (percent splits resolve to shekels on the order at apply time; the Shoofi-funded templates
-      store numbers). The same funding rules above apply to the edit — it is the same view.
+      store numbers). Were one ever missing on a percent split, it is derived from that ORDER's
+      applied discount × the live split's `storePercent` (`percentSplitStoreShare`) — an edited
+      store percent would reach such an order, no other. The same funding rules above apply to the edit — it is the same view.
     - **Approval never writes a coupon.** `approve` writes the label translations, reserves a
       code, and returns `buildCreateFields(...)` — the exact multipart fields CouponForm posts
       (targeting **top-level** JSON strings; numbers as strings so `"0"` survives the route's
@@ -499,20 +752,27 @@ balance** (owes Shoofi) → settled via a credit note (docType 330).
     **It is a display/filter rule, NOT a billing path.** Settlement never
     calls it. It restates what `stores-export-new` already does, so if settlement changes,
     this file follows; never the other way round.
+    - **The CASH cutoff rule (invariant 7) needs no change here.** On a CASH order from
+      2026-12-01 the store's share of a public items coupon is given at the door instead of
+      billed, and Shoofi credits the rest, but who funds what is the same split: the store
+      still bears its share, Shoofi the remainder. The bucket follows the share, not the
+      payment method.
     - **Share:** `storePercent` out of 100 for `splitType: 'percentage'` (resolved per order by
       `resolveCouponSplit`, `utils/coupon-discount.js`); otherwise `storeDiscount` out of `value`. The bucket is
       `shoofi` when the share is null or 0, `store` when it covers the whole value (or 100%),
       and `split` for anything between. That is because the store is billed its share
-      (`services/payments/store-sales.js:150`, `:157-176` fallback, truthy gate `:196`), and
-      whatever it isn't billed is Shoofi's (`lib/payments/calc.js:161`).
+      (`buildStoreSalesRow` in `services/payments/store-sales.js`: the snapshot share, the
+      coupon-document fallback, the truthy gate), and whatever it isn't billed is Shoofi's
+      (`couponDeliverySplit`, `lib/payments/calc.js`).
     - **`shoofiDiscount` is never read for a public coupon** (only for customer-specific
-      `order_items`, `store-sales.js:217`). So both shares null/0 means Shoofi pays, and
+      `order_items`, `shoofiCouponCredit` in `store-sales.js`). So both shares null/0 means Shoofi pays, and
       shoofi + store < value with store > 0 is a split.
     - **The bucket doesn't say how much the store is billed.** A fixed store share is billed
-      at its nominal amount (`store-sales.js:200-202`): a ₪20 share on a ₪17 fee bills ₪20 and
+      at its nominal amount (`storeCouponShare`): a ₪20 share on a ₪17 fee bills ₪20 and
       still counts as `store`. A `type: 'percentage'` fixed share is percent points of the
-      items subtotal (`:198-199`), compared against `value` in the same units.
-    - **Out of scope (`null`):** customer-specific coupons (never billed to a store, `:196`)
+      items subtotal (`couponShareIsPercentPoints`), compared against `value` in the same units.
+      A percent split is shekels of each order's real discount, whatever the `type`.
+    - **Out of scope (`null`):** customer-specific coupons (never billed to a store, the gate's `!isSpecificToCustomers`)
       and value-0 tag coupons. An **`onlyForOneCustomer`** voucher is global only until its
       first use, which claims it and sets `isCustomerSpecific: true`
       (`services/coupons/coupon-usage.js:171`). From then on its store share is not billed,
@@ -533,10 +793,12 @@ balance** (owes Shoofi) → settled via a credit note (docType 330).
     (`computeDeliveryPriceDiscount`, `utils/coupon-discount.js:82-94`). A fee at or below X
     gets ₪0, and a missing price, cap or fee also gives ₪0, never a guess (`:86`).
     - **Why settlement is untouched.** Every money-out reader branches only on
-      `type === 'percentage'` and on `discountType`, never on `fixed_amount`. It reads the
+      `couponShareIsPercentPoints` (a `type: 'percentage'` coupon without a percent split —
+      never this type) and on `discountType`, never on `fixed_amount`. It reads the
       ORDER's `appliedCoupon.discountAmount` plus the shekel shares already resolved on the order:
-      - store `campaigns`: `services/payments/store-sales.js:196-203`
-      - `couponDeliveryPortion` / `couponDeliverySplit`: `lib/payments/calc.js:92-164`
+      - store `campaigns`: `buildStoreSalesRow` in `services/payments/store-sales.js`
+        (`storeCouponShare`, bounded by the order's own `applied × storePercent`)
+      - `couponDeliveryPortion` / `couponDeliverySplit`: `lib/payments/calc.js`
       - the CASH courier repayment `actualDriverPayment` and `earningsByCoupons`:
         `routes/driver-reports.js:171-284`, `admin.js:566-600`, `summaries.js:661-676`
       - the exec `orderCouponFunding`, delivery-metrics, financial overview and unit economics
@@ -572,7 +834,7 @@ balance** (owes Shoofi) → settled via a credit note (docType 330).
       "₪cap off".
     - **Always `splitType: 'percentage'`** (`deliveryPriceCouponError`, `routes/coupon.js:51`,
       on create `:1528` and update `:1778`; same rule in `assertTemplateInvariants`). Why: a
-      fixed store share is billed NOMINALLY (`store-sales.js:200-202`), while D swings from ₪0 to
+      fixed store share is billed NOMINALLY (`storeCouponShare`), while D swings from ₪0 to
       the cap with the area fee. Example: a ₪5 fixed share on a ₪8 fee bills the store ₪5
       for an order that got ₪0 off. A percent share is resolved against the D actually given.
       This happens three times: at the quote, at creation by `resolveCouponSplit`
@@ -604,14 +866,15 @@ balance** (owes Shoofi) → settled via a credit note (docType 330).
       never more than the fee. The store is billed 15 (`מבצע` row) + 2.60. Without that clamp
       it would have been D 28 + deal 15 = 43 on a 38 fee: the courier over-repaid by 5 and the
       items eaten by 5.
-    - **Fallback caveat — under-bills, not over-bills.** If an order's copy of the coupon
-      lacks the split, `stores-export-new` reads the coupon DOCUMENT (`store-sales.js:157-176`).
-      For a percent split that document has `storeDiscount: null`, so the store is billed
-      **₪0** and its share silently becomes Shoofi's cost. The same happens in
-      `couponDeliverySplit`, which has no document lookup. Since the creation guard and
-      the amend re-split, every `delivery_price` order carries resolved shares, so only an
-      order that bypassed both can hit this. Resolving the share from the document there would
-      be a live billing change for every percent-split coupon. **Ask.**
+    - **Fallback — derived since 2026-11-22.** If an order's copy of the coupon lacks the
+      store share, `stores-export-new` reads the coupon DOCUMENT, whose percent split holds
+      `storeDiscount: null`. Until the 2026-11-22 ruling that billed the store **₪0** (its
+      share silently Shoofi's cost); now the share is derived from that order's applied
+      discount × `storePercent` (`percentSplitStoreShare`, invariant 7), in
+      `couponDeliverySplit` and `orderCouponFunding` too. Prod had **0** percent-split orders
+      without a share (1,674 checked 2026-11-22), so nothing billed so far moved. Since the
+      creation guard and the amend re-split, every `delivery_price` order carries resolved
+      shares anyway.
 
 16. **The compensation API is gated per audience, in the route — never by role alone** (2026-10-29;
     before that all eleven `/api/shoofiAdmin/compensations*` routes had no auth at all, and `add`
@@ -1112,6 +1375,110 @@ balance** (owes Shoofi) → settled via a credit note (docType 330).
     without table orders; with them only `tableOrders*` changes; no tier move; the PDF line; the
     HTTP readers), and the unchanged `test/integration/partner-summary-legacy.js` golden.
 
+21. **Courier RULE bonuses are paid through the EXISTING bonuses row — off by default, frozen per
+    booking in a ledger, and the switch never removes money** (owner decisions 2026-11-20 and
+    2026-11-25; shoofi-server `feat/courier-bonus-rules`, `docs/courier-bonuses.md`). **The money:**
+    Shoofi pays it, on top of everything else, whatever the payment method. On a CASH delivery the
+    courier kept the fee at the door (invariant 2) and the bonus is still owed by Shoofi.
+    - **Payment = `delivery-company.drivers-bonuses`**, the manual-bonus collection: the report pays it
+      as `totalBonuses`, so `routes/driver-reports.js` is unchanged (byte-identical to main) and the
+      company's additions invoice (`routes/hyp.js`, invariant 18) and its mirrors already carry it —
+      invoice 1 + invoice 2 still tile `netTotal`. There is no separate report line and no invoice
+      change. No VAT step for any business type (like every `totalBonuses` row) — **owner ruling
+      2026-11-26: keep it so for VAT-exempt companies too** (paid exactly like manual bonuses). Not in
+      the hourly minimum's `earned` base.
+    - **The switch:** `shoofi.store {id:1}.courierBonusesEnabled`, only a literal `true` is on
+      (`services/courier-bonuses/store.js loadSettings`). Off → nothing new is earned and the courier
+      route answers `{ enabled: false }`. **Off never removes money:** manual bonuses, the rule-bonus
+      rows already written, and earned-but-unwritten ledger rows (the pay step runs with it off) are
+      all paid. Gate on the admin routes: `settlementDashboard` (owner ruling: keep it).
+    - **Earning = the ledger** `delivery-company.drivers-rule-bonuses`, written ONLY by the background
+      sweeper (`services/courier-bonuses/sweeper.js`, every 5 min, Redis lock `courier-bonuses:sweep`,
+      started in the `shouldRunCrons` block) — never in the delivery completion route. One row per
+      earning unit, unique `bookingId`; the amount is frozen against RULE edits (earning never rewrites
+      a row; the only later writes are the `paidToBonusesAt` stamp and the cancel step below). Unique index before any insert; a run whose index build fails
+      writes nothing. Only `status "4"`, non-delivery-only bookings, delivered in the last 48h, after
+      the switch went on and after the rule was created.
+    - **A twin pays ONCE** (owner ruling 2026-11-25, `evaluate.js buildUnits`): the sides of one twin
+      group carried by the same courier are one unit, evaluated once all of them are delivered, on the
+      sum of their fees (both shipping prices + the twin fee; a fixed rule pays once). One paying row
+      (unique `twinKey` = `twinGroupId:driverId`) + a covered row (`amount: 0`) per other side, so a
+      side never earns alone later. A twin split between two couriers earns per courier.
+    - **The window is decided by the booking's CREATION time** (`book-delivery.created`, Israel wall
+      clock); a window crossing midnight keeps its tail on the day it started. Pickup zone =
+      `area.cityId`. At most one rule per unit, highest wins.
+    - **The payable row** (`services/courier-bonuses/payout.js`): one `drivers-bonuses` row per courier,
+      company and Israel CALENDAR day of the booking's creation (so it lands in the delivery's report
+      month), with the add route's fields + `source: "courier-bonus-rules"`, `createdBy` the same,
+      reason «בונוס שעות שיא – <rule>», `date` = that day 12:00 Israel. **Idempotent:** the amount is
+      RECOMPUTED from the ledger and `$set` (never `$inc`), under a unique partial index
+      `{source, driverId, deliveryCompanyId, date}` built before the first write. An admin may delete a
+      generated row in the bonus screen; the ledger route then shows `payment: "missing"`.
+    - **Cancelled after earning → removed AUTOMATICALLY** (owner ruling 2026-11-26,
+      `services/courier-bonuses/reconcile.js`, every sweep, **switch on or off** — the report already
+      drops the delivery's fee, it pays `status "4"` only). Ledger rows not voided, booked in the last
+      40 days, whose booking status now starts with `-`: every side cancelled → each row VOIDED (kept:
+      `amount 0`, `voidedAmount`, `voidedAt`, `voidReason "order-cancelled"`, `twinKey` unset); a twin
+      with a live side → recomputed on the live sides' fees with the FROZEN rule (`ruleAmountKind`,
+      `ruleValue`), the earning moved to a live side if the paying one was cancelled (`movedFrom`).
+      Changed rows are unstamped, so the payable row is recomputed with `$set` and **deleted when the
+      day drops to 0** (never a zero row); the day they were paid on before is recomputed too.
+      **The lock:** if the company's driver report covering that day is past draft (`status` ≠ draft,
+      or `invoiceSent` / `transferPerformed`), NOTHING changes — rows get `cancelHold` and the ledger
+      shows `payment: "cancelled-after-report"` for a manual decision; deleting the report releases
+      it. A draft report does not lock (`staleDraftReportId` on the rows: regenerate it).
+      **Back from cancelled** (11-27): a cancelled booking can be reassigned and delivered after all
+      (`/admin/reassign` and the courier start/complete calls do not check status). A VOIDED row does not
+      block earning: the sweeper earns it again ON THE SAME ROW for whoever delivered it, history in
+      `revivals[]`; a twin side revived by the courier still holding the twin's bonus rejoins it
+      (`reconcile.js reviveTwinSides`, paying row recomputed on all delivered fees). Switch on only.
+      The ledger's `payment: "differs"` compares the payable row with the courier's WHOLE day (also for
+      the order card's one row).
+    - **Readers:** the courier route's `manualBonuses` EXCLUDES the `source` rows (they are its
+      `ruleBonuses`); the admin bonus list shows them as stored. Everything reading `netTotal` /
+      `totalBonuses` follows: the financial overview, the courier next-payout route (#624), the
+      spend dashboards. MASAV is built from an uploaded Excel (decoupled).
+    - **Routes:** `/api/shoofiAdmin/courier-bonuses/{settings,rules,rules/:id,rules/:id/preview,ledger,
+      by-booking/:bookingId}` behind `settlementDashboard` (audit-logged writes); `GET
+      /api/delivery/driver/me/bonuses` and `.../me/bonuses/by-booking?ids=` behind `driverSelfAction`
+      (own rows only). The by-booking pair is "the bonus on the order" (owner ruling 2026-11-26): the
+      admin's order card and the courier's history / task. Shapes: reference §6.
+    Tests: shoofi-server `test/integration/courier-bonus-{rules,sweeper,report,routes,cancel}.js` (the report
+    suite runs ledger → drivers-bonuses → the real engine → `companyDocumentAmounts`).
+
+22. **The courier app's "next monthly payout" is the driver report's `netTotal`, never a figure of
+    its own** (`GET /api/delivery/driver/me/payout`, shoofi-server `feat/courier-next-payout`,
+    2026-11-16; server `docs/courier-payout.md`). Read only, nothing is paid or written.
+    - **The payout day** is a platform setting, `courierPayoutDay` (1–28) on the `shoofi` `store`
+      document, saved whole by the admin «Shoofi Settings» screen (card «שליחים»). The server and the
+      admin web both read anything that isn't an integer 1–28 as **null** = not set. Before it, no
+      payout date existed anywhere: MASAV's `paymentDate` is typed per file and never saved
+      (`routes/admin/masav.js`).
+    - **Which month** (Israel calendar, `nextPayout`): on day T with payout day D, T ≤ D → paid on
+      D this month for LAST month's report; T > D → D next month for THIS month (still accruing).
+      Unset → no date, current month. This encodes practice (monthly calendar report generated in
+      the first days of the next month: the 179 October reports were created Nov 1–12) plus the
+      owner's "paid the following month on the payout day". It is not stored on any report.
+    - **The amount** (`courierPayoutAmount`): reports already generated inside the month count at
+      their STORED `netTotal` (any status: admin hour overrides live only there), and the days no
+      report covers go through `generateDriverReportData` with the WHOLE company document (the
+      exempt ÷VAT needs `businessType`). Cash-vs-card, coupons, bonuses, compensations, charges,
+      delivery-only fees and the hourly top-up are therefore exactly invariant 2 and the report's
+      `netTotal`. A report crossing the month boundary or two overlapping reports (the driver
+      overlap guard skips `sent` reports) → `amount: null`. Negative is returned as is, never clamped.
+      Verified 2026-11-16 on prod data (read only): the engine re-run for October reproduced the
+      stored `netTotal` of 40/40 one-courier companies exactly.
+    - **Only a courier who IS his company is shown an amount.** A report and its transfer belong to
+      a delivery company (`accounting.bankAccount`), never a courier. `resolveDirectPayee`: the
+      company has exactly one `role: "driver"` record (any status, as the report counts them), no
+      `role: "admin"`, is not `isControlledByAdmin`, and every report / engine row is his. Otherwise
+      `amount: null` (prod 2026-11-16: 166 company ids have one driver; 30 have 2–27).
+    - Never re-derive any term of `netTotal` there. If the report's formula changes, this follows
+      for free; a local formula would silently disagree with what MASAV pays.
+    Tests: shoofi-server `test/integration/courier-payout.js` (date math across month/year ends and
+    the UTC-evening hour, the real engine on in-memory Mongo against a fixture, stored-vs-live,
+    the payee rule, the route's gate).
+
 ## Kopa till sessions & reports (phase 5)
 *(shoofi-server@feat/kopa-phase1, 2026-11-12; "no money without a shift": shoofi-server@feat/kopa-phase5 407a0533, 2026-11-12. Detail: reference §12.)*
 **Till money is the store's own in-store money and is SEPARATE from settlement.** The Kopa till
@@ -1171,6 +1538,53 @@ keeps them out of settlement by their `source`.)
   `isVatExempt`. Note the settlement path uses 305/300 for the same distinction.
   Tests: shoofi-server `test/integration/kopa/{till-sessions,till-reports,receipts}.js`.
 
+23. **A store-funded ITEMS coupon is the store selling cheaper: it lowers the income lines and is
+    not «קמפיינים»** (owner ruling, Sari 2026-12-02: "the charged amount via card is already
+    after discount, because the customer didn't pay the full price"). Orders created from
+    `STORE_COUPON_NET_INCOME_FROM` (default `2026-11-01T00:00:00+02:00`, env override; a far-future
+    value is the rollback) — `services/payments/store-coupon-net-income.js`.
+    - **Si** = the store's share of the ITEMS discount, never above it: `min(S, D)` for a public
+      `order_items` coupon (`isItemsOnlyCoupon`), the store ITEMS share of a `full_discount`.
+      Delivery coupons, `delivery_price`, store delivery deals, customer-specific coupons, the
+      legacy `type: 'free_delivery'` snapshot and coins: unchanged.
+    - **CARD:** Si leaves `campaigns` AND `creditCardRevenue`, so `totalForTransfer` is identical
+      to the agora (`(card − Si) + driveIn − (outcomes − Si)`), while **both tax invoices drop by
+      Si**: the store's (`totalForInvoice`, HYP/EZcount line `creditCardRevenue + coinsCreditCard −
+      coinsCreditCard`, GreenInvoice, the 330 credit note, `allocation-check` — all read
+      `reportData.creditCardRevenue`) and Shoofi's (`totalOutcomes`, its «קמפיינים» line =
+      `reportData.campaigns`). `routes/hyp.js` is unchanged: it reads the stored fields.
+      Card income then equals what was charged for items (`total − (delivery − delivery deal) −
+      driveIn`) — 61/61 November card orders checked. Shoofi's share H of a public SPLIT coupon
+      stays implicit, as before (income P − C − S, above the charged P − C − D by H).
+    - **CASH from the cash cutoff** (invariant 7): the share is already not billed; Si lowers
+      `cashRevenue` to the cash collected for items. Display only.
+    - **CASH before the cash cutoff:** untouched — the share is still billed there, and moving
+      it would RAISE the transfer.
+    - **ONE Si, subtracted once from each figure.** Si is `storeItemsShareOutOfCommission`
+      (`services/payments/commission-net-coupon.js`) — the same helper and the same per-order cap
+      the commission base uses (invariant 3, `COMMISSION_NET_OF_STORE_COUPON_FROM`). This rule never
+      touches the commission: `stores-export-new`'s `totalRevenueCreditCard/Cash` and
+      `totalAppliedCouponsSum` stay gross, the commission base subtracts Si once
+      (`totalStoreCouponsOutOfCommission`), and the income netting happens in
+      `generateStoreReportData` AFTER commission. The two cutoffs are separate env vars on purpose
+      (different rules, same 2026-11-01 default): note the commission drops Si on cash BEFORE the
+      cash cutoff too, where the income layout leaves the line alone. With both on, the transfer =
+      both off + the commission (and its VAT) saved — pinned in
+      `test/settlement-matrix/store-coupon-net-income.test.js` ("ONE Si") and the matrix.
+    - **Re-render safety:** the PDF keys the new layout on `reportData.incomeLayout`
+      (`'store-items-coupons-net'`), written only when the report nets something, together with
+      `storeItemsCouponsCreditCard`, `storeItemsCouponsCash`, `storeItemsCouponsList` (information
+      list «הנחות שהחנות נתנה בקופונים (לידיעה בלבד — כבר נוכו מההכנסות)»). A report generated
+      before it re-renders (`generate-pdf-html`) exactly as sent; every other report is
+      byte-identical. A card campaigns row carries `storeItemsNetAmount` inside `stores-export-new`
+      only; the stored `campaignsList` keeps the remainder (a row at 0 is dropped).
+    - Readers that follow automatically (stored fields): the PDF, the partner money view
+      (`partner-summary.js`, plus an info figure `storeItemsCoupons`), the admin report screen /
+      Excel export / financial overview, `movein.js`, exec billing metrics. The exec
+      `coupon-funding.js` mirror still counts Si as `storeItems` (it is the store's money).
+    - Pinned: the settlement matrix's invariant 8 (every scenario settled with the layout on and
+      off) and `test/settlement-matrix/store-coupon-net-income.test.js`.
+
 ## Known status (human-confirmed — do NOT "fix")
 - **FIXED, keep it that way:** the overlap guard now covers sent reports; VAT is centralized
   in `utils/vat.js`.
@@ -1185,12 +1599,41 @@ keeps them out of settlement by their `source`.)
   issued tax invoice only **warns** (logging `hypInvoiceDocUuid`, needed by
   `/api/hyp/admin/reports/:id/cancel-invoice` once the row is gone) — cancelling or
   credit-noting at the provider stays a separate, manual step.
-- **OPEN — needs an owner ruling (2026-10-26):** `stores-export-new` reads a percentage-split
-  (`splitType: 'percentage'`) `type: 'percentage'` coupon's already-in-shekels `storeDiscount`
-  as percentage points (`services/payments/store-sales.js:198-199`) and bills
-  `storeDiscount × orderPrice / 100`. Today it bills ₪0 in prod (the only 2 such coupons are
-  100% Shoofi). Until there is a ruling, coupon drafts refuse `store_percentage_off`
-  (invariant 13); the ordinary form does not. Any fix is a live billing change → HIGH-RISK PR.
+- **RULED by the owner (Sari, 2026-11-22) — was OPEN since 2026-10-26:** `stores-export-new`
+  read a percentage-split (`splitType: 'percentage'`) `type: 'percentage'` coupon's
+  already-in-shekels `storeDiscount` as percentage points and billed
+  `storeDiscount × orderPrice / 100` (₪0 in prod: the only 2 such coupons are 100% Shoofi).
+  **Ruling: a percent split's shares are SHEKELS whatever the coupon's `type`; a coupon
+  without a percent split keeps today's reading exactly.** Implemented once, in
+  `couponShareIsPercentPoints` / `storeCouponShare` (`lib/payments/calc.js`), used by every
+  reader (invariant 7), in the HIGH-RISK PR `fix/HIGH-RISK-percentage-coupon-store-billing`;
+  coupon drafts now offer `store_percentage_off` (invariant 13). Two choices made with it
+  that the owner should know (invariant 7): a percent split's share is bounded by its own
+  order's `applied × storePercent` (twin legs), and a missing share is derived the same way
+  rather than billed ₪0. Prod replay: 0 billed differences on 23,754 coupon orders.
+- **RULED by the owner (Sari, 2026-11-22), "only from now":** on a CASH order the store's coupon
+  share was billed although the store had already given it at the door — a public `order_items`
+  coupon (and Shoofi's share never credited), and the items share of a `full_discount`. Fixed
+  for orders created from `CASH_COUPON_SETTLEMENT_FROM` (default 2026-12-01T00:00:00+02:00)
+  only (invariant 7, "CASH from the cutoff"; HIGH-RISK PR
+  `fix/HIGH-RISK-cash-coupon-settlement`). **Do NOT move the cutoff back to correct older
+  months**: every prod order before it keeps today's numbers, including the ones in sent
+  reports (replay: 50 orders / ₪1,316.59 would move with a 2025-01-01 cutoff). Correcting a
+  past month is a compensation, decided by a human.
+  **Follow-up, RULED the same day ("cash ends where card ends"):** a customer-specific
+  `order_items` coupon with a partial Shoofi share (₪10 of ₪15) left the store at P on card and
+  P − ₪5 on cash. From the same cutoff, cash credits the whole D, so it ends at P too. Card
+  is unchanged. Prod exposure: 0 orders (replay above).
+- **OPEN — flagged, needs a decision (found 2026-11-22, not fixed):** customer-specific coupons
+  whose order snapshot is `type: 'free_delivery'` with `discountType: 'order_items'` (VF94YFIN,
+  UNX26RLC, FKXXFK2J, LBLTY60M; settled Feb–Aug 2026: 94 CASH orders credited ₪1,487 and 104 CARD orders; the
+  UNX26RLC document itself now says `discountType: 'delivery'`). D is the delivery FEE (total =
+  orderPrice), yet settlement credits it as an items coupon (`min(H, D)` via
+  `couponsFromShoofi`), and `couponDeliveryPortion` returns 0 for it, so the courier side sees
+  no delivery discount either. On card the store ends at P, which is correct. On cash the store
+  looks over-credited and the courier under-paid. This is unverified against what the courier
+  actually handed over. The cash items rule deliberately skips this shape; fixing it is a
+  separate ruling.
 - **OPEN — flagged, needs a decision:** `reset-invoice` only clears the *local* invoice fields;
   it does **not** cancel the document at GreenInvoice/HYP, so a following `create-invoice`
   issues a **second** invoice. Do not silently change behavior — ask.
@@ -1248,15 +1691,66 @@ keeps them out of settlement by their `source`.)
   one file per document well under the 16MB BSON limit, the way
   `services/ai-tasks/constants.js:180` pins `MAX_ATTACHMENT_BYTES = 8 * 1024 * 1024`.
 
+## The settlement matrix — the money regression gate (shoofi-server `test/settlement-matrix`)
+**A change to coupon / deal / coins / gift-card / settlement code must keep `test/settlement-matrix`
+green; add a scenario for any new discount shape.** shoofi-server `docs/settlement-matrix.md`.
+- **What it is.** One declarative table (`test/settlement-matrix/scenarios.js`, 71 scenarios: every
+  coupon type × funding, repeat use, auto-apply stacks, store deals, combo, coins, gift cards,
+  customer-only delivery coupons, referral, pickup, drive-in, twin orders, legacy shapes). Each runs
+  CASH and CARD, created before and after `CASH_COUPON_SETTLEMENT_FROM` (+ an October run, before
+  `COMMISSION_NET_OF_STORE_COUPON_FROM`), through the real routes over
+  fake Mongo. Each order is then settled ALONE through `buildStoreSalesRow` +
+  `generateStoreReportData` + the courier pipeline captured from `routes/driver-reports.js`, and read
+  against `lib/oracle.js`. It runs in `npm test` in ~2 s.
+- **The oracle**, before commission / VAT / fees:
+  - the store ends at P − S − coins (+ drive-in − Shoofi's cut);
+  - the courier ends at the full fee (+ the twin combination fee base on a primary);
+  - Shoofi ends at −H;
+  - the three add up to what the customer paid.
+
+  Cash before the cutoff keeps the old billing, stated per scenario as `legacyCashShort` (the
+  "only from now" ruling).
+- **Invariants on every order:**
+  - conservation;
+  - cash ends where card ends after the cutoff;
+  - the commission equals the card twin's, on both sides of the cutoff;
+  - the commission is 10% (the matrix contract) of P + drive-in − `Si` (the scenario's store ITEMS
+    coupon share) from the commission cutoff; every scenario also runs in OCTOBER, before both
+    cutoffs, where it must be 10% of P + drive-in (invariant 3);
+  - no report line under the wrong coupon code;
+  - the twin legs add up to one discount and to the combined charge;
+  - the income layout (invariant 23): each order is also settled with `STORE_COUPON_NET_INCOME_FROM`
+    switched off (`lib/settle.js` `layoutOff`) — transfer, commission and «קופונים משופי» identical;
+    «קמפיינים», «הכנסות באשראי», `totalForInvoice`, `totalOutcomes` lower by exactly the card share;
+    cash before the cash cutoff untouched. This holds for `pinned` shapes too.
+- **Two ways a scenario is not judged by the oracle:**
+  - `pinned`: a legacy shape whose right settlement is an open question. Today: a
+    `type: 'free_delivery'` + `discountType: 'order_items'` coupon (UNX26RLC). These assert today's
+    numbers only.
+  - `knownIssue`: a defect found and not yet fixed. The scenario keeps the correct oracle;
+    `known-issues.js` pins the exact problem lines, and the test turns red when they change. Today:
+    none (TW6, the twin per-leg rounding, was fixed in shoofi-server#693).
+- **The live runner** is `scripts/e2e/settlement-matrix` (`npm run e2e:settlement`). It plays the
+  same table against a local server. It refuses anything but local Mongo, a local server, a
+  non-production NODE_ENV and an `E2E_SANDBOX=1` server, and restores what it touched (checked by
+  per-collection counts).
+- **A red scenario** names the run, the order and the party, e.g.
+  `[CASH, after cutoff] order: store got 36.3, expected 47.3 (short ₪11)`. Fix the code. Change a
+  scenario's `expect` only for a new owner ruling, and say so in the PR.
+
 ## Recipe — change a payout or invoice amount
 1. **Trace the money first**: who collected (cash/card) → who is owed → which formula line.
    Write that trace in the PR body. If you can't trace it, don't change it.
 2. Change the **one** formula line; never introduce a new rounding or VAT point.
 3. Show a **before/after worked example** for one real report period.
-4. Verify: `npm run lint` (0 errors), `docs:check`, and a dry run of report generation if infra
-   allows. Never claim an invoice/MASAV change is correct without a sandbox.
+4. Verify: `npm run lint` (0 errors), `docs:check`, the settlement matrix
+   (`TZ=UTC npx ava test/settlement-matrix/matrix.test.js`, also part of `npm test`), and a dry run
+   of report generation if infra allows. Never claim an invoice/MASAV change is correct without a
+   sandbox.
 
 ## Definition of done
 Inherit `_shared-guardrails.md` §7, plus: preserve the transfer formula, the cash-vs-card
-branch, the pre-discount commission base, and invoice idempotency guards. When in doubt on
+branch, the commission base (invariant 3: the charged items price, net of the store-funded
+items-coupon share from its cutoff), and invoice idempotency guards. Keep
+`test/settlement-matrix` green and add a scenario for any new discount shape. When in doubt on
 real money, **stop and ask**.

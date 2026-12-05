@@ -1,6 +1,6 @@
 ---
 domain: payments
-last-verified: shoofi-server@fix/j5-token-hold-release / 2026-11-20 (invariant 13: a J5 hold HYP refuses to release — getToken retry on 920, hourly retry, expired after the hold window, money summary carries the held amount, HQ check hold-release-refused; Known status: plaintext CVV also sat on orders + orderFlowEvents until 2026-08-13, scripts/scrub-stored-cvv.js); shoofi-server@fix/coupon-draft-customer-area / 2026-11-17 (Who a coupon applies to: supportedCities = the store's pickup zone, supportedAreas = the customer's route); shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12 (Kopa till money: payments / refunds need an open till session, ref §6b); shoofi-server@feat/kopa-phase1 (phase 4d, uncommitted) / 2026-11-12 (Kopa till money section — bookkeeping only; ref §6b); shoofi-server@fix/invoice-retry-twin-aware / 2026-11-06 (invariant 10 — documents fixed at capture, twin-aware retry, `invoicesHeld`; ref §6 addRefund removed); shoofi-server@fix/remove-twin-mixed-vat-guard / 2026-11-02 (invariant 9 — twin mixed VAT pairs allowed, accounting only on the store doc); shoofi-server@feat/coupon-detail-link / 2026-10-30 (public coupon page); shoofi-server@fed9fee3 (feat/coupon-fixed-delivery-price) / 2026-10-26
+last-verified: shoofi-server@fix/HIGH-RISK-hyp-connect-retry / 2026-11-29 (invariant 15: retry an HYP call only before the TLS handshake; Known status: DO egress IPs failing TLS to HYP); shoofi-server@fix/HIGH-RISK-percentage-coupon-store-billing / 2026-11-22 (Who a coupon applies to → stores: resolveCartStores, typed store-scoped codes now apply, twin legs); shoofi-server@fix/j5-token-hold-release / 2026-11-20 (invariant 13: a J5 hold HYP refuses to release — getToken retry on 920, hourly retry, expired after the hold window, money summary carries the held amount, HQ check hold-release-refused; Known status: plaintext CVV also sat on orders + orderFlowEvents until 2026-08-13, scripts/scrub-stored-cvv.js); shoofi-server@fix/coupon-draft-customer-area / 2026-11-17 (Who a coupon applies to: supportedCities = the store's pickup zone, supportedAreas = the customer's route); shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12 (Kopa till money: payments / refunds need an open till session, ref §6b); shoofi-server@feat/kopa-phase1 (phase 4d, uncommitted) / 2026-11-12 (Kopa till money section — bookkeeping only; ref §6b); shoofi-server@fix/invoice-retry-twin-aware / 2026-11-06 (invariant 10 — documents fixed at capture, twin-aware retry, `invoicesHeld`; ref §6 addRefund removed); shoofi-server@fix/remove-twin-mixed-vat-guard / 2026-11-02 (invariant 9 — twin mixed VAT pairs allowed, accounting only on the store doc); shoofi-server@feat/coupon-detail-link / 2026-10-30 (public coupon page); shoofi-server@fed9fee3 (feat/coupon-fixed-delivery-price) / 2026-10-26
 scope: shoofi-server + shoofi-app (customer checkout)
 reference: ./reference.md   # provider details, flows, data model, client payment UI
 ---
@@ -237,6 +237,25 @@ plaintext CVV on stored cards goes away as ZCredit is retired (see Known status)
    - **HQ money audit:** `hold-release-refused` (mismatch) lists what still stands;
      `refund-anomaly` no longer counts a CancelTrans refusal as a failed refund.
 
+15. **An HYP call is retried ONLY when its TLS handshake never completed** (shoofi-server
+   `utils/hyp-http.js` `hypRequest`, `fix/HIGH-RISK-hyp-connect-retry`, 2026-11-29). Every HTTP
+   call to `pay.hyp.co.il` goes through it: charge, J5 authorize, J4 capture, cancel, refund,
+   APISign, VERIFY, getToken, getInvoiceUrl. Only `hyp-test-soft` is left out.
+   - **Proof:** each attempt runs through its own `HypConnectAgent`, a fresh `tls.connect` that
+     records `secureConnect`. Before the handshake a TLS client cannot send application data,
+     so `opened && !secured` with no HTTP response means HYP received nothing, and a retry
+     cannot charge twice.
+   - **Limits:** at most 2 retries (3 attempts), 5 s per handshake, jitter between attempts,
+     all inside the caller's old timeout (30 s).
+   - **Never retried:** anything after the handshake. A response timeout, a reset after
+     connect, a 500, a CCode decline all behave as before. **Never widen this to "retry on
+     timeout"**: after the handshake HYP may have charged.
+   - **The error when every attempt fails:** `HYP not reached, no TLS connection (n
+     attempts): …`, in the same `{error, status:"error"}` shape. This message is proof the
+     customer was NOT charged on that attempt. Any other network error still may have been.
+   - **Logs:** `[HYP] connect retry n/2 for <action> <orderId>: <reason>`, and `connectFailures`
+     on `[HYP] <action> result`.
+
 ## Kopa till money (phase 4d) — bookkeeping, NOT a charge
 shoofi-server `services/kopa/till-money.js` + `routes/kopa/till-money.js` (branch
 `feat/kopa-phase1`, 2026-11-12), and the totals in `services/kopa/till-orders.js`.
@@ -300,7 +319,11 @@ back in `appliedCoupon` with a client-computed `total` (`components/total-price`
 formula module, `utils/coupon-discount.js` (`computeCouponDiscount`), used by
 `/api/coupons/apply`, the auto-apply scorer (`routes/coupon.js`), amend and shadow pricing
 (`utils/order-pricing.js`). Creation re-checks ownership and partial-use balances only
-(`enforceCouponEntitlement`) — **except** for the fixed-delivery-price type.
+(`enforceCouponEntitlement`) — **except** for the fixed-delivery-price type. It also re-resolves a
+percent-split coupon's store/Shoofi SHARES on the order's own discount (`enforcePercentSplit`; a
+store the coupon does not list pays 0%) and, in a twin, moves a store-scoped items coupon to its own
+store's leg (`enforceTwinCouponSides`) — attribution only: no leg's `discountAmount` changes the
+combined `total`, so the charge never moves (orders CORE invariant 34).
 Creation does NOT notice a total lower than items + fee − coupon − deals − coins with nothing to
 explain it (shadow pricing records the drift and the order is kept), so the app must send the
 coupon its total took off: TotalPrice is its only writer (reference.md, "Coupons"). The
@@ -311,7 +334,14 @@ is not sent.
 **Who a coupon applies to** — `applicableTo` (`routes/coupon.js`: `/api/coupons/apply` and
 the auto-apply scorer `GET /api/coupons/auto-apply/:customerId`). Every non-empty list is ANDed;
 an empty one is "all":
-- `stores` — the order's store `appName`.
+- `stores` — the cart's store(s), from `resolveCartStores` (`routes/coupon.js`): the keys of a
+  twin cart's `storeAmounts` (a coupon of EITHER store applies, measured on that store's items
+  only), else the body's `appName`, then `storeId` — never the `app-name` header (the store last
+  browsed can differ from the cart's; the app sends the cart's store as `storeId`, shoofi-app#163).
+  Before 2026-11-22 `/apply` read `body.appName` alone, which no app sends, so every TYPED
+  store-scoped code was refused (prod: all 9,443 store-scoped uses were auto-applied). A twin
+  leg whose store is not in the list carries no share of an items coupon
+  (`enforceTwinCouponSides`, orders CORE invariant 34).
 - `supportedCities` — **the STORE's pickup zone, never the customer's town.** It is compared
   with `resolveCityIdsFromAreaIds(areaIds)` = each area's `cityId`, and an area is a
   pickup→dropoff route whose `cityId` is the zone the store sits in (delivery CORE: `areas`).
@@ -420,6 +450,22 @@ claimed, applied or recorded, and checkout applies coupons exactly as before.
     tampered or stale fee, or where the tariff ceiling disagrees with the app's area price.
 
 ## Known status (human-confirmed — do NOT "fix")
+- **KNOWN, infra (2026-11-29) — some DigitalOcean egress IPs fail the TLS handshake to HYP.**
+  A probe from inside each prod instance (`doctl apps console`, 20 fresh HTTPS GETs to
+  `https://pay.hyp.co.il/p/`) showed:
+  | Instance | Egress IP | Succeeded |
+  |---|---|---|
+  | server-0, before restart | **164.92.173.24** | 4/20 |
+  | server-0, after restart | **165.22.28.82** | 13/20 |
+  | server-1 | 138.68.72.100, then 167.71.56.84 | 20/20 both times |
+  - Google and ZCredit: 10/10 from every instance. A Mac in Israel: 20/20.
+  - Every failure came before `secureConnect`.
+  - On the day: 46 HYP payments failed with `timeout of 30000ms exceeded` or `Client network
+    socket disconnected before secure TLS connection was established` (0 on each of the five
+    days before). 5 J5 captures failed the same way.
+  - Invariant 15's retry softens it but does not fix it. The cause is outside the code: **a HYP
+    ticket is pending**, and **a dedicated egress IP** is the permanent option. Restarting an
+    instance changes its IP, which is a gamble, not a fix.
 - **KNOWN, tied to the migration:** CVV is stored in plaintext on `shoofi.creditCards` today
   (6,092 legacy ZCredit cards on 2026-11-20). The app replays it on every ZCredit charge
   (`components/payment-method/index.tsx` `cvv: defaultCard.cvv`), so it resolves as ZCredit is
