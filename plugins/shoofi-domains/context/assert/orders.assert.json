@@ -186,7 +186,8 @@
         {"file": "routes/order-fraud-detector.js", "regex": "const LOCATION_DISTANCE_SOFT_MULTIPLIER = 2;", "desc": "reference FRAUD: a location gap up to 2x the limit is medium and recorded only; beyond it high, overriding trust"},
         {"file": "routes/order-fraud-detector.js", "regex": "deliveryDb\\.collection\\('book-delivery'\\)\\.find\\(\\s*\\{ \\$or: rowFilters, status: \\{ \\$in: ACTIVE_DELIVERY_STATUSES \\} \\}", "desc": "reference FRAUD re-orders: the active-delivery check reads book-delivery by each order's own row filter (deliveryRowFilterForOrder), delivery statuses 1/2/3/5"},
         {"file": "routes/order-fraud-detector.js", "regex": "const SAME_ADDRESS_MAX_METERS = 50;", "desc": "reference FRAUD re-orders: same address = saved address _id, else pins within 50 m"},
-        {"file": "routes/order-fraud-detector.js", "regex": "if \\(details\\.closeOrders\\.length === 0 && incomingOrderData && incomingOrderData\\.receiptMethod === 'DELIVERY' && incomingOrderData\\.address\\)", "desc": "reference FRAUD re-orders: check 3 pairs the incoming delivery with one past order only at the same address, only when check 2 found nothing"},
+        {"file": "routes/order-fraud-detector.js", "regex": "if \\(incomingOrderData && incomingOrderData\\.receiptMethod === 'DELIVERY' && incomingOrderData\\.address\\)", "desc": "reference FRAUD re-orders: check 3 pairs the incoming delivery with a past order only at the same address"},
+        {"file": "routes/order-fraud-detector.js", "regex": "const trustApplies = isTrustedCustomer && !locationDistanceFlagged && !reorderFlagged;", "desc": "reference FRAUD re-orders: a high location gap and the two re-order signals (active delivery, same-address re-order) hold trusted customers too; every other rule keeps the trusted pass"},
         {
           "file": "routes/order.js",
           "regex": "if \\(req\\.body\\.isNotPrinted\\) \\{\\s*filterBy\\.isPrinted = false;",

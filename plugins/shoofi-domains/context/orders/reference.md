@@ -668,8 +668,13 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
   **Re-orders (since 2026-12, shoofi-server `fix/HIGH-RISK-fraud-active-delivery-same-address`).**
   Order 9482-6640 (burger-house, 2026-12-04) went through with score 0 while the same customer's
   1263-7480, 24 minutes earlier, same address and cart, was ready and waiting for its courier.
-  Two rules, both in `routes/order-fraud-detector.js`, both high/riskLevel `high` and both still
-  covered by the trusted-customer pass:
+  Two rules, both in `routes/order-fraud-detector.js`, both check riskLevel `high`. **Both hold
+  a trusted customer too** (Sari, 2026-12-06: a second order this soon is mostly a duplicate
+  placed by mistake), the same way a high location gap does: `shouldBlockCustomer` sets
+  `trustApplies = isTrustedCustomer && !locationDistanceFlagged && !reorderFlagged` and records
+  which signal overrode trust in `trustBypassedBy` (`locationDistance` / `activeDelivery` /
+  `sameAddressReorder`). Every other rule, including a store-side active order (`1`/`6`) and
+  check 2's past-order pairs, keeps the trusted pass:
   - `checkActiveOrdersAndDeliveries`: a past order created in the last 24 h is **active** when
     its store status is `1`/`6` (`ACTIVE_STORE_ORDER_STATUSES`), or its own
     `delivery-company.book-delivery` row is in delivery status `1`/`2`/`3`/`5`
@@ -684,11 +689,15 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
     `orderTimeWindowMinutes` (120 in prod) **only when both are deliveries to the same
     address** (`isSameDeliveryAddress`: saved address `_id` when both have one, else pins
     within `SAME_ADDRESS_MAX_METERS` = 50; missing data is never "same"). Pickup orders and
-    cancelled past orders never pair. Check 3 runs only when check 2 found nothing, so 2+ past
-    orders in the window behave as before (check 2 pairs past orders with each other, at any
-    address). Reason text: «הזמנה נוספת לאותה כתובת תוך N דקות»; `details.sameAddressIncoming`.
+    cancelled past orders never pair. Check 3 adds score and reason («הזמנה נוספת לאותה כתובת
+    תוך N דקות») only when check 2 found nothing, so 2+ past orders score as before (check 2
+    pairs past orders with each other, at any address). `details.sameAddressIncoming` is set
+    whenever the incoming order has a same-address pair, also beside check 2's pairs
+    (`details.sameAddressPairs`); that flag is what overrides trust.
+  - The active-delivery signal that overrides trust is `activeDeliveriesCount > 0` only.
   - Tests: `test/integration/order-fraud-active-and-same-address.js` (9482-6640 regression,
-    different-address negative, collision decoys, trusted pass).
+    different-address negative, collision decoys, trusted customers held by both re-order
+    signals and passed by every other rule).
   - 30-day prod replay (2026-12-06): see the server PR.
 - **GROWTH/COINS (secondary)**: `coinsService`, `worldCupService`, attribution — must never fail the order.
   Coins admin routes (CORE invariant 19): `/api/admin/coins/{expire, customer/:customerId,
