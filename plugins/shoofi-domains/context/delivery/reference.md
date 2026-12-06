@@ -847,6 +847,10 @@ most every 30 s, because `company/employees` counts every courier's open bookDel
 `role:"driver"` couriers out (`splitSubDrivers`, `utils/sub-drivers.ts`) into a grey «נהגי משנה /
 سائقون فرعيون» chip + list per region, information only, and leaves them out of «פעילים», «ללא
 מיקום» and the capacity flags (the manager stays in). The live-ops `ZoneBar` does not split them yet.
+The live-ops board labels a status-"1" row the manager still holds «אצל המנהל — טרם שובץ» instead of
+«ממתין לאישור שליח» (`LiveTask.heldByManager` ← `assignmentMetadata.routedToManager`, which
+`GET analytics/deliveries` projects as a named subfield; `stageLabel(…, heldByManager)` in
+`live-ops/logic/stepper.ts`). Once he hands it on the flag clears and the courier's wait reads as usual.
 **The area/coverage CONTROL PANEL**
 lives here: `views/admin/delivery-areas/*` — full CRUD for cities, parent-cities, city-areas,
 delivery-areas, company-areas, geometries (draw/fill-gaps/suggest). **Config**:
