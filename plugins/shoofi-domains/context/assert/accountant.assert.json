@@ -1263,6 +1263,26 @@
         },
         {
           "file": "routes/hyp.js",
+          "regex": "const promotionDelivery = promotionDeliveryOf\\(reportData\\);|const coupons =  reportData\\.earningsByCoupons \\|\\| 0;",
+          "desc": "CORE invariants 11/18: create-company-invoice adds the CASH store delivery deals (promotionDeliveryOf) to additionsAmount — they are in netTotal and not in earningsByCoupons; without them the reconcile guard refuses the report (Nov 2026: 9 reports). Second alternative = the valid-before leg, kept so this pin holds on shoofi-server main until fix/driver-invoice-promo-delivery merges; drop it then."
+        },
+        {
+          "file": "routes/hyp.js",
+          "regex": "details: `מבצעי משלוח במזומן`,|details: `קופונים`,",
+          "desc": "CORE invariant 18: invoice 2 carries the cash delivery deals as their own line «מבצעי משלוח במזומן» (VAT-inclusive like every addition). Second alternative = the valid-before leg, kept so this pin holds on shoofi-server main until fix/driver-invoice-promo-delivery merges; drop it then."
+        },
+        {
+          "file": "routes/driver-reports.js",
+          "regex": "earningsByPromotionDelivery: \\{ \\$sum: \\\"\\$promotionDeliveryPayment\\\" \\}|actualDriverPayment: \\{ \\$add: \\[\\\"\\$actualDriverPayment\\\", \\\"\\$promotionDeliveryPayment\\\"\\] \\}",
+          "desc": "CORE invariant 11 / reference §6: the courier report stores the CASH delivery-deal part as earningsByPromotionDelivery (per driver and company). Second alternative = the valid-before leg, kept so this pin holds on shoofi-server main until fix/driver-invoice-promo-delivery merges; drop it then."
+        },
+        {
+          "file": "utils/driver-invoice-status.js",
+          "regex": "function promotionDeliveryOf\\(reportData = \\{\\}\\) \\{|const ADDITIONS_AMOUNT_EXPR = \\{",
+          "desc": "CORE invariants 11/18: the one reader of the cash delivery deals for every invoice-2 mirror — stored field, else earningsByCash − earningsByCoupons for reports generated before 2026-12. Second alternative = the valid-before leg, kept so this pin holds on shoofi-server main until fix/driver-invoice-promo-delivery merges; drop it then."
+        },
+        {
+          "file": "routes/hyp.js",
           "regex": "const primaryPhone = company\\.contactPhone \\|\\| company\\.phone;",
           "desc": "reference §6: the driver-report company invoice send goes to contactPhone || phone, billing contacts only when both are empty"
         },
