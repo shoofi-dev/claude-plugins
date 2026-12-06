@@ -838,7 +838,7 @@ the cache read.
 
 ## 7. Key endpoints (quick reference)
 - `GET  /api/menu` — **the** customer menu fetch (assembly + discount + optional general-categories + combo snapshots). **Source of truth.** Combos reach a customer only with `x-client-features: combo` (§6b). `shoofi-partner` / `shoofi-admin` bypass the cache, see hidden products/categories, and alone get `outOfStoreUntil` on each product (§5).
-- `POST /api/menu/search` — cross-store product/store search (regex on `nameAR/nameHE`, geo via `delivery-company.cities`). See `docs/menu-search.md`.
+- `POST /api/menu/search` — cross-store product/store search (regex on `nameAR/nameHE`, geo via `delivery-company.cities`). Each dish also carries `price` (displayed), `originalPrice`/`discountPercent` (on sale only), `img` (string), `soldByWeight` (true only), `hasRequiredOptions`, `onMenu` — §7o. See `docs/menu-search.md`.
 - `GET  /api/menu/mock` — template/mock store menu (dedup vs current store); never offers a combo.
 - `POST /api/menu/clear-cache[/:storeId]`, `GET /api/menu/cache-stats`
 - **Product route auth** (`services/catalog/product-access.js`, CORE invariant 26). Each route below is tagged with its gate:
@@ -1787,6 +1787,41 @@ flag, `productLabels.deleteMany({appName: target, "copiedFrom.runId"})`, and the
 - The `RUN_NOT_ROLLBACKABLE` / `COPY_FAILED` / `ROLLBACK_FAILED` / `INVALID_REQUEST` /
   `TARGET_GENERAL_CATEGORIES_KEPT` codes go beyond the contract the admin web was first built
   against. Its fallback text covers them.
+
+## 7o. Search dish photo and price; the `isSearchDishPhotosEnabled` flag
+**Server** (`services/search/dish-fields.js` `withDishFields`, called inside step 6 of `POST /api/menu/search`
+in `routes/menu.js`, the per-store enrichment after ranking, on the same store DB handle). For each returned store with dishes (at
+most 30 stores × 8 dishes) it reads `products` by `_id` (`price`, `img: { $slice: 1 }`,
+`supportedCategoryIds`, `soldByWeight`, `extras`) and `categories` `{ isHidden: { $ne: true },
+isSchoolProject: { $ne: true } }` from that store's own DB (`getOrInitializeDb(store.appName)`), and
+merges per dish:
+
+| Field | When | Meaning |
+|---|---|---|
+| `price` | stored price is a finite number | displayed price: `applyProductDiscount` with the visible categories' discount map — the same number `GET /api/menu` shows (CORE invariant 3); a "from" price |
+| `originalPrice`, `discountPercent` | a category discount applies | pre-discount price, percent |
+| `img` | the dish has a photo | first image `uri`, a **string** (the menu sends `[{ uri }]`) |
+| `soldByWeight` | only when `true` | |
+| `hasRequiredOptions` | always, once re-read | `utils/extras-required.js` (non-header `single`, `weight` extra, `soldByWeight`) |
+| `onMenu` | always, once re-read | in at least one visible, non-school category; `false` = orphan |
+
+The 200-candidate text scan still projects only the four text fields — the extra fields are paid for
+the returned dishes only. Never adds, drops or reorders a dish (orphan filtering is a separate,
+deferred change). A failed re-read is logged `menu search: dish fields skipped` and the store's dishes
+go out as before, without the fields. No cache (the search is not cached). Tests:
+`test/integration/menu-search-dish-fields.js`.
+
+**Flag** `isSearchDishPhotosEnabled` on the central platform config document, public through
+`SHOOFI_CONFIG_PUBLIC_FIELDS` (`routes/store.js`; `test/integration/config-home-layout-flags.js`),
+switch under Settings → Shoofi (delivery-web `ShoofiSettings.tsx`, `tr()` labels), default **off**.
+No server endpoint reads it: the server always sends the fields.
+
+**App** (`shoofi-app` `components/search/DishResults.tsx`, the after-Enter results of
+`screens/SearchScreen.tsx`; the redesign arrived in shoofi-app#188). Off: store rows only, and no
+`GET /api/menu` is fetched for search. On: a per-store carousel built from the server fields; a
+store's `GET /api/menu` is fetched (once per session, 4 at a time) only when one of its dishes has no
+`price` (older server) or `onMenu: false`, and then the menu dish wins — the orphan twin is swapped
+for the menu dish of the same `nameHE`, or dropped. Test: `__tests__/components/search-dish-results.test.tsx`.
 
 ## 8. Cross-repo consumers (inferred from endpoint surface — not verified against client repos)
 - **Customer app** (`shoofi-app`/`shoofi-shopping`): `GET /api/menu`, `/api/menu/mock`, `/api/menu/search`, `/api/category/general/all`, `/api/getTranslations`, `/api/global-search`; listens for `menu_refresh`; sends `x-client-features: combo` from the bundle that renders combos (§6b). "For you":
