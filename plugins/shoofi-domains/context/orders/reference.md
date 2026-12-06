@@ -665,6 +665,47 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
   (2)× the limit **medium/20, recorded only** (`details.softBand`); beyond it high/55, which
   overrides trust (since 2026-11-20 — 3015-0479, a 71-order customer 115 m off, was held
   critical; 30-day replay: 105 fewer holds, 95 of them completed).
+  **Re-orders (since 2026-12, shoofi-server `fix/HIGH-RISK-fraud-active-delivery-same-address`).**
+  Order 9482-6640 (burger-house, 2026-12-04) went through with score 0 while the same customer's
+  1263-7480, 24 minutes earlier, same address and cart, was ready and waiting for its courier.
+  Two rules, both in `routes/order-fraud-detector.js`, both riskLevel `high`, both **same store
+  only** (Sari, 2026-12-06): the earlier order must be from the store the incoming order is
+  created in. "Same store" = the store DB the past order was read from
+  (`getCustomerOrdersAcrossStores` stamps it as `_fraudSourceStore`; `isSameStore`) against the
+  create path's `appName` (`db = req.app.db[appName]`). The order document's own `appName`
+  field is **not** used (legacy rows carry `"shoofi-app"`). A twin leg lives in, and is listed
+  in `customers.orders[]` under, its own store, so a twin's other-store leg never counts as this
+  store. **Both hold a trusted customer too**, the same way a high location gap does:
+  `shouldBlockCustomer` sets `trustApplies = isTrustedCustomer && !locationDistanceFlagged &&
+  !reorderFlagged` and records which signal overrode trust in `trustBypassedBy`
+  (`locationDistance` / `activeDelivery` / `sameAddressReorder`). Every other rule, including a
+  store-side active order (`1`/`6`, any store, as before) and check 2's past-order pairs, keeps
+  the trusted pass:
+  - `checkActiveOrdersAndDeliveries`: a past order created in the last 24 h is **active** when
+    its store status is `1`/`6` (`ACTIVE_STORE_ORDER_STATUSES`, any store), or it is from the
+    **same store** and its own `delivery-company.book-delivery` row is in delivery status
+    `1`/`2`/`3`/`5` (`ACTIVE_DELIVERY_STATUSES`). So a same-store ready order (`2`/`3`/`11`)
+    stays active until the delivery is `4` (delivered) or cancelled (negative). The row is
+    found with `deliveryRowFilterForOrder` (CORE invariants 22-23, never `bookId` alone);
+    cancelled orders (`4`/`5`/`7`/`8`/`9`) are not looked up. Address-blind: a second same-store
+    order to another address while the first is on the road is held too. Another store's
+    delivery on the road never counts. Before: it read the empty legacy `bookDelivery`
+    collection by `customerId` (book-delivery rows have no `customerId`), so the delivery half
+    never matched anyone.
+  - `checkOrderTimingPatterns` check 3: the **incoming** order pairs with a past order inside
+    `orderTimeWindowMinutes` (120 in prod) **only when both are deliveries from the same store
+    to the same address** (`isSameDeliveryAddress`: saved address `_id` when both have one,
+    else pins within `SAME_ADDRESS_MAX_METERS` = 50; missing data is never "same"). Pickup
+    orders and cancelled past orders never pair. Check 3 adds score and reason («הזמנה נוספת
+    מאותה חנות לאותה כתובת תוך N דקות») only when check 2 found nothing, so 2+ past orders score
+    as before (check 2 pairs past orders with each other, any store, any address).
+    `details.sameAddressIncoming` is set whenever the incoming order has such a pair, also
+    beside check 2's pairs (`details.sameAddressPairs`); that flag is what overrides trust.
+  - The active-delivery signal that overrides trust is `activeDeliveriesCount > 0` only.
+  - Tests: `test/integration/order-fraud-active-and-same-address.js` (9482-6640 regression,
+    different-address and different-store negatives, twin-leg store identity, collision decoys,
+    trusted customers held by both re-order signals and passed by every other rule).
+  - 30-day prod replay (2026-12-06): see the server PR.
 - **GROWTH/COINS (secondary)**: `coinsService`, `worldCupService`, attribution — must never fail the order.
   Coins admin routes (CORE invariant 19): `/api/admin/coins/{expire, customer/:customerId,
   customer/:customerId/earned, store/:storeAppName/stats}` in `routes/coins.js` (`COINS_ADMIN`) and
