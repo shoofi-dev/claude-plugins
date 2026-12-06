@@ -290,6 +290,30 @@ constants are overridable per-deployment as `promiseBaseMinutes` / `promiseSpeed
 > at 1 minute), so the ~27 bookings/quarter in `maxETA: 0` areas that used to be excluded as
 > unmeasurable now **re-enter** the late-delivery denominator — a falling `unmeasurable`
 > count is that fix landing, and the pre/post-2026-09-29 populations are not comparable.
+
+**Store-list ETA (`etaMin`/`etaMax`, since shoofi-server `feat/store-sort-data`).** Every store
+card on home v2 and search carries the "now" ETA checkout would show for it, so a client can sort
+by it. `attachStoreSortData` (`services/catalog/store-sort-data.js`) is the one entry point, called
+once per response; it never throws.
+- `loadCustomerAreaCandidates(deliveryDB, lat, lng)` (`services/delivery/store-list-eta.js`):
+  `areas-geometry` `$geoIntersects` the customer point → their `areas` with `isActive: true` →
+  those areas' `cities` (pickup-zone polygons). Mongo order kept.
+- `pickAreaForStore(store.location, candidates)`: first candidate city (that order) whose polygon
+  contains the store pin (`turf.booleanPointInPolygon`, Polygon or MultiPolygon) and has an area;
+  that city's first area, `String(area.cityId) === String(city._id)`. Same precedence as
+  `findBestAreaForLocation` (`assignDriver.js`); parity checked on 240 prod pairs, 0 mismatches.
+- `computeStoreEta(area, prep)`: `{etaMin: minETA + minReady, etaMax: maxETA + maxReady}`; an
+  area with neither bound → `null` (fields omitted); one bound missing → the other is used; prep
+  missing → 0, as checkout's `nowSubText` does.
+- Prep (`<appName>.store {id:1}` `minReady/maxReady`) is read only for stores whose leg resolved
+  and kept per `appName` in process memory for 5 min (`PREP_TTL_MS`).
+- **Home v2:** runs only on an explore-cache miss, started after the store enrichment and awaited
+  before `setExploreCache`, so the cached cards carry it for the cache's 5 minutes; the cache key
+  is per `area._id` (the first area on the customer's polygon), so a card's ETA is from the point
+  that filled the cache. **Search:** per request (no cache), with the request's `location`; no
+  location → no ETA.
+- Cost: 3 sequential small queries per list (≈175 ms from a laptop at 57 ms RTT; a few ms
+  in-region) + the prep reads on a cold process.
  Geo helpers in `lib/delivery/helpers` (`computeSupportedAreasForCities`,
 `resolveParentCityGeometryId`, `populateAreaGeometry`, `calculateDistance`, …).
 
@@ -906,6 +930,12 @@ should send the order's Mongo `_id` (unique; both stored forms match) and count 
 `isDelayed` (no delay line for a delivery order; the push is the notice). The delay push arrives as
 `type: "order_delay"` with `data {type, orderId, orderNumber, appName}`; the courier's manual
 taps as `courier_nearby` / `courier_arrived` (CORE invariant 23; read by shoofi-app#172).
+**Store lists (data only, 2026-12-06):** home v2 `storesMap` cards and search `stores[].store`
+carry optional `etaMin`/`etaMax` (§4 "Store-list ETA") and `rating`/`ratingCount` (customers
+reference 5l). `helpers/store-distance.ts` `storeDistanceKm(store, customer)` gives the
+straight-line km from `store.location` (GeoJSON `[lng, lat]`), `null` when unknown; its
+`StoreSortFields` type names the four server fields. No screen reads any of them yet — the sort UI
+and whether ratings are public are the owner's open decisions.
 
 ## 10. Known status / flagged for verdict (do NOT silently "fix")
 1. **CONFIRMED BUG — FIXED** (partner PR #4): partner `DELIVERY_STATUS` was `0..3`, off by one

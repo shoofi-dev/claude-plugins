@@ -886,6 +886,22 @@ a place's panel («ערוך» = `editLinkFor`, the card's same edit; «העבר�
 next steps): an "N posts a week until a date" series, the store seeing it in the partner app, one social calendar
 across קידומים.
 
+## 5l. Public store rating from `customers-feedback` (data only, 2026-12-06)
+`shoofi.customers-feedback` (written by `routes/customer-feedback.js`) has one row per rated
+order: `appName`, `orderRating` 1–5, `deliveryRating`, `orderObjectId`, `createdAt`, … — 8,458
+rows on 2026-12-06, every `orderRating` an int. shoofi-server
+`services/store-analytics/store-rating.js` turns it into a per-store `rating` (average
+`orderRating`, one decimal) + `ratingCount`, attached to every store card on home v2 and search
+by `services/catalog/store-sort-data.js` (delivery reference §4, `docs/store-sort-data.md`).
+- **`orderRating` only, never `deliveryRating`** — that is the courier's score
+  (`services/store-analytics/reviews.js` documents why the two must not merge).
+- **`MIN_RATINGS_FOR_STORE_RATING = 10`:** below it the store has no `rating`/`ratingCount` at all
+  (absent, never 0). 78 of 117 visible stores qualified on 2026-12-06.
+- All time, per `appName`; one `$group` (~300 ms from a laptop to prod), held in process memory
+  30 min (`RATING_TTL_MS`) stale-while-revalidate — after the first fill no request waits for it.
+- **Not shown anywhere yet.** Whether customers see ratings is an open owner decision; the field
+  is there so a client can sort once that is decided.
+
 ## 6. Referrals (`routes/customer-referrals.js`)
 8-char code (ambiguity-free alphabet) + TinyURL short link with `/r/:code` fallback. Config on
 `shoofi.store {id:1}.referralConfig` (reward amounts, `minFriendOrderAmount`, validity,

@@ -185,7 +185,9 @@
         "lib/delivery/",
         "utils/crons/delivery-",
         "utils/crons/driver-",
-        "consts/consts.js"
+        "consts/consts.js",
+        "services/catalog/store-sort-data.js",
+        "docs/store-sort-data.md"
       ],
       "shoofi-shoofir": [
         "stores/delivery-driver/",
@@ -208,6 +210,9 @@
       "shoofi-partner": [
         "hooks/useAvailableDrivers.ts",
         "screens/book-delivery/"
+      ],
+      "shoofi-app": [
+        "helpers/store-distance.ts"
       ]
     },
     "customers": {
@@ -225,7 +230,8 @@
         "routes/ai-helper.js",
         "services/ordering-intelligence/taste-profile.js",
         "services/customer/",
-        "routes/teacher.js"
+        "routes/teacher.js",
+        "services/store-analytics/store-rating.js"
       ],
       "shoofi-app": [
         "screens/login",
