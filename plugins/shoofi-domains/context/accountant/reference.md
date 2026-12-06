@@ -411,7 +411,10 @@ Plus: **bonuses** (`drivers-bonuses`, read straight from Mongo by `deliveryCompa
 only by the dashboard-only `/api/shoofiAdmin/driver-bonuses*` routes, CORE invariant 17), **compensations** (`shoofi.compensations`, `compensationFor:'driver'`;
 `payingParty` decides direction), **min-hourly guarantee top-up** (`max(0, hours*minPerHour - earned)`,
 hours from `driverDailyHours` nightly cron w/ live fallback), exempt `÷1.18`.
-`netTotal = totalDriverPayment + bonuses + compensations + minGuaranteeTopUp - driverCharges`.
+`netTotal = totalDriverPayment + bonuses + compensations + minGuaranteeTopUp - driverCharges - deliveryBookingDriverFees`.
+`totalDriverPayment` includes, on CASH orders, a store delivery deal (`promotionDeliveryPayment`), stored
+separately as `earningsByPromotionDelivery` since 2026-12 and NOT part of `earningsByCoupons` (CORE
+invariants 11, 18).
 
 **Courier RULE bonuses** (CORE invariant 21, shoofi-server `docs/courier-bonuses.md`, 2026-11). Off by
 default (`shoofi.store {id:1}.courierBonusesEnabled === true` is on). Rules in
@@ -497,7 +500,9 @@ driver** (`driverPayments[]`) `earningsByCash` / `earningsByCreditCard` are the 
 `actualEarningsByCreditCard` — what Shoofi **PAYS** on those orders. On cash that is only the
 coupon-covered part + a store delivery deal (`promotionDeliveryPayment`), so a company's
 `earningsByCash` equals `earningsByCoupons` whenever no deal applied (all 60 most recent stored
-reports, 2026-11-02). The company **gross** fees are **`feesByCash` / `feesByCreditCard`** (the PDF's
+reports, 2026-11-02), and the difference IS the deal part — `earningsByPromotionDelivery`, which
+reports from 2026-12 store explicitly (`promotionDeliveryOf` falls back to the difference for older
+ones; prod Nov 2026: 9 reports, each difference = Σ deals on its CASH orders). The company **gross** fees are **`feesByCash` / `feesByCreditCard`** (the PDF's
 "מזומן" line reads `feesByCash`). Card is the same number either way (Shoofi pays the full card fee);
 cash is not. Never read the company `earningsByCash` as "cash collected": the financial overview did,
 and showed "מזומן נטו" = ₪0 for 10/2026 (real ₪97,716).
@@ -610,7 +615,8 @@ documents **we issued** through HYP/EZcount, answered as JSON (`contentBase64` +
   plus a negative `פיצויים מהשליח` row (CORE invariant 18), and the route stored them as
   `hypCompanyInvoiceItems`. The export reads those lines exactly as sent. Otherwise it uses the one
   credit line (`withoutVATIfExempt(earningsByCreditCard)`). Invoice 2 comes from
-  `companyAdditionsLinePrices`, a mirror of the route's builder. The merged document is booked
+  `companyAdditionsLinePrices`, a mirror of the route's builder (since 2026-12 it includes the
+  «מבצעי משלוח במזומן» line, `promotionDeliveryOf`; no document issued before that carried a deal). The merged document is booked
   whole to `expenseAccount`.
 - **It is not the full HYP ledger.** Documents issued by hand in HYP (receipts, manual invoices,
   manual credit notes) and any HYP document whose number never reached our DB are absent — the
@@ -677,7 +683,7 @@ documents **we issued** through HYP/EZcount, answered as JSON (`contentBase64` +
   The payable rows go to **`delivery-company.drivers-bonuses`** with `source: "courier-bonus-rules"`
   (unique partial index `{source, driverId, deliveryCompanyId, date}`); every other row there is a manual bonus.
 - **`shoofi.driverReports`** (collection `driver-reports`) — `{deliveryCompanyId (string), dateRange, reportData{totalDeliveries,
-  totalDriverPayment, earningsBy*, totalBonuses, totalCompensations, totalDriverCharges,
+  totalDriverPayment, earningsBy* (incl. earningsByPromotionDelivery since 2026-12), totalBonuses, totalCompensations, totalDriverCharges,
   totalDeliveryBookingDriverFees, totalMinGuaranteeTopUp, netTotal, driverPayments[]}, status,
   transferPerformed, pdfUrl, hypCompanyInvoice{PdfLink,DocId,DocNumber,DocUuid,CreatedAt,Items},
   hypCompanyAdditionsInvoice{PdfLink,DocId,DocNumber,DocUuid,CreatedAt},
