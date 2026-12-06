@@ -1789,8 +1789,8 @@ flag, `productLabels.deleteMany({appName: target, "copiedFrom.runId"})`, and the
   against. Its fallback text covers them.
 
 ## 7o. Search dish photo and price; the `isSearchDishPhotosEnabled` flag
-**Server** (`services/search/dish-fields.js` `withDishFields`, called as step 7 of `POST /api/menu/search`
-in `routes/menu.js`, after ranking and the store enrichment). For each returned store with dishes (at
+**Server** (`services/search/dish-fields.js` `withDishFields`, called inside step 6 of `POST /api/menu/search`
+in `routes/menu.js`, the per-store enrichment after ranking, on the same store DB handle). For each returned store with dishes (at
 most 30 stores × 8 dishes) it reads `products` by `_id` (`price`, `img: { $slice: 1 }`,
 `supportedCategoryIds`, `soldByWeight`, `extras`) and `categories` `{ isHidden: { $ne: true },
 isSchoolProject: { $ne: true } }` from that store's own DB (`getOrInitializeDb(store.appName)`), and
