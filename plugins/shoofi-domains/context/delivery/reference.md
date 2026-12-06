@@ -145,8 +145,11 @@ are live today: the canonical one, `["2","3","5"]` at `routes/delivery/driver.js
 (the location broadcast and the live map), and the inline `["1","2","3","5"]` literal at
 `routes/delivery/company.js:324`) per driver, drops those
 at `maxOrdersByAdmin`, sorts ascending by load, **random tie-break**.
-**Manual-admin routing**: companies with `isControlledByAdmin && manualAssignmentOnly`
-route the order to a company **admin**, not a driver (`assignmentMethod:'manual-admin-routed'`).
+**Manager-dispatch companies** (`isControlledByAdmin && manualAssignmentOnly`, CORE invariant 30):
+the company's only candidate is its manager (`role:"admin"`; `candidateRoleFilter` /
+`subDriverExclusion` in `services/delivery/manager-dispatch.js`, used by both engines). When he wins,
+the order is routed to him (`assignmentMethod:'manual-admin-routed'` + `routedToManager: true`); no
+courier of that company is ever scored, and there is no fallback to one.
 **Immediate vs delayed**: `book-delivery.js` picks delayed (`createPendingDelivery`,
 `isPendingAssignment:true`, `assignDriverAt = pickupTime − assignmentWindowMinutes`) when
 `config.useDelayedAssignment` (code default off, **`true` in production** — see CORE
@@ -672,7 +675,12 @@ button «اقبل المهمة» («اقبل الاثنين» for a single-mode 
 `driver/order/approve`. **No decline and no countdown** (owner, 2026-12-01; `DECLINE_ENABLED` stays
 false). A company admin (`role === "admin"`) delivers too (owner, 2026-12-02): he gets the offer for
 a task assigned to HIM (his list also carries his company's other "1" rows; `isMyOffer` drops them by
-`driver._id`); never for a `manual-admin-routed` row (a hand-on request: stays in his bell) or an
+`driver._id`). A row routed to him (`isRoutedToManager`: `assignmentMetadata.routedToManager`, else
+the `manual-admin-routed` method from an older server) is never an ACCEPT offer: a manager-dispatch
+company's manager gets the same screen in DISPATCH mode (`dispatchOfferTasks` / `allOffers`,
+`isMyDispatchOffer`) with two buttons, «أوصلها بنفسي» (the same approve) and «عيّن كابتن»
+(`DriverReassignModal`, `isAssign`), plus a ✕ that hides it on the phone only (CORE invariant 30).
+A twin's mirrored side carries the flag too, so the pair is one dispatch offer. Never an offer for an
 unknown role. Accepting anywhere marks that task's unread `type: "order"` notification read on the
 server (`services/delivery/approve-clears-notifications.js`, called un-awaited by
 `driver/order/approve` for the booking and its single-mode twin peer, also on `alreadyApproved`), so the
@@ -683,7 +691,11 @@ push (`hooks/use-task-offer-triggers.ts`, mounted once in `main.tsx`). A task no
 (`ORDER_CANCELLED`, 404) closes the offer with «المهمة لم تعد متاحة». The bell's «موافقة»
 (`notifications.tsx`) still approves too, and the offer then closes by itself. Against an older
 server there are no `1` rows: no offer, the bell as before. Admin assigns of a pending booking and
-company-admin reassigns still land at `2` (no offer).
+company-admin reassigns land at `2` (no offer), with two exceptions for a manager-dispatch company
+(CORE invariant 30): staff assigning its manager land at `1` routed to him (his dispatch offer), and
+its manager handing a job to one of his couriers lands it at `1` on that courier (his accept offer;
+pushed as `type: "order"` so an app without the offer accepts it from the bell). The manager's card
+then reads «بانتظار قبول الكابتن» (`isAwaitingCourierAcceptance`, `OrderCard` + `TwinOrderCard`).
 **Road route + ETA on the offer — `POST /api/delivery/driver/route`** (shoofi-server
 `routes/delivery/driver-route.js` → `services/delivery/courier-route.js`, `docs/courier-road-route.md`;
 gate `driverSelfAction`). Body `{bookId | twinGroupId, from?: {lat,lng}}`; only the courier's OWN
@@ -806,6 +818,11 @@ booking-less store order (CORE invariant 24).
 chips, with over-limit and late in red. «تأكيد التعيين» is the only confirmation; success is a toast.
 The store-rule 409 is resent with `forceAssign`. An order waiting on him shows «بانتظار التعيين»,
 and `AdminAssignAlert` on his dashboard opens the picker for it.
+**Staff pickers and a manager-dispatch company** (CORE invariant 30): the server drops its couriers
+from every `GET delivery/admin/drivers?orderId=` branch and refuses them on every assign route with
+409 `MANAGER_DISPATCH_ONLY`; `ReassignDriverModal`, `AssignDriverModal` and `TwinAssignDriverModal`
+print `managerDispatchRefusalText` (`utils/sub-drivers.ts`). The plain list (no `orderId`) keeps them,
+marked `isSubDriver: true`, because the shift screens read it; `TwinAssignDriverModal` filters them.
 `analytics/deliveries` projects **`isFutureOrder`** (`bookDelivery.isFutureOrder`, written by
 `services/delivery/book-delivery.js`). The board uses it for a sixth delivery group,
 **`future`** (הזמנות עתידיות): a future booking with no courier whose pickup is further away than
@@ -825,6 +842,15 @@ and rules: `GET delivery/city-areas`, then per region `delivery/company/employee
 availability trace and the admin audit row are unchanged. That endpoint takes **no reason and no
 duration** (the server hard-codes the trace reason) and has **no role check**. Zones are re-read at
 most every 30 s, because `company/employees` counts every courier's open bookDelivery rows per call.
+**Sub-drivers** (CORE invariant 30): `company/employees` puts `isControlledByAdmin` and
+`manualAssignmentOnly` on each employee's `company`; the NAVBAR splits a manager-dispatch company's
+`role:"driver"` couriers out (`splitSubDrivers`, `utils/sub-drivers.ts`) into a grey «נהגי משנה /
+سائقون فرعيون» chip + list per region, information only, and leaves them out of «פעילים», «ללא
+מיקום» and the capacity flags (the manager stays in). The live-ops `ZoneBar` does not split them yet.
+The live-ops board labels a status-"1" row the manager still holds «אצל המנהל — טרם שובץ» instead of
+«ממתין לאישור שליח» (`LiveTask.heldByManager` ← `assignmentMetadata.routedToManager`, which
+`GET analytics/deliveries` projects as a named subfield; `stageLabel(…, heldByManager)` in
+`live-ops/logic/stepper.ts`). Once he hands it on the flag clears and the courier's wait reads as usual.
 **The area/coverage CONTROL PANEL**
 lives here: `views/admin/delivery-areas/*` — full CRUD for cities, parent-cities, city-areas,
 delivery-areas, company-areas, geometries (draw/fill-gaps/suggest). **Config**:
