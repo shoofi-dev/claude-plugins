@@ -184,6 +184,9 @@
         {"file": "services/money/money-store.js", "regex": "heldAmount: Number\\(auth\\.authorizedAmount \\|\\| auth\\.refundRequiredAmount \\|\\| order\\.total\\) \\|\\| 0,", "desc": "CORE invariant 28: a refused J5 release keeps its held amount in moneySummary"},
         {"file": "services/money/ledger.js", "regex": "heldAmount: state === \"held\" \\|\\| state === \"release_failed\" \\? round2\\(base\\.heldAmount\\) : 0,", "desc": "CORE invariant 28: summarize passes heldAmount for held AND release_failed"},
         {"file": "routes/order-fraud-detector.js", "regex": "const LOCATION_DISTANCE_SOFT_MULTIPLIER = 2;", "desc": "reference FRAUD: a location gap up to 2x the limit is medium and recorded only; beyond it high, overriding trust"},
+        {"file": "routes/order-fraud-detector.js", "regex": "deliveryDb\\.collection\\('book-delivery'\\)\\.find\\(\\s*\\{ \\$or: rowFilters, status: \\{ \\$in: ACTIVE_DELIVERY_STATUSES \\} \\}", "desc": "reference FRAUD re-orders: the active-delivery check reads book-delivery by each order's own row filter (deliveryRowFilterForOrder), delivery statuses 1/2/3/5"},
+        {"file": "routes/order-fraud-detector.js", "regex": "const SAME_ADDRESS_MAX_METERS = 50;", "desc": "reference FRAUD re-orders: same address = saved address _id, else pins within 50 m"},
+        {"file": "routes/order-fraud-detector.js", "regex": "if \\(details\\.closeOrders\\.length === 0 && incomingOrderData && incomingOrderData\\.receiptMethod === 'DELIVERY' && incomingOrderData\\.address\\)", "desc": "reference FRAUD re-orders: check 3 pairs the incoming delivery with one past order only at the same address, only when check 2 found nothing"},
         {
           "file": "routes/order.js",
           "regex": "if \\(req\\.body\\.isNotPrinted\\) \\{\\s*filterBy\\.isPrinted = false;",

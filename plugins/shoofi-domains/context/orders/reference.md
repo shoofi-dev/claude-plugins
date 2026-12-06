@@ -665,6 +665,31 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
   (2)× the limit **medium/20, recorded only** (`details.softBand`); beyond it high/55, which
   overrides trust (since 2026-11-20 — 3015-0479, a 71-order customer 115 m off, was held
   critical; 30-day replay: 105 fewer holds, 95 of them completed).
+  **Re-orders (since 2026-12, shoofi-server `fix/HIGH-RISK-fraud-active-delivery-same-address`).**
+  Order 9482-6640 (burger-house, 2026-12-04) went through with score 0 while the same customer's
+  1263-7480, 24 minutes earlier, same address and cart, was ready and waiting for its courier.
+  Two rules, both in `routes/order-fraud-detector.js`, both high/riskLevel `high` and both still
+  covered by the trusted-customer pass:
+  - `checkActiveOrdersAndDeliveries`: a past order created in the last 24 h is **active** when
+    its store status is `1`/`6` (`ACTIVE_STORE_ORDER_STATUSES`), or its own
+    `delivery-company.book-delivery` row is in delivery status `1`/`2`/`3`/`5`
+    (`ACTIVE_DELIVERY_STATUSES`). So a store-ready order (`2`/`3`/`11`) stays active until
+    the delivery is `4` (delivered) or cancelled (negative). The row is found with
+    `deliveryRowFilterForOrder` (CORE invariants 22-23, never `bookId` alone); cancelled
+    orders (`4`/`5`/`7`/`8`/`9`) are not looked up. Address-blind: a second order to another
+    address while the first is on the road is held too. Before: it read the empty legacy
+    `bookDelivery` collection by `customerId` (book-delivery rows have no `customerId`), so the
+    delivery half never matched anyone.
+  - `checkOrderTimingPatterns` check 3: the **incoming** order pairs with a past order inside
+    `orderTimeWindowMinutes` (120 in prod) **only when both are deliveries to the same
+    address** (`isSameDeliveryAddress`: saved address `_id` when both have one, else pins
+    within `SAME_ADDRESS_MAX_METERS` = 50; missing data is never "same"). Pickup orders and
+    cancelled past orders never pair. Check 3 runs only when check 2 found nothing, so 2+ past
+    orders in the window behave as before (check 2 pairs past orders with each other, at any
+    address). Reason text: «הזמנה נוספת לאותה כתובת תוך N דקות»; `details.sameAddressIncoming`.
+  - Tests: `test/integration/order-fraud-active-and-same-address.js` (9482-6640 regression,
+    different-address negative, collision decoys, trusted pass).
+  - 30-day prod replay (2026-12-06): see the server PR.
 - **GROWTH/COINS (secondary)**: `coinsService`, `worldCupService`, attribution — must never fail the order.
   Coins admin routes (CORE invariant 19): `/api/admin/coins/{expire, customer/:customerId,
   customer/:customerId/earned, store/:storeAppName/stats}` in `routes/coins.js` (`COINS_ADMIN`) and
