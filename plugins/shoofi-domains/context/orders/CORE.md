@@ -1,6 +1,6 @@
 ---
 domain: orders
-last-verified: shoofi-server@fix/HIGH-RISK-order-amend-log-coin-reconcile-failure (#601) / 2026-11-18 (invariant 23: amend snapshot, twin assign-driver + fallback and twin admin read take the live row, findActiveDeliveryRowForOrder); shoofi-partner@fix/connection-dialogs c762fef / 2026-11-17 (invariant 18: which 401 signs the partner out — a token was sent and no sign-out is under way; reference C3 request-error dialogs); shoofi-server@fix/rate-after-delivery / 2026-11-17 (invariant 33: «rate order» = feedbackEligible on the customer reads, isFeedbackEligible one rule, takeaway keeps ready from prod data, takeaway push timing + send-time re-check, status_change actor from the token; invariant 29 cancel-log note; reference §2, §8, orderFlowEvents, C1); shoofi-delivery-web@fix/admin-order-combo-picks / 2026-11-17 (invariant 12 readers: a combo line's choices are in comboSelections, the admin order card lists them; reference C4); shoofi-server@fix/deal-title-matches-fields / 2026-11-16 (invariant 13: a deal's texts must match its fields on save, promotion-title-check); shoofi-partner@feat/new-order-alarm-media-volume 1a0d0c3 / 2026-11-16 (ref C3: foreground new-order rings on iOS play through the app at media volume, inAppAlarmSound + alarm-player; background and Android unchanged); shoofi-server@fix/twin-prep-range-prep-extra / 2026-11-07 (reference §4 twin prep range + prepExtra); shoofi-app@fix/checkout-coins-single-writer 02086937 (#145) + shoofi-server@b0129caa (main) / 2026-11-16 (invariant 32: coins pay for the items only, the app blocks more, the server refuses silently and stays as is; TotalPriceCMP the one writer of checkout coins; limit line only at the cap; reference §3, §5, C1); shoofi-server@fix/HIGH-RISK-picked-up-only-from-ready / 2026-11-15 (invariant 2: 10/11 only from ready, atomic, dashboard exempt; reference §2, C3, C4); shoofi-server@64350b2a (main) + shoofi-partner@87de0a4 (main) + shoofi-partner@bf6dd52 (feat/orders-v3-rules) + shoofi-partner@2a10861 (feat/orders-v3-screens) / 2026-11-07 (invariants 2, 9; reference §2, C3); shoofi-partner@fix/owner-walkthrough / 2026-11-11 (invariant 17: printer per tablet, print failures shown; cancel alert); shoofi-partner@fix/partner-print-failure-log-once-notice / 2026-11-08 (invariant 17: one error row per failed copy; the pop-up was dropped before merge); shoofi-partner@fix/owner-walkthrough + feat/school-orders-v3 / 2026-11-14 (reference C3 customer note: v3 readers OrderCardV3, NewOrderViewV3, SchoolOrderCardV3); shoofi-partner@feat/order-alert-arrival-log / 2026-11-14 (reference C3 "Measuring how a new order reaches the tablet": apps-logs partner_order_alert_received / partner_new_order_seen; listener pin accepts the ref call); shoofi-partner@feat/table-order-label / 2026-11-13 (reference C3 table orders: helpers/order-table.ts, order-table-badge, both tickets, storeData guard); shoofi-server@feat/HIGH-RISK-kopa-table-orders 4f3ae1f4 / 2026-11-13 (invariant 31 + reference C5 "Kopa QR table orders": a diner's table order is an `orders` doc, `source: "kopa-qr"`; invariant 30 exception note); shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12 (invariant 30 + reference C5: till payments need an open till session); shoofi-server@feat/kopa-phase1 (phases 3/4/6, uncommitted) / 2026-11-11 (invariant 30, reference C5 Kopa phases 3/4/6); shoofi-server@feat/kopa-phase1 / 2026-11-11 (invariant 29, reference C5 Kopa); shoofi-server@fix/twin-cancel-safety / 2026-11-10 (invariants 27-28; invariant 18 addRefund note); shoofi-app@fix/active-orders-visible-and-errors / 2026-11-08 (invariant 26, reference C1 Tracking); shoofi-server@fix/delivery-side-row-by-original-id / 2026-11-08 (invariant 23 delivery-side writes); shoofi-server@fix/HIGH-RISK-comment-to-store / 2026-11-10 (invariant 25); shoofi-server@59cd5fdd + shoofi-delivery-web@feat/admin-order-address-note / 2026-11-10 (reference §5 `orders.order.address` snapshot incl. `notes` landmark + floor/apartment/entrance; C4 admin CardOrder + delivery board show them); shoofi-server@feat/first-order-at-store / 2026-11-08 (invariant 24); shoofi-server@fix/partner-summary-figures / 2026-11-09 (invariant 21 tie-out: partner/summary is the store report only with `figures: "report"` (totalRevenue = totalIncomes); without it the legacy answer, unchanged); shoofi-server@fix/delivery-row-by-original-order-id / 2026-11-08 (invariant 23); shoofi-server@fix/active-orders-delivered-filter-per-store / 2026-11-08 (invariant 22, originalOrderId match); shoofi-server@feat/partner-order-history / 2026-11-08 (invariant 21, invariant 18 exception list); shoofi-server@feat/shipping-price-check-log / 2026-11-03 (invariant 20); shoofi-server@fix/orders-admin-auth / 2026-10-30 (invariant 18); shoofi-server@fix/coins-admin-auth / 2026-10-30 (invariant 19); shoofi-partner@fix/print-loop-timeout / 2026-10-29 (invariant 17); shoofi-server@feat/marketing-attribution / 2026-10-28 (invariants 15-16); shoofi-server@964d45ac (feat/order-marketing-touch) / 2026-10-28 (invariant 15); shoofi-server@3ede94f5 (feat/coupon-fixed-delivery-price) / 2026-10-26 (invariant 14); rest shoofi-server@a62db9f7 (fix/for-you-pilot-readiness) / 2026-10-18
+last-verified: shoofi-server@fix/HIGH-RISK-order-amend-log-coin-reconcile-failure (#601) / 2026-12-07 (invariant 28: un-cancel gives back the earned coins a cancel removed, reinstateCancelledOrderCoins, reinstatedCancelRemovals, a re-cancel never returns redeemed coins twice); shoofi-server@fix/HIGH-RISK-order-amend-log-coin-reconcile-failure (#601) / 2026-11-18 (invariant 23: amend snapshot, twin assign-driver + fallback and twin admin read take the live row, findActiveDeliveryRowForOrder); shoofi-partner@feat/order-images-history-detail eb49b5b / 2026-12-05 (reference C3: product photos only in the order window, opened from history rows and from a board card); shoofi-server@feat/partner-history-order-detail + shoofi-partner@feat/order-images-history-detail / 2026-12-04 (invariant 21: POST admin/history/order, one past order in full for the history tab; reference C3: order-line product photos, history rows open a read-only sheet); shoofi-server@fix/delay-push-preparing-wording + shoofi-app@fix/delay-notice-time-only (open PRs, not merged) / 2026-12-04 (invariant 37: the store delay push says the store reported a delay in preparing; the customer app shows no delay line for a delivery order, isTrackingDelayed removed; Sari 2026-12-04); shoofi-server@fix/delay-push-once-after-15 (open PR, not merged) / 2026-12-03 (invariant 37: the store's update-delay push is the order's one delay notice, claimStoreDelayNotice before the promise moves, twin halves included); shoofi-server@fix/order-update-same-status-dedupe / 2026-12-03 (CORE invariant 2: a repeated status on /api/order/update is unchanged with no side effects, the status write is a claim, cancels excluded; invariant 23 ready-for-pickup claim; reference §2); shoofi-server@feat/courier-arrival-push + shoofi-app@feat/courier-arrival-push (#172) / 2026-11-27 (invariant 37: push types courier_nearby / courier_arrived, the courier's manual taps, never a transition); shoofi-server@feat/order-tracking (uncommitted, off 6cc90df3) / 2026-11-25 (invariant 37: customer order push data { type, orderId, orderNumber, appName }, appType shoofi-shopping, Arabic + Hebrew, deliveredAt, the 15-minute delivered window, twinPartCancelled + the D6 push; reference NOTIFICATIONS, §4, §5, C1); shoofi-server@fix/full-discount-repeat-use-split 805065c9 (invariant 35: twin legs exact to the agora, legPart) + shoofi-server@fix/full-discount-repeat-use-split 8038fd41 + shoofi-partner@fix/cash-coupon-money 847e168 / 2026-11-22 (invariant 35 twin legs: the server computes each full_discount leg's breakdown, the twin budget is shared, the app's breakdown is never kept; reference C3: the v2 new-order screen's cash bottom block); shoofi-server@fix/full-discount-repeat-use-split + shoofi-partner@fix/cash-coupon-money / 2026-11-22 (invariant 35: a full_discount split per redemption, budget only for a partial-use ₪ balance, a stack's slices each paid by their own funder; reference C3 partner money: cash public items coupon from the 2026-12-01 cutoff); shoofi-server@fix/HIGH-RISK-percentage-coupon-store-billing / 2026-11-22 (invariant 34: a percent-split coupon's shares re-resolved at creation, per twin leg and at amend; a store-scoped items coupon sits on its own store's twin leg; typed store-scoped codes resolve the cart's store; invariant 14 lines that referenced them; reference §3, §4); shoofi-server@fix/alarm-sound-when-locked + shoofi-partner@fix/alarm-sound-when-locked / 2026-11-20 (reference NOTIFICATIONS: late reminders every 5 minutes to 1 hour, the new-order push rings with the tablet's chosen sound, pushedTo on the websocket copy; ref C3: the server holds a copy of the per-tablet alarm settings, one banner); shoofi-server@fix/order-number-ltr-in-arabic-push / 2026-11-18 (reference NOTIFICATIONS: an order number in Arabic/Hebrew push text goes through ltr(), utils/ltr-text.js); shoofi-server@fix/j5-token-hold-release / 2026-11-20 (invariant 28: moneySummary of a refused J5 release carries heldAmount = the hold; a lapsed one reads released; reference FRAUD: location soft band); shoofi-server@fix/promotion-audit-dotted-keys / 2026-11-20 (invariant 13: a deal edit's audit changes are a list of { field, from, to }; dotted keys made Mongo refuse the row); shoofi-partner@fix/failure-report-records-dialog / 2026-11-20 (reference C3: the request-failed row of the failure that opened a dialog is never dropped as a repeat, own hourly budget); shoofi-server@fix/coupon-strip-benefit-promo-audit 6c1a7770 / 2026-11-19 (invariant 13: store deal create / update / delete are in the admin audit log with the value before the edit, promotion-audit.js); shoofi-partner@fix/cancelled-delivery-hide-courier / 2026-11-20 (reference: a ready delivery whose delivery is cancelled has no collapsed one-tap and its button reads «تم التسليم»); shoofi-server + shoofi-shoofir + shoofi-partner @feat/driver-notes-visible / 2026-11-20 (invariant 25: the courier list whitelists commentToStore and the courier app shows it; reference C3 partner driver popup shows commentToCourier); shoofi-partner@fix/quiet-background-request-errors c9f1458 / 2026-11-20 (invariant 18: a 401 for a replaced token opens nothing, a background poll signs out on the second 401 in a row; reference C3: background checks are quiet, failed requests are written to client-error); shoofi-partner@feat/v3-shell-back-everywhere / 2026-11-18 (reference C3 v3 flags: HEADER_V3 is the one top row — Back + page name on every page, the logo is Home, useShellTitle; «سجل الطلبات» Home tile opens admin-orders with history: true; language + light/dark moved to the store settings); shoofi-partner@fix/connection-dialogs c762fef / 2026-11-17 (invariant 18: which 401 signs the partner out — a token was sent and no sign-out is under way; reference C3 request-error dialogs); shoofi-server@fix/rate-after-delivery / 2026-11-17 (invariant 33: «rate order» = feedbackEligible on the customer reads, isFeedbackEligible one rule, takeaway keeps ready from prod data, takeaway push timing + send-time re-check, status_change actor from the token; invariant 29 cancel-log note; reference §2, §8, orderFlowEvents, C1); shoofi-delivery-web@fix/admin-order-combo-picks / 2026-11-17 (invariant 12 readers: a combo line's choices are in comboSelections, the admin order card lists them; reference C4); shoofi-server@fix/deal-title-matches-fields / 2026-11-16 (invariant 13: a deal's texts must match its fields on save, promotion-title-check); shoofi-partner@feat/new-order-alarm-media-volume 1a0d0c3 / 2026-11-16 (ref C3: foreground new-order rings on iOS play through the app at media volume, inAppAlarmSound + alarm-player; background and Android unchanged); shoofi-server@fix/twin-prep-range-prep-extra / 2026-11-07 (reference §4 twin prep range + prepExtra); shoofi-app@fix/checkout-coins-single-writer 02086937 (#145) + shoofi-server@b0129caa (main) / 2026-11-16 (invariant 32: coins pay for the items only, the app blocks more, the server refuses silently and stays as is; TotalPriceCMP the one writer of checkout coins; limit line only at the cap; reference §3, §5, C1); shoofi-server@fix/HIGH-RISK-picked-up-only-from-ready / 2026-11-15 (invariant 2: 10/11 only from ready, atomic, dashboard exempt; reference §2, C3, C4); shoofi-server@64350b2a (main) + shoofi-partner@87de0a4 (main) + shoofi-partner@bf6dd52 (feat/orders-v3-rules) + shoofi-partner@2a10861 (feat/orders-v3-screens) / 2026-11-07 (invariants 2, 9; reference §2, C3); shoofi-partner@fix/owner-walkthrough / 2026-11-11 (invariant 17: printer per tablet, print failures shown; cancel alert); shoofi-partner@fix/partner-print-failure-log-once-notice / 2026-11-08 (invariant 17: one error row per failed copy; the pop-up was dropped before merge); shoofi-partner@fix/owner-walkthrough + feat/school-orders-v3 / 2026-11-14 (reference C3 customer note: v3 readers OrderCardV3, NewOrderViewV3, SchoolOrderCardV3); shoofi-partner@feat/order-alert-arrival-log / 2026-11-14 (reference C3 "Measuring how a new order reaches the tablet": apps-logs partner_order_alert_received / partner_new_order_seen; listener pin accepts the ref call); shoofi-partner@feat/table-order-label / 2026-11-13 (reference C3 table orders: helpers/order-table.ts, order-table-badge, both tickets, storeData guard); shoofi-server@feat/HIGH-RISK-kopa-table-orders 4f3ae1f4 / 2026-11-13 (invariant 31 + reference C5 "Kopa QR table orders": a diner's table order is an `orders` doc, `source: "kopa-qr"`; invariant 30 exception note); shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12 (invariant 30 + reference C5: till payments need an open till session); shoofi-server@feat/kopa-phase1 (phases 3/4/6, uncommitted) / 2026-11-11 (invariant 30, reference C5 Kopa phases 3/4/6); shoofi-server@feat/kopa-phase1 / 2026-11-11 (invariant 29, reference C5 Kopa); shoofi-server@fix/twin-cancel-safety / 2026-11-10 (invariants 27-28; invariant 18 addRefund note); shoofi-app@fix/active-orders-visible-and-errors / 2026-11-08 (invariant 26, reference C1 Tracking); shoofi-server@fix/delivery-side-row-by-original-id / 2026-11-08 (invariant 23 delivery-side writes); shoofi-server@fix/HIGH-RISK-comment-to-store / 2026-11-10 (invariant 25); shoofi-server@59cd5fdd + shoofi-delivery-web@feat/admin-order-address-note / 2026-11-10 (reference §5 `orders.order.address` snapshot incl. `notes` landmark + floor/apartment/entrance; C4 admin CardOrder + delivery board show them); shoofi-server@feat/first-order-at-store / 2026-11-08 (invariant 24); shoofi-server@fix/partner-summary-figures / 2026-11-09 (invariant 21 tie-out: partner/summary is the store report only with `figures: "report"` (totalRevenue = totalIncomes); without it the legacy answer, unchanged); shoofi-server@fix/delivery-row-by-original-order-id / 2026-11-08 (invariant 23); shoofi-server@fix/active-orders-delivered-filter-per-store / 2026-11-08 (invariant 22, originalOrderId match); shoofi-server@feat/partner-order-history / 2026-11-08 (invariant 21, invariant 18 exception list); shoofi-server@feat/shipping-price-check-log / 2026-11-03 (invariant 20); shoofi-server@fix/orders-admin-auth / 2026-10-30 (invariant 18); shoofi-server@fix/coins-admin-auth / 2026-10-30 (invariant 19); shoofi-partner@fix/print-loop-timeout / 2026-10-29 (invariant 17); shoofi-server@feat/marketing-attribution / 2026-10-28 (invariants 15-16); shoofi-server@964d45ac (feat/order-marketing-touch) / 2026-10-28 (invariant 15); shoofi-server@3ede94f5 (feat/coupon-fixed-delivery-price) / 2026-10-26 (invariant 14); rest shoofi-server@a62db9f7 (fix/for-you-pilot-readiness) / 2026-10-18; shoofi-partner@feat/partner-inbox e3c844a (#129, draft) / 2026-11-29 (CORE scope + reference C3: a partner_message tap is decideNotificationTap's FIRST branch, open-message, never a store switch; a tap intent carries params, the home flush passes them; owner domain store-growth); shoofi-server@fix/HIGH-RISK-order-route-findings d6d7f55d / 2026-11-29 (reference orderFlowEvents: customer phone kept in delivery_booked by the owner's call 2026-11-29, status_change via trackOrderFlowEventSafe); shoofi-server@feat/partner-action-trail (uncommitted, base 2b31f1d2) / 2026-11-28 (invariant 36: the partner action trail — order_update_rejected, order_printed + printedAt/printCount, delivery_booking_requested/_failed, order_item_collected, appVersion + deviceId on status_change/order_viewed/order_amended, order_viewed actor from the token and the real previousStatus; apps-logs: the partner writes two events, the driver none); shoofi-app@fix/cart-store-stale-after-interrupted-reset / 2026-11-24 (invariant 13: the cart's store is name + record kept together, a blank name is not "no store", one multiRemove, launch self-heal); shoofi-server@fix/full-discount-repeat-use-split 805065c9 (invariant 35: twin legs exact to the agora, legPart) + shoofi-server@fix/full-discount-repeat-use-split 8038fd41 + shoofi-partner@fix/cash-coupon-money 847e168 / 2026-11-22 (invariant 35 twin legs: the server computes each full_discount leg's breakdown, the twin budget is shared, the app's breakdown is never kept; reference C3: the v2 new-order screen's cash bottom block); shoofi-server@fix/full-discount-repeat-use-split + shoofi-partner@fix/cash-coupon-money / 2026-11-22 (invariant 35: a full_discount split per redemption, budget only for a partial-use ₪ balance, a stack's slices each paid by their own funder; reference C3 partner money: cash public items coupon from the 2026-12-01 cutoff); shoofi-server@fix/HIGH-RISK-percentage-coupon-store-billing / 2026-11-22 (invariant 34: a percent-split coupon's shares re-resolved at creation, per twin leg and at amend; a store-scoped items coupon sits on its own store's twin leg; typed store-scoped codes resolve the cart's store; invariant 14 lines that referenced them; reference §3, §4); shoofi-server@fix/alarm-sound-when-locked + shoofi-partner@fix/alarm-sound-when-locked / 2026-11-20 (reference NOTIFICATIONS: late reminders every 5 minutes to 1 hour, the new-order push rings with the tablet's chosen sound, pushedTo on the websocket copy; ref C3: the server holds a copy of the per-tablet alarm settings, one banner); shoofi-server@fix/order-number-ltr-in-arabic-push / 2026-11-18 (reference NOTIFICATIONS: an order number in Arabic/Hebrew push text goes through ltr(), utils/ltr-text.js); shoofi-server@fix/j5-token-hold-release / 2026-11-20 (invariant 28: moneySummary of a refused J5 release carries heldAmount = the hold; a lapsed one reads released; reference FRAUD: location soft band); shoofi-server@fix/promotion-audit-dotted-keys / 2026-11-20 (invariant 13: a deal edit's audit changes are a list of { field, from, to }; dotted keys made Mongo refuse the row); shoofi-partner@fix/failure-report-records-dialog / 2026-11-20 (reference C3: the request-failed row of the failure that opened a dialog is never dropped as a repeat, own hourly budget); shoofi-server@fix/coupon-strip-benefit-promo-audit 6c1a7770 / 2026-11-19 (invariant 13: store deal create / update / delete are in the admin audit log with the value before the edit, promotion-audit.js); shoofi-partner@fix/cancelled-delivery-hide-courier / 2026-11-20 (reference: a ready delivery whose delivery is cancelled has no collapsed one-tap and its button reads «تم التسليم»); shoofi-server + shoofi-shoofir + shoofi-partner @feat/driver-notes-visible / 2026-11-20 (invariant 25: the courier list whitelists commentToStore and the courier app shows it; reference C3 partner driver popup shows commentToCourier); shoofi-partner@fix/quiet-background-request-errors c9f1458 / 2026-11-20 (invariant 18: a 401 for a replaced token opens nothing, a background poll signs out on the second 401 in a row; reference C3: background checks are quiet, failed requests are written to client-error); shoofi-partner@feat/v3-shell-back-everywhere / 2026-11-18 (reference C3 v3 flags: HEADER_V3 is the one top row — Back + page name on every page, the logo is Home, useShellTitle; «سجل الطلبات» Home tile opens admin-orders with history: true; language + light/dark moved to the store settings); shoofi-partner@fix/connection-dialogs c762fef / 2026-11-17 (invariant 18: which 401 signs the partner out — a token was sent and no sign-out is under way; reference C3 request-error dialogs); shoofi-server@fix/rate-after-delivery / 2026-11-17 (invariant 33: «rate order» = feedbackEligible on the customer reads, isFeedbackEligible one rule, takeaway keeps ready from prod data, takeaway push timing + send-time re-check, status_change actor from the token; invariant 29 cancel-log note; reference §2, §8, orderFlowEvents, C1); shoofi-delivery-web@fix/admin-order-combo-picks / 2026-11-17 (invariant 12 readers: a combo line's choices are in comboSelections, the admin order card lists them; reference C4); shoofi-server@fix/deal-title-matches-fields / 2026-11-16 (invariant 13: a deal's texts must match its fields on save, promotion-title-check); shoofi-partner@feat/new-order-alarm-media-volume 1a0d0c3 / 2026-11-16 (ref C3: foreground new-order rings on iOS play through the app at media volume, inAppAlarmSound + alarm-player; background and Android unchanged); shoofi-server@fix/twin-prep-range-prep-extra / 2026-11-07 (reference §4 twin prep range + prepExtra); shoofi-app@fix/checkout-coins-single-writer 02086937 (#145) + shoofi-server@b0129caa (main) / 2026-11-16 (invariant 32: coins pay for the items only, the app blocks more, the server refuses silently and stays as is; TotalPriceCMP the one writer of checkout coins; limit line only at the cap; reference §3, §5, C1); shoofi-server@fix/HIGH-RISK-picked-up-only-from-ready / 2026-11-15 (invariant 2: 10/11 only from ready, atomic, dashboard exempt; reference §2, C3, C4); shoofi-server@64350b2a (main) + shoofi-partner@87de0a4 (main) + shoofi-partner@bf6dd52 (feat/orders-v3-rules) + shoofi-partner@2a10861 (feat/orders-v3-screens) / 2026-11-07 (invariants 2, 9; reference §2, C3); shoofi-partner@fix/owner-walkthrough / 2026-11-11 (invariant 17: printer per tablet, print failures shown; cancel alert); shoofi-partner@fix/partner-print-failure-log-once-notice / 2026-11-08 (invariant 17: one error row per failed copy; the pop-up was dropped before merge); shoofi-partner@fix/owner-walkthrough + feat/school-orders-v3 / 2026-11-14 (reference C3 customer note: v3 readers OrderCardV3, NewOrderViewV3, SchoolOrderCardV3); shoofi-partner@feat/order-alert-arrival-log / 2026-11-14 (reference C3 "Measuring how a new order reaches the tablet": apps-logs partner_order_alert_received / partner_new_order_seen; listener pin accepts the ref call); shoofi-partner@feat/table-order-label / 2026-11-13 (reference C3 table orders: helpers/order-table.ts, order-table-badge, both tickets, storeData guard); shoofi-server@feat/HIGH-RISK-kopa-table-orders 4f3ae1f4 / 2026-11-13 (invariant 31 + reference C5 "Kopa QR table orders": a diner's table order is an `orders` doc, `source: "kopa-qr"`; invariant 30 exception note); shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12 (invariant 30 + reference C5: till payments need an open till session); shoofi-server@feat/kopa-phase1 (phases 3/4/6, uncommitted) / 2026-11-11 (invariant 30, reference C5 Kopa phases 3/4/6); shoofi-server@feat/kopa-phase1 / 2026-11-11 (invariant 29, reference C5 Kopa); shoofi-server@fix/twin-cancel-safety / 2026-11-10 (invariants 27-28; invariant 18 addRefund note); shoofi-app@fix/active-orders-visible-and-errors / 2026-11-08 (invariant 26, reference C1 Tracking); shoofi-server@fix/delivery-side-row-by-original-id / 2026-11-08 (invariant 23 delivery-side writes); shoofi-server@fix/HIGH-RISK-comment-to-store / 2026-11-10 (invariant 25); shoofi-server@59cd5fdd + shoofi-delivery-web@feat/admin-order-address-note / 2026-11-10 (reference §5 `orders.order.address` snapshot incl. `notes` landmark + floor/apartment/entrance; C4 admin CardOrder + delivery board show them); shoofi-server@feat/first-order-at-store / 2026-11-08 (invariant 24); shoofi-server@fix/partner-summary-figures / 2026-11-09 (invariant 21 tie-out: partner/summary is the store report only with `figures: "report"` (totalRevenue = totalIncomes); without it the legacy answer, unchanged); shoofi-server@fix/delivery-row-by-original-order-id / 2026-11-08 (invariant 23); shoofi-server@fix/active-orders-delivered-filter-per-store / 2026-11-08 (invariant 22, originalOrderId match); shoofi-server@feat/partner-order-history / 2026-11-08 (invariant 21, invariant 18 exception list); shoofi-server@feat/shipping-price-check-log / 2026-11-03 (invariant 20); shoofi-server@fix/orders-admin-auth / 2026-10-30 (invariant 18); shoofi-server@fix/coins-admin-auth / 2026-10-30 (invariant 19); shoofi-partner@fix/print-loop-timeout / 2026-10-29 (invariant 17); shoofi-server@feat/marketing-attribution / 2026-10-28 (invariants 15-16); shoofi-server@964d45ac (feat/order-marketing-touch) / 2026-10-28 (invariant 15); shoofi-server@3ede94f5 (feat/coupon-fixed-delivery-price) / 2026-10-26 (invariant 14); rest shoofi-server@a62db9f7 (fix/for-you-pilot-readiness) / 2026-10-18
 scope: full-stack (shoofi-server + app + partner + shoofir + delivery-web)
 reference: ./reference.md   # data model, endpoint tables, flows, per-repo client detail
 ---
@@ -19,8 +19,13 @@ Server: `routes/order.js`, `routes/twin-order.js`, `routes/money.js`, `services/
 `routes/admin/order-monitoring.js`, `services/twin-order/*`, `utils/order-stock.js`,
 `utils/order-pricing.js` + `utils/order-pricing-shadow.js`, `routes/order-amend.js`,
 `utils/delivery-row.js` (how an order finds its delivery row, invariant 23),
+`services/order-tracking/*` + `utils/active-orders.js` (customer order pushes and the active list's
+tracking fields, invariant 37; `docs/order-tracking.md`),
 `services/coupons/delivery-price-enforcement.js` + `services/twin-order/twin-delivery-price.js`
-(the order-side guard for fixed-delivery-price coupons, invariant 14), `utils/marketing-touch.js`
+(the order-side guard for fixed-delivery-price coupons, invariant 14),
+`services/coupons/percent-split-enforcement.js` + `services/twin-order/twin-coupon-sides.js` (a
+percent-split coupon's shares on the order, and which twin leg carries a store-scoped coupon —
+invariant 34), `utils/marketing-touch.js`
 (order-side marketing attribution, invariant 15), `services/marketing/order-facts.js` +
 `services/marketing/reconcile.js` (one marketing fact per checkout, kept true by a cron —
 invariant 16), who may call the coins admin routes (`routes/coins.js` `/api/admin/coins/*` and the
@@ -39,6 +44,9 @@ assignment & areas (`delivery`), auth (`customers`), the For-you chat / AI helpe
 orders, ADDS to the cart only through `addProductToCartForStore` and never places an order
 (reference §5, C1). Yours: that cart entry point (invariant 13) and the deferred in-chat
 checkout (Known status). Hand off in the PR.
+The partner inbox «رسائل شوفي» (Shoofi's messages to the stores, `partner_message` pushes) is
+`store-growth`. Its tap is the FIRST branch of your `decideNotificationTap` and rides your tap
+intent with params (reference C3). It is never an order type and never rings.
 
 ## ⚠️ HIGH-RISK — draft PR, flagged, never merge
 Order creation (`processCreditCardPayment`/`processHypTokenPayment`/`finalizeApplePayOrder`
@@ -78,6 +86,27 @@ Payments/invoicing files stay off-limits — describe the fix and hand off.
    Without this, a stale tablet tap un-cancelled an order and reversed none of the cancel's
    side effects. Never move this check into a pre-read `if`: that reopens the race. Test:
    `test/integration/order-picked-up-guard.js`.
+   **A repeated status is not a transition** (`services/orders/repeat-status-guard.js`,
+   shoofi-server fix/order-update-same-status-dedupe, 2026-12-03): on `/api/order/update`, a
+   body whose `status` equals the order's current status (compared as strings, so `3` repeats
+   `"3"`) runs NO side effect: no customer push, no courier `order_ready_pickup`, no partner
+   websocket, no `status_change` flow event, no feedback-push row, no capture attempt, and
+   `completedAt` is not rewritten. It answers `200 {message, unchanged: true}` (the shape of the
+   picked-up retry). Any OTHER field in that body (note, updateReason, …) is still written;
+   only `status` and the derived `completedAt` are dropped (`fieldsBesideStatus`). No client
+   sends a content field with a same status today (partner: `{status, shouldSendSms}`; admin
+   web: status + support stamps), so this is a safety net, not a used path. The calls arrive
+   concurrently (prod 2026-12: one tablet sent `3` 7× in ~2s and 68× in 52s; 183 orders with
+   repeated `3 → 3` and 151 with `2 → 2` in 7 days), so the pre-read compare is not enough:
+   the status write's filter is the claim (`writeFilter.status = { $nin: [s, Number(s)] }`,
+   `repeatStatusClaim`) and the call that matched nothing is answered as a repeat (or `409
+   STATUS_ALREADY_CHANGED` if the order moved on in between). The picked-up filter wins when
+   both apply. **Cancel statuses `4,5,7,8,9` are NOT covered**: a repeated cancel keeps its
+   own path (`cancelSettlementSkipReason` `already_cancelled` + the `cancel_settlement_skipped`
+   trail, `claimSingleCancel` for concurrent cancels) and still re-sends its pushes; changing
+   that is a money decision. The PENDING guard still answers `6 → 6` with `400`. The partner
+   tablet's in-flight lock (shoofi-partner `utils/order-status-lock.ts`, reference C3) is the
+   client half. Test: `test/integration/order-update-repeat-status.js`.
 3. **Stock idempotency:** `decrementOrderStock`/`restoreOrderStock` gated on
    `stockDecremented && !stockRestored` + `store.isStockManagment`. Decrement **only** on
    confirmation — a failed charge must never consume stock.
@@ -221,6 +250,23 @@ Payments/invoicing files stay off-limits — describe the fix and hand off.
     or silently emptied: the chat asks, and "replace" = `resetCart()` + add. Twin flows and
     school carts get no chat add (it opens the store instead). App tests:
     `__tests__/stores/cart-add-for-store.test.ts`, `__tests__/hooks/use-chat-add-to-cart.test.tsx`.
+    **The cart's store is two keys that must agree** (shoofi-app `stores/cart/index.ts`):
+    `@storage_cart_storeDB` (the name — the menu, cart and `isDifferentStore` read it) and
+    `@storage_cart_storeData` (the record — checkout sends the order with it). A BLANK name is
+    not "no store": `isDifferentStore` checks a cart with items against BOTH (any owner ≠ the
+    browsed store, or items with no owner at all → the "replace the cart?" dialog); an EMPTY
+    cart never asks (nothing to replace — the first add re-stamps name + record and drops a
+    record that isn't the browsed store's), and
+    `getCartOwnerAppName` = name, else the record's `appName`. Clearing goes through
+    `clearCartStoreKeys` (one `multiRemove` of both keys) after the empty items are persisted —
+    `resetCart`, the last `removeProduct`, the cart screen's empty-cart paths; never
+    `setCartStoreDBName("")` alone. `resetCartForNewStore` drops a record that does not match
+    the name it stamps. On launch `reconcileCartStoreKeys` heals a split (the name follows the
+    record; items with no owner are emptied, logged `cart_store_reconciled` /
+    `cart_store_orphan_reset`; store keys left on an empty cart are cleared silently), and checkout logs `checkout_store_mismatch` (log only).
+    Incident 2026-11-24, order 8306-6247: the app was killed inside the post-order `resetCart`
+    after the name was blanked, the next store's product joined the old cart with no dialog,
+    and the order went to the previous store. Test: `__tests__/stores/cart-store-identity.test.ts`.
 
 13. **A STORE PROMOTION IS THE STORE'S PRICE, NOT A COUPON** (`docs/promotions.md` in
     shoofi-server). It lives on **`order.promotions = { items, delivery }`** — one deal of each
@@ -299,6 +345,19 @@ Payments/invoicing files stay off-limits — describe the fix and hand off.
       inactive, so switching a deal off is never refused over its words. Keep it out of
       `validatePromotionConfig`: that also runs in the preview, and a deal's wording must never
       decide its price. Why: pizza-bella-vitta's "מעל 165₪" ran with a ₪20 minimum (2026-11).
+    - **Who changed a deal, and what** (`services/promotions/promotion-audit.js`, 2026-11-19):
+      every admin create / update / delete that succeeds leaves one `shoofi.admin-audit-log` row —
+      `create_promotion` / `update_promotion` / `delete_promotion`, `resourceType: "promotion"`,
+      `resourceId` = the deal's `_id`, `appName` = the store. An update's `requestBody.changes`
+      is a LIST `[{ field: "config.minOrderAmount", from, to }]` (list fields:
+      `{ field, added, removed }`), so the value BEFORE the edit is there; create and delete
+      carry the whole deal. **The path is a value, never a key:** the driver (mongodb 3.7 /
+      bson 1.x) refuses a key with `.` or a leading `$` and `logAction` swallows the error — the
+      first version keyed by path and wrote no row for any `config.*` / `scope.*` edit (fixed
+      2026-11-20). Anything else written into an audit `requestBody` has the same trap. The document itself keeps only
+      `createdBy` / `updatedBy`, and edits before 2026-11-19 cannot be recovered. Written by the
+      route, NOT through `services/audit/admin-audit-routes.js` — do not add the paths to the map
+      too (two rows per write). Kopa's `/api/kopa/promotions*` writes are not covered.
     - **One ranking, three readers**: `rankDeals` (`promotion-service.js`) is the only place
       that picks the winning deal of each kind — `quotePromotions` (the menu/cart/checkout
       quote) and the admin form's live preview (`previewPromotionQuote`,
@@ -342,18 +401,22 @@ Payments/invoicing files stay off-limits — describe the fix and hand off.
       never discounted. A fixed-price coupon on the secondary (fee forced to 0) comes off.
       `enforceTwinSideDeliveryPrice` (`services/twin-order/twin-delivery-price.js`) runs in BOTH
       `/place` and `/digital-place-pending`, right after the two `enforceTwinSidePromotions` calls.
-      Twin placement still re-validates nothing else about coupons.
+      Twin placement re-validates no other coupon AMOUNT; which leg carries a store-scoped items
+      coupon and each leg's Shoofi/store shares are invariant 34 (`enforceTwinCouponSides`, right
+      after these two calls).
     - **Amend** (`amendedDeliveryPriceDiscount`, `utils/order-pricing.js`) **never grows it**.
       Amend keeps the fee, so the creation discount is the ceiling: a well-formed snapshot gives
       `min(kept, recomputed)`, and a snapshot missing `deliveryPrice`/`maxDiscount` keeps
-      `min(kept, fee after deal)`. For this type, `routes/order-amend.js` writes the re-split
+      `min(kept, fee after deal)`. For this type — and for every `splitType: 'percentage'` coupon
+      (invariant 34) — `routes/order-amend.js` writes the re-split
       `appliedCoupon.coupon.{shoofiDiscount,storeDiscount}` in the same `$set` as `discountAmount`.
       For ANY order, a non-finite `pricing.total` is `409 AMEND_UNPRICEABLE` and is never written.
-    - **Unchanged for every other coupon type:** `discountAmount` and the snapshot stay
-      client-trusted at creation, except `enforceCouponEntitlement` (ownership + partial-use
-      balance). `shippingPrice` is still never corrected or rejected (the tariff ceiling only
+    - **Unchanged for every other coupon type:** `discountAmount` stays client-trusted at
+      creation, except `enforceCouponEntitlement` (ownership + partial-use balance); of the
+      snapshot, only a percent split's Shoofi/store SHARES are re-resolved (invariant 34). `shippingPrice` is still never corrected or rejected (the tariff ceiling only
       BOUNDS a derived discount; a fee BELOW the area tariff is only logged and flagged —
-      invariant 20). Twin side coupons are still stored as posted.
+      invariant 20). Twin side coupons are stored as posted, except invariant 34's scope move and
+      per-leg shares.
     - Readers on the order side need no change: the partner invoice, shoofir `order-payment.ts`,
       admin `CardOrder`/`CardTwinOrder` and the app's `order-header` all read `discountAmount`,
       so a delivery coupon prints `shippingPrice − discountAmount` = ₪X.
@@ -577,6 +640,12 @@ Payments/invoicing files stay off-limits — describe the fix and hand off.
       `test/integration/orders-admin-auth.js`. Two 401s open nothing (shoofi-partner
       `utils/request-error-dialog.ts`, 2026-11-17): a request sent with no token, and one in
       flight while the owner signs out (`setSigningOut`, cleared by the next `updateUserToken`).
+      Since 2026-11-20 (shoofi-partner `fix/quiet-background-request-errors`) two more: a 401
+      for a token that is no longer the stored one (a store switch or a new login re-issued it
+      while the request was in flight), and the FIRST 401 on a background poll (axios config
+      `background: true`) — the second in a row, with no token-carrying request succeeding in
+      between, signs out. The owner's own action still signs out on the first 401. The rule
+      above stands: a poll that 401s twice still ends the session.
     - **The feed after the change, prod 2026-10-30:** in the previous 7 days, 90 stores accepted
       3,218 orders. Every one of those stores has at least one `storeUsers` doc on it with a live
       token, so its terminal polls with a token whose own `appName` is the header store (an exact
@@ -750,6 +819,15 @@ Payments/invoicing files stay off-limits — describe the fix and hand off.
       change the other.**
     - Response `{ date, window: { start, end }, orders, truncated, totals }`, top level (no
       `{message, data}` envelope; the partner reads `res?.data || res`).
+    - **One past order:** `POST /api/order/admin/history/order` (same file, same
+      `ORDER_HISTORY_GATE`, 2026-12-04 for the v3 history tab's tap-to-open sheet). Body `{ _id }`
+      as `{ id }`, the row's Mongo id (400 otherwise). Reads the store from
+      `req.storeMembership.appName` like the list, and returns `{ order }` only for an order the
+      list itself can show (`HISTORY_STATUSES`, no `supersededBySessionId`); anything else is 404.
+      The full document, `storeData` through `withOrderStoreData` (the twin-leak allowlist), the
+      shape the live board reads minus courier summaries. Read-only: no status, print flag or
+      viewed write. Every store member may call it (no `reports` check: the board already shows
+      the same orders' items and money to every member).
 
 22. **THE SHORT ORDER NUMBER IS NOT UNIQUE. MATCH A DELIVERY ON `originalOrderId` ↔
     `originalBookId`.** `orderId` / `bookDelivery.bookId` ("1096-8335") is the first 4 + last 4
@@ -798,6 +876,9 @@ Payments/invoicing files stay off-limits — describe the fix and hand off.
       `{ _id: row._id }`, so the row whose driver is notified is the row that changed:
       `/api/order/update` cancel (`4`/`7`/`8` → delivery `-3`) and ready-for-pickup (`3` →
       `isReadyForPickup`), `/api/order/update-delay`, and order-amend `syncDeliverySnapshot`.
+      The ready-for-pickup write is also a claim, `{ _id: row._id, isReadyForPickup: { $ne:
+      true } }`, and the courier's `order_ready_pickup` push is sent only when it
+      `modifiedCount === 1` (delivery CORE invariant 11).
     - **Twin legs** are two orders with their own `originalOrderId` and their own row, so the
       same filter works per leg. The group document stores only each leg's SHORT number, so
       `services/twin-order/twin-group-service.js` resolves a leg through `legDeliveryFilter`
@@ -916,8 +997,11 @@ Payments/invoicing files stay off-limits — describe the fix and hand off.
       2026-11-10 against the real router). Whoever revives it must keep the stored note (it would
       also lose `commentToCourier`). It is not in the `customers.orders[]` snapshot (recipe step 2).
       The `bookDelivery.order` snapshot taken at store accept copies the whole order, so the note
-      is there too, but the driver's `POST /api/delivery/list` projection is a whitelist without
-      it: drivers never receive it, and nothing mirrors it there.
+      is there too. `POST /api/delivery/list` (`routes/delivery/orders.js`) whitelists
+      `'order.order.commentToStore'` (server `feat/driver-notes-visible`, 2026-11-20; before it the
+      driver never received it), and the courier app shows it as «ملاحظة الزبون للمطعم» so the
+      courier can check the bag at pickup — one per store on a twin, inside that store's pickup
+      block (delivery reference C1). Nothing mirrors it onto `bookDelivery` later (no edit path).
     - **Readers (being built in parallel, not on `main` as of 2026-11-10):** shoofi-partner branch
       `feat/customer-note-to-store` shows it as «ملاحظة الزبون» on the order screens and on both
       printed tickets (the regular printer and the Urovo native printer). shoofi-delivery-web
@@ -1050,6 +1134,9 @@ Payments/invoicing files stay off-limits — describe the fix and hand off.
       order / on the `twinOrderGroups` doc; `moneySummary` (`services/money/ledger.js`
       `summarize`, the ONLY place these numbers are computed) is stored beside it and copied onto
       both twin legs. Orders without one are legacy — the admin falls back to `charge-state.ts`.
+      `heldAmount` is non-zero for `state: "held"` AND `"release_failed"` (a hold HYP refused to
+      release still stands — the authorized amount; it was 0 until 2026-11-20); a refused hold
+      the sweep marked `expired` reads `released` (payments CORE invariant 13).
     - **Entry types:** capture, release, decide, compensate, owe, refund, record_refund,
       refund_unknown, resolve_unknown, change_decision, cancel_owed. `captured = Σcapture`;
       `compensated = Σcompensate − Σchange_decision`; `refunded = Σrefund + Σrecord_refund +
@@ -1113,6 +1200,17 @@ Payments/invoicing files stay off-limits — describe the fix and hand off.
     - **Coins are refunded once per order** (`refundCoins`: `customerCoins.cancelRefundedOrderIds`
       in the same atomic update; legacy rows recognised by their notes) — the twin path refunded
       the trigger leg twice (order route + cascade).
+    - **Un-cancel gives the earned coins back** (`handleOrderUpdate`, a move from 4/5/7/8/9 to a
+      live status on an order with `earnedCoins > 0` → `reinstateCancelledOrderCoins`,
+      `services/coins/coins-service.js`). It re-earns exactly the amount on the latest
+      "Earned coins removed due to cancelled order" `expire` row (the original earn's
+      `expiresAt` kept), `$pull`s the order from `cancelRefundedOrderIds` so a later cancel removes
+      them again, and records the removal row in `customerCoins.reinstatedCancelRemovals` in the
+      same atomic update (once per cancel). The REDEEMED coins the cancel returned are NOT taken
+      back, so after an un-cancel a re-cancel removes the earned coins again but never returns the
+      redeemed ones a second time. Returns `{success:false}`, never throws; the route logs
+      `[coins-uncancel] CRITICAL`. Not hooked: twin undo-degrade and `update/viewd` 5 → 1. Before
+      this (until 2026-12), 41 live orders / 137 coins lost their earned coins to an un-cancel.
     - **Backfill**: `scripts/money-backfill.js`, DRY-RUN by default; `--apply` only with Sari's OK.
       Coupons already issued against a twin group count as ONE `compensate` entry each
       (`collectTwinCompensations`): compensation rows naming a leg / the group, and a manual twin
@@ -1396,6 +1494,310 @@ Payments/invoicing files stay off-limits — describe the fix and hand off.
       `picked_up` → false), `customer-orders-feedback-eligible.js` (8),
       `order-update-actor-and-feedback-push.js` (11), `feedback-notification-eligibility.js` (4).
 
+34. **A PERCENT-SPLIT COUPON'S SHARES ARE SHEKELS OF THE DISCOUNT ON *THAT* ORDER — the server
+    resolves them at creation, per twin leg and at amend.** (shoofi-server
+    `services/coupons/percent-split-enforcement.js`, `services/twin-order/twin-coupon-sides.js`,
+    `withResolvedPercentSplit` in `utils/coupon-discount.js`.) The coupon: "X% off the items, up to
+    ₪Y, for the stores that joined" (`store_percentage_off` template: `type: 'percentage'`,
+    `discountType: 'order_items'`, `maxDiscount`, `splitType: 'percentage'`, `applicableTo.stores`).
+    - **The field path settlement reads:** `orders.appliedCoupon.coupon.splitType` (+ `.storePercent`,
+      `.shoofiPercent`, `.storeDiscount`, `.shoofiDiscount`), beside `orders.appliedCoupon.discountAmount`;
+      each twin leg carries its own; the delivery row's `appliedCoupon` (`book-delivery`, written by
+      `services/delivery/book-delivery.js` at store-accept) is copied from it.
+      With `splitType: 'percentage'`, `storeDiscount = round2(discountAmount × storePercent / 100)` and
+      `shoofiDiscount = round2(discountAmount − storeDiscount)`: SHEKELS that add up to THIS order's
+      `discountAmount`. The percentages come from the coupon DOCUMENT (the snapshot's only when the
+      document is gone) and are stamped on the snapshot.
+    - **Why:** `/api/coupons/apply` (and auto-apply) resolve the shares on the QUOTE's discount, and
+      the app posts them back untouched. A cart changed after the quote, an amend, and every twin
+      order (the app spreads the WHOLE coupon's shares onto each leg and splits only
+      `discountAmount`, so both stores were billed the whole store share) left shares describing
+      another discount.
+    - **Creation:** `enforcePercentSplit` in `/api/order/create`, after the fixed-delivery-price block
+      and before `const orderDoc = {`. Attribution only: `discountAmount` and `total` never move. A
+      fixed split, a stack or an unknown code is stored as posted; a failed lookup keeps the snapshot.
+    - **Twin:** `enforceTwinCouponSides` in BOTH `/place` and `/digital-place-pending`, right after the
+      two `enforceTwinSideDeliveryPrice` calls, before coins.
+      (1) A store-scoped ITEMS coupon (`discountType: 'order_items'`, `percentage` | `fixed_amount`,
+      non-empty `applicableTo.stores` on the document) sits on the leg of a store it names. A leg
+      outside the list has its share moved onto the peer leg that is in it: peer `total −= m`, leg
+      `total += m`, so the sum (the one combined capture) never moves. `m` is capped so the peer total
+      stays ≥ 0; the rest stays where it was. The log line `[twin] store-scoped coupon moved to the
+      leg of its own store` is the only record; the order carries no field for it. Delivery and
+      full_discount coupons are never moved.
+      (2) Each leg's percent split is resolved on that leg's own discount.
+      **Both stores joined = ONE combined cap:** `/apply` computes `min(% × (A + B items), maxDiscount)`
+      once (`resolveScopedOrderAmount` over `storeAmounts`). The app splits it over the legs by
+      after-deal price, and each leg bills its own store its own share.
+    - **Amend:** `routes/order-amend.js` writes the re-split shares for every `splitType: 'percentage'`
+      coupon (before, only `delivery_price`) in the same `$set` as `discountAmount`.
+    - **Quote:** a `percentage` discount is rounded to agorot in `computeCouponDiscount`. The
+      auto-apply scorer now calls that function, where before it had its own unrounded copy, so a typed
+      code and an auto-applied one quote the same amount and the shares add up exactly.
+    - **Store identity at the quote** (`routes/coupon.js`, payments domain; order-side context):
+      `resolveCartStores` checks `applicableTo.stores` against the twin's `storeAmounts` keys, else
+      the body's `appName`, then `storeId` — **never the `app-name` header**: that is the store last
+      browsed, which can differ from the cart's, and a typed auto-apply coupon is not re-quoted, so
+      the header let a code stick to a store that did not join (payments review 2026-11-22). A body
+      with no store refuses a store-limited code; the app sends the cart's store as `storeId`
+      (`CouponInput` ← TotalPrice `primaryAppName`, shoofi-app#163). Before, `/apply` read
+      `appName` only, which no app sends, so EVERY typed store-scoped code was refused (prod
+      2026-11-22: 123 store-scoped coupons with 9,443 uses, all of them auto-apply; the 2 typed-only
+      ones were never used). Auto-apply reads the twin's `storeAmounts` too, so a coupon of the twin
+      SECONDARY's store now applies, on that store's items only.
+    - **The app's half (shoofi-app#163):** `components/total-price` used to pass the BROWSED store
+      (`storeDataStore.storeData?.appName`) as `twinSplit`'s `primaryAppName`; twin checkout keeps it
+      on the secondary on purpose, so `scopedToSide` (`utils/coupon-split.ts`) split a one-store
+      coupon over both legs. It now passes the cart's store (`primaryAppName`), and the same name
+      goes to `CouponInput` as `storeId`. The server move above still corrects older app versions.
+    - **A store that did not join never pays** (`withResolvedPercentSplit(applied, doc,
+      { storeAppName })`, `utils/coupon-discount.js`): at `/api/order/create` (store = the `app-name`
+      header of the ORDER, which is the store whose DB it is written to) and per twin leg
+      (`enforceTwinCouponSides`, leg app name), a percent-split coupon whose document lists stores
+      without this one resolves to `storePercent 0 / shoofiPercent 100` — Shoofi carries it, the
+      store is billed nothing. Covers a twin leftover the move could not carry and any stale quote.
+      `discountAmount` / `total` never move.
+    - **Known gaps, not fixed here:**
+      - A FIXED split's shares are not prorated per twin leg. In prod, group tg_1784987571799_ppbosy
+        split a ₪5 coupon 2.51/2.49, and both legs carry `shoofiDiscount: 5` — settlement bounds each
+        leg by its own discount (`min(5, 2.51) + min(5, 2.49)`), so Shoofi is credited ₪5 once, not
+        twice (accountant review 2026-11-22).
+      - A twin with the coupon on both legs writes TWO `couponUsages` rows, so it spends two of
+        `usageLimit` / `usagePerUser`.
+      - Creation still does not DROP a coupon whose `applicableTo.stores` excludes the order's store
+        (dropping it would raise `total`; the entitlement decision is still open) — but that store
+        is billed 0% of it (above).
+    - Tests: shoofi-server `test/integration/coupon-percentage-items-multi-store.js` (21, through the
+      real `/apply`, `/auto-apply`, `/api/order/create`, `/place`, `/digital-place-pending`), and
+      `order-amend.js` "a percent-split items coupon: the Shoofi/store shares follow the amended
+      discount".
+
+35. **A FULL_DISCOUNT COUPON IS SPLIT ON EACH REDEMPTION BY ITS OWN FUNDER — the per-customer
+    BUDGET is only for a partial-use ₪ balance** (`computeFullDiscountBreakdown`,
+    `services/coupons/coupon-usage.js`; owner ruling 2026-11-22, applies from deploy).
+    - **What it writes:** `orders.appliedCoupon.breakdown` = `{ storeAmount, shoofiAmount,
+      orderItemsAmount, deliveryAmount, storeItemsAmount, storeDeliveryAmount, shoofiItemsAmount,
+      shoofiDeliveryAmount }` (+ `sources[]` on a stack, below), computed at `/api/order/create`
+      once `orderDoc` is built (before the insert), and re-computed only by an amend of that order
+      (`reconcileCouponUsageForOrder`). The `couponUsages` rows are built from it
+      (`buildCouponUsageDocs`, BOTH copies: `services/coupons/coupon-usage.js` and `routes/order.js`).
+      Settlement reads those rows, else the stored breakdown (`getFullDiscountMatrix`): nothing
+      recomputes a stored order, so past orders keep what they stored.
+    - **Who pays, per coupon** (store first, capped at D; Shoofi next, capped at what is left):
+      - a **percent split** (`splitType: 'percentage'`): `D × storePercent` (`resolveCouponSplit`) on
+        every redemption — a rate, never a budget, partial use or not;
+      - a **₪ split on a coupon used WHOLE**: its declared `storeDiscount` / `shoofiDiscount`, capped
+        at D, afresh on every redemption;
+      - a **₪ split on a PARTIAL-USE balance** (`allowPartialUse` on a cash-valued coupon — gift
+        vouchers, referral credit, cancel compensation: one balance spent over several orders): the
+        declared shares are a budget for the whole balance, so each draw takes what THIS customer has
+        not spent yet (summed from their `couponUsages` rows for the code).
+      The coupons DOCUMENT decides partial use (`isPartialUseBalance`); the snapshot's flag when the
+      document is gone or the lookup fails (never throws).
+    - **The bug this replaced:** every full_discount coupon was a per-customer budget. A public ₪40
+      coupon (store 28 / Shoofi 12) with `usagePerUser > 1` split 28/12 on a customer's first order and
+      0/40 from the second on (the store paid nothing, Shoofi everything, cash and card). First uses
+      are unchanged by the fix.
+    - **A stack** (`STACKED_FULL_DISCOUNT`, which `/api/coupons/auto-apply` builds for EVERY cash
+      full_discount coupon, even one alone) is walked source by source in its declared order, each
+      slice = `min(src.remainingBalance ?? src.value, what is left of D)` — the walk the row builder
+      always did — and **each slice is paid by its own coupon's funder** by the rule above (a source's
+      percent split is read from its document; the stack snapshot carries no `splitType`). The slices
+      are stored as `breakdown.sources[{ code, discountAmount, …the eight cells }]`; the order-level
+      cells are their sums; items and delivery are spread over the slices in the order's proportion.
+      Each `couponUsages` row (`aggregatedFromCode: 'STACKED_FULL_DISCOUNT'`) is its own coupon's
+      slice (`usageDocsFromSources`). Before, the stack pooled every source's store share and charged
+      the store first for the whole discount, and the rows gave the store's money to whichever code
+      was spent first (settlement matrix 2026-11-22: ST3, a Shoofi ₪30 compensation + a store ₪40
+      partial-use coupon, billed the store ₪70 over two orders; ST2's report lines named the wrong
+      codes). A breakdown stored without `sources` keeps the pooled slicing; a stack of one source is
+      split exactly as before.
+    - **Bounds:** shares are read as numbers ≥ 0; Shoofi's fill is capped at D − the store's share,
+      so the four cells never exceed D. A ₪ split whose declared shares cover less than D still has
+      Shoofi's cells cover the undeclared rest (unchanged first-use behaviour; the flat
+      `shoofiAmount` stays the declared share).
+    - **Twin legs — the server computes each leg** (owner ruling 2026-11-22: the store pays its
+      declared share on twin orders too, as on a single order). `enforceTwinCouponSides` ends with
+      `resolveTwinFullDiscountBreakdowns` (`services/twin-order/twin-coupon-sides.js`), so BOTH
+      `/place` and `/digital-place-pending` run it, after the scope move. Each full_discount leg is
+      split by `computeFullDiscountBreakdown(appliedCoupon, leg, shoofiDB, { twin })`, on its own
+      items / delivery (only the primary has a fee; twin has no drive-in) and its own
+      `discountAmount`. `twin = { storeAppName, peer: { storeAppName, discountAmount } | null }`;
+      the peer is set only when it carries the same coupon (same code, or the same stack sources).
+      The two legs together pay what ONE order of the combined discount pays:
+      - a percent split is the rate on each leg's own discount;
+      - a ₪ split's declared shares, a partial-use budget's remaining shares and a stack's source
+        balances are shared in proportion to the legs' discounts (each source spent once across
+        the legs);
+      - a leg whose store the coupon DOCUMENT does not list (`applicableTo.stores`) pays nothing,
+        and Shoofi carries that leg. The joined store's leg then takes the declared shares alone,
+        capped at its own discount;
+      - **exact to the agora** (`legPart`): every prorated amount (₪ shares, a budget, a stack
+        source's balance) is rounded on the PRIMARY and the secondary takes the remainder, so the
+        legs add up to it exactly, each still capped at its own D. Rounding each leg alone billed
+        ₪28.01 for ₪28 (settlement matrix TW6: 19.845 + 8.155 over ₪28.35 + ₪11.65). A percent
+        split is not prorated: each leg rounds its own `D × storePercent`, as #687's per-leg
+        percent shares do.
+      The app's posted per-leg `breakdown` (`shoofi-app/utils/coupon-split.ts`, store 0, built from
+      a quote breakdown no quote carries) is **never kept**. If the computation throws, the leg is
+      stored with no breakdown and the error is logged; the order is never failed. The legs'
+      `discountAmount` / `total` and the combined charge never move. The per-leg `couponUsages`
+      rows come from it at the existing write points (cash: the `/place` route; card:
+      `applyCaptureSuccess`).
+      **Twin budget decision:** both legs read a partial-use budget BEFORE either writes a row, and
+      share what is left. A twin that reaches the end of a ₪ budget therefore exhausts it once,
+      never once per leg, and the next order finds it spent.
+      Twin legs placed before this keep the app's ₪0 split, and settlement reads them as stored.
+      As on a single order, the primary's discount is spent items-first, so the courier's coupon
+      delivery part (`breakdown.deliveryAmount`) is only what goes past the primary's items. The
+      app's breakdown had put the whole fee there. The courier still ends at the full fee.
+    - **Known gap, not fixed here:** partial-use budgets read past rows, so a pre-fix stack row that
+      recorded a Shoofi coupon's slice as `storeAmount` makes that code's store budget look spent.
+    - Tests: shoofi-server `test/integration/full-discount-repeat-use-split.js` (29 — first and
+      second use per split kind, a voucher over 3 orders, stacks incl. ST2/ST3 through
+      `buildStoreSalesRow`, amend, the real `/api/order/create`) and
+      `test/integration/twin-full-discount-split.js` (30, through both twin routes: percent / ₪ /
+      store-only / Shoofi-only, a second use, a forged posted breakdown, a stack, a partial-use
+      voucher across both legs and across three twins, a store that did not join, one leg only, a
+      failing breakdown, TW6 exact agorot on a ₪ split / a budget / a stack, a cash pin that each
+      leg's breakdown covers its whole D, and each leg on card through `buildStoreSalesRow`:
+      store P − S, courier the full fee, Shoofi −H). Cash with the cutoff (accountant invariant 7) was checked on a local
+      merge with that branch: every leg meets the same oracle.
+
+36. **THE PARTNER ACTION TRAIL: WHAT THE STORE TRIED, WHO, FROM WHICH DEVICE — LOGGING ONLY,
+    NEVER IN THE WAY** (shoofi-server `services/orders/order-action-trail.js`,
+    `services/orders/request-app-info.js`, `routes/order.js`, `routes/order-amend.js`; branch
+    `feat/partner-action-trail`, 2026-11-28). So support can answer "I pressed it and nothing
+    happened" from `shoofi.orderFlowEvents` alone.
+    - **The header contract.** The partner app sends `app-type` and `app-version` on every
+      request, and `device-id` (a stable per-install id) from the build that ships with this
+      work; older builds send no `device-id`. `readRequestAppInfo(req)` →
+      `{appType, appVersion, deviceId}`: trimmed, control characters dropped, capped (40 / 40 /
+      100), `null` when missing or blank. A client claim, recorded, never trusted.
+    - **Every row** names the token's person (`resolveOrderUpdateActor`, invariant 33 — never the
+      body) and carries `metadata.{actorSource, actorName, appType, appVersion, deviceId}` (+
+      `viaImpersonation` / `impersonatedUserId`). Never a token, a request body or a phone.
+    - **New event types** (`recordOrderAction`, not awaited, never throws or rejects; a dead flow
+      DB changes no answer):
+      - `order_update_rejected` — every 4xx of `POST order/update` (PENDING guard 400,
+        picked-up 409 / 404, `charge_busy` 409, `CANCEL_RETAIN_CHARGE_FAILED` 402, the catch-all
+        400) and of `POST order/update/viewd` (404, `ORDER_CANCELLED` 400, catch-all 400).
+        `status` = the order's CURRENT status (the refusal changed nothing); metadata `route`,
+        `requestedStatus` (`"accept"` for viewd), `currentStatus`, `httpCode`, `errorCode`
+        (`code` / string `error` / `reason` of the answer — never `settled.error`, the provider
+        detail), `errorMessage` (≤300), and for the catch-all `exception` + `statusWritten` (a
+        side effect can throw AFTER the write). `orderNumber` is null and `orderId` the id asked
+        for when the order was not found (`"unknown"` when that id is not an ObjectId: the
+        writer's `getId` would invent a random one). **Never `status_change`** — kopa and the
+        cancel log read `status_change` INTO a status as "it changed".
+      - `order_printed` — one per order of `POST order/printed`; `isPrinted` (bool or null),
+        `printCount`, `batchSize`. The order now also gets **`printedAt`** (last time it was
+        marked printed) and **`printCount`** (`$inc` on `status: true` only). Accept's own
+        `isPrinted: true` for future / Ramadan orders does not go through this route and is not
+        counted. Orders printed before this have neither field.
+      - `delivery_booking_requested` — `POST order/book-delivery`; `outcome` `booking_sent` /
+        `booking_not_enabled` (the store's `isSendNotificationToDeliveryCompany`) /
+        `customer_not_found` / `error`, `readyMinutes`, both store switches.
+        `delivery_booking_failed` — its fire-and-forget `bookDelivery` threw (`error` ≤300);
+        the answer is still 200, as before (it used to be an unhandled rejection).
+      - `order_item_collected` — `POST order/update-item-collected`; `itemIndex`, `isCollected`.
+    - **Changed rows:** `status_change`, `order_viewed` and `order_amended` gain
+      `metadata.appVersion` + `deviceId` (`order_amended` also `appType`). **`order_viewed`**
+      now names the token's person (it read `"Store Admin"` / `store_admin` for every accept:
+      `req.user` is never set), with `actorType: "store"` for a partner, and
+      `metadata.previousStatus` is the status BEFORE the accept (it was the re-fetched order's,
+      always the new status). Rows before the deploy keep both old faults.
+    - **Not changed:** every answer, status code and order write except `printedAt` /
+      `printCount`; the order's `updatedBy*`.
+    - Tests: shoofi-server `test/integration/order-action-trail.js` (15; 12 fail on the old
+      route), `order-picked-up-guard.js` (its no-side-effect check now ignores only
+      `order_update_rejected`), `order-cancel-money-before-status.js` (the 402 abort may be
+      `rejectUpdate(402`).
+37. **A CUSTOMER ORDER PUSH HAS ONE SHAPE, GOES TO `shoofi-shopping`, AND IS IN THE CUSTOMER'S
+    LANGUAGE** (shoofi-server `feat/order-tracking`, 2026-11-25; `docs/order-tracking.md`, the
+    delivery half in `docs/order-tracking-delivery.md` and delivery CORE).
+    - **`data = { type, orderId, orderNumber, appName, …legacy keys }`.** `type` ∈ `order_status` ·
+      `order_delay` · `twin_part_cancelled` · `order_delivered` · `courier_nearby` ·
+      `courier_arrived` (the last two: the courier's manual "I'm close" / "I've arrived" taps, once
+      per booking, delivery CORE invariant 23 — not a status change on either side); `orderId` = the order's `_id`
+      (string; the app opens it on tap); `orderNumber` = the short number (display only, never a
+      key — invariant 22); `appName` = the STORE. All strings, written after the legacy keys so
+      none overrides them. `customerOrderPushData` / `sendCustomerOrderPush`
+      (`services/order-tracking/customer-push.js`; the second never throws). Before this,
+      `data.orderId` was the short number on the `routes/order.js` pushes and the BOOKING's `_id`
+      on the courier pushes. Senders: accept (`sendOrderNotifications`), the status press,
+      start-preparing, update-delay (`routes/order.js`); courier collected / dropped / delivered
+      (`routes/delivery/orders.js`); the courier's nearby / arrived-at-customer taps
+      (`services/delivery/courier-arrival.js`, delivery domain); the twin degrade (D6); the
+      delivery domain's delay cron.
+      **Not** the rating push: `feedback_request` keeps `orderId` = short number +
+      `orderObjectId`, the shape the app's feedback modal reads.
+    - **appType `shoofi-shopping`.** `websocketService.sendToUser` delivers only to the exact
+      appType a client registered with, and the customer app registers as `shoofi-shopping`.
+      Every customer-bound sender in the orders files passed `"shoofi-app"` (the status press and
+      update-delay even derived it from the store's appName), so the websocket copy was dropped;
+      the push was unaffected (any appType but partner/driver reads `shoofi.customers`). Fixed in
+      `routes/order.js`, `routes/delivery/orders.js`, `twin-group-service.js` `emitTwinGroupEvent`,
+      `routes/customer-referrals.js`, `services/coupons/campaign-messaging.js`,
+      `feedback-notification-cron.js`. The app raises no banner for the frame (the push does);
+      it feeds the notifications list and `screens/order/item`'s `order_amended` listener.
+    - **Language.** `"0"` Arabic / `"1"` Hebrew, on `order.app_language` and
+      `shoofi.customers.language`. The helper picks the order's, then the customer's, then Arabic
+      (`services/order-tracking/push-language.js`); `sendNotification` takes optional
+      `localized: {ar, he}` + `language` for that. The `routes/order.js` texts keep their own rule
+      (`=== "0"` → Arabic, else Hebrew). The courier pushes and the rating push were Arabic-only and
+      now have Hebrew. The referral push read `app_language` off the customer (absent) and was
+      always Hebrew; it reads `language` now.
+    - **`deliveredAt` = `completedAt`, the same `Date`,** written by both delivered writers (the
+      courier's complete here; the admin status path, delivery domain). Older rows have only
+      `completedAt`; readers fall back to it. ONE `order_delivered` push per delivered path.
+    - **The active list keeps a delivered order 15 minutes** (`DELIVERED_CARD_WINDOW_MINUTES`,
+      `filterOutDeliveredOrders(…, { keepDeliveredWithinMinutes })`, `utils/active-orders.js`),
+      with `deliveredAt` (ISO) set on the order in place, so the delivered card can show (D8). The
+      later of two delivered rows counts; a row with neither instant goes as before; the default
+      window is 0, so other callers keep the old rule. Its `feedbackEligible` is true.
+    - **Twin half-cancel (D6).** The dropped half is cancelled and leaves the list, so the
+      surviving half carries `twinPartCancelled: { storeName: {ar, he} | null, at }`
+      (`services/order-tracking/twin-part-cancelled.js`), read from what `degradeToSingle` already
+      writes on the KEPT order — `twinGroup.degraded`, `twinGroup.degradedAt` — and its
+      `twinGroup.peerAppName`, which is the dropped store on EITHER side (first store dropped →
+      the kept second order's peer is the first store). No new write; `undoDegrade` unsets it.
+      `degradeToSingle` also starts `notifyCustomerTwinPartCancelled` (not awaited, never throws):
+      `twin_part_cancelled`, `orderId` = the kept order, product's D6 text split at its sentence
+      break; skipped when the kept order is itself cancelled; nothing on undo. The
+      `twin_group_degraded` frame now names `cancelledAppName` / `keptAppName`.
+    - **One delay message per order (Sari 2026-12-03: "store delay push counts as the one delay
+      notice").** The store's update-delay push (`order_delay` data, stored type `order_delayed`,
+      "delayed by N minutes") is the order's one delay notice. Before `/api/order/update-delay`
+      moves the booking's `expectedDeliveryAt`, it claims `bookDelivery.delayNotice` with
+      `claimStoreDelayNotice` (`services/delivery/customer-eta.js`, the delivery cron's own
+      count-0 CAS and fields) on the row and every live twin half, so the delivery cron's D4
+      push never goes for that order (delivery CORE invariant 22). Only when the cron pushed
+      FIRST does the customer get both: the store's push still goes (a real new time, the store's
+      explicit action). Every store press still pushes, as before (about 20 a week). Not
+      claimed: no booking row (pickup orders), no `customerId`, or a failed claim (logged; the
+      delay and the push still go). Was the "known gap: a store delay can push twice" until then.
+      **Wording (Mohannad / Sari 2026-12-04, shoofi-server `fix/delay-push-preparing-wording`):**
+      the store's push says the STORE reported a delay in preparing — ar «تأخير بتجهيز طلبك» /
+      «المحل بلّغ عن تأخير بتجهيز طلبك بـ N دقيقة.», he «עיכוב בהכנת ההזמנה» / «החנות דיווחה על
+      עיכוב של N דקות בהכנת ההזמנה שלך.» (was «تم تأخير طلبك» / «عذراً، تم تأخير طلبك بـ N دقيقة.»).
+      The delivery cron's D4 `order_delay` text stays neutral: it also fires for a missed pickup,
+      no courier or an overrun, which are not preparing delays.
+    - **The customer app shows no delay line for a delivery order (Sari 2026-12-04, shoofi-app
+      `fix/delay-notice-time-only`).** The push is the only delay notice; the tracking screen only
+      moves the countdown to `customerEtaAt`. `timerView` never marks a delivery order
+      `delayed`, so there is no delay sentence, orange bar or amber ring; `isTrackingDelayed` and
+      the `tracking-delay-banner` label were removed. Why: `isDelayed` stays true for the rest of
+      the order once a notice went out (delivery CORE invariant 22), so "there is a delay" stayed
+      on screen even with the courier on the way. A pickup order the store delayed still says
+      the new time (`isPickupDelayed`, `tracking-pickup-delay`).
+    - Also fixed on the way: the courier's "delivered" scheduled the rating push for the store order
+      found by the short number alone (invariant 22), so a same-number order's customer could be
+      asked to rate; it now uses the booking's `order._id` (full id as the fallback).
+    - Tests (shoofi-server): `order-tracking-customer-push.js` (17), `order-tracking-active-orders.js`
+      (7), `order-tracking-order-routes.js` (2). Each was run against the pre-change code and
+      failed there.
+
 ## Where an order that never happened lives
 **There is no server-side cart.** The cart is MobX + AsyncStorage in
 `shoofi-app/stores/cart/index.ts` and nothing about it reaches the server until submit, so
@@ -1464,7 +1866,12 @@ Traps that cost a day if you meet them cold:
 - **No TTL and no retention job**, so history is complete back to the first event on
   **2026-02-06**. Anything earlier is *no data*, not zero — report it as null.
 - **No `appName` field on the document**, so a per-store split is impossible from this data.
-  `app_type` is always `"shoofi-shopping"`: the partner and driver apps do not log at all.
+  `app_type` is `"shoofi-shopping"` for the customer app's events. The partner app writes two
+  events here too, `partner_order_alert_received` and `partner_new_order_seen` (`app_type:
+  "shoofi-partner"`, reference NOTIFICATIONS "Measuring how a new order reaches the tablet");
+  the driver app does not log here. What the partner DOES to an order (refusals, prints,
+  bookings, collected items, with `app-version` + `device-id`) is in `orderFlowEvents`
+  (invariant 36), not here.
 - **The launch event is not a usable "app open".** `ota_check_started` (`trigger: "launch"`,
   `shoofi-app/hooks/useOTAUpdates.ts`) fires before `userDetailsStore` hydrates, so ~99% of
   launch rows carry `userId: null`, and it only exists from 2026-07-29.

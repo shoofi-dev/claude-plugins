@@ -164,12 +164,30 @@ job: `lastRunAt`, `lastOkAt`, `lastError`, `intervalMs`), `boot:server` (the API
 - the bridge's Claude login down (`ai-bridges.claudeAuth.loggedIn: false`) is first too: no agent
   runs and the bridge claims nothing until the owner logs in again (`claude auth login` as the
   `shoofi` user); the failed runs retry by themselves once it is back — do not ticket them;
+- the login ending soon (`ai-bridges.claudeAuth.loginExpiresAt` within 3 days; a fixed date set at
+  `claude auth login`, about monthly — refreshing never moves it): one line with the date, not a
+  fault and no ticket — the owner re-logs in early; HQ pushes on the last day by itself;
+- an MCP connector the bridge relies on needing a reconnect (`ai-bridges.mcpAuth`, Artlist
+  `needs_auth`; hourly `claude mcp list`): paid picture/reel steps stop until the owner reconnects it
+  in claude.ai → Settings → Connectors — HQ already pushed; one line, no ticket;
 - a job failing or late: one bullet each, with its code owner (the file name says which domain).
   "Late" is judged from the job's cron expression (`services/hq/cron-interval.js`), never from
   `intervalMs`: every container beats the same job, so that learned gap collapses (hourly jobs
   showed 25 min) — do not reason from it. An id whose line number moved (`app.js:891` vs
   `app.js:895`, same expression) is the same job before an edit, not a stopped one;
 - a job silent for days may be retired code — say so, do not alarm.
+- `hq:inbox` is the HQ clock itself: `lastOkAt` = the last **completed** inbox read (every 5 min,
+  or the brief's), `sourceErrors` = the sources that failed on it. Older than 15 min means no new
+  urgent item reaches the owner — the bridge already posted "שעון ה-HQ נעצר"; say the cause if
+  you can see it (`lastError`, a stuck `cron:hq` lock). A source listed in `sourceErrors` day
+  after day is a dead alert source: one bullet, owner = the source's domain.
+- **Who watches the watcher:** `GET /health/hq` (unauthenticated, shoofi-server
+  `services/hq/watch-health.js`, `docs/hq.md` *Watching the watcher*) returns
+  `{ ok, hqClockAgeSec, oldestPendingUrgentAgeSec, bridgeLastSeenAgeSec, inboxFailingSources, mongo, checkedAt }`.
+  The bridge (`src/hqwatch.js`) reads it every minute and posts to the HQ channel directly, once
+  per episode and once on recovery: clock > 15 min, a pending urgent/reminder > 10 min, Mongo
+  silent 3 reads. The Mac mini watchdog reads `bridgeLastSeenAgeSec` (the bridge cannot report
+  itself down). The shape is a contract — fields are added, never renamed.
 
 ### The autopilot (the same tab, shoofi-server `docs/hq.md` *Autopilot*)
 Three switches the owner sets, all off by default: auto-merge (`ai-merge-policy.mode` off /
@@ -181,5 +199,14 @@ deploy: `status` waiting_live / watching / ok / bad / not_live, `stats`, `reason
   running or merged; if you can see the cause in the PRs, name it and the code owner;
 - what auto-merge merged in the last day (`kind: "merge", auto: true`), one line;
 - if the agents are paused, say so in the headline — nothing on your board will move.
+
+Two more gates hold the agents' own runs at the same claim step (shoofi-server
+`services/hq/run-gates.js`, 2026-11-23): the **daily caps** (`hq-settings.budgetDailyUsd`,
+`budgetAgentUsd`, and the same in % of the weekly limit: `budgetDailyPct` = how far the plan's
+weekly % may rise today, counting every use of the login; `budgetAgentPct` = an agent's
+estimated share today) are hard — past one, new agent runs wait for the next Israel day, an agent
+over its own cap waits alone — and the **agents' night** (`nightOffOn`, `nightOffFrom`–
+`nightOffTo`, off by default) starts no agent run in its window. A ticket whose run sits
+`queued` behind either one is waiting, not stuck or failed: say which gate holds it.
 You never change a switch. You may say "I would pause the agents" and why; the owner (or
 the Chief, on the owner's word) pulls it.

@@ -51,7 +51,12 @@ for **orders** (joined via `order.appName`).
 
 ## 2. Customer auth flow (phone + OTP)
 1. **Request** — `POST /api/customer/create` (`customer.js`): generates a 4-digit
-   `authCode`, upserts the identity, sends SMS + WhatsApp (`user_verification` template).
+   `authCode`, upserts the identity, and sends the code. With no `channel` in the body (the
+   customer and partner apps, and every older build), it goes on **both** SMS and WhatsApp
+   (`user_verification` template). The courier app sends `channel: "sms" | "whatsapp"`, and
+   then **only the chosen one** goes out (`services/customer/otp-channel.js` `otpChannels`,
+   shoofi-server#541). WhatsApp-only has **no SMS fallback** when that send fails. That
+   fallback is pending Sari's decision (CORE Known status).
    Test phones (`config/test-phones.js`) skip SMS and accept a fixed code. The reply never
    carries the code. Until 2026-10-30 the new-customer branch echoed the whole new doc, code
    included. The login screens read only `phone` and `isBlocked`.
@@ -299,7 +304,23 @@ identity doc `req.auth.id` names, and **for a partner then mirrors it onto every
 `storeUsers` doc sharing that phone** (`updateMany`, self excluded). The mirror exists
 because a new-order push is addressed to the token on the doc of *the store that got the
 order*, while the app only ever registers the doc it is logged into — without it, a store
-the owner hasn't opened on this device never pushes at all. Only `notificationToken` is
+the owner hasn't opened on this device never pushes at all. Because of the mirror, a push to
+*several* stores at once must dedupe by token, or an owner's tablet gets one copy per store.
+The partner inbox push does this (`devicesFor` in shoofi-server
+`services/partner-messages/audience.js`, domain `store-growth`). A partner registration may also carry the
+tablet's alarm settings, `alarmSound` (one of the 8 bundled sound files) and `alarmRepeat`
+(boolean): `alarmDeviceFields` (`utils/partner-alarm-device.js`) keeps only valid values,
+they are `$set` next to the token on the same doc AND in the mirror (they belong to the
+device, like the token), and an old app that sends neither leaves what is stored alone.
+Other app types never store them. Readers: the new-order push sound and the late
+reminders (orders reference, NOTIFICATIONS). A **courier** registration
+(`app-type: shoofi-shoofir`, the `delivery-company.customers` doc) may carry
+`taskAlarmSound`, the new-task sound the courier picked: `courierTaskSoundFields`
+(`utils/courier-task-sound.js`) stores one of the 7 bundled `task_*.wav` names, stores
+`null` when the body sends `null` (the courier went back to the default), and stores
+nothing when the key is missing (an older courier app) or the value is anything else. It
+is `$set` on the courier's own doc only (no mirror). Reader: the courier new-task push
+(delivery CORE invariant 28). Only the token and those two fields are
 shared; each doc keeps its own `_id`, `token` and `roles`, so the per-store `recipientId`
 addressing is unchanged. Guarded on a truthy token (an empty registration can't wipe the
 siblings) and on the phone read off the *authenticated* doc, never the request body; a
@@ -529,7 +550,11 @@ body (test: "a client cannot set owner or inferred"). `inferred` is written only
 | `POST /api/admin/marketing/generate/:jobId/versions/:versionId/restore` | same | 200 the job with that version current; the current result becomes a version. 404 no such version, 409 `busy` |
 | `POST /api/admin/marketing/creative/sets` | same | creation set: `{subject, places[banner\|story\|social\|popup\|note\|push], timing{mode: now\|schedule, start?, end?}, note?, styleMode?, useInstagram?, useFieldStyle?, model?, references?}` → 202 `{data: Set}`; ONE director call, one picture job per banner/story/social (popup reuses the story's), copy for note/push. Refusals `{code, message_he}`: `places_empty`, `place_unknown`, `reel_from_story`, `story_needs_store`, `timing_bad\|past\|far\|end`, `note_too_long`, `budget` |
 | `GET /api/admin/marketing/creative/sets/:id` | same | the poll: place `status` queued\|working\|ready\|failed + `stage_he`, derived from the jobs (no AI) |
-| `PUT /api/admin/marketing/creative/sets/:id` | same | `{places?, timing?, note?, retry?, copy?}` — a place added later uses the SAME plan; `copy` (note / push words) passes the guard |
+| `PUT /api/admin/marketing/creative/sets/:id` | same | `{places?, timing?, note?, retry?, copy?, look?, choices?}` — a place added later uses the SAME plan; `copy` (note / push words) passes the guard. `look` (`"people"` \| null) and `choices` (the picture's pinned choices, `creative/choices.js`) take effect on the next picture made and are resolved again then; the people look is drawn for the set's `social` / `story` places; its other pictures (a banner, a popup of its own) are made WITHOUT people in the same idea (`isPlain`, `plainSide`, `plainPlanFor` → `plainPlan`), and `look_bad` is only a set with no post and no story. The set's public shape says `look`, `lookPlaces`, `choices`, `choicesPicked` |
+| `PUT /api/admin/marketing/creative/sets/:id` (ideas) | same | «רעיון לפני ציור»: `POST …/sets {ideasFirst: true}` plans 3 ideas (one director call per angle, `focus.ideaAngles`), draws nothing and parks the set in phase `choosing` with `ideas[{id, concept_he, why_he, words}]`; the picture jobs wait (`waitingForIdea`, skipped by `reapStaleJobs`). `{idea: id \| "auto", ideaChange?}` makes the set with that idea's plan and words (`presetWords`); `{moreIdeas: true}` plans another round. Refusals: 409 `not_choosing`, 400 `idea_unknown` \| `idea_change`; a retry while choosing is 409 `set_busy`. No usable idea → made the old way |
+| `POST /api/admin/marketing/creative/sets` (post as a video) | same | `{postVideo: true}` (only with `social`; else 400 `post_video_bad`): the post is the presenters' reel — no picture job, `places[].reel / reelId`, started by `startReel` when the set is made (after the pick, with ideas first), caption by `runCopy`. The public place has `video: true` + `reel`; stage `approve` (status `queued`) while the stills wait for the person's yes; saved as a social post with `mediaType: "video"` (`copyVideoToManualMedia`) |
+| `GET /api/admin/marketing/creative/sets/options` | same | what the ONE creation screen offers beyond a set's fields: `{looks, lookPlaces, choices: publicChoices()}`. Owner 2026-11-22: every screen that creates goes through the creation screen — the admin's «צור» and the weekly plan render the same picker (`create/ChoicesPicker.tsx`) |
+| `POST /api/admin/marketing/creative/sets/:id/translate` | same | «תרגם מערבית» (2026-12-03): `{place: note\|push, ar: {title?, body}}` → `{place, he: {title?, body}}` — the Hebrew written from the Arabic now in the editor (`generate/copy.js` `translateCopy`, one AI call; facts only for Hebrew names). Nothing stored: the editor fills the Hebrew, `PUT …{copy}` checks and saves. Refusals: `copy_place`, `translate_bad`, `translate_failed` (502), `no_ai` (503) |
 | `POST /api/admin/marketing/creative/sets/:id/save` | same | `{approve}` → `{itemId, places[{place, docId, editPath, state, error_he}], approved, approveError}`; idempotent; drafts via each place's own writer (CORE invariant 17) |
 
 Data: `shoofi.marketingGenerations` `{what: "image", channel, subject, facts:{lines,name}, status,
@@ -592,6 +617,22 @@ Approve / revert are the item's and the drafts routes' (`channel = social`). Aud
 Admin client: `shoofi-delivery-web` `src/apis/admin/marketing-social.ts`,
 `src/views/admin/marketing/social/SocialPostForm.tsx`, the item card's social preview
 (`MarketingItemCard.tsx`, `socialState` in `utils/marketing-approval.ts`).
+
+**When a send fails** (2026-12-04, CORE invariant 17; shoofi-server `docs/social-posts.md`).
+Row fields: `targets.<t>.{transient, errorCode, errorSubcode, failedAt}`, `nextRetryAt`,
+`autoRetries`, `interrupted`, `instagramImageUrl`, `instagramFit: {from, to}`.
+
+| Meta answer | Kind | Source |
+|---|---|---|
+| codes 1, 2 (unknown / service) · 4, 17, 341 (throttling) · 32, 80001, 80002, 613 (rate limits) | transient | Graph "Handling Errors", "Rate Limiting" |
+| -1 / -2 with 2207001, 2207003 (*It takes too long to download the media*), 2207020, 2207032, 2207053 · 2207008 · 9007 / 2207027 · 9004 / 2207052 | transient | Instagram Platform "Error Codes" |
+| `is_transient: true`, an HTTP 5xx with no Graph body, any non-Graph error (network, our CDN read), our own "still processing; try again" / container EXPIRED | transient | — |
+| 190, 102, 10, 3, 200-299 (token, permission) · 368 policy · 506 duplicate · 100 invalid parameter · subcodes 2207004 / 005 / 006 / 009 / 010 / 023 / 026 / 028 / 042 (day's limit) / 050 / 051 / 057 · a container in ERROR · anything unknown | lasting | same tables |
+
+Schedule: 2, 5, 15 minutes after each failure, then final. A person's «נסה שוב» (`publish-now`)
+sends every unsent target and replaces a pending retry. `approval-queue.js` hands the item views
+`social.nextRetryAt`; the admin reads a failure with `hub/social-failure.ts` (soft «ינסה שוב לבד»
+chip while it is pending).
 
 ## 5f. Kopa: a store's customers and staff (`routes/kopa/customers.js`, read-only)
 
@@ -805,6 +846,46 @@ Clients: shoofi-app `components/stories/media.ts` (`storyMedia`, `storyThumbnail
 reel), `apis/admin/marketing-media.ts` `picksOf` (a story's Arabic + Hebrew made together are one
 pick), `place-step.ts` `savedContentOf` (`videos` per language), `StoriesList.tsx` `storyThumbs`.
 
+## 5j. Story bar order and the paid-story switch (`routes/stories.js` `/valid`, CORE invariant 11)
+
+shoofi-server `docs/stories.md`; the order lives in `services/marketing/story-bar-order.js`
+(`sortStoryGroups`, `groupPaidFirst`, `parsePaidFirst`), pinned by
+`test/integration/story-paid-first.js`.
+
+| Field | Where | Notes |
+|---|---|---|
+| `paidFirst` | `shoofi.stories` doc | boolean; `true` only from the admin's «ממומן — ראשון בשורת הסטוריז» switch; new docs get `false`; older docs lack it (= not paid) |
+| `paidFirst` | each `/valid` group | `true` when any of the group's visible stories has it |
+
+Tiers: `shoofi-stories` (0) → paid groups (1) → the rest (2); inside a tier
+`storyStoreOrder.order` ascending (nulls last), then `storeAppName`. Writes: multipart
+`paidFirst=true|false` on `POST /api/stories/add` and `/update/:id` (master / admin / manager);
+anything but `true` / `"true"` / `"1"` is false; an update without the field keeps the saved value.
+
+Clients: shoofi-app `components/stories/order.ts` `orderStoryGroups` (tiers first, then unseen →
+video first story → server order), `components/stories/types.ts` (`StoreStoryGroup.paidFirst`,
+`Story.paidFirst`), pinned by `__tests__/components/stories-bar-order.test.ts`;
+shoofi-delivery-web `AddEditStory.tsx` (checkbox `story-paid-first`, not shown for
+`shoofi-stories`, always sends the field), `StoriesList.tsx` (chip `story-paid-first-chip`), pinned
+by `AddEditStory.paid-first.test.tsx`.
+
+## 5k. The קידום page's «לוח» — one campaign's calendar (CORE invariant 17, 2026-12-04)
+
+| Endpoint | Gate | Notes |
+|---|---|---|
+| `POST /api/admin/marketing/creative/sets` `{ itemId, ownTiming: true, places, timing }` | master / admin / manager | a set for ONE date joining the item: keeps `timing`; each saved place's own timing. 400 `own_timing_needs_item` / `own_timing_bad` |
+| `PUT /api/admin/marketing/items/:id/places/:channel/:docId/time` `{ publishAt }` | same | `{ item }` (the item view). 404 `PLACE_NOT_FOUND` (not this item's), 400 `BAD_CHANNEL` / `PUBLISH_AT_PAST` / `PUBLISH_AT_FAR` / `PUBLISH_AT_SOCIAL_FAR` / `BAD_PUBLISH_AT`, 409 `NOT_MOVABLE` / `PLACE_CHANGED` |
+| `GET /api/admin/marketing/items[/:id]` | same | each `channels[]` row now also carries `setId` (the set that saved that place, else null) |
+
+Admin client (shoofi-delivery-web): the page's tab «לוח» (`MarketingItemPage.tsx`, `?view=calendar`, so `?back=`
+returns to it) mounts `src/views/admin/marketing-items/ItemCalendar.tsx` over the pure
+`item-calendar-model.ts` (`itemEntries`, `campaignDates` / `itemSpan` / `openingMonth`, `channelCounts`,
+`canMove`, `weekDays` Sunday first, `defaultTimeFor`): month + week, the counter strip, «+» on a day from today
+(`createLinksFor` = the card's `channelsForItem` list → `workspaceAddAtPath`, else the form + `?item=&at=`),
+a place's panel («ערוך» = `editLinkFor`, the card's same edit; «העבר» = `movePlaceTimeApi`). Not built (owner's
+next steps): an "N posts a week until a date" series, the store seeing it in the partner app, one social calendar
+across קידומים.
+
 ## 6. Referrals (`routes/customer-referrals.js`)
 8-char code (ambiguity-free alphabet) + TinyURL short link with `/r/:code` fallback. Config on
 `shoofi.store {id:1}.referralConfig` (reward amounts, `minFriendOrderAmount`, validity,
@@ -848,11 +929,52 @@ server answers, and reverts on a failed save. ON = receives campaigns. Its copy 
 (`shoofiAdminStore.setStoreDBName`) and resets menu/orders/cart. That's how every later
 request gets scoped to the right store. Supports multi-store membership (`stores[]`,
 `hasMultipleStores`) and an `isDriver` dual-mode.
+`stores[]` holds only stores with a `shoofi.stores` record, and `switch-store` answers 404
+`STORE_NOT_FOUND` for one without (CORE invariant 4). A switch is committed only if the new
+store loads: `doSwitchStore` persists the store name, then the token, then loads user details,
+store data and menu (`loadActiveStore`); if user details or store data fail it writes the
+previous store name and token back in the same order and rethrows, and the switcher dialog
+shows `failed-to-switch-store`. A menu that fails to load is not fatal (`getMenu` resolves
+`false`). The previous store's token is still valid on the server, because `switch-store` only
+writes the target doc's token. At launch the `App.tsx` bootstrap clears the splash whatever
+fails; see CORE invariant 4 for the fallback when the token's own store does not load.
 
 ### C3. shoofi-shoofir (driver) — `app-type: shoofi-shoofir`
 Same OTP flow; `app-name` defaults to **`delivery-company`**, and `customer/details` is
 fetched with that app-name, so the identity resolves to `delivery-company.customers`.
 Driver profile via `delivery/company/employee/{driverId}`.
+The only app that picks the OTP channel (shoofi-shoofir#38). The login screen has an
+SMS / WhatsApp toggle, remembered as `@otp_channel` (default SMS), and sends it as `channel`.
+The code screen resends on this screen, on the same channel or the other one. It allows one
+request at a time, and the countdown starts on the tap. A reply with `isBlocked` stores
+`@storage_user_b` and goes back to login, as the first request does. Words per channel and
+language: `utils/otp-channel-text.ts`.
+
+**Typing the code (shoofi-shoofir feat/courier-otp-native-keyboard, 2026-12-01).** The code
+screen uses the phone's own number pad, not a drawn keypad: one `TextInput` under the four
+boxes (`OtpCodeInput`, `components/courier-ui/controls.tsx`), focused on open. Cleaning is
+`nextOtpValue` / `sanitizeOtpInput` in `utils/otp-code.ts` (unit-tested). It keeps digits only,
+at most 4, turns Arabic-Indic digits into 0-9, and a pasted or autofilled whole code replaces
+digits typed before it. There is no native `maxLength`, because it would cut a pasted message
+before its digits. The code is sent on its own once it is complete, and a ref stops a second
+send while one is out. What reaches the field:
+- **SMS, iOS:** `textContentType="oneTimeCode"`, so the keyboard can offer the code
+  "From Messages". The SMS text is Hebrew (`getVerifyCodeContent`, shoofi-server
+  `utils/sms.js`). Whether iOS detects a code in that text has **not** been tried on a phone.
+- **SMS, Android:** `autoComplete="sms-otp"`. The suggestion comes from the phone's autofill
+  service or keyboard (Google/Gboard), so it depends on the device. Not tried on a phone. The
+  SMS carries no app hash, so the SMS Retriever API (zero-tap) cannot work.
+- **WhatsApp, both:** nothing is offered. iOS suggests codes only from Messages and Mail.
+  Android one-tap or zero-tap needs four things: a WhatsApp **authentication** template with a
+  ONE_TAP or ZERO_TAP button tied to the app's package `com.shoofi.shoofir` and its signing-key
+  hash, the app sending the WhatsApp OTP handshake intent before it asks for the code
+  (WhatsApp's `whatsapp-otp-android-sdk`, so native code and a store build), a receiver for the
+  code, and the server sending that template. Whether respond.io can send those buttons is
+  unchecked. Today the server sends `user_verification` with the code as button 0's parameter
+  (`sendWhatsAppTemplate` sends it as a `url` button, which is how a Cloud API copy-code button
+  is filled). The template's real button type is unchecked. The courier copies the code and
+  pastes it: a long-press on the boxes pastes. The app never reads the clipboard itself, so
+  iOS shows no "allow paste" prompt.
 
 ### C4. shoofi-delivery-web (admin) — `app-type: shoofi-admin`
 **Password login** `admin/users/login` → `{user, token}`; `isFirstLogin` forces a password
@@ -910,9 +1032,10 @@ contacts and the download-link SMS.
   (`toStoreUserResponse`), which is exactly what the screens read. The customer lists keep
   their shape minus `token`, `authCode`, `notificationToken`, `refreshToken` and `password`.
 - Writes are audited (`create_store_user` / `update_store_user` / `delete_store_user` in
-  `services/audit/admin-audit-routes.js`). The audit middleware only logs an admin-token
-  write, so since the gate there is no unaudited way to create a partner account through the
-  API.
+  `services/audit/admin-audit-routes.js`). The audit middleware logs admin-dashboard writes and,
+  since 2026-11, partner-app writes (`actorType: "storeUser"`, menu-catalog CORE invariant 36);
+  customer and driver traffic is skipped. These routes take an admin token, so since the gate
+  there is no unaudited way to create a partner account through the API.
 Push campaigns (§5b): `views/admin/customer-campaigns/` has the list with the
 `PushCapSettings` panel, skip counts, the scheduled time and cancel-schedule. The form sends
 the schedule as an Israel wall-clock string and shows stored instants through
@@ -929,7 +1052,9 @@ Do not "fix" them opportunistically; they are scheduled work, not bugs to discov
    attempt counter, no lockout; the `apiLimiter` (5/5min) is defined but **not wired**.
    **Planned work (do not implement unasked):** (a) add a **max-retry limit on requesting a
    code**, and (b) let the user **choose WhatsApp vs SMS** as the delivery channel. Design
-   changes here should keep both in mind.
+   changes here should keep both in mind. (b) is built (owner's decision, 2026-11-10;
+   shoofi-server#541 + shoofi-shoofir#38; §2 step 1). It applies only when the client sends
+   `channel`, and choosing WhatsApp has no SMS fallback, pending Sari (CORE Known status).
 3. **KNOWN:** `search-customer` (`customer.js`) projects `token` + `authCode` and has no
    `auth.required`. Accepted for now. Verified still true on 2026-10-30: the reply carries the
    pending OTP as `status.authCode`, and all three RN apps plus the admin web call it.
@@ -962,6 +1087,13 @@ Do not "fix" them opportunistically; they are scheduled work, not bugs to discov
     (`deleteAccount` → `aiHelperStore.clear()`). Since the customer `_id` survives deletion
     (CORE invariant 8), a login after deletion finds the old profile again. Handling it touches
     `routes/customer.js` — its own HIGH-RISK draft PR, not a drive-by.
+11. **KNOWN — fix pending in shoofi-server#613 + shoofi-shoofir#48 (2026-11-14):** the OTP
+    provider error logs print the whole axios error, request body (the code) and provider auth
+    header included. The anchors are `utils/sms.js` `sendSMS` `.catch` (`"SMS catch"`,
+    `'Error sending sms:'`), the two `'WhatsApp API error for … customer:'` logs in
+    `POST /api/customer/create`, and the driver `screens/verify-code` `onVerifyCode` `.catch`. It
+    predates the OTP channel choice and is not part of shoofi-server#541. Full note in CORE Known
+    status.
 
 ## 8. Definition of done
 Inherit `_shared-guardrails.md` §7. For identity specifically: **never log OTPs/tokens/secrets**;

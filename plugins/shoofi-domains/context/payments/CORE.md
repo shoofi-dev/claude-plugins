@@ -1,6 +1,6 @@
 ---
 domain: payments
-last-verified: shoofi-server@fix/coupon-draft-customer-area / 2026-11-17 (Who a coupon applies to: supportedCities = the store's pickup zone, supportedAreas = the customer's route); shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12 (Kopa till money: payments / refunds need an open till session, ref §6b); shoofi-server@feat/kopa-phase1 (phase 4d, uncommitted) / 2026-11-12 (Kopa till money section — bookkeeping only; ref §6b); shoofi-server@fix/invoice-retry-twin-aware / 2026-11-06 (invariant 10 — documents fixed at capture, twin-aware retry, `invoicesHeld`; ref §6 addRefund removed); shoofi-server@fix/remove-twin-mixed-vat-guard / 2026-11-02 (invariant 9 — twin mixed VAT pairs allowed, accounting only on the store doc); shoofi-server@feat/coupon-detail-link / 2026-10-30 (public coupon page); shoofi-server@fed9fee3 (feat/coupon-fixed-delivery-price) / 2026-10-26
+last-verified: shoofi-server@fix/HIGH-RISK-hyp-connect-retry / 2026-11-29 (invariant 15: retry an HYP call only before the TLS handshake; Known status: DO egress IPs failing TLS to HYP); shoofi-server@fix/HIGH-RISK-percentage-coupon-store-billing / 2026-11-22 (Who a coupon applies to → stores: resolveCartStores, typed store-scoped codes now apply, twin legs); shoofi-server@fix/j5-token-hold-release / 2026-11-20 (invariant 13: a J5 hold HYP refuses to release — getToken retry on 920, hourly retry, expired after the hold window, money summary carries the held amount, HQ check hold-release-refused; Known status: plaintext CVV also sat on orders + orderFlowEvents until 2026-08-13, scripts/scrub-stored-cvv.js); shoofi-server@fix/coupon-draft-customer-area / 2026-11-17 (Who a coupon applies to: supportedCities = the store's pickup zone, supportedAreas = the customer's route); shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12 (Kopa till money: payments / refunds need an open till session, ref §6b); shoofi-server@feat/kopa-phase1 (phase 4d, uncommitted) / 2026-11-12 (Kopa till money section — bookkeeping only; ref §6b); shoofi-server@fix/invoice-retry-twin-aware / 2026-11-06 (invariant 10 — documents fixed at capture, twin-aware retry, `invoicesHeld`; ref §6 addRefund removed); shoofi-server@fix/remove-twin-mixed-vat-guard / 2026-11-02 (invariant 9 — twin mixed VAT pairs allowed, accounting only on the store doc); shoofi-server@feat/coupon-detail-link / 2026-10-30 (public coupon page); shoofi-server@fed9fee3 (feat/coupon-fixed-delivery-price) / 2026-10-26
 scope: shoofi-server + shoofi-app (customer checkout)
 reference: ./reference.md   # provider details, flows, data model, client payment UI
 ---
@@ -204,6 +204,57 @@ plaintext CVV on stored cards goes away as ZCredit is retired (see Known status)
    (idempotent: a compensation row with that `cancelDecisionKey` is reused) — one Shoofi-funded
    `COMP-<primary originalOrderId>[-n]` per twin decision; per-side calls still refuse twins.
    Invoices are untouched.
+13. **A J5 hold HYP refuses to release is never captured, never credited — and is not
+   forgotten either** (shoofi-server `fix/j5-token-hold-release`, 2026-11-20).
+   - **What it is:** a cancelled order whose `CancelTrans` was refused →
+     `paymentAuth.status: "release_failed"` + `refundRequired`/`refundError`. The customer was
+     NOT charged; the amount stays blocked on the card until the bank drops it. **Never credit
+     it in the HYP portal** — that pays out money that never came in.
+   - **The pattern (prod, Aug → 2026-11-20):** every saved-card hold (`HYP_TOKEN`,
+     `Token=True`) was refused with **CCode 920** (21/21), every Apple/Google Pay hold released
+     (57/57), same terminal, minutes after the hold. HYP documents 920 as "can't be cancelled —
+     already transmitted or doesn't exist". **Unexplained by HYP** — ask them before changing
+     the call.
+   - **`attemptHoldRelease`** (`services/payments/order-authorization.js`): on a 920 for a
+     hold with no `walletType` it calls `getToken(transId)` (the one step the wallet path takes
+     after its hold) and `CancelTrans` once more. A hypothesis, harmless either way. Every try
+     is pushed to **`paymentAuth.releaseAttempts[]`** `{at, variant: cancel|getToken|
+     cancel_after_getToken|retry_error, ccode, errMsg, success}` — HYP's own answer, for the
+     conversation with HYP. `scripts/hyp-j5-spike.js --run --token` reproduces a token hold on
+     the TEST terminal (the original spike only ever held a raw card number).
+   - **`retryHoldRelease`**, run by the hourly capture sweep (`order-capture-cron.js`
+     `retryRefusedReleases`, count-first per store): up to `MAX_RELEASE_RETRIES` (3) more tries
+     (`paymentAuth.releaseRetries`, `lastReleaseRetryAt`, claimed before the call). Success →
+     `cancelled`, `refundRequired: false`, `releasedOnRetry`, `refundRequiredResolution:
+     "released_on_retry"`. Past **`expiresAt + HOLD_LAPSE_GRACE_HOURS` (48)** → **`expired`**,
+     `expiredAt`, `refundRequired: false`, `refundRequiredResolution: "hold_lapsed"` — this is
+     the only writer of `AUTH_STATUS.EXPIRED`. Both rewrite `moneySummary`. Every write is
+     conditional on the status still being `release_failed`; nothing here captures or refunds.
+   - **Admin:** `moneySummary` for `release_failed` carries `heldAmount` = the authorized
+     amount (it was 0 — the chip said "₪0"); `expired` (uncaptured) reads `released`. The chip:
+     «הלקוח לא חויב · ₪N עדיין תפוסים בכרטיס, הבנק משחרר תוך כמה ימים · לא לזכות ידנית».
+     `scripts/resummarize-refused-holds.js` (dry-run default) rewrites old summaries.
+   - **HQ money audit:** `hold-release-refused` (mismatch) lists what still stands;
+     `refund-anomaly` no longer counts a CancelTrans refusal as a failed refund.
+
+15. **An HYP call is retried ONLY when its TLS handshake never completed** (shoofi-server
+   `utils/hyp-http.js` `hypRequest`, `fix/HIGH-RISK-hyp-connect-retry`, 2026-11-29). Every HTTP
+   call to `pay.hyp.co.il` goes through it: charge, J5 authorize, J4 capture, cancel, refund,
+   APISign, VERIFY, getToken, getInvoiceUrl. Only `hyp-test-soft` is left out.
+   - **Proof:** each attempt runs through its own `HypConnectAgent`, a fresh `tls.connect` that
+     records `secureConnect`. Before the handshake a TLS client cannot send application data,
+     so `opened && !secured` with no HTTP response means HYP received nothing, and a retry
+     cannot charge twice.
+   - **Limits:** at most 2 retries (3 attempts), 5 s per handshake, jitter between attempts,
+     all inside the caller's old timeout (30 s).
+   - **Never retried:** anything after the handshake. A response timeout, a reset after
+     connect, a 500, a CCode decline all behave as before. **Never widen this to "retry on
+     timeout"**: after the handshake HYP may have charged.
+   - **The error when every attempt fails:** `HYP not reached, no TLS connection (n
+     attempts): …`, in the same `{error, status:"error"}` shape. This message is proof the
+     customer was NOT charged on that attempt. Any other network error still may have been.
+   - **Logs:** `[HYP] connect retry n/2 for <action> <orderId>: <reason>`, and `connectFailures`
+     on `[HYP] <action> result`.
 
 ## Kopa till money (phase 4d) — bookkeeping, NOT a charge
 shoofi-server `services/kopa/till-money.js` + `routes/kopa/till-money.js` (branch
@@ -268,7 +319,11 @@ back in `appliedCoupon` with a client-computed `total` (`components/total-price`
 formula module, `utils/coupon-discount.js` (`computeCouponDiscount`), used by
 `/api/coupons/apply`, the auto-apply scorer (`routes/coupon.js`), amend and shadow pricing
 (`utils/order-pricing.js`). Creation re-checks ownership and partial-use balances only
-(`enforceCouponEntitlement`) — **except** for the fixed-delivery-price type.
+(`enforceCouponEntitlement`) — **except** for the fixed-delivery-price type. It also re-resolves a
+percent-split coupon's store/Shoofi SHARES on the order's own discount (`enforcePercentSplit`; a
+store the coupon does not list pays 0%) and, in a twin, moves a store-scoped items coupon to its own
+store's leg (`enforceTwinCouponSides`) — attribution only: no leg's `discountAmount` changes the
+combined `total`, so the charge never moves (orders CORE invariant 34).
 Creation does NOT notice a total lower than items + fee − coupon − deals − coins with nothing to
 explain it (shadow pricing records the drift and the order is kept), so the app must send the
 coupon its total took off: TotalPrice is its only writer (reference.md, "Coupons"). The
@@ -279,7 +334,14 @@ is not sent.
 **Who a coupon applies to** — `applicableTo` (`routes/coupon.js`: `/api/coupons/apply` and
 the auto-apply scorer `GET /api/coupons/auto-apply/:customerId`). Every non-empty list is ANDed;
 an empty one is "all":
-- `stores` — the order's store `appName`.
+- `stores` — the cart's store(s), from `resolveCartStores` (`routes/coupon.js`): the keys of a
+  twin cart's `storeAmounts` (a coupon of EITHER store applies, measured on that store's items
+  only), else the body's `appName`, then `storeId` — never the `app-name` header (the store last
+  browsed can differ from the cart's; the app sends the cart's store as `storeId`, shoofi-app#163).
+  Before 2026-11-22 `/apply` read `body.appName` alone, which no app sends, so every TYPED
+  store-scoped code was refused (prod: all 9,443 store-scoped uses were auto-applied). A twin
+  leg whose store is not in the list carries no share of an items coupon
+  (`enforceTwinCouponSides`, orders CORE invariant 34).
 - `supportedCities` — **the STORE's pickup zone, never the customer's town.** It is compared
   with `resolveCityIdsFromAreaIds(areaIds)` = each area's `cityId`, and an area is a
   pickup→dropoff route whose `cityId` is the zone the store sits in (delivery CORE: `areas`).
@@ -388,9 +450,34 @@ claimed, applied or recorded, and checkout applies coupons exactly as before.
     tampered or stale fee, or where the tariff ceiling disagrees with the app's area price.
 
 ## Known status (human-confirmed — do NOT "fix")
-- **KNOWN, tied to the migration:** CVV is stored in plaintext on `shoofi.creditCards` today.
-  HYP tokenization does not store CVV; this resolves as ZCredit is retired. **Do not
-  independently rip out CVV handling.**
+- **KNOWN, infra (2026-11-29) — some DigitalOcean egress IPs fail the TLS handshake to HYP.**
+  A probe from inside each prod instance (`doctl apps console`, 20 fresh HTTPS GETs to
+  `https://pay.hyp.co.il/p/`) showed:
+  | Instance | Egress IP | Succeeded |
+  |---|---|---|
+  | server-0, before restart | **164.92.173.24** | 4/20 |
+  | server-0, after restart | **165.22.28.82** | 13/20 |
+  | server-1 | 138.68.72.100, then 167.71.56.84 | 20/20 both times |
+  - Google and ZCredit: 10/10 from every instance. A Mac in Israel: 20/20.
+  - Every failure came before `secureConnect`.
+  - On the day: 46 HYP payments failed with `timeout of 30000ms exceeded` or `Client network
+    socket disconnected before secure TLS connection was established` (0 on each of the five
+    days before). 5 J5 captures failed the same way.
+  - Invariant 15's retry softens it but does not fix it. The cause is outside the code: **a HYP
+    ticket is pending**, and **a dedicated egress IP** is the permanent option. Restarting an
+    instance changes its IP, which is a gamble, not a fix.
+- **KNOWN, tied to the migration:** CVV is stored in plaintext on `shoofi.creditCards` today
+  (6,092 legacy ZCredit cards on 2026-11-20). The app replays it on every ZCredit charge
+  (`components/payment-method/index.tsx` `cvv: defaultCard.cvv`), so it resolves as ZCredit is
+  retired. **Do not independently rip out saved-card CVV handling.** An HYP card is no longer
+  saved with a `cvv` key at all (`routes/creditCard.js`; it was `''`).
+- **FOUND 2026-11-20 — orders and flow events (not a migration dependency):** before
+  `redactPaymentSecrets` (`routes/order.js`, ~2026-08-13) the order kept the request's
+  `paymentData.cvv`: **33,990 orders in 176 stores** (`<store>.orders.paymentData.cvv`, 3
+  digits, Jul 2025 → 13 Aug 2026) and **53,254 `shoofi.orderFlowEvents`**
+  (`metadata.paymentData.cvv`). Nothing reads them back. `scripts/scrub-stored-cvv.js`
+  (dry-run default, `--apply` needs Sari) replaces them with `<redacted>`; saved cards are only
+  counted. Newer orders show `paymentData.cvv: "<redacted>"` (10 chars) — the placeholder, not a CVV.
 - **CONFIRMED — remove (backlog):** `hyp-test-soft` debug endpoint in `routes/hyp-pay.js`
   (charges 1 NIS with a saved token) should not exist in prod. Money file → draft HIGH-RISK PR,
   confirm nothing calls it.
