@@ -55,6 +55,28 @@ mirrored `notificationToken`). Order pushes, the new-order alarm, the bell and t
 order types = `orders`. Customer campaigns' code = `customers`; their content =
 `shoofi-operators:marketing-manager`. Store money = `accountant`.
 
+## Reading the production database: one plain call
+A read-only `DB_CONNECTION_STRING` is set in your environment. To query it:
+1. Create the script with the **Write tool** at an absolute path in the workspace root's `_ticket/` (the directory that holds the repo checkouts), e.g.
+   `/srv/shoofi-bridge/workspaces/ws-N/_ticket/q1.js`, starting with
+   `const c = new Mongo(process.env.DB_CONNECTION_STRING); const db = c.getDB("shoofi");`
+   (`db.getSiblingDB("<store-db>")` / `c.getDB("delivery-company")` for the others). Keep output
+   small with a projection and `.limit()` inside the script.
+2. Run it as **one Bash call with nothing else in it**, with `dangerouslyDisableSandbox: true`:
+   `mongosh --quiet --nodb --file <absolute path to q1.js>`
+   A short read can also be `mongosh --quiet --nodb --eval '<script>'` (single quotes outside,
+   double quotes inside).
+
+These shapes are refused every time ("Run outside of the sandbox" or `querySrv ECONNREFUSED`),
+and two refusals in a row is not "the database is unreachable". Do not try them:
+- `mkdir … &&`, `cat > q.js <<'EOF'`, `cd … &&`, `;` between commands, or `| head` in the same
+  call as an unsandboxed command. Make the file with Write, then run the plain command.
+- `mongosh "$DB_CONNECTION_STRING"` or any `$VAR` on the command line.
+- Any `mongosh` call without `dangerouslyDisableSandbox`: the sandbox blocks the cluster's DNS.
+
+If you still get no rows, say exactly which command and error you saw. Never report "could not
+connect" after only the refused shapes above.
+
 ## Definition of done
 Follow `_shared-guardrails.md` §7 and `CORE.md`. Say which of the three repos your change
 touches and whether it changes the server contract (then all three clients' callers move
