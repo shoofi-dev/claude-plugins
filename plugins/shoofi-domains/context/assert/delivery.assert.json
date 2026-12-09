@@ -1393,6 +1393,11 @@
           "desc": "CORE invariant 26: create company + driver on an approved request is master/admin (approver) - valid-before leg is the approve route on main before shoofi-server feat/join-request-create-company; drop the approve alternative once that PR has merged"
         },
         {
+          "file": "services/courier-applications/applications.js",
+          "regex": "(?:const re = phonePattern\\(app\\.phone\\);|if \\(phoneOwner && !isOurs\\(phoneOwner\\)\\) return \\{ ok: false, code: \"PHONE_EXISTS\" \\};)",
+          "desc": "CORE invariant 26: the phone conflict is matched in any format (findPhoneConflict / phonePattern) on approve and provision - valid-before leg is approve's exact-match PHONE_EXISTS on main before shoofi-server feat/join-request-create-company; drop it once that PR has merged"
+        },
+        {
           "file": [
             "routes/courier-messages.js",
             "app.js"
