@@ -1782,6 +1782,11 @@
           "desc": "ref §5: store HYP status returns companyIdCheck so the admin warns before create-account"
         },
         {
+          "file": "routes/hyp.js",
+          "regex": "\\} else if \\(email && companyIdCheck\\.ok\\) \\{",
+          "desc": "ref §5: the HYP management lists count a missing / invalid company number as missing_data, not ready"
+        },
+        {
           "file": "utils/hyp.js",
           "regex": "const SECRET_KEY_RE = ",
           "desc": "ref §5: HYP request/response logs go through redactForLog (no api_key / token / client_secret in logs)"

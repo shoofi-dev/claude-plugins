@@ -363,6 +363,10 @@ since then every `/api/hyp/admin` write is in `services/audit/admin-audit-routes
      `already_connected`, `missing_email`, `save_failed` (created at HYP, not saved here: do
      NOT retry, use option 2). Bulk create/probe rows carry `code` and the Hebrew message; a
      bad number no longer reads as `exists_external` in the probes (its message has no "crn").
+     The HYP management lists (`getStoresHypStatus` / `getDeliveryCompaniesHypStatus`) count a
+     missing or invalid number as `missing_data`, not `ready` (`missingFields` gets `companyId`
+     or `companyIdInvalid`, plus `companyIdProblem`), so bulk create no longer picks rows that
+     can only fail; the list shows the number in red with «תקן ח.פ».
      **Logs:** `utils/hyp.js` prints HYP traffic through `redactForLog` — api_key / token /
      secret keys become `[redacted …last4]`, `*_crn` masked. Before 2026-12-09 the full
      create-user and createDoc bodies (Shoofi's distributor api_key), the OAuth exchange body
