@@ -1388,6 +1388,16 @@
           "desc": "CORE Courier inbox: the courier-messages router is mounted at / in app.js - valid-before leg is app.js on main before shoofi-server feat/courier-inbox; drop it (and app.js from the file list) once that PR has merged, and list the new files under `files`"
         },
         {
+          "file": "routes/courier-applications.js",
+          "regex": "(?:\"/api/admin/courier-applications/:id/provision\", \\.\\.\\.approver|\"/api/admin/courier-applications/:id/approve\", \\.\\.\\.approver)",
+          "desc": "CORE invariant 26: create company + driver on an approved request is master/admin (approver) - valid-before leg is the approve route on main before shoofi-server feat/join-request-create-company; drop the approve alternative once that PR has merged"
+        },
+        {
+          "file": "services/courier-applications/applications.js",
+          "regex": "(?:const re = phonePattern\\(app\\.phone\\);|if \\(phoneOwner && !isOurs\\(phoneOwner\\)\\) return \\{ ok: false, code: \"PHONE_EXISTS\" \\};)",
+          "desc": "CORE invariant 26: the phone conflict is matched in any format (findPhoneConflict / phonePattern) on approve and provision - valid-before leg is approve's exact-match PHONE_EXISTS on main before shoofi-server feat/join-request-create-company; drop it once that PR has merged"
+        },
+        {
           "file": [
             "routes/courier-messages.js",
             "app.js"
