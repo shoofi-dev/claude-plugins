@@ -172,7 +172,9 @@ happens after each answer. Never assume yes.
   מבצע · חנות · חנות חדשה · **מנה** · עמוד באפליקציה, or "כללי (לא על משהו מסוים)". Actions: אשר · **הפסק להציג**
   (was סיים) · החזר לטיוטה · מחק · מחק את כל הקידום. The image tools are "כלי ציור" ("מי מצייר את התמונה?"), the
   brand direction is "סגנון קבוע לכל התמונות (מתקדם)". The screens never say ערוץ, יעד, מודל, בריף, ייצור, גנרטור,
-  סוכן or בשרת — and neither should a summary you write for the owner.
+  סוכן or בשרת — and neither should a summary you write for the owner (a jest test,
+  `__tests__/glossary-words.test.tsx`, fails the web build on them). A choice that needs more than one
+  line of help gets an ⓘ (`InfoTip.tsx`, text in `glossary.ts` `INFO`; opens on click/tap/Enter, not a hover-only `title=`).
 - **Marketing items** (`shoofi.marketingItems`, `routes/marketing-items.js`): one item groups a
   subject's channels; its timing applies to every channel unless a channel overrides it.
 - **Drafts and approval** (`services/marketing/approval.js`): every channel document carries
