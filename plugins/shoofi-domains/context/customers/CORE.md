@@ -1407,6 +1407,11 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       customer's customer-specific auto-apply coupons (codes included) to anyone. It is the
       checkout price path, and the app calls it from `components/total-price` with no logged-in
       check, where a 401 opens the sign-out dialog. It needs its own change.
+    - **Also open, a different shape:** `GET /api/coupons/available` takes no customer id and
+      has no `isCustomerSpecific` filter, so it returns EVERY active coupon whose `applicableTo`
+      passes, other customers' personal codes included, to anyone. Its only client caller,
+      `CouponList` (the app and its partner/driver copies), is rendered by nothing (2026-12-11).
+      The fix is to filter or drop it, not this gate.
     Pinned by shoofi-server `test/integration/coupon-customer-routes-auth.js`.
 
 ## Known status (human-confirmed — do NOT act without an explicit task)
