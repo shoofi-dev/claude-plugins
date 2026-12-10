@@ -803,6 +803,15 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       `pin_unavailable`). Every chip is kept by CODE, not only told to the director: dishes cut to one
       in the plan, `logoMark` on every job, «no bag» drops Shoofi's logo reference, `text` → `postWords`;
       the director gets MUST lines and the plan's criteria get one per chip, which the reviewer checks.
+    - **A failed review redraws by itself** (2026-12-10, `creative/review.js` `MAX_REVIEW_REDRAWS` = 2,
+      `review.redraws`): redraw / reject draws again with the reviewer's fix up to 2 times — its own
+      budget, each a counted paid render, on top of placement's retries (which no longer count the
+      reviewer's). Still failing → kept and shown with its score, but the create workspace shows NO
+      problems list and no «תקן» for a picture that did not pass.
+    - **No town on the picture** (2026-12-10): the store's town stays in the facts (`facts.town`;
+      captions, notes and pushes may name it), but the brief forbids it in the words on a picture and
+      `engine.withoutTown` cuts it (with «•» / «ב» / «في» before it) from the creator's words; a person's
+      own words are left as typed.
     - **The design guidelines are the social brand direction** (`socialPostsDirection`,
       `services/social-posts/brand-direction.js`): a banner uses `photography` + `bannerLayout`,
       a story `photography` + `storyLayout`. Style only — the canvas, the bands the app covers,
