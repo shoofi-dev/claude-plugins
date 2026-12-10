@@ -293,6 +293,46 @@ because the admin axios instance has no timeout and the loop is sequential.
 - A product created in the run is added to the "already refreshed" set, so with "update existing"
   on its later rows (other categories) only link — they no longer re-send the same fields and
   download the image a second time.
+- **Matching an existing product** (`buildProductIndex`): barcode first, else an exact (trimmed)
+  `nameHE` or `nameAR`. A row with no barcode only matches on the exact name.
+- **Known defects, not fixed as of 2026-12-10:** a blank `Category Name (Arabic)` cell is sent as
+  `formData.append('nameAR', undefined)`, so the category is created (or renamed) with the Arabic
+  name `"undefined"`. With "update existing" on, a blank `Description` / `DescriptionAr` cell is
+  sent as `""` and the update route writes it (`descriptionAR !== undefined`), so the product's
+  existing description is cleared. Unlike `nameAR` and `price`, the descriptions are not left out
+  when blank.
+
+**The competitor (Haat) export → v2 import mapping** (shoofi-delivery-web
+`src/views/admin/competitors/HaatStoreMenu.tsx` exports; `src/utils/menu-export-v2.ts` and
+`src/utils/menu-import-v2.ts` hold the mapping, both tested). The TS interfaces declared in
+`HaatStoreMenu.tsx` are a small subset of what Haat sends; never infer Haat's shape from them.
+- **Two Haat surfaces.** Markets: `GET /api/venue/:id/menu` plus one call per category; they carry
+  the weight data. Restaurants: `GET /api/restaurants/:id`, which carries `addonGroups`. Market items
+  carry a `barcode` (`productCode` mirrors it); restaurant meals normally carry none, so a re-import
+  matches them by exact name only (above).
+- **Weight (markets).** `basePrice === pricePerWeight × step-in-kg`, so the product's Price is the
+  price of ONE step, which is our `extra.price`. `weightToPresent` is NOT read: it says `"1kg"` even
+  on a 2 kg-step item; it is the unit `pricePerWeight` is quoted in, not a default weight.
+  `quantityType: "Weighable"` + `unitDetails.{stepSize, unitType}` (Haat spells units out:
+  `"Gram"` / `"Kilogram"`, `normalizeWeightUnit`) → `soldByWeight` with `defaultValue = step`, so
+  the by-weight invariant holds at a ratio of exactly 1 (`buildWeightExtra`). Haat sends
+  `minUnit/maxUnit: 0`, so `min = step` and `max` is made up (`weightMax`, about 20 kg).
+  `quantityType: "WeighableQuantity"` (whole pieces) uses `avgWeightPerItem` (grams) as the step.
+- **Pizza.** `isPizza` is per OPTION (`mealContents[].isPizza`), not per group; a group is a pizza
+  group when any option has it (`groupKind`). The import emits a header plus ONE `pizza-topping`
+  extra per topping, all sharing the group (the order viewers read the area table from
+  `options[0]` only). Each topping's option `price` is 0 and its `areaOptions` are `full` = Haat's
+  price, `half1`/`half2` = price / 2, not rounded (`areaOptionsFor`). Haat has quarters; our model
+  has none, so quarter pricing is lost.
+- **Free vs paid** toppings are separate Haat groups (an all-zero-price group is a free `multi`).
+  Every imported header gets `freeCount: 0`. A Haat group `max: 0` means "no limit" and becomes the
+  option count; `max` and `maxCount` are set equal; `required` is never emitted.
+- **`counter` has no Haat source.** The "amountable" trio is inert in every store seen
+  (`amountablePrices` always `[]`). A group with a non-empty `amountablePrices` is not exported:
+  `unmappableGroups` reports it to the operator instead of guessing. The sheet's `Extra Type` is
+  `multi` or `pizza`; weight travels in the product row's weight columns.
+- **Not imported:** per-option availability, image and priority, `nonModifiable`,
+  `mealContentType`, `isPartialMealContentPricing`. An option carries only its names and price.
 
 ### central `shoofi.translations` — i18n labels, one flat key space for every app
 _Verified 2026-10-26 against shoofi-server `routes/translations.js` and the feat/coupon-drafts worktree,
@@ -373,7 +413,10 @@ with local Mongo for the counts. These are not prod counts._
 ### central `shoofi.stores` — store registry (used by cross-store search & `initDb`).
 Also the document every **store list** is built from (`RestaurantAvailabilityService.getAvailableStores`
 → explore v1/v2 and `available-stores`; `POST /api/menu/search`), so a field the store card needs
-can live here with no per-store propagation. `launchDate` (Date, Israel midnight; `null`/absent =
+can live here with no per-store propagation. **A store is listed only if its own DB has ≥1
+category AND ≥1 product** (`verifyStoreDatabase` in `RestaurantAvailabilityService.js`, plain
+`countDocuments`, so hidden ones count): a `business_visible` store with an empty menu never
+reaches the home, `available-stores` or twin candidates. `launchDate` (Date, Israel midnight; `null`/absent =
 not a new store) is one: written by the store form's "تاريخ الافتتاح", read only through the
 server-computed `store.isNew` (CORE invariant 25). The window is the platform setting
 `shoofi.store {id:1}.newStoreWindowDays` (default 30).
@@ -703,6 +746,14 @@ both validators → this doc — and the For-you quick-add flag `hasRequiredOpti
 (`utils/extras-required.js`, §7f), which also ignores `required` and is a deliberate superset
 (defaulted singles, `weight` extras and `soldByWeight` count too).
 
+**Group extras by `groupId`, never by position.** In prod the `extras` array is NOT
+group-contiguous: a member can come before its header. `order` is a number typed by hand in the
+admin `ExtraEditModal` (default 0), so most values are 0 and many collide; a sort on it needs a
+stable fallback to the array position. Ungrouped extras exist but are rare. `buildExtrasGroups`
+(`shoofi-app/helpers/extras-groups.ts`) does all three: groups by `groupId`, sorts by `order`
+then source index, and turns a member with no group (or a missing header) into a group of its own
+so it is never dropped.
+
 **Pricing has three copies that must stay in lockstep** — `shoofi-app/stores/extras/index.ts`,
 `shoofi-partner/stores/extras/index.ts`, and the server reference `utils/order-pricing.js`
 (`calculateExtrasPrice(extras, selections, { soldByWeight })`, orders domain). The LINE formula
@@ -797,9 +848,19 @@ caching to admin paths).
 menuCache.clearStore(appName);
 menuCache.clearStore(`${appName}_schoolProject`);   // school-project menus are a separate filtered view
 ```
-Missing this serves a stale menu for up to 5 minutes. Most product write
-endpoints also emit a websocket `menu_refresh` (`shoofi-shopping`) /
-`product_updated` (`shoofi-partner`) and re-run indexing. The menu copy (§7n) clears both of the
+Missing this serves a stale menu for up to 5 minutes. Product writes send
+`product_updated` to the store's partner admins and re-run indexing, but only some also send
+`menu_refresh` to customers (`shoofi-shopping`): `update/isInStore`, `update/quantity`,
+`update/isHidden`, `update/isInStore/byCategory`, `bulk-price-update`, the out-of-stock extras
+list, the competitor price align, the menu copy and the stock crons
+(`utils/crons/products-in-store-update.js`). **`product/insert`, `product/update`,
+`product/delete`, the order routes and the category writes send none.** The customer app keeps
+the menu it loaded in `menuStore` until it loads it again, so after a rename or a price edit a
+customer who already has the store open keeps seeing the old name/price; the best-sellers and
+order-again strips resolve their ids against that same in-memory menu, so they show it too.
+Known defect, not fixed as of 2026-12-10.
+
+The menu copy (§7n) clears both of the
 TARGET's keys after a copy, after a failed copy that wrote anything, and after a rollback. Then it
 sends `menu_refresh` with `action: "menu_copied"` or `"menu_copy_rolled_back"`.
 
@@ -1208,6 +1269,21 @@ otherwise.
 public through `SHOOFI_CONFIG_PUBLIC_FIELDS` (`routes/store.js`), toggled under Settings → Shoofi
 (delivery-web `ShoofiSettings.tsx`). All default off; no server endpoint reads them. Tests:
 `test/integration/ai-helper.js`. The chat-minimize pair comes right after them (§7g).
+
+**The mic decides when the customer has finished, not the recognizer** (`hooks/useVoiceInput.ts`,
+`helpers/voice-transcript.ts`, both unit-tested). In `expo-speech-recognition`'s non-continuous
+mode the session ends at the first pause: iOS 18+ marks every pause as the end of a segment, and
+Android's endpointer cuts after a short silence, so «بدي برغر … مع بطاطا» arrived as «بدي برغر».
+So the session runs **continuous**, `addResult` joins the segments (iOS 17 sends one growing
+transcript, iOS 18+ and Android 13+ send one final per segment, and repeats are skipped), and the
+listen ends after `SILENCE_MS` (2 s) with no new words, `NO_SPEECH_MS` (7 s) with nothing heard or
+`MAX_LISTEN_MS` (30 s). An engine that still ends the session mid-sentence is restarted, up to
+`MAX_RESTARTS` (5), and the words carry on into the same sentence. After `stop()` it waits
+`STOP_GRACE_MS` (1 s) for the last result (Android's segmented session can take ~3 s to send
+"end"). `cleanTranscript` strips the right-to-left mark iOS puts at the start of Arabic/Hebrew transcripts.
+Test trap: the iOS simulator reports the recognizer unavailable for every locale, and the
+Android emulator's on-device recognizer has no Arabic or Hebrew, so Arabic/Hebrew accuracy needs
+a real phone (bench: `.maestro/voice-input/`, dev-only `dev/voice-lab` route).
 
 ## 7g. The minimized chat — a floating bubble (app only; CORE invariant 20)
 **Flags** `isChatMinimizeEnabled` + `isChatMinimizeForAll` (off = Shoofi employees only), gate
@@ -1825,7 +1901,7 @@ store's `GET /api/menu` is fetched (once per session, 4 at a time) only when one
 for the menu dish of the same `nameHE`, or dropped. Test: `__tests__/components/search-dish-results.test.tsx`.
 
 ## 8. Cross-repo consumers (inferred from endpoint surface — not verified against client repos)
-- **Customer app** (`shoofi-app`/`shoofi-shopping`): `GET /api/menu`, `/api/menu/mock`, `/api/menu/search`, `/api/category/general/all`, `/api/getTranslations`, `/api/global-search`; listens for `menu_refresh`; sends `x-client-features: combo` from the bundle that renders combos (§6b). "For you":
+- **Customer app** (`shoofi-app`/`shoofi-shopping`): `GET /api/menu`, `/api/menu/mock`, `/api/menu/search`, `/api/category/general/all`, `/api/getTranslations`, `/api/global-search`; listens for `menu_refresh`; sends `x-client-features: combo` from the bundle that renders combos (§6b). **Best sellers** (`GET /api/menu/best-sellers`, ids only; `screens/menu/components/BestSellers.tsx`): the "most ordered" switch is the platform-wide `isBestSellersEnabled` on the central `shoofi` store document (Settings → Shoofi; public through `SHOOFI_CONFIG_PUBLIC_FIELDS`; absent = on). There is no per-store value. It hides only the MENU strip: the order summary's strip (`screens/cart/cart.tsx`) and the product sheet's «قد يعجبك أيضاً» (`screens/meal/index2.tsx`) pass `ignoreAdminSwitch` and stay on. Cards resolve the ids against the in-memory menu (§6: no refresh after a product edit). "For you":
   `POST /api/for-you/suggest` from `components/for-you/` + `screens/for-you/`, gated on the
   platform flags `isChatSuggestEnabled` / `isChatVoiceEnabled` / `isChatSuggestForAll` (entry shown to
   Shoofi employees only until the last is on; the mic is on-device speech-to-text in
@@ -1860,6 +1936,13 @@ for the menu dish of the same `nameHE`, or dropped. Test: `__tests__/components/
   conversation back.
   Store cards (`screens/stores/components/item.tsx`, used by home, the store lists and search)
   render the server's `store.isNew` as a "جديد"/"חדש" badge (CORE invariant 25).
+  **Closed stores are shown, sorted last, never hidden** — in every home row, the general-category
+  screen and the stores list (`helpers/store-priority.ts` `getStorePriority`: open → busy/closed
+  but takes later orders → busy → coming soon → closed; a stable sort that keeps the server's
+  shuffle). The server sorts the v2 home payload the same way
+  (`applyStatusBasedSortingWithShufflingV2`). The offer tag stays on a closed or busy card
+  (`[offer][closed]`), so a closed store in حملات shows why it is there. So "my store isn't in
+  حملات" is not explained by the store being closed.
   Categories and explore (verified 2026-10-30, all before login, the **[public]** routes of CORE
   invariant 27): `POST shoofiAdmin/category/list` (`App.tsx` boot), `GET category/general/all` and
   `GET shoofiAdmin/explore/categories-with-stores-v2` (`screens/explore.tsx`). `stores/shoofi-admin`
