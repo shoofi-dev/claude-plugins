@@ -997,7 +997,8 @@ Server doc: shoofi-server `docs/churn-360.md`. Code: `lib/churn-360/{compute,sco
   badLastExperience 26, abandonedCheckout 20, activeNotOrdering 20, compensated 24,
   chronicLatePrep 12, chronicLateDelivery 12, poorDeliveryRated 10, promoDependency 8,
   unredeemedCoins 5, conversation **0** (display only).
-- **Row fields:** `customerId`, **`fullName`, `phone`**, `city`, `cityArea`, `storesUsed`,
+- **Row fields:** `customerId`, **`fullName`, `phone`**, `city`, `cityArea`,
+  `marketingPushOptOut` (see below), `storesUsed`,
   `perStore`, `coinsBalance`, `orderCount`, `totalSpent`, `aov`, `first/lastOrderDate`,
   `daysSinceLastOrder`, `trendPct`, `couponOrderShare`, ratings (`avgOrderRating`,
   `avgDeliveryRating`, `lastRating`, `reviewCount`, `lastComment`), prep / delivery lateness,
@@ -1007,16 +1008,28 @@ Server doc: shoofi-server `docs/churn-360.md`. Code: `lib/churn-360/{compute,sco
   respond.io conversation fields incl. `conversationSummary` / `conversationHistory`, and
   `riskScore`, `riskLevel`, `reasonSummary`, `reasons[]`, `computedAt`.
 - **Read:** `POST /api/analytics/growth/churn-360` (`page`, `limit`, `sortBy` riskScore /
-  daysSinceLastOrder / totalSpent, `riskLevel`, `engagementSegment`, `appName` → `storesUsed`)
+  daysSinceLastOrder / totalSpent, `riskLevel`, `engagementSegment`, `appName` → `storesUsed`,
+  `excludeMarketingPushOptOut`)
   and `POST /api/analytics/growth/churn-360/recompute`. Both `auth.required` +
   `checkAdminRole(["master", "admin"])` (`CHURN_360_ROLES`), narrower than the customer-admin
   roles on purpose: this is a PII feed (phone + conversation summaries). The read attaches LIVE
   block/delete status at read time. `limit` is not capped. Admin screen:
   shoofi-delivery-web `/admin/growth/churn-risk`.
-- **Not a send list as-is:** a row says nothing about `marketingPushOptOut`, and the row's
-  block/delete flags are from compute time. Anything that pushes to a churn segment must go
-  through `customer-campaigns` (`selected` = the `customerId`s) to get the opt-out, cap and
-  holdout; `/api/notifications/send` would skip all three (§5p).
+- **Marketing push opt-out on the row** (`lib/churn-360/marketing-opt-out.js`, shoofi-server
+  `fix/churn360-push-optout`): compute stamps `marketingPushOptOut`
+  (`customers.marketingPushOptOut === true`, the rule `applyMarketingPushPolicy` uses), and the
+  read overlays the **live** value on the page's rows (falls back to the stamp if that lookup
+  fails). **Opted-out customers stay on the list** — support may still contact them about
+  service; never drop them from the rows. `excludeMarketingPushOptOut: true` (literal `true`)
+  leaves out everyone opted out *now* (a `$nin` built from the live value over the filtered
+  rows' `customerId`s) and **fails closed**: if that lookup fails the read errors rather than
+  return opted-out customers. The admin screen shows a «כיבה פוש מבצעים» tag (table + drawer,
+  `PushOptOutTag.tsx`) and a filter that sends the flag.
+- **Still not a send list as-is:** the opt-out is the only marketing rule a row knows; the
+  frequency cap and holdout are not on it, and the row's block/delete flags are from compute
+  time (the read attaches live status). A push to a churn segment still goes through
+  `customer-campaigns` (`selected` = the `customerId`s) to get opt-out, cap and holdout;
+  `/api/notifications/send` would skip all three (§5p).
 - **Prod (read 2026-12-11):** 4,693 rows, computed 2026-12-10. riskLevel high 2,279 / medium
   1,791 / low 623. engagementSegment disengaged 3,475 / abandoned_checkout 726 / hot_intent 492.
 
