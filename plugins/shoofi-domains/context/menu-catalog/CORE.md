@@ -1087,6 +1087,18 @@ boundary and say so in the PR.
       pause ends at that instant; null/absent is the old busy, until switched off. Busy still means
       **no ordering now** (the customer app treats it like closed). The partner offers 30 min, 1 h
       and "until back".
+      **The admin never writes a busy without an end** (shoofi-delivery-web `StoreData.tsx` +
+      `utils/store-busy-until.ts`, 2026-12-10): ticking busy picks "until the store's close by its
+      hours" (default; 1 h when outside the hours), 30 min, 1 h or 2 h, and the save sends
+      `busyUntil`; a stored end still ahead is kept. Why: the store's close/open by its hours
+      changes no flag, so an untimed admin busy set at night ran into the next day (rebucks-kq,
+      2026-12-09, 00:26 → cleared by support 13:19). An untimed busy can still come from the
+      partner's "until back" and from older stored docs.
+      **The partner shows busy BEFORE closed** (`activeBusy` in shoofi-partner
+      `helpers/store/store-status.ts`; the v3 pill/sheet, the old dropdown, `board-store-state.ts`
+      and the v3 settings label), matching the customer store page, which checks busy first. Outside
+      the hours, "open" on a busy store writes only `isBusy: false, busyUntil: null` (the store
+      stays closed by its hours) and then shows the out-of-hours notice; before, it saved nothing.
     - **`prepExtra`** — `{ minutes: 10 | 20, until: ISO }` or null (`PREP_EXTRA_MINUTES`). While
       `until` is ahead the store stays open, `POST /api/store` raises `minReady`/`maxReady` by
       `minutes` for customer-facing callers, and the partner's v3 new-order screen adds them to its
