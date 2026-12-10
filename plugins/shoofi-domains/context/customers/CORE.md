@@ -1174,7 +1174,10 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
     `legacyForward` in `hub/hub-url.ts`; pills ממתינים לאישור / כולם;
     `/admin/marketing/drafts` forwards there too), a פרסם עכשיו / תזמן choice in every
     channel's form, an approve confirmation that says what will happen, and chips plus אשר /
-    החזר לטיוטה / מחק on every list and form. Pinned by shoofi-server
+    החזר לטיוטה / מחק on every list and form. The «קידומים» list has a box on each row (2026-12-10,
+    `hub/PromosTab.tsx`): «בחר הכל» picks the rows shown, «מחק (N)» asks once and removes each picked
+    קידום with `removeWholeItemApi` (each place on its own route, then the קידום) — archived like the
+    קידום page's «מחק», results kept; a failure is counted, the rest go on. Pinned by shoofi-server
     `test/integration/marketing-approval.js`: grandfathered shape, drafts hidden, publish now,
     a draft-scheduled item hidden-then-shown on every channel, a passed time refused, the plan
     checked atomically, push immediate/scheduled/revert, the body can't set the state, the
