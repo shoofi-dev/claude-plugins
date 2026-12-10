@@ -231,7 +231,13 @@
         "services/ordering-intelligence/taste-profile.js",
         "services/customer/",
         "routes/teacher.js",
-        "services/store-analytics/store-rating.js"
+        "services/store-analytics/store-rating.js",
+        "controllers/customerCampaignController.js",
+        "services/customer-campaigns/",
+        "lib/churn-360/",
+        "routes/churn-360.js",
+        "utils/crons/churn-360.js",
+        "routes/growth-analytics.js"
       ],
       "shoofi-app": [
         "screens/login",

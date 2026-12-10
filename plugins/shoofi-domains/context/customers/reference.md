@@ -423,7 +423,8 @@ uncapped.
 **What counts as marketing.** Only `customer-campaigns` sends. The admin's raw
 `/api/notifications/send*` and the coupon-campaign sends do not set `data.campaignId`: they
 neither count toward the cap nor get capped or opt-out filtered. Partner and driver campaigns
-(`appType` `shoofi-partner` / `shoofi-shoofir`) skip both rules (`isCustomerAudience`).
+(`appType` `shoofi-partner` / `shoofi-shoofir`) skip both rules (`isCustomerAudience`). The full list of sends outside the
+opt-out, cap and holdout, and the missing SMS/WhatsApp opt-out: §5p.
 
 **Preview ≠ reach.** `audience/preview` and `audience/users` still count the raw audience. The
 skips appear only in the execution result (`execution.skippedOptOut`, `skippedCapped`,
@@ -903,10 +904,176 @@ by `services/catalog/store-sort-data.js` (delivery reference §4, `docs/store-so
 - **Not shown anywhere yet.** Whether customers see ratings is an open owner decision; the field
   is there so a client can sort once that is decided.
 
+## 5m. Push audiences — `targetAudience`, the six rule types, and their traps (CORE invariant 24)
+Read from shoofi-server `origin/main` f23e3082 on 2026-12-11 (`models/CustomerCampaign.js`,
+`controllers/customerCampaignController.js`). Found while designing the growth-manager operator.
+None of the traps below is a reviewed verdict: they are how the code behaves today. Ask before
+"fixing" one.
+
+**Shape.** A `shoofi.customerCampaigns` doc carries
+`targetAudience: { type: 'all' | 'rules' | 'selected', selectedUserIds: [string], rules: [{ type, parameters }] }`,
+plus three top-level fields that also decide who is sent: `appType` (default `shoofi-app`),
+`cityAreaId` (null = every area, `'none'` = customers with no `cityAreaId`, else that area, via
+`buildCityAreaFilter`) and `channels` (default `{push: true, websocket: false, email: false, sms: false}`).
+`CustomerCampaign.validate` only checks that `selected` has ids and `rules` has rules.
+
+**The six rule types** (`getUsersByRule`; an unknown type logs and returns `[]`):
+
+| `type` | `parameters` | Matches on `shoofi.customers` |
+|---|---|---|
+| `new_registered_users` | `days` | `created >= now - days` (a real Date, so this one compares correctly) |
+| `no_orders_ever` | — | `orders` missing or empty |
+| `no_orders_within_period` | `days` | `orders` missing, empty, OR no `orders[].created >= cutoff` |
+| `ordered_in_past_period` | `days` | some `orders[].created >= cutoff` |
+| `order_count_range` | `min`, `max` | `$size: orders` in [min, max], only among customers with ≥ 1 entry |
+| `total_spent_range` | `min`, `max` | `$sum: orders.total` in [min, max], only among customers with ≥ 1 entry |
+
+**Traps:**
+- **Several rules are OR, not AND.** `getUsersByRules` unions each rule's ids into one Set.
+  "Ordered in the last 30 days" + "spent over ₪500" reaches everyone in either group. There is
+  no way to intersect rules.
+- **Every order rule reads the raw `customers.orders[]` snapshot**, which has no status (CORE
+  invariant 5): failed-payment attempts (status `"0"` documents kept per declined card) and
+  cancelled orders count as orders, and their `total` counts as spend. The segment is "tried to
+  order", not "ordered".
+- **`no_orders_within_period` includes customers who never ordered** (its `$or` matches a
+  missing or empty `orders` too). "Lapsed for 30 days" therefore also sends to every registered
+  customer with zero orders. `order_count_range` with `min: 0` does NOT include them (it first
+  requires `orders` non-empty).
+- **The cutoff is a server-timezone string.** Both period rules build
+  `moment(cutoffDate).format('YYYY-MM-DDTHH:mm:ssZ')` with plain `moment`, i.e. in the server
+  process's zone, and compare it as a STRING to `orders[].created`, which carries `+02:00`/`+03:00`.
+  On a UTC server the bound is `...+00:00`, so the window edge is off by the Israel offset (2–3 h).
+  Small for a 30-day window, but it is the cross-format compare CORE invariant 5 warns about.
+- **No store filter.** No rule looks at which store an order was from. "Customers of store X" is
+  not expressible; a campaign's `appName` is only passed through to `sendNotification`.
+- **`selected` = customer `_id` strings** (`selectedUserIds`), not phones.
+- **`all` and `rules` do not exclude deleted or blocked accounts.** `all` is
+  `find(cityAreaFilter)` over the whole collection; no rule filters `isDeleted` / `deletedAt` /
+  `isBlocked`, and neither does the opt-out/cap policy or `sendNotification`. A soft-deleted
+  customer keeps `notificationToken` (see §5p), so they can still get the push.
+- **Preview ≠ send for `selected` + an area.** `audience/preview` (`getAudienceCount`) and
+  `audience/users` (`getAudienceUsers`) apply `cityAreaId` to `all` and `rules` but NOT to
+  `selected`; the send (`sendClaimed`) applies it to every type (`langFilter`). A hand-picked
+  list with an area set shows N in the preview and sends to fewer. `audience/users` also drops
+  anyone whose phone is not 10 digits, so its list can be shorter than the count. (Separately
+  from §5b's "preview ≠ reach": the preview never shows opt-out, cap or holdout skips.)
+- **`appType: 'shoofi-shoofir'` reads `shoofi.customers`.** `getCustomerCollection` is called
+  with the `shoofi` db, so a "driver" campaign targets customer records, not
+  `delivery-company.customers`. Partner campaigns read `shoofi.storeUsers`. Observation only.
+- **The period rule logs a sample customer's whole `orders[]`** (`console.log('Sample user orders:'…)`
+  in `getUsersWithNoOrdersWithinPeriod`). Pre-existing; not a secret, but order snapshots in logs.
+
+**Fields a segment can be built from** (on `shoofi.customers`, central — CORE invariant 1):
+`created` (Date), `orders[]` (the create-time snapshot with no status, §4; the rules read its
+`created` — an ISO string with the Israel offset — and `total`), `coins[]` (`storeAppName`, `balance`), `city` / `cityArea` / `cityAreaId`, `language`,
+`marketingPushOptOut`, `referral` (§6), `isBlocked`, `isDeleted` + `deletedAt` (CORE invariant 8),
+`notificationToken`. Anything per-store and status-correct (completed orders, last completed order
+date) has to come from the store `orders` collections via `getSuccessfulOrdersByCustomerIds`
+(`utils/customer-orders.js`), which is what churn-360 and the growth segments do.
+
+**Prod (read 2026-12-11):** 255 push campaigns, **0 with a holdout** (`holdout.pct > 0`);
+`marketingPushCap` is **not set** on `shoofi.store {id: 1}`, so the frequency cap is **off**
+(`DEFAULTS.enabled: false` in `services/customer-campaigns/marketing-push-policy.js`; 3 per 7
+days only once an admin enables it). Today only the opt-out filters a campaign.
+
+## 5n. Churn-360 (`shoofi.churn-risk-360`)
+Server doc: shoofi-server `docs/churn-360.md`. Code: `lib/churn-360/{compute,scoring,signals,respondio,summarize}.js`,
+`routes/churn-360.js`, `utils/crons/churn-360.js`.
+
+- **When:** a nightly cron `30 3 * * *` Asia/Jerusalem (`startChurn360Cron`, started in
+  `app.js`'s cron block), Redis lock `cron:churn-360`, with respond.io conversation summaries
+  (Claude Haiku). `app.js` also runs one summary-free compute at boot when the collection is
+  empty. `POST …/recompute` runs it on demand (no summaries).
+- **Who is a row:** a customer not `isDeleted: true` and not `isBlocked: true` at compute time,
+  with **≥ 3 successful orders** (`CONFIG.minOrders`, status-checked through
+  `getSuccessfulOrdersByCustomerIds`, not the raw snapshot) and **≥ 30 days** since the last one
+  (`CONFIG.inactiveDays`). The Mongo pre-filter compares `orders[].created` with a `.toISOString()`
+  (`Z`) cutoff — the CORE invariant 5 trap — but it is only a coarse pre-filter; the real cut is on
+  the successful orders. A full recompute drops rows that no longer qualify.
+- **Score:** sum of fired factor weights, capped at 100. `riskLevel` high ≥ 60, medium ≥ 35,
+  else low. Weights (`CONFIG.weights` in `lib/churn-360/scoring.js`): inactivity 30 (half at 30
+  days, full at 60), frequencyDecline 18 (≤ −40% vs prior 90 days), lowSatisfaction 22,
+  badLastExperience 26, abandonedCheckout 20, activeNotOrdering 20, compensated 24,
+  chronicLatePrep 12, chronicLateDelivery 12, poorDeliveryRated 10, promoDependency 8,
+  unredeemedCoins 5, conversation **0** (display only).
+- **Row fields:** `customerId`, **`fullName`, `phone`**, `city`, `cityArea`, `storesUsed`,
+  `perStore`, `coinsBalance`, `orderCount`, `totalSpent`, `aov`, `first/lastOrderDate`,
+  `daysSinceLastOrder`, `trendPct`, `couponOrderShare`, ratings (`avgOrderRating`,
+  `avgDeliveryRating`, `lastRating`, `reviewCount`, `lastComment`), prep / delivery lateness,
+  app engagement (`lastAppOpen`, `appOpensLast30`, `checkoutAttempts`, `checkoutFails`,
+  `lastStoreViewed`, `engagementSegment` = hot_intent / abandoned_checkout / browsing /
+  disengaged), compensations, coupon history (`winbackRedeemedCount`, `hasOutstandingWinback`),
+  respond.io conversation fields incl. `conversationSummary` / `conversationHistory`, and
+  `riskScore`, `riskLevel`, `reasonSummary`, `reasons[]`, `computedAt`.
+- **Read:** `POST /api/analytics/growth/churn-360` (`page`, `limit`, `sortBy` riskScore /
+  daysSinceLastOrder / totalSpent, `riskLevel`, `engagementSegment`, `appName` → `storesUsed`)
+  and `POST /api/analytics/growth/churn-360/recompute`. Both `auth.required` +
+  `checkAdminRole(["master", "admin"])` (`CHURN_360_ROLES`), narrower than the customer-admin
+  roles on purpose: this is a PII feed (phone + conversation summaries). The read attaches LIVE
+  block/delete status at read time. `limit` is not capped. Admin screen:
+  shoofi-delivery-web `/admin/growth/churn-risk`.
+- **Not a send list as-is:** a row says nothing about `marketingPushOptOut`, and the row's
+  block/delete flags are from compute time. Anything that pushes to a churn segment must go
+  through `customer-campaigns` (`selected` = the `customerId`s) to get the opt-out, cap and
+  holdout; `/api/notifications/send` would skip all three (§5p).
+- **Prod (read 2026-12-11):** 4,693 rows, computed 2026-12-10. riskLevel high 2,279 / medium
+  1,791 / low 623. engagementSegment disengaged 3,475 / abandoned_checkout 726 / hot_intent 492.
+
+## 5o. Growth analytics — customer definitions and their defects (`routes/growth-analytics.js`)
+All routes are `POST /api/analytics/growth/*` behind `adminAnalytics` (`utils/analytics-access.js`,
+master/admin). The comment at the top of `routes/churn-360.js` calling its neighbour "bare" is
+stale. The daily snapshot KPIs come from `utils/crons/growth-snapshots.js` (`shoofi.growthSnapshots`).
+Observations from code, 2026-12-11 — not reviewed verdicts:
+
+| Number | Definition today | Defect |
+|---|---|---|
+| `activeCustomers` (snapshot) | not `isDeleted: true`, some `orders[].created >= ` 7-days-ago | raw snapshot (failed-payment / cancelled count); `.toISOString()` `Z` bound vs `+03:00` strings |
+| `totalCustomers` (snapshot) | `isDeleted: {$ne: true}` | a deleted customer who typed a phone into login has `isDeleted: false` again (CORE invariant 8); blocked counted |
+| `newCustomers` (snapshot) | `created` within the Israel day | correct (Date vs Date) |
+| `usersInactive30Days` (snapshot) | LAST element of raw `orders[]` older than 30 days | assumes `orders[]` is chronological; raw snapshot |
+| `customer-lifecycle` funnel | registered in range; "first order" = any raw `orders[0]` | counts attempts, not orders (stated in code) |
+| `customer-lifecycle` segments | successful orders: 0 / 1 / 2–4 / 5–10 / 11+ (no_orders / one_time / occasional / regular / vip) | first 20,000 non-deleted customers, unsorted (`truncated` flag) |
+| `retention-cohorts` | first successful order's ISO week, then any successful order per later week | week bounds are `.toISOString()` (`Z`) compared as strings to `+03:00` `created`: the late-evening hours fall in the wrong week |
+| `churn-risk` (legacy table) | ≥ 3 successful orders, last ≥ 30 days ago | first 5,000 candidates, unsorted; `total` is the length of the returned page, not the count; replaced on screen by churn-360 |
+| `coupon-roi` | `couponUsages.usedAt` in range, grouped by `couponCode` | `usedAt` is an Israel-offset string, bounds are `Z` strings (edge hours shift) |
+| `campaign-effectiveness` | last N `completed`/`in_progress` campaigns, `successCount / totalUsers` | "delivery rate" = push accepted by Expo, not delivered or opened; `totalUsers` is the treated count |
+| `marketing-attribution` influencers | `influencerAttributions.created` in range | `created` is a Date, the bounds are strings, so it **matches nothing** (always empty); it also sums `attr.orderTotal`, a field never written (`firstOrderAmount` is) |
+| `marketing-attribution` channels | per completed campaign, `channels.push/sms/email` | each flagged channel gets the campaign's push `totalUsers` / `successCount`, not that channel's own result |
+
+For causal numbers use the push holdout (CORE invariant 13) and `orders`' campaign impact, not
+these tables.
+
+## 5p. Other channels — what bypasses the opt-out, cap and holdout
+- **Only `customer-campaigns` applies them** (CORE invariant 12). These send to customers and
+  apply NONE of opt-out, cap or holdout, and their pushes don't count toward the cap (no
+  `data.campaignId`):
+  - `POST /api/notifications/send` and `/send-to-app` (`routes/notifications.js`, roles
+    master/admin/manager) — any `recipientIds`, channels push/websocket/email/sms.
+  - Coupon campaigns (`routes/admin/coupon-campaigns.js` → `services/coupons/campaign-messaging.js`)
+    — push, **WhatsApp template** and SMS, to the campaign's recipient list.
+- **No SMS or WhatsApp marketing opt-out exists.** The only customer preference is
+  `marketingPushOptOut` (push). A `customer-campaigns` send with `channels.sms` filters on the
+  push opt-out because the filter runs before the loop, but coupon-campaign WhatsApp/SMS and
+  `notifications/send` SMS reach everyone listed.
+- **Notes (popups) and stories cannot target individuals.** Both target by store and by
+  `cityAreas` only (`routes/notes.js` `buildCityAreaQuery`, `routes/stories.js` `/valid`); there
+  is no customer or segment field.
+- **Account deletion keeps `notificationToken`.** `POST /api/customer/delete` only sets
+  `{isDeleted: true, deletedAt}` (CORE invariant 8); it does not clear `notificationToken`
+  (logout does), so a deleted customer remains pushable by every path above.
+- **PII in outputs (CORE invariant 24):** a segment an agent produces carries counts and
+  customer ids. Phones and names stay in the admin screens that already gate them
+  (churn-360's master/admin, `audience/users`).
+
 ## 6. Referrals (`routes/customer-referrals.js`)
 8-char code (ambiguity-free alphabet) + TinyURL short link with `/r/:code` fallback. Config on
 `shoofi.store {id:1}.referralConfig` (reward amounts, `minFriendOrderAmount`, validity,
-`maxInvitesPerCustomer`). `attributeCustomerToReferrer` on signup-click match (rejects
+`maxInvitesPerCustomer`). Unset keys fall back to `DEFAULT_CONFIG` (`getReferralConfig`): enabled, inviter
+₪5, friend ₪5, `minFriendOrderAmount` 0, `rewardValidityDays` 90, `couponMinOrderAmount` 0,
+`maxInvitesPerCustomer` 0 (= unlimited). **Prod (read 2026-12-11):** `referralConfig` enabled,
+friend ₪20, inviter ₪10, minimum friend order ₪70, 90 days — the stored doc, not the defaults,
+is what customers get. `attributeCustomerToReferrer` on signup-click match (rejects
 self-referral) → friend coupon + `customerReferrals` audit row (`rewardStatus:'pending_first_order'`).
 `recordFirstOrderForReferrer` fires at payment-confirm (idempotent via `firstOrderId:null`,
 cap-checked) → inviter coupon + notify. `revertFirstOrderForReferrer` on cancel. Coupons are
