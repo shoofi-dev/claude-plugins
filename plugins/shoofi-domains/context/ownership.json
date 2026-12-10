@@ -92,7 +92,12 @@
         "services/orders/shipping-price-check.js",
         "services/order-tracking/",
         "utils/active-orders.js",
-        "docs/order-tracking.md"
+        "docs/order-tracking.md",
+        "routes/admin/retention-coupons.js",
+        "services/coupons/retention-",
+        "routes/admin/coupon-campaigns.js",
+        "services/coupons/campaign-",
+        "services/coupons/duplicate-check.js"
       ],
       "shoofi-app": [
         "screens/checkout",
@@ -118,7 +123,12 @@
         "src/components/Cards/order-actions/",
         "src/components/Cards/CardTwinOrder.tsx",
         "src/components/OrderMonitoring/",
-        "src/consts/shared.ts"
+        "src/consts/shared.ts",
+        "src/views/admin/growth/RetentionCoupons.tsx",
+        "src/components/retention/",
+        "src/apis/admin/retention-coupons.ts",
+        "src/views/admin/coupon-campaigns/",
+        "src/apis/admin/coupon-campaigns.ts"
       ]
     },
     "payments": {
@@ -163,7 +173,9 @@
         "services/promotions/",
         "routes/admin/coupon-drafts.js",
         "services/coupons/coupon-drafts.js",
-        "services/coupons/coupon-draft-assistant.js"
+        "services/coupons/coupon-draft-assistant.js",
+        "services/coupons/retention-ledger.js",
+        "services/payments/store-sales.js"
       ],
       "shoofi-delivery-web": [
         "src/views/admin/DriverPayments.tsx",
@@ -172,7 +184,8 @@
         "src/views/admin/driver-reports/",
         "src/views/admin/generate-stores-summaries.tsx",
         "src/views/admin/coupon-drafts/",
-        "src/apis/admin/coupon-drafts.ts"
+        "src/apis/admin/coupon-drafts.ts",
+        "src/apis/admin/retention-coupons.ts"
       ]
     },
     "delivery": {
