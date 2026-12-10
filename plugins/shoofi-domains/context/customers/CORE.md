@@ -1403,7 +1403,8 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       `fullName`, so the read is master/admin only. A row is not a send list — it ignores the
       push opt-out (reference §5n).
     - **Growth analytics** numbers have known definition defects (raw snapshot, `Z`-vs-offset
-      string bounds, an influencer table that matches nothing) — reference §5o before quoting one.
+      string bounds) — reference §5o before quoting one. The influencer table's Date-vs-string
+      bound is fixed by shoofi-server#806 (open).
     - **Only `customer-campaigns` applies opt-out, cap and holdout.** `/api/notifications/send*`
       and coupon campaigns (push, WhatsApp, SMS) skip all three; there is **no SMS/WhatsApp
       marketing opt-out**; notes and stories target areas, never a person; account deletion
