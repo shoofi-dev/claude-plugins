@@ -754,13 +754,26 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
   orders at status `"1"` only (not `3`), `isViewd: true`, not school, `orderDate` in the past →
   push «طلب متأخر» (`type: 'order_overdue'`, `storelate.wav`) to EVERY `storeUsers` doc of the
   store (the `isActive` filter is commented out) + websocket + admin notification; then runs the
-  **twin overdue sweeper**. ⚠️ **No dedupe** — known defect, not fixed as of 2026-12-10:
-  `isOverdueNotified: { $ne: true }` is commented out of the query while the flag (+
-  `overdueNotifiedAt`) is still written, so an order left at `1` past its ready time is pushed
-  every 5 minutes with no cap until it moves. Check this before adding new alert dedupe.
-  `POST /api/store/check-overdue-orders` (`routes/store.js`) runs one round on demand with
-  **no auth**. (The new-order reminder throttle in `persistent-alerts` is a different loop and is
-  live, NOTIFICATIONS above.)
+  **twin overdue sweeper**. **One alert per order per promise time** (shoofi-server
+  `fix/overdue-alert-once`; from 2025-07-18 until that fix the `isOverdueNotified` filter was
+  commented out and an overdue order was pushed every 5 minutes with no cap):
+  - the query filters `isOverdueNotified: { $ne: true }` (plus an `$or` leg for orders that
+    carry `overdueNotifiedForOrderDate`, decided by `isDueForOverdueAlert`);
+  - `claimOverdueAlert` marks the order BEFORE the push with a conditional `updateOne` (same
+    `_id`, `orderDate`, `status: "1"` and notified state it read) writing `isOverdueNotified:
+    true`, `overdueNotifiedAt`, `overdueNotifiedForOrderDate: <orderDate alerted on>`; only the
+    run whose claim matched sends. A crash mid-send loses that alert rather than repeating it.
+  - **Re-armed only when `orderDate` moves**: `/api/order/update-delay` (pushes it later) and
+    accept `/api/order/update/viewd` (sets now + readyMinutes) are the only writers on an
+    existing order (`/api/order/update` cannot write it — whitelist). If the new time also
+    passes, the order is alerted once more. Status `1 → 3 → 1` with the same `orderDate` is not
+    re-alerted. Orders flagged before the fix (no `overdueNotifiedForOrderDate`) are never
+    re-armed. Compare promise times with `sameOrderDate` (by instant), never `!==`.
+  `POST /api/store/check-overdue-orders` (`routes/store.js`) runs one round on demand and is
+  `auth.required` + `checkAdminRole(["master"])` (it had no auth before the same fix; no client
+  calls it). Its siblings `/api/store/open-reminder` and `/api/store/check-pickup-delays` still
+  have **no auth** — known, not fixed as of 2026-12-10. (The new-order reminder throttle in
+  `persistent-alerts` is a different loop, NOTIFICATIONS above.)
 - `delivery-pickup-checker` (3 min) / `delivery-completion-delay-checker` (4 min): `bookDelivery` delay alerts.
 - `fix-stuck-orders` (daily 7am): iterates ALL store DBs; stale `1` → `3`/`2`. School variant separate.
 - `fraud-check-schedule`, `feedback-notification`, `persistent-alerts`, `growth-snapshots` (feeds twin prep-time).
