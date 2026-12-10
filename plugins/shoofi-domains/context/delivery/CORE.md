@@ -1,6 +1,6 @@
 ---
 domain: delivery
-last-verified: shoofi-server@feat/store-sort-data (open PR, not merged) / 2026-12-06 (area model: store lists carry etaMin/etaMax from the findBestAreaForLocation area, bulk-resolved in services/delivery/store-list-eta.js; reference 4 + C4); shoofi-server@fix/customer-eta-collect-reset (open PR, not merged) / 2026-12-04 (invariant 22: the collect reset - customerEtaAt re-set ONCE to startedAt + travel when collected, marker customerEtaCollectResetAt, reason collected_reset; nothing projected or pushed once arrivedAtCustomerAt; isDelayed = current estimate vs promise, not delayNotice.count; invariant 23: the courier app build on the driver record, lastAppVersion / lastAppPlatform / lastAppVersionAt); shoofi-server@feat/tracking-captain-pins-courier-wa (open PR, not merged) / 2026-12-04 (invariant 22: customerBookingView sends driver {firstName, phone} at status 3 only — Sari reversed the phone half of D3 for the courier WhatsApp button); shoofi-app@fix/delay-notice-time-only (open PR, not merged) / 2026-12-04 (invariant 22: the customer app no longer reads isDelayed; the field is still served); shoofi-server@fix/delay-push-once-after-15 (open PR, not merged) / 2026-12-03 (invariant 22: the delay push is once per order, MAX_NOTICES 1; a missed pickup counts only after MISSED_PICKUP_NOTICE_MIN 15 late, via noticeEtaOf; the store's update-delay push claims the same notice via claimStoreDelayNotice, twin halves included; Sari 2026-12-03); shoofi-server@fix/order-update-same-status-dedupe / 2026-12-03 (invariant 11: isReadyForPickup / readyForPickupAt written once, order_ready_pickup only with that write); shoofi-server@feat/courier-inbox (open PR, not merged) / 2026-12-01 (Courier inbox «رسائل شوفي» section + invariant 29: courier-messages in delivery-company, the courier audience, go-online stamping in setDriverActiveStatus, shift-auto copies); shoofi-server@fix/coverage-alert-pickup-zones / 2026-12-01 (the coverage alert counts pickup zones with an open visible store, two runs before the SMS, quiet close on a hand switch-off; HQ coverage item one-line title from details.regions; utils/hidden-stores.js); shoofi-server@feat/courier-task-sound + shoofi-shoofir@feat/courier-alarm-sounds / 2026-11-30 (invariant 28: a courier new-task push carries taskAlarm: true and rings the courier's picked sound - soundType for iOS, channelId for Android; reference 3b); shoofi-server@main bdfe6dd6 (#549) / 2026-11-30 (waiting list Booking: /shifts/book refuses a slot that has already started, SHIFT_ALREADY_STARTED); shoofi-server@feat/courier-document-read 6301cf24 / 2026-11-15 (invariant 26: reading a document to pre-fill the form, documentChecks); shoofi-server@feat/courier-applications 664471ff / 2026-11-15 (invariant 26: one approval per phone across requests, courier-approval-locks); shoofi-server@feat/courier-task-info-routes / 2026-11-16 (courier task info + problem reports, reference §5b; delivery/list hides status "1" from drivers, ungated driver routes, driver/stats zeros, reference C1); shoofi-server@feat/driver-decline-reassign / 2026-11-14 (invariants 5, 12, 27: the courier's decline, PEER_COLLECTED, the twin peer-copy exclusion, reasonCode, cleared per-courier stamps); shoofi-server@fix/admin-assign-existing-booking + shoofi-delivery-web@fix/assign-modal-late-confirm / 2026-11-28 (invariant 24: admin pickers are ranked by manual-assignment-ranking; admin/assign reuses a live booking, asks the reassign confirmation behind `supportsConfirmation`, ranks a store order with no booking via `storeAppName`, books with the order's own pickup clock `pickupFromStoreOrder` as minutes-from-now); shoofi-server@fix/admin-assign-existing-booking / 2026-11-28 (invariant 6: isControlledByAdmin vs manualAssignmentOnly, admin-routed dispatch and its no-active-admin fallback, integration-tested; invariant 24: company admins never reach the dashboard assign routes); shoofi-server@feat/company-admin-ranked-picker + shoofi-shoofir@feat/company-admin-dispatch-ux / 2026-11-28 (invariant 6: the routed admin's push asks him to assign; invariant 24: the company admin's picker ranked by ?orderId); shoofi-server@feat/courier-arrival-push + shoofi-shoofir@feat/courier-arrival-push / 2026-11-27 (invariant 23: the courier's manual nearby / arrived-at-customer taps, once per booking, one push per single-mode twin, never a status); shoofi-server@feat/map-pilot-admin + shoofi-delivery-web@feat/map-pilot-admin / 2026-11-29 (the map pilot list is edited in the admin site: routes/admin/customer-tracking-config.js, MapPilotCard; reference §7 deliveryConfig); shoofi-server@feat/order-tracking / 2026-11-25 (invariant 22: customerEtaAt forward-only, expectedDeliveryAt never written for the customer; the customer-eta cron + delay push; the customer book view; the staff map pilot; POST driver/location takes the driver from the token, GET drivers/locations dashboard / own-company admin only; invariant 21 book/:bookId matches both order._id forms); shoofi-server@fix/delivery-only-towns-no-town-fallback / 2026-11-20 (delivery-only /towns: a covered area with no town falls back to its city or its own polygon, source town|city|area); shoofi-server@fix/cancelled-delivery-hide-courier / 2026-11-20 (invariant 21: a cancelled delivery sends no driverName and the driver dialog route answers null; the route picks the live booking); shoofi-shoofir + shoofi-server @feat/driver-notes-visible / 2026-11-20 (driver card shows the note to the restaurant and the meal notes; /api/delivery/list whitelists commentToStore; reference C1); shoofi-partner@feat/deliveries-v3 / 2026-11-11 (delivery-only card states: status first, isPendingAssignment stale on old rows); shoofi-server@fix/delivery-side-row-by-original-id + shoofi-delivery-web@fix/admin-cancel-delivery-by-original-id / 2026-11-08 (invariant 20, invariant 19 `update` callers); shoofi-shoofir@feat/driver-sees-address-note / 2026-11-10 (driver card shows the address snapshot: floor / apartment / entrance + the landmark note order.order.address.notes, reference C1); shoofi-server@fix/delivery-row-by-original-order-id / 2026-11-08 (invariant 20); shoofi-server@327fa80 / 2026-09-18; shoofi-server@fix/HIGH-RISK-order-route-findings 4b62663e / 2026-11-28 (invariant: trackOrderFlowEventSafe; reference C3: book-delivery writes only isDeliverySent); shoofi-server@fix/delivery-only-towns-no-town-fallback / 2026-11-20 (delivery-only /towns: a covered area with no town falls back to its city or its own polygon, source town|city|area); shoofi-server@fix/cancelled-delivery-hide-courier / 2026-11-20 (invariant 21: a cancelled delivery sends no driverName and the driver dialog route answers null; the route picks the live booking); shoofi-shoofir + shoofi-server @feat/driver-notes-visible / 2026-11-20 (driver card shows the note to the restaurant and the meal notes; /api/delivery/list whitelists commentToStore; reference C1); shoofi-partner@feat/deliveries-v3 / 2026-11-11 (delivery-only card states: status first, isPendingAssignment stale on old rows); shoofi-server@fix/delivery-side-row-by-original-id + shoofi-delivery-web@fix/admin-cancel-delivery-by-original-id / 2026-11-08 (invariant 20, invariant 19 `update` callers); shoofi-shoofir@feat/driver-sees-address-note / 2026-11-10 (driver card shows the address snapshot: floor / apartment / entrance + the landmark note order.order.address.notes, reference C1); shoofi-server@fix/delivery-row-by-original-order-id / 2026-11-08 (invariant 20); shoofi-server@327fa80 / 2026-09-18
+last-verified: shoofi-server#773 (feat/store-sort-data) / 2026-12-06 (area model: store lists carry etaMin/etaMax from the findBestAreaForLocation area, bulk-resolved in services/delivery/store-list-eta.js; reference 4 + C4); shoofi-server + shoofi-delivery-web @feat/join-request-create-company (open PRs, not merged) / 2026-12-09 (invariant 26: create company + driver on an approved request, POST courier-applications/:id/provision, loadProvisioning reads the request's own records — the decision ids dangled in prod; vehicleInfo.type stored as the Arabic value via newDriverDoc; round 2: every request field mapped incl. billingContacts / driver email / userName, the summary, phone conflict PHONE_EXISTS_DRIVER / PHONE_EXISTS_COMPANY in any format on approve and provision); shoofi-server + shoofi-shoofir + shoofi-delivery-web @feat/manager-dispatch-company (open PRs, not merged) / 2026-12-06 (invariant 6 rewritten + invariant 30: manager-dispatch companies — the manager is the only candidate, no fallback, routedToManager survives the twin mirror, staff assign the manager only, a handed-on courier accepts at "1", sub-drivers exempt from the shift gate and the sweep, «נהגי משנה» in the top bar; invariants 6 and 19: the stale "no offer state" line; the reassign flow event after the pushes); shoofi-server@fix/customer-eta-collect-reset (open PR, not merged) / 2026-12-04 (invariant 22: the collect reset - customerEtaAt re-set ONCE to startedAt + travel when collected, marker customerEtaCollectResetAt, reason collected_reset; nothing projected or pushed once arrivedAtCustomerAt; isDelayed = current estimate vs promise, not delayNotice.count; invariant 23: the courier app build on the driver record, lastAppVersion / lastAppPlatform / lastAppVersionAt); shoofi-server@feat/tracking-captain-pins-courier-wa (open PR, not merged) / 2026-12-04 (invariant 22: customerBookingView sends driver {firstName, phone} at status 3 only — Sari reversed the phone half of D3 for the courier WhatsApp button); shoofi-app@fix/delay-notice-time-only (open PR, not merged) / 2026-12-04 (invariant 22: the customer app no longer reads isDelayed; the field is still served); shoofi-server@fix/delay-push-once-after-15 (open PR, not merged) / 2026-12-03 (invariant 22: the delay push is once per order, MAX_NOTICES 1; a missed pickup counts only after MISSED_PICKUP_NOTICE_MIN 15 late, via noticeEtaOf; the store's update-delay push claims the same notice via claimStoreDelayNotice, twin halves included; Sari 2026-12-03); shoofi-server@fix/order-update-same-status-dedupe / 2026-12-03 (invariant 11: isReadyForPickup / readyForPickupAt written once, order_ready_pickup only with that write); shoofi-server@feat/courier-inbox (open PR, not merged) / 2026-12-01 (Courier inbox «رسائل شوفي» section + invariant 29: courier-messages in delivery-company, the courier audience, go-online stamping in setDriverActiveStatus, shift-auto copies); shoofi-server@fix/coverage-alert-pickup-zones / 2026-12-01 (the coverage alert counts pickup zones with an open visible store, two runs before the SMS, quiet close on a hand switch-off; HQ coverage item one-line title from details.regions; utils/hidden-stores.js); shoofi-server@feat/courier-task-sound + shoofi-shoofir@feat/courier-alarm-sounds / 2026-11-30 (invariant 28: a courier new-task push carries taskAlarm: true and rings the courier's picked sound - soundType for iOS, channelId for Android; reference 3b); shoofi-server@main bdfe6dd6 (#549) / 2026-11-30 (waiting list Booking: /shifts/book refuses a slot that has already started, SHIFT_ALREADY_STARTED); shoofi-server@feat/courier-document-read 6301cf24 / 2026-11-15 (invariant 26: reading a document to pre-fill the form, documentChecks); shoofi-server@feat/courier-applications 664471ff / 2026-11-15 (invariant 26: one approval per phone across requests, courier-approval-locks); shoofi-server@feat/courier-task-info-routes / 2026-11-16 (courier task info + problem reports, reference §5b; delivery/list hides status "1" from drivers, ungated driver routes, driver/stats zeros, reference C1); shoofi-server@feat/driver-decline-reassign / 2026-11-14 (invariants 5, 12, 27: the courier's decline, PEER_COLLECTED, the twin peer-copy exclusion, reasonCode, cleared per-courier stamps); shoofi-server@fix/admin-assign-existing-booking + shoofi-delivery-web@fix/assign-modal-late-confirm / 2026-11-28 (invariant 24: admin pickers are ranked by manual-assignment-ranking; admin/assign reuses a live booking, asks the reassign confirmation behind `supportsConfirmation`, ranks a store order with no booking via `storeAppName`, books with the order's own pickup clock `pickupFromStoreOrder` as minutes-from-now); shoofi-server@fix/admin-assign-existing-booking / 2026-11-28 (invariant 6: isControlledByAdmin vs manualAssignmentOnly, admin-routed dispatch and its no-active-admin fallback, integration-tested; invariant 24: company admins never reach the dashboard assign routes); shoofi-server@feat/company-admin-ranked-picker + shoofi-shoofir@feat/company-admin-dispatch-ux / 2026-11-28 (invariant 6: the routed admin's push asks him to assign; invariant 24: the company admin's picker ranked by ?orderId); shoofi-server@feat/courier-arrival-push + shoofi-shoofir@feat/courier-arrival-push / 2026-11-27 (invariant 23: the courier's manual nearby / arrived-at-customer taps, once per booking, one push per single-mode twin, never a status); shoofi-server@feat/map-pilot-admin + shoofi-delivery-web@feat/map-pilot-admin / 2026-11-29 (the map pilot list is edited in the admin site: routes/admin/customer-tracking-config.js, MapPilotCard; reference §7 deliveryConfig); shoofi-server@feat/order-tracking / 2026-11-25 (invariant 22: customerEtaAt forward-only, expectedDeliveryAt never written for the customer; the customer-eta cron + delay push; the customer book view; the staff map pilot; POST driver/location takes the driver from the token, GET drivers/locations dashboard / own-company admin only; invariant 21 book/:bookId matches both order._id forms); shoofi-server@fix/delivery-only-towns-no-town-fallback / 2026-11-20 (delivery-only /towns: a covered area with no town falls back to its city or its own polygon, source town|city|area); shoofi-server@fix/cancelled-delivery-hide-courier / 2026-11-20 (invariant 21: a cancelled delivery sends no driverName and the driver dialog route answers null; the route picks the live booking); shoofi-shoofir + shoofi-server @feat/driver-notes-visible / 2026-11-20 (driver card shows the note to the restaurant and the meal notes; /api/delivery/list whitelists commentToStore; reference C1); shoofi-partner@feat/deliveries-v3 / 2026-11-11 (delivery-only card states: status first, isPendingAssignment stale on old rows); shoofi-server@fix/delivery-side-row-by-original-id + shoofi-delivery-web@fix/admin-cancel-delivery-by-original-id / 2026-11-08 (invariant 20, invariant 19 `update` callers); shoofi-shoofir@feat/driver-sees-address-note / 2026-11-10 (driver card shows the address snapshot: floor / apartment / entrance + the landmark note order.order.address.notes, reference C1); shoofi-server@fix/delivery-row-by-original-order-id / 2026-11-08 (invariant 20); shoofi-server@327fa80 / 2026-09-18; shoofi-server@fix/HIGH-RISK-order-route-findings 4b62663e / 2026-11-28 (invariant: trackOrderFlowEventSafe; reference C3: book-delivery writes only isDeliverySent); shoofi-server@fix/delivery-only-towns-no-town-fallback / 2026-11-20 (delivery-only /towns: a covered area with no town falls back to its city or its own polygon, source town|city|area); shoofi-server@fix/cancelled-delivery-hide-courier / 2026-11-20 (invariant 21: a cancelled delivery sends no driverName and the driver dialog route answers null; the route picks the live booking); shoofi-shoofir + shoofi-server @feat/driver-notes-visible / 2026-11-20 (driver card shows the note to the restaurant and the meal notes; /api/delivery/list whitelists commentToStore; reference C1); shoofi-partner@feat/deliveries-v3 / 2026-11-11 (delivery-only card states: status first, isPendingAssignment stale on old rows); shoofi-server@fix/delivery-side-row-by-original-id + shoofi-delivery-web@fix/admin-cancel-delivery-by-original-id / 2026-11-08 (invariant 20, invariant 19 `update` callers); shoofi-shoofir@feat/driver-sees-address-note / 2026-11-10 (driver card shows the address snapshot: floor / apartment / entrance + the landmark note order.order.address.notes, reference C1); shoofi-server@fix/delivery-row-by-original-order-id / 2026-11-08 (invariant 20); shoofi-server@327fa80 / 2026-09-18
 scope: full-stack (shoofi-server + shoofir + delivery-web + partner booking)
 reference: ./reference.md   # endpoint tables, assignment scoring, crons, data model, clients
 ---
@@ -336,40 +336,30 @@ logic `services/courier-messages/*`, collections **`delivery-company.courier-mes
    aligned to the later side. Breaking any of it splits a twin. One deliberate exception: the
    scheduler never mirrors a peer's courier onto a side whose `declinedDriverIds` holds him
    (invariant 27); that side is scored instead, so a declined courier is not handed the job back.
-6. **Manual-admin routing:** companies with `isControlledByAdmin && manualAssignmentOnly` route
-   to a company **admin**, not a driver. Don't auto-assign them. The two flags are NOT the same
-   thing, and a company that has only the first auto-assigns. Integration-tested in
-   `test/integration/delivery-company-admin-dispatch.js` (shoofi-server#711):
+6. **Admin-controlled companies — two flags, two different things** (`delivery-company.store`,
+   admin web: Delivery companies → edit). Integration-tested in
+   `test/integration/delivery-company-admin-dispatch.js` (shoofi-server#711 and
+   feat/manager-dispatch-company):
    - **`isControlledByAdmin` alone.** The company has its own admin, who manages its couriers
      from the courier app. Both engines still auto-assign a courier. Every active
      `role:"admin"` of the company, minus the assignee, gets an OVERSIGHT push naming the
-     courier (`book-delivery.js` / `delayed-assignment.js` "Notify company admins").
-   - **`+ manualAssignmentOnly`** (admin web: Delivery companies → edit, checkbox). After
-     choosing the best candidate, `resolveManualAdminAssignee` (`assignDriver.js`) swaps in the
-     company's admin, and both engines call it: immediate (`assignBestDeliveryDriver`) and
-     scored/cron (`assignDriverByScore`). The admin is written as the booking's `driver`, status
-     `"1"`, `assignmentMethod: "manual-admin-routed"`. He gets the one assignment push and no
-     courier hears anything. That push says «طلب جديد بانتظار التعيين / … عيّن كابتن» with
-     `data.needsAssignment: true`, not «تم تعيين طلب جديد». It comes from
-     `services/delivery/assignment-push.js`, used by both engines (shoofi-server
-     feat/company-admin-ranked-picker). `POST /api/delivery/list` projects
-     `assignmentMetadata.assignmentMethod` (the method only), so the courier app shows such an
-     order as waiting on him («بانتظار التعيين» + «تعيين كابتن», shoofir
-     `utils/admin-dispatch.ts`). It never offers «موافقة» on it: approving would make him the
-     courier without choosing. Couriers are told only when he reassigns through
-     `/api/delivery/admin/:adminId/order/:orderId/reassign`, and only the new holder is told.
-     In delayed mode the booking waits in the queue silently, and at dispatch the cron routes it
-     to the admin, never later to a courier. A single-mode twin mirrors the admin onto the peer
-     side. Nothing broadcasts an "offer" to couriers. There is no offer state: assignment
-     writes `driver` before status `"1"`.
+     courier (`book-delivery.js` / `delayed-assignment.js` "Notify company admins"). His
+     reassign (`/api/delivery/admin/:adminId/order/:orderId/reassign`) lands the courier at
+     `2` at once.
+   - **`+ manualAssignmentOnly` = a MANAGER-DISPATCH company** — invariant 30. The company
+     competes through its manager only, its couriers are never candidates, the order is
+     routed to him to choose, and a courier he hands it to must accept. Since
+     feat/manager-dispatch-company there is NO swap of the best courier for the admin and NO
+     fallback to a courier when no admin is on (`resolveManualAdminAssignee` is gone).
    - **"Active" admin** = `isActive: true`, i.e. switched on in the courier app (invariant 4).
-     With no active admin, `resolveManualAdminAssignee` **falls back to normal auto-assignment**,
-     with only a `console.warn` and no alert. A switched-off admin is not sent the oversight
-     push either, so exactly one person is still sent to the store.
-   - The admin is swapped in only when the engine's BEST candidate belongs to the manual-only
-     company. With no eligible candidate (none covering, all switched off or at capacity, or no
-     location on the scored path), nobody is assigned, the admin included. The swap does not
-     re-check the admin's own blocks or capacity.
+   - **There IS an offer, and it is not a separate state.** A booking at status `"1"` with a
+     `driver` is that courier's offer: shoofir's full-screen offer
+     (`components/courier-offer/TaskOfferOverlay.tsx`, rules in `utils/task-offer.ts`) shows it
+     until he accepts through `driver/order/approve`. An app that does not ask for `"1"` in its
+     list never sees the row and accepts from the bell (reference C1). Nothing broadcasts an
+     offer to several couriers, and assignment still writes `driver` and status `"1"` in one
+     write. (This bullet used to say "there is no offer state"; that went stale with
+     shoofi-shoofir feat/courier-fullscreen-offer, 2026-12-01.)
    Corollary for reports: a
    company's admin login (`delivery-company.customers`, `role: "admin"`) **also takes jobs** —
    one such account took ~1,164 in 30 days — so it is a fleet, not a courier. Any per-driver
@@ -381,7 +371,9 @@ logic `services/courier-messages/*`, collections **`delivery-company.courier-mes
    routes is both driver notifications. The old driver is never told they lost the order, the new
    one is never told they have it, and the database says they own it. It reads like fire-and-forget
    telemetry and is not. Wrap every call in its own try/catch and place it **after** the
-   notifications, not before (`routes/delivery/admin.js` reassign is the worked example). This is
+   notifications, not before (`routes/delivery/admin.js` reassign is the worked example; the
+   company admin's reassign in `routes/delivery/driver.js` follows it since
+   feat/manager-dispatch-company, through `trackOrderFlowEventSafe`). This is
    the delivery-side instance of the shared "a secondary feature must never fail the primary
    flow" rule, and the one place the code does not enforce it for you.
    **`trackOrderFlowEventSafe(params)`** (same file) is that wrapper: it awaits
@@ -679,9 +671,9 @@ logic `services/courier-messages/*`, collections **`delivery-company.courier-mes
       and then the field is **overwritten with the token id**. Each handler's existing
       `driver._id = driverId` filter is therefore the ownership check. Cancel, start, complete and
       waiting answer **404 on a miss**. They used to answer 200 and still send the flow event and
-      the customer push for a delivery that never moved. There is no "offer" state to accept:
-      assignment writes `driver` before status `1`, and an `isPendingAssignment` booking has no
-      driver at all. A company admin acts on its own assignments like any driver, and moves its
+      the customer push for a delivery that never moved. The offer to accept is the booking itself:
+      assignment writes `driver` and status `1` together (the courier's full-screen offer reads that
+      row, invariant 6), and an `isPendingAssignment` booking has no driver at all. A company admin acts on its own assignments like any driver, and moves its
       drivers' work only through the `/:adminId/` reassign route. shoofir always sends its own
       `userDetails.customerId`. In prod over the 30 days to 2026-10-30, 8,939 approves, 8,463
       starts, 8,574 completes and 1,415 waiting-in-store came from 46-47 drivers. The other
@@ -1150,14 +1142,25 @@ logic `services/courier-messages/*`, collections **`delivery-company.courier-mes
     version with 400 `BAD_CONTRACT_VERSION` (and a lang other than ar/he with `BAD_CONTRACT_LANG`;
     absent = `ar`) and stores `contract = {version, lang, hash, textSnapshot, signedAt, device,
     signature}`. The admin detail returns all of it, so it can show which text was signed.
-    Approve (`master`/`admin` only; every document `verified`, contract signed, no driver with
-    that phone, `maxOrdersByAdmin` 1–10 required because an empty limit is a switched-off
+    Approve (`master`/`admin` only; every document `verified`, contract signed, the phone not
+    already someone else's — see **Phone conflict** below — `maxOrdersByAdmin` 1–10 required because an empty limit is a switched-off
     courier) writes `delivery-company.store` (new company, `isControlledByAdmin: false`,
     `supportedCities` = the work zones + `computeSupportedAreasForCities`,
-    `accounting.bankAccount.bank` = the bank NAME, the same names as delivery-web
-    `israeli-banks.ts`) or attaches to an existing one, and `delivery-company.customers`
-    (`role: "driver"`, `isDriver: true`, `isActive: false`, `storeAssignmentMode: "all"`,
-    `vehicleInfo.type`), both with `fromApplicationId`. Claimed via status `approving`
+    `accounting.bankAccount = {companyId: businessNumber, businessType, bank: the bank NAME (the
+    same names as delivery-web `israeli-banks.ts`), branch, accountNumber, email, phone}` — what
+    the company's accounting screen edits and the payment export reads — and
+    `accounting.billingContacts = [{phone, email, name: fullName, isActive: true}]`, the export's
+    «איש קשר» columns and the invoice/report phone fallback) or attaches to an existing one, and
+    `delivery-company.customers` (`role: "driver"`, `isDriver: true`, `isActive: false`,
+    `storeAssignmentMode: "all"`, `fullName`, `email`, `userName` = "11" + phone[2:] as the
+    add-driver form sets it, `vehicleInfo.type`), both with `fromApplicationId`. The request
+    field → record map is `FIELD_MAP`; `NOT_STORED` = the fields no record holds (`idNumber` —
+    the ת.ז, `bankAccount.companyId` is the business number; `accountHolder`; `cityId`/`cityName`). Both records are built by
+    `newCompanyDoc` / `newDriverDoc` (`applications.js`), and `vehicleInfo.type` is the
+    STORED ARABIC value (`DRIVER_VEHICLE_TYPE`: car → `سيارة`, scooter/motorcycle →
+    `دراجة نارية`, ebike/bicycle → `دراجة`) that the driver's profile and the admin employee
+    form write — approval used to store the request's code (`"car"`), which those screens
+    cannot show. Claimed via status `approving`
     (`approvingAt`, `approvingFrom`) only while the request still has the status, bank fields and
     verified documents the reviewer saw, so a double click makes one driver.
     **One approval per phone ACROSS requests**: the claim is per request, so two different
@@ -1171,13 +1174,46 @@ logic `services/courier-messages/*`, collections **`delivery-company.courier-mes
     The phone is the `_id`, so the guarantee needs no index build (no write waits on one) and old
     driver data can never conflict; the `purgeAt` TTL index only sweeps a lock a crash left. The
     loser's request returns to its status with 409 `PHONE_APPROVAL_IN_PROGRESS`
-    (`otherApplicationId`, `otherNumber`), or `PHONE_EXISTS` once the first one finished. A dead
+    (`otherApplicationId`, `otherNumber`), or `PHONE_EXISTS_DRIVER` once the first one finished. A dead
     lock (holder no longer `approving`, older than 5 minutes, or this request's own) is taken over
     by matching the exact lock read. Never replace it with a check-then-insert on the phone.
     **Idempotent**: the ids go on the request (`approvalProgress: {mode,
     companyId, driverId}`) before the records are inserted with those `_id`s, and a request stuck
     in `approving` > 5 minutes (a crash) can be approved again, reusing what was created. A caught
     failure removes a company with no driver behind it and restores the status.
+    **Phone conflict = 409, never a link** (`findPhoneConflict`, approve AND provision, checked
+    again under the lock): the applicant's phone in ANY format (`phonePattern`: spaces, dashes,
+    `0` / `972` / `+972`; `phoneLockKey` folds the same way) already on a `customers` record →
+    `PHONE_EXISTS_DRIVER` (a company admin → `PHONE_EXISTS_COMPANY`), or a company's `phone` /
+    `accounting.bankAccount.phone` → `PHONE_EXISTS_COMPANY`, each with `company: {id, nameHE,
+    nameAR}`. Records this request created (decision / progress ids, `fromApplicationId`) are
+    excluded, and so is the existing company approval attaches the courier to. Before Dec 2026
+    approve compared the phone EXACTLY and answered `PHONE_EXISTS`.
+    **`decision` ids can point at nothing — read what EXISTS.** In Dec 2026 the team deleted
+    the driver each of the first three approvals made and added the courier again by hand
+    (same company, new `_id`, no `fromApplicationId`), so `decision.driverId` was dangling on
+    every approved request. `loadProvisioning` resolves the request's OWN records only —
+    driver: `decision.driverId` → `fromApplicationId`; company: the driver's own company, else
+    `decision.companyId` → `fromApplicationId` (a courier re-added by hand is NOT the request's:
+    he is a phone conflict, so those three requests answer `PHONE_EXISTS_DRIVER`) — and the admin list
+    carries it as `provisioning` on approved rows («מוכנות» shows the company, or
+    «צור חברה ונהג»). **Create company + driver on an approved request**:
+    `POST /api/admin/courier-applications/:id/provision {supportedCities}` (master/admin;
+    409 `NOT_APPROVED` otherwise). `supportedCities` = the PICKUP ZONES under the towns the
+    admin ticked (the company form's «אזורים נתמכים», delivery-web `supported-towns.ts`);
+    unknown → 400 `BAD_CITY`; needed only when a company is created (empty → 400
+    `AREAS_REQUIRED`, no connection → 400 `NO_DELIVERY_AREAS`, because `supportedCities`
+    without `supportedAreas` is never dispatched). Both own records there → 200
+    `alreadyDone: true` (a second click). Otherwise the phone conflict check, then it creates
+    only what is missing (company named after the applicant, driver with `maxOrdersByAdmin` 1),
+    and never moves the request's driver whose company is gone (409 `DRIVER_COMPANY_MISSING`).
+    Provision and approve both answer `summary` (`buildProvisionSummary`, read back from the
+    stored records: company incl. `accountNumberMasked` "****1234" — the full number never
+    leaves — towns, billing contact, active; driver incl. vehicle, order limit, active;
+    `missing` = empty request fields; `notStored`). Same safety as approval: a request
+    claim (`provisioningAt`, 409 `BUSY`), the phone lock (`holderBusy` treats a fresh
+    `provisioningAt` like `approving`), ids in `provisionProgress` before the inserts, a
+    created company removed on failure. It ends by setting `decision.companyId/driverId`.
     **A courier's documents afterwards** (`routes/courier-documents.js`,
     `services/courier-documents/`): the courier reads their own, read-only
     (`GET /api/courier-documents/mine`, shoofir token): the request's documents and contract via
@@ -1274,6 +1310,63 @@ logic `services/courier-messages/*`, collections **`delivery-company.courier-mes
       (Sari, 2026-12-01)**; the ranked list is kept so a "first N" rule can be added later — such
       a rule should decide whether `shoofi_support` switches count before it pays anyone.
 
+30. **A MANAGER-DISPATCH company (`isControlledByAdmin` + `manualAssignmentOnly`) is dispatched
+    through its manager, and its couriers are never Shoofi's candidates** (owner, 2026-12-06;
+    `services/delivery/manager-dispatch.js` holds every rule; prod has one such company). The
+    manager is its `role: "admin"` login in the courier app; its `role: "driver"` rows are its
+    "sub-drivers".
+    - **Competition and timing are unchanged.** The manager is an ordinary engine candidate: his
+      switch, his `currentLocation`, his own `maxOrdersByAdmin`, the same queue timing (pickup −
+      15). The sub-drivers are removed from every candidate list, switched on or not: the per-company
+      query (`candidateRoleFilter`), the `personalSupportedAreas` override query
+      (`subDriverExclusion`) in both engines, the customer availability probe
+      (`services/delivery/availability.js`), and the two crons that mirror it (coverage alert,
+      store-availability audit, `isDispatchCandidate`). With the manager off, at his limit or out
+      of coverage, the company has nobody available, exactly like any other company: the booking
+      waits in the queue (no alert, no timer — the manager is in charge).
+    - **When the manager wins, the order is ROUTED to him**: `driver` = him, status `"1"`,
+      `assignmentMetadata = {assignmentMethod: "manual-admin-routed", routedToManager: true}`, and
+      the push «طلب جديد بانتظار التعيين / … أوصلها بنفسك أو عيّن كابتن» with
+      `data.needsAssignment: true` (`assignment-push.js`). **`routedToManager` is the mark, not
+      the method**: the twin mirror rewrites the peer's method (`twin_mirrored_to_peer` /
+      `_from_peer`) and spreads the rest, so only the separate flag reaches the peer.
+      `POST /api/delivery/list` projects both. Reading the method alone is the bug this fixed:
+      the mirrored side looked like his own task and he got «اقبل الاثنين».
+    - **His choice** (shoofir full-screen offer, dispatch mode, two buttons): «أوصلها بنفسي» =
+      `driver/order/approve` (status `2`, he is the courier; a twin's approve cascades) or «عيّن
+      كابتن» = his picker → `POST /api/delivery/admin/:adminId/order/:orderId/reassign`. Until he
+      chooses it stays «بانتظار التعيين» with the dashboard banner; the ✕ on the offer only hides
+      it on the phone.
+    - **A courier he hands it to must ACCEPT.** The reassign writes the courier at status `"1"`
+      (pre-pickup rows only — a collected job is never put back to `1`), `$unset`s `approvedAt`,
+      sets `assignmentMethod: "manager-dispatched"`, `routedToManager: false` and
+      `reassignmentMetadata.awaitingAcceptance: true`, moves a single-mode twin's sides in one
+      write, and pushes the courier `type: "order"` + `taskAlarm: true`. The type is the
+      back-compat: a courier app without the full-screen offer never lists a `"1"` row
+      (`driver-list-scope.js`) and accepts from the bell, which offers «موافقة» only on
+      `type: "order"`. No decline (`DECLINE_ENABLED` stays false), no timer. Until he accepts,
+      the manager's card reads «بانتظار قبول الكابتن» and he may hand it on again or take it
+      himself (to himself = status `2`). Response field `awaitingAcceptance`. The flow event
+      (`order_reassigned_by_admin`) runs AFTER the pushes through `trackOrderFlowEventSafe`.
+    - **Shoofi staff assign the manager only.** `POST /api/delivery/admin/reassign`,
+      `/admin/assign` (all three branches), `assignSpecificDriver` (a `driverId` booking) and
+      `POST /api/twin-order/admin/assign-driver` answer **409 `MANAGER_DISPATCH_ONLY`** for a
+      sub-driver, with nothing written. Staff picking the manager is ROUTED (status `"1"`,
+      `routedToManager: true`, the choose push), and still provenance `manual` (`assignedBy:
+      "admin"`). A staff reassign AWAY from the manager clears the mark and replaces the engine's
+      `manual-admin-routed` method (`withRoutedMark`), or the new courier's app would not offer
+      it. `GET /api/delivery/admin/drivers?orderId=` drops sub-drivers (all branches); without
+      `orderId` the list also feeds the shift screens, so they stay, marked `isSubDriver: true`
+      (the twin window hides them).
+    - **Sub-drivers book no shifts.** `update-active-status` skips the `SHIFT_NOT_BOOKED` gate for
+      them (the block check still comes first), and the hourly `driver-shift-cron` sweep skips
+      them. Their manager keeps both.
+    - **The admin web top bar** (`AdminNavbar.js`, `utils/sub-drivers.ts`) lists them per region as
+      «נהגי משנה / سائقون فرعيون» (count + list, information only) and leaves them out of the
+      «פעילים» count and the capacity flags; the manager stays in. It reads
+      `company.isControlledByAdmin` / `company.manualAssignmentOnly`, which
+      `GET /api/delivery/company/employees` puts on each employee's `company`.
+
 ## Known status (human-confirmed — do NOT "fix")
 - **NOT ROLLED OUT (as of 2026-09-18):** prod `shoofi.store {id:1}` has **no**
   `isDeliveryOnlySupport` field, so the gate returns `platform_disabled`/`store_disabled` for
@@ -1368,6 +1461,9 @@ logic `services/courier-messages/*`, collections **`delivery-company.courier-mes
   refusal. A block is never escaped by it, by design — so a support UI should
   show the block *before* the press rather than letting an operator discover it
   by pressing. **Deactivation has no gate of any kind.**
+  (Appended 2026-12-06, feat/manager-dispatch-company: a third escape from the shift guard
+  only — a manager-dispatch company's `role: "driver"` courier is not shift-gated, invariant
+  30. The block rung still applies to him.)
 - **STILL BROKEN (client side):** `ShiftsCalendar.tsx` day/list view and both
   Excel exports sort `startTime` lexicographically, floating the tail to the top;
   and both `getBusinessDayStartHour` copies INFER the start hour from the loaded
