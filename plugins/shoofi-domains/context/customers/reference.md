@@ -326,6 +326,22 @@ addressing is unchanged. Guarded on a truthy token (an empty registration can't 
 siblings) and on the phone read off the *authenticated* doc, never the request body; a
 failure there is logged, never fails the registration.
 
+**The app's add-address map: the saved point is the map's camera centre, and on iOS that is
+NOT the middle of the view.** The add-address sheet (shoofi-app
+`components/address/AddressFormWithMap.tsx`) and «العنوان الحالي»
+(`components/dialogs/current-location-modal.tsx`) save the camera centre. Their maps run up under
+the status bar, and Apple Maps centres inside its **safe area** — on a notched iPhone about half
+the top inset (~29pt) below the view's middle. So the pin is drawn at the *measured* centre:
+`useMapCenterOffset` (`components/address/map-ui.tsx`) reads `getCamera()` →
+`pointForCoordinate(center)` on map ready and every resize. **Never position a map overlay by
+percentage / view middle** — a pin drawn at the middle pointed ~20 m north of the saved point
+(latitudeDelta 0.004), so addresses pin-picked on notched iPhones before that fix may sit ~20 m
+south of where the customer put the pin; don't bulk-"fix" them without the owner. Both screens
+share `map-ui.tsx` (`MapCenterPin`, `MapLocateButton` — moves to the blue dot from
+`onUserLocationChange`), and `helpers/map-settle-gate.ts` holds the "settled" event until the
+finger lifts (Android fires `onRegionChangeComplete` mid-drag). Change pin/button styling there,
+for both screens (shoofi-app `components/dialogs/current-location-modal-README.md`).
+
 **Support reads customers through five admin-only routes** (CORE invariant 15, 2026-10-30), all
 `auth.required` + `checkAdminRole(CUSTOMER_ADMIN_ROLES)`:
 
@@ -349,6 +365,17 @@ failure there is logged, never fails the registration.
   for its own id too.
 - `search-customer` is unaudited (a POST missing from `admin-audit-routes.js`). The address
   fix is audited: 277 since 2026-04-14, 51 of them by viewer-only staff.
+- **The address fix moves the pin and keeps the label.** With "עדכן גם את כתובת הלקוח" ticked
+  (`CustomerDetailsModal.tsx`, `useState(true)` — on by default) and an order that went to a real
+  saved row, the route `$set`s only `addresses.$.location` (+ `isCurrentLocation: false`,
+  `updatedAt`, `updatedBySupport: true`); street, city and name stay. A fix made while the
+  customer was somewhere else (a chalet, work) therefore re-points their home row for good, and
+  every later order there is priced and dispatched to the wrong area (the delivery price comes
+  from the dropoff polygon the coordinates fall in, delivery CORE — not from the street text). Symptom: "orders go to my other place" with a correct-looking label.
+  Fingerprint: `updatedBySupport: true` on the address row plus an `update_customer_address` row
+  in the admin audit log (`services/audit/admin-audit-routes.js`; the same action name is also
+  used by `PUT …/addresses/:addressId`, so filter on the route). Repair = restore the
+  coordinates the orders carried before the audit timestamp.
 
 ⚠️ **`getCustomerAppName(req, appName)` ignores both arguments and always returns the
 `shoofi` DB** (`utils/app-name-helper.js`) — it is a customer-only helper, so
@@ -531,12 +558,18 @@ body (test: "a client cannot set owner or inferred"). `inferred` is written only
 - **Impersonation:** `stores/auth/impersonation.ts` `consumeMasterLink` also calls
   `updateUserToken` but does **not** merge (verify-code is the only `mergeAfterLogin` caller), so
   a master operator's own visitor answers never land on the customer they open. Keep it so.
-- **Logout / delete:** `stores/auth` `logOut` and `deleteAccount` call `aiHelperStore.clear()`
-  (the in-memory profile and the cache key). `resetAppState` — the forced sign-out the
-  general-server-error dialog runs on a 401 — does **not**; there the account's copy stays cached
-  until the next `refresh()` replaces it with the device's profile (or null). The server keeps
-  the account's profile across logout: it belongs to the account.
-- **Deletion:** `POST /api/customer/delete` leaves the `tasteProfiles` doc in place — §7 item 10.
+- **Logout / delete / forced sign-out:** `stores/auth` `logOut`, `deleteAccount` and
+  `resetAppState` (the forced sign-out the general-server-error dialog runs on a 401) all call
+  `aiHelperStore.clear()` (the in-memory profile and the cache key) and
+  `forYouStore.resetForAccountChange()` (CORE invariant 9). The server keeps the account's
+  profile across logout: it belongs to the account.
+- **Deletion:** `POST /api/customer/delete` (customer-app branch only — `collection ===
+  "customers"` on the `shoofi` DB) deletes the account's `tasteProfiles` doc
+  (`deleteCustomerProfile`, `deleteMany` on `ownerFilter({customerId})`) and its For-you
+  served-audit rows (`deleteCustomerServed`, `services/ordering-intelligence/served-log.js`)
+  **after** the reply; a failure is logged (`[customer/delete] For-you data not removed`) and
+  never fails the delete. The identity doc stays soft-deleted (CORE invariant 8), so a login
+  after deletion starts with no taste profile. Partner and driver deletes touch neither.
 
 ## 5c. Marketing content generation (`routes/marketing-generate.js`, CORE invariant 16)
 
@@ -931,9 +964,25 @@ user → `screens/insert-customer-name` → `customer/update-name`.
 Token in AsyncStorage `@storage_userToken`, sent as `Authorization: Token`. Also sends a
 generated **`device-id`** (`@storage_deviceId`, never cleared) — read by the fraud checks,
 stories and app-logs, and the owner key of a visitor's taste profile (§5a). Stores:
-`stores/auth` (login/logout/deleteAccount; `logOut` and `deleteAccount` also call
-`aiHelperStore.clear()`), `stores/user-details` (`customer/details`), `stores/address`,
+`stores/auth` (login/logout/deleteAccount; `logOut`, `deleteAccount` and `resetAppState` also
+call `aiHelperStore.clear()`), `stores/user-details` (`customer/details`), `stores/address`,
 `stores/ai-helper` (the taste-profile copy, §5a).
+⚠️ **A logged-in customer can have no name.** `screens/verify-code` saves the token
+(`authStore.updateUserToken`) *before* it routes a nameless user to `insert-customer-name`, and
+that screen has a close button (`onClose` → `goBack`); the home screen re-prompts only when its
+effect deps (`isLoggedIn`, `userDetails.name`) change. So `customers.fullName` can be missing
+and checkout sends `customerDetails.name: ""` (`screens/checkout/index.tsx`,
+`userDetails?.name || ""`). Prod 2026-12-02: 2,103 of 19,399 customers had no `fullName`.
+**Anything that reads a customer's or an order's name must accept an empty one** (fall back to
+the phone); the admin compensation routes (`routes/shoofi-admin.js`) require only the
+customer `_id` for that reason.
+**Push token is registered even when notifications are denied.** `registerForPushNotificationsAsync`
+(`utils/notification/index.ts`) asks for permission, shows the settings alert on a refusal, and
+then calls `getExpoPushTokenAsync` anyway; `hooks/use-notifications.ts` posts any token to
+`update-notification-token`, which carries no permission status. Expo/APNs still answer `ok` for
+such a token, so a campaign's `pushSent` (CORE "Push items carry `funnel.pushSent`") and open
+rate count customers who can never see the push — reach is overstated, lift is not (both groups
+contain them). Simulator: registration is gated on `Device.isDevice`, so no token at all.
 Profile → **"إشعارات العروض / התראות על מבצעים"** switch (`components/profile/MarketingPushToggle.tsx`,
 logged-in only): `GET/PUT customer/marketing-preferences` with `silent: true`. Hidden until the
 server answers, and reverts on a failed save. ON = receives campaigns. Its copy carries ar/he
@@ -1098,12 +1147,10 @@ Do not "fix" them opportunistically; they are scheduled work, not bugs to discov
 9. **Dead/inherited (hands-off per §1c)** — the `AUTH_API`/`Authenticator` const block is
    imported in all three RN apps but **referenced 0 times** (legacy pre-`customer` surface);
    admin web has an unused `AdminTokens` interface; `routes/user.js` (legacy expressCart admin) is deleted by shoofi-server#359.
-10. **KNOWN — not yet handled (AI helper; recorded in shoofi-server `docs/ai-helper.md`,
-    2026-10-16):** `POST /api/customer/delete` soft-deletes the identity doc but leaves
-    `shoofi.tasteProfiles {"owner.customerId": <id>}` in place; only the app's cached copy goes
-    (`deleteAccount` → `aiHelperStore.clear()`). Since the customer `_id` survives deletion
-    (CORE invariant 8), a login after deletion finds the old profile again. Handling it touches
-    `routes/customer.js` — its own HIGH-RISK draft PR, not a drive-by.
+10. **RESOLVED — taste profile on account deletion.** `POST /api/customer/delete` used to leave
+    `shoofi.tasteProfiles {"owner.customerId": <id>}` in place, so a login after deletion found
+    the old profile again. It now deletes it and the For-you served-audit rows after the reply
+    (§5a "Deletion", CORE invariant 9). Kept numbered so item 11 keeps its number.
 11. **KNOWN — fix pending in shoofi-server#613 + shoofi-shoofir#48 (2026-11-14):** the OTP
     provider error logs print the whole axios error, request body (the code) and provider auth
     header included. The anchors are `utils/sms.js` `sendSMS` `.catch` (`"SMS catch"`,
