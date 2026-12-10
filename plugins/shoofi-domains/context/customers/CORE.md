@@ -796,6 +796,13 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       422 `no_store_logo`. A text-free social post gets a logo ONLY when asked (owner, 2026-12-10):
       a `composed` asset with `stamp: true` (top-right logo tiles, `composeStampHtml`), which
       `engine.shownAssets` shows, saves and publishes; `none` removes it.
+    - **The chips before drawing replace the idea cards** (owner, 2026-12-10, `creative/pins.js`). The
+      creation chat asks «מה עוד חשוב לכם בתמונה?» (regular look only): `dishes` one|several, `logo`
+      store|shoofi|both|none, `bag` yes|no, `text` yes|no (the post). Each group optional (untouched =
+      the creator decides); an option the subject lacks is not offered and is refused (400
+      `pin_unavailable`). Every chip is kept by CODE, not only told to the director: dishes cut to one
+      in the plan, `logoMark` on every job, «no bag» drops Shoofi's logo reference, `text` → `postWords`;
+      the director gets MUST lines and the plan's criteria get one per chip, which the reviewer checks.
     - **The design guidelines are the social brand direction** (`socialPostsDirection`,
       `services/social-posts/brand-direction.js`): a banner uses `photography` + `bannerLayout`,
       a story `photography` + `storyLayout`. Style only — the canvas, the bands the app covers,
