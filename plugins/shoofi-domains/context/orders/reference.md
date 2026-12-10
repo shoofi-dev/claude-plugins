@@ -605,17 +605,25 @@ f23e3082, 2026-12-11.
   in try/catch so it never fails the signup.
 - **Send** (`POST /:campaignId/send`, `services/coupons/campaign-messaging.js`): channels push
   (registered customers only), WhatsApp template, SMS; audience = picked rows or the list
-  filter; `skipAlreadySent` per channel. One `couponCampaignMessages` row per send with stats;
-  `campaignPhones.lastMessageStatus` never downgrades a `sent`.
+  filter; `skipAlreadySent` per channel. **Per-phone consent:** a row with `allowBroadcast ===
+  false` gets no WhatsApp and a row with `allowSMS === false` gets no SMS (`channelAllowed`);
+  a missing flag is allowed, and push is gated by neither. The skip is recorded as status
+  `skipped` + `lastMessageStatus.<channel>Reason` (`not_allowed_broadcast` /
+  `not_allowed_sms`; other skips keep their reason, e.g. `already_sent`, `no_customer`) and
+  counted in `stats.whatsapp.notAllowed` / `stats.sms.notAllowed` (part of `skipped`). One
+  `couponCampaignMessages` row per send with stats; `campaignPhones.lastMessageStatus` never
+  downgrades a `sent`.
 - **What it skips:** no draft → approve, no `marketingPushOptOut` check, no frequency cap, no
-  holdout, no `marketingPushAudience` rows. The upload stores `allowBroadcast` / `allowSMS` per
-  row, but the send path never reads them. Listed read-only in the marketing hub's active list
+  holdout, no `marketingPushAudience` rows. `allowBroadcast` / `allowSMS` come from the
+  uploaded file's columns (admin `CouponCampaignUpload.tsx`: a file without the column sends
+  `true`; the server stores only an explicit true / `'TRUE'` as true). Prod (read 2026-12-11):
+  all 53,983 rows have both `true`, so no phone was ever messaged against a `false`. Listed read-only in the marketing hub's active list
   (`services/marketing/active.js`, channel `coupon_phones`).
 - **Collections** (central): `couponCampaigns` `{ campaignId, name, description, couponType,
   couponTemplate (a copy), totalPhones, isActive, createdAt, createdBy }`; `campaignPhones`
   `{ campaignId, name, countryCode, phoneRaw, phoneNormalized, allowBroadcast, allowSMS,
   wasRegisteredAtUpload, customerId, couponId, couponCode, registeredAt, claimedAt, usageCount,
-  skippedReason, existingCouponCode, lastMessageStatus{push,whatsapp,sms,sentAt,messageId},
+  skippedReason, existingCouponCode, lastMessageStatus{push,whatsapp,sms,pushReason,whatsappReason,smsReason,sentAt,messageId},
   messageCounts, createdAt }`; `couponCampaignMessages` `{ campaignId, channels,
   audienceFilter, selectedCount, title_*, body_*, whatsappTemplate, whatsappLanguage, sentAt,
   sentBy, stats }`.
