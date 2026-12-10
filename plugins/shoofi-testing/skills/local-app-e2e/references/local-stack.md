@@ -43,9 +43,15 @@ Redis connects a moment later. Ignore it.
 
 ### Three things not to do
 
-- **Do not set `E2E_SANDBOX`, and do not start via `e2e/harness.js`** — the harness
-  sets `E2E_SANDBOX=1`, which short-circuits every notification, i.e. exactly the
-  thing you are usually trying to observe.
+- **Do not start a server without `E2E_SANDBOX=1`** when the test creates orders,
+  coupons or logins: `E2E_SANDBOX=1 npm run dev` (or `npm run dev:e2e`), and check
+  `GET /health` answers `sandbox: true`. A plain dev server loads the Firebase key and
+  sends **real** Expo pushes, SMS and HYP calls to whoever the local data points at — on
+  2026-11-22 test orders sent 378 "new order" pushes to a real store's tablets. To check that a
+  notification was triggered, read the server log and the records the flow writes
+  (courier messages log `E2E_SANDBOX: push … not sent` and record `skippedSandbox`), not a device. Run unsandboxed only for a test that must deliver a
+  real push, aimed at a test device you own, with the owner's OK first. The sandbox does
+  not stub the WhatsApp OTP: log in only with a phone in `config/test-phones.js`.
 - **Do not flip `NODE_ENV=production` to get crons.** Crons need
   `NODE_ENV=production` **and** `ENABLE_CRONS=true`; turning them on starts ~15
   jobs including one that rewrites order statuses across every store database.
