@@ -787,6 +787,15 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       `marketingImageDailyLimit` (`renderCount` / `lastQueuedAt`), and the replaced result is
       kept in `versions` (newest 8; `restore` swaps one back). Only from `ready` / `failed`
       (409 `busy`), scoped to the state read.
+    - **A revise note about the LOGO is done by code, never drawn** (2026-12-10,
+      `creative/change-note.js`). The image model draws no logo, so «הוסף את הלוגו של החנות» sent to
+      it came back without one. On an engine (`v2`) job, a note naming the logo (לוגו / شعار / logo)
+      is read first by one `MODELS.fast` call → `job.logoMark {which: store|shoofi|both|none, urls[],
+      scale 0.5–2}`. Logo only → composed again, free (no render, no `renderCount`), answer
+      `change: {logo, said, free: true}`; the rest of the note is drawn as before. No store logo →
+      422 `no_store_logo`. A text-free social post gets a logo ONLY when asked (owner, 2026-12-10):
+      a `composed` asset with `stamp: true` (top-right logo tiles, `composeStampHtml`), which
+      `engine.shownAssets` shows, saves and publishes; `none` removes it.
     - **The design guidelines are the social brand direction** (`socialPostsDirection`,
       `services/social-posts/brand-direction.js`): a banner uses `photography` + `bannerLayout`,
       a story `photography` + `storyLayout`. Style only — the canvas, the bands the app covers,
