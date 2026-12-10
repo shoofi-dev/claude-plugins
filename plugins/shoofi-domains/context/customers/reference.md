@@ -919,7 +919,7 @@ plus three top-level fields that also decide who is sent: `appType` (default `sh
 
 **The six rule types** (`getUsersByRule`; an unknown type logs and returns `[]`):
 
-| `type` | `parameters` | Matches on `shoofi.customers` |
+| `type` | `parameters` | Matches on `shoofi.customers` (a partner / driver campaign: its own collection, see the appType trap) |
 |---|---|---|
 | `new_registered_users` | `days` | `created >= now - days` (a real Date, so this one compares correctly) |
 | `no_orders_ever` | — | `orders` missing or empty |
@@ -958,9 +958,23 @@ plus three top-level fields that also decide who is sent: `appType` (default `sh
   list with an area set shows N in the preview and sends to fewer. `audience/users` also drops
   anyone whose phone is not 10 digits, so its list can be shorter than the count. (Separately
   from §5b's "preview ≠ reach": the preview never shows opt-out, cap or holdout skips.)
-- **`appType: 'shoofi-shoofir'` reads `shoofi.customers`.** `getCustomerCollection` is called
-  with the `shoofi` db, so a "driver" campaign targets customer records, not
-  `delivery-company.customers`. Partner campaigns read `shoofi.storeUsers`. Observation only.
+- **Each `appType` reads its own audience** (shoofi-server `fix/driver-campaign-audience`,
+  2026-12-11). `audienceDb(req.app.db, appType)` picks the database and `getCustomerCollection`
+  the collection: customer app (`shoofi-app`, `shoofi-shopping`, absent) → `shoofi.customers`,
+  partner (`shoofi-partner`) → `shoofi.storeUsers`, driver (`shoofi-shoofir`) →
+  **`delivery-company.customers`** — the same routing `sendNotification` uses to find each
+  recipient and their `notificationToken` (`getCustomerByAppType`). The send, the preview
+  (`audience/preview`), the export (`audience/users`) and the hand-pick search
+  (`GET users/search?appType=`; no `appType` = `shoofi.customers`, which is what the admin sends)
+  all follow it. **Before the fix** every appType read the `shoofi` db, so a driver campaign
+  picked `shoofi.customers` ids, `sendNotification` found none of them among the drivers and
+  returned silently — nobody was pushed, and each id still counted in `execution.successCount`.
+  Prod 2026-12-11: all 255 campaigns are `shoofi-app` (the admin form never offers another
+  appType), so no driver or partner campaign ever ran. The six rules are customer-shaped:
+  drivers carry `createdAt` (not `created`) and no `orders[]`, so on a driver campaign
+  `new_registered_users` matches nobody and `no_orders_ever` / `no_orders_within_period` match
+  every driver — including company admin logins (`role: "admin"`), which live in the same
+  collection. Pinned by shoofi-server `test/integration/push-campaign-app-type-audience.js`.
 - **The period rule logs a sample customer's whole `orders[]`** (`console.log('Sample user orders:'…)`
   in `getUsersWithNoOrdersWithinPeriod`). Pre-existing; not a secret, but order snapshots in logs.
 
