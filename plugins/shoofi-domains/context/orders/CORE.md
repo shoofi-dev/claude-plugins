@@ -1797,7 +1797,9 @@ Payments/invoicing files stay off-limits — describe the fix and hand off.
     - **Phone-list campaigns** (`routes/admin/coupon-campaigns.js`, master/admin/manager): one
       template `free_delivery_3x_min80` (min ₪70 despite the name, `isForNewUser: true`,
       uncapped), claimed at signup by `claimCampaignCouponsForCustomer`, sent by push / WhatsApp /
-      SMS with no opt-out, cap or holdout.
+      SMS with no cap or holdout. The only opt-out is per phone row: `allowBroadcast === false`
+      skips WhatsApp, `allowSMS === false` skips SMS (missing = allowed; push never gated),
+      counted as `notAllowed` in the send stats (reference §5b).
     - **Coupon drafts** hold at most ONE customer (`params.customerId`).
 
     **No coupon path has a holdout**; the retention ROI's return rate is not lift. Prod
