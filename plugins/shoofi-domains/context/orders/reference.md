@@ -145,8 +145,9 @@ legacy "store admin orders for a customer" branch (`use-checkout-submit.ts`, `is
 uses impersonation, whose token IS the customer. Adding a branch = explicit `hasAdminRole` + tests.
 The coupon-code read side is gated separately (customers: `GET /api/coupons/auto-apply/:customerId`,
 shoofi-server#800 / claude-plugins#596).
-Not covered, open: `POST /api/order/update/all` (legacy edit-order; any token can `$set` any order
-by `db_orderId` in any store, status back to `1`; never used in prod — needs a gate); the posted
+Not covered here: `POST /api/order/update/all` (legacy edit-order, `auth.required` only, but it never
+wrote — `offsetHours` is out of scope, so it throws before `updateOne`; gated/retired separately in
+server PR 811); the posted
 `paymentData.ccToken`, `order.hypSessionId` and `applePayIntentId` are not checked against the
 customer inside `/api/order/create` (the card charge and both session lookups key on the posted
 value alone; payments domain).
