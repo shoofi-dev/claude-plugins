@@ -730,6 +730,8 @@
         {"file": "services/social-posts/render-service.js", "regex": "out\\.notMine \\? \\{ stale: true \\} : out", "desc": "CORE invariant 16: a finish for a non-social id is answered by the marketing renders module"},
         {"file": "services/database/DatabaseInitializationService.js", "regex": "db\\.marketingGenerations = db\\.collection\\('marketingGenerations'\\);", "desc": "CORE invariant 16: the generation jobs collection is registered"},
         {"file": "routes/marketing-generate.js", "regex": "router\\.post\\(\"/api/admin/marketing/generate/:jobId/revise\", \\.\\.\\.ownerTier,", "desc": "CORE invariant 16: revising a picture is owner-tier"},
+        {"file": "services/marketing/creative/engine.js", "regex": "logoUrl: cut\\.url, logoCut: cut\\.cut", "desc": "CORE: the compositor gets the logo's cut-out copy when there is one (logo-cut.js)"},
+        {"file": "routes/marketing-generate.js", "regex": "const logo = await logoFromNote\\(req, job, fix\\.note\\)", "desc": "CORE: a «מה לא טוב? → אחר» note about the logo is read and set by code first"},
         {"file": "services/marketing/creative/review.js", "regex": "const MAX_REVIEW_REDRAWS = 2;", "desc": "CORE: a failed review draws again by itself up to 2 times (its own budget)"},
         {"file": "services/marketing/creative/engine.js", "regex": "words = keepWords \\? checked\\.words : withoutTown\\(checked\\.words, facts\\.town\\)", "desc": "CORE: the store's town is cut from the creator's words on a picture, never from a person's own"},
         {"file": "routes/marketing-generate.js", "regex": "changeNote\\.mentionsLogo\\(notes\\)", "desc": "CORE: a revise note about the logo is read first and set by code (change-note.js), never sent to the drawing"},
