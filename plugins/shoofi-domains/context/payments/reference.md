@@ -45,6 +45,13 @@ For these: write the analysis + the exact diff you *would* make + the risks, ope
 - **Never print/log secret values.** Load points (cite, don't echo): `shoofi.store.credentials`;
   `shoofi.amazonconfigs {app:"hyp"|"greeninvoice"|"amazon"}`; Google service-account key
   from env; `.env.*` (git-ignored). Existing code logs masked prefixes only — keep it that way.
+- **⚠️ Local-stack trap: the local dev Mongo carries the PRODUCTION ZCredit terminal.** Its
+  `shoofi.store {id:1}.credentials` `credentials_terminal_number`, `credentials_password` and
+  `zcredit_api_key` are the same values as prod (compared by hash, 2026-12-10). Its HYP creds
+  are the HYP **test** masof (`0010332520`), not prod's. So a local HYP call is a sandbox call,
+  but **any local ZCredit call — a charge, a refund spike, `scripts/hyp-vat-exempt-spike.js
+  --only=zcredit` — moves real money on the live terminal.** No ZCredit sandbox or test
+  terminal exists anywhere; ask ZCredit for one before any ZCredit experiment.
 
 ## 2. Providers
 - **ZCredit** — cards + Apple/Google Pay. Hardcoded API URLs, inline `axios`. Calls:
@@ -53,6 +60,19 @@ For these: write the analysis + the exact diff you *would* make + the risks, ope
   (`order.js`), **`GetSessionStatus`** (Apple/Google verify). No server-side
   `CreateSession` — the web-checkout session is created **client-side**; the server only
   verifies by `SessionId` and receives the `zcredit-apple-pay-callback`.
+  - **ZCredit is never refunded by code** (CORE invariant 12c; the owner chose back-office
+    refunds). No ZCredit refund call exists on main. `refundPartial` in
+    `twin-payment-service.js` (`CommitFullTransaction` with a negative sum +
+    `ReferenceNumberToRefund`) is an unverified shape with no prod caller — never wire it.
+    If ZCredit refunds are ever built: ZCredit's own API (read from its docs, never run) is
+    `RefundTransaction {TransactionIdToCancelOrRefund, TransactionSum?}` — a void before
+    deposit, a refund after, **no idempotency key** — and `GetTransactionStatusByReferenceId`
+    can settle an in-doubt refund. Unknown until tested on a test terminal: whether a
+    PARTIAL amount on an undeposited charge voids the whole charge (a minutes-old twin degrade
+    is exactly that case), and over-refund / duplicate behaviour. The reference to refund is
+    `ccPaymentRefData.ReferenceNumber` (twin: `group.paymentLink.primaryRef`). The twin ZCredit
+    wallet path (`routes/twin-order.js`, `ReferenceNumber: sessionData.ReferenceNumber ||
+    sessionId`) can store the session GUID there instead, so check `/^\d+$/` first.
 - **HYP / EZcount** — two hats: (a) **Pay/charge** via `utils/hyp-pay.js` → `pay.hyp.co.il`
   (`APISign SIGN`, `VERIFY`, `getToken`, `action=soft` token charge); (b) **Invoicing/OAuth**
   via `utils/hyp.js` → `api.ezcount.co.il` (createInvoice, distributor accounts, OAuth).
@@ -78,12 +98,49 @@ For these: write the analysis + the exact diff you *would* make + the risks, ope
   decrement, coupon/coins, queue invoice. Failure → `status:"0"` + 400.
 - **`processHypTokenPayment`** (`order.js`) — HYP soft-charge of a saved token
   (needs `tokef` YYMM). Same success/failure shape.
-- **Apple/Google Pay** — client creates the ZCredit session + a `status:"0"` order, then
+- **The server picks the saved-card path from the card, not the client.** The path follows
+  `payment_provider` (`"HYP_TOKEN"` → HYP, any other `CREDITCARD` → ZCredit), but before that
+  `/api/order/create` looks the card up in `shoofi.creditCards` by `ccToken` + the customer's id.
+  When the stored card has `provider: "HYP"` it forces `HYP_TOKEN` and fills `tokef` /
+  `last4Digits` from the stored card (`hypLog` `charge_provider_corrected`). The reason: app
+  builds from before mid-2026 send `CREDITCARD` with neither `provider` nor `tokef`. `APPLEPAY`,
+  `HYP` and the HYP wallet providers are excluded, because the money is already taken before
+  creation and re-routing them would charge twice. A lookup failure keeps the client's
+  provider and never fails the order. Signature of an HYP card charged through ZCredit:
+  **"expirationDate not in valid structure" / «תאריך תוקף לא במבנה תקין»**. The twin path
+  has its own copy of this lookup (CORE invariant 8).
+- **Which gateway takes a WALLET payment** — `services/payments/wallet-provider-config.js`
+  resolves `"zcredit"` | `"hyp"` per store and stamps it on every store document as
+  `walletPaymentProvider` (+ `googlePayGatewayMerchantId` = the HYP masof, `googlePayMerchantId`,
+  `googlePayEnvironment`). Four layers must all allow HYP: env `WALLET_HYP_KILL` (forces
+  ZCredit, never HYP) → `shoofi.store {id:1}.walletPaymentConfig.provider` (default
+  `zcredit`, 30 s cache) → `hyp_masof` + `hyp_passp` configured → per-store
+  `isHypWalletEnabled` (true / false / unset = follow `enableForAllStores`). Every failure
+  resolves to ZCredit. Independent of `hyp_enabled` (saved-card tokenization). Prod on
+  2026-12-10: `provider: "hyp"`, `enableForAllStores: true`, so wallets are on HYP except a
+  store set `isHypWalletEnabled: false`.
+- **HYP Apple/Google Pay** (`processHypWalletPayment`, `order.js`; `payment_provider`
+  `HYP_APPLEPAY` / `HYP_GOOGLEPAY`) — the app opens the native sheet, posts the wallet token
+  with the order, and the server charges it through HYP `action=soft` (or holds it with J5, §3d)
+  in one request. No session, no `"0"` parking, no callback. The app also sends a per-attempt
+  idempotency key (`newIdempotencyKey`, `helpers/wallet-provider.ts`).
+- **ZCredit Apple/Google Pay** (stores resolved to `zcredit`) — client creates the ZCredit
+  session + a `status:"0"` order, then
   the server verifies & finalizes via **`finalizeApplePayOrder`** (`order.js`):
   atomic single-capture `findOneAndUpdate({_id, status:"0"})`, amount-mismatch backstop,
   then stock/coins/invoice. Endpoints: `save-apple-pay-session`,
   `update-apple-pay-order-session` (terms-guard), `verify-apple-pay-payment`,
   `zcredit-apple-pay-callback/:intentId` (server safety-net capture, no auth).
+  - **The callback can arrive BEFORE the order exists** (the client may delay or retry
+    `/api/order/create` long after the sheet succeeded). The callback then parks the verified
+    charge on the session as `status: "payment_verified"` + `paymentData`. The create handler
+    reads the session before it overwrites it with `order_created`; when it was
+    `payment_verified` / `completed` with `paymentData.InvoiceRecieptNumber` (or
+    `callbackData`), it calls `finalizeApplePayOrder` at once (single-capture still holds).
+    Signature of the old bug: order at `"0"`, `ccPaymentRefData: null`, card charged, session
+    `callbackData` holding the ZCredit success payload (`InvoiceRecieptNumber`,
+    `ReferenceNumber`, `ApprovalNumber`) — that payload is the proof of charge.
+  - Only Apple Pay works on this path. ZCredit Google Pay is a dead shell (App section below).
 - **`updateCCPayment`** (`order.js`) — standalone ZCredit status confirm (`GetTransactionStatusByReferenceId`).
 
 ## 3b. Coupons between quote and charge (map)
@@ -109,6 +166,77 @@ client-posted `shippingPrice` at creation (bounded by `resolveDeliveryTariffCeil
 type and for store delivery deals only); the frozen `order.shippingPrice` at amend. A delivery
 deal and a delivery coupon never both stay on one order (`resolveDeliveryConflict`: the larger
 wins, a tie goes to the deal). Settlement readers of the snapshot are the `accountant` domain.
+
+## 3c. Coupon eligibility traps (quote side)
+- **A partial-use coupon's balance is per CUSTOMER, and `usageLimit` is never read for it.**
+  The `allowPartialUse` branch of `/api/coupons/apply` and of the auto-apply scorer
+  (`routes/coupon.js`) computes `remaining = value − Σ couponUsages.discountAmount` matched on
+  `{ couponCode, userId }`, and skips `usageLimit` / `usagePerUser`. So every customer who types
+  one generic partial-use code starts with the full value: forwarded to N people it pays N ×
+  value. Only the non-partial branch counts the global `usageLimit`. A global count would be
+  wrong here anyway: one customer legitimately writes several usage rows against one balance.
+  The guards that exist: `onlyForOneCustomer` (the first customer to type the code at `/apply`
+  takes it — the coupon becomes `isCustomerSpecific` + `customerId` + auto-apply, with
+  `claimedByUserId` / `claimedAt` for an undo; it refuses with `COUPON_REDEEMED_BY_OTHER_USER`
+  when another customer already has usage rows), `isPurchasedCoupon` + `boundToUserId`, and
+  customer-specific codes. A partial-use code with none of them is shared on purpose (e.g. a
+  new-user campaign code), so do not add a "one holder" rule that catches `isForNewUser`,
+  purchased or customer-specific coupons.
+- `/apply` counts usage against the AUTHENTICATED id (`req.auth.id`), never a body `userId`.
+- **The `coupons` collection holds legacy STRING booleans** (`"true"` / `"false"`). The code
+  reads flags with `isFlagOn(v) = v === true || v === 'true'` (`services/coupons/coupon-usage.js`)
+  and queries `{ $in: [true, "true"] }`. A new guard must match both spellings: `{ $ne: true }`
+  reads a legacy `isCustomerSpecific: "true"` coupon as unowned.
+- Creation re-checks ONLY ownership and the partial-use balance (`enforceCouponEntitlement`,
+  CORE "Coupons between quote and charge"); dates, `applicableTo` and usage counts are trusted
+  from the quote. It corrects, never rejects: a dropped or clamped coupon RAISES `total` by
+  `removed` and records `order.couponEntitlement {granted, removed, reasons, at}`, so the
+  card is charged above the quoted price (a ZCredit wallet then trips the mismatch backstop
+  into FRAUD_REVIEW, as with the delivery-price guard).
+- **A "free delivery" promo must be modelled as a delivery coupon.** The store-funded shape is
+  `type: fixed_amount, discountType: delivery`, `value = maxDiscount = storeDiscount = the fee`
+  (`computeDiscountCap` caps a `delivery` coupon at the delivery fee, so in a pricier area it is
+  ₪value off, not free). `isFreeDelivery: true` covers the whole fee instead. A coupon labelled
+  free delivery but saved as `discountType: order_items` takes the money off the FOOD and every
+  reader treats it as an items discount (the driver card, the courier report, settlement). What
+  that does to the cash store bill is the `accountant` domain.
+
+## 3d. J5 deferred capture (authorize at checkout, capture at ready)
+`services/payments/order-authorization.js` + `utils/crons/order-capture-cron.js`. CORE invariant
+13 covers a refused release.
+- **Who gets a hold** (`shouldAuthorize`): `HYP_TOKEN`, `HYP_APPLEPAY`, `HYP_GOOGLEPAY` only,
+  with `twoPhaseCaptureEnabled` on, `total > 0`, **never a twin order** (`orderDoc.twinGroup` →
+  charged at once, one combined charge), and never a scheduled order further out than the hold
+  lasts. ZCredit is never held.
+- **Flags** (`services/payments/order-amend-config.js`): env `ORDER_TWO_PHASE_KILL` /
+  `ORDER_AMEND_KILL` (force off, never on) → `shoofi.store {id:1}.orderAmendConfig`
+  (`twoPhaseCaptureEnabled`, `orderAmendEnabled`, `enableForAllStores`, `partnerAmendEnabled`;
+  30 s cache) → per-store `store.isOrderAmendEnabled`. The two features are independent: J5 can be
+  rolled back while cash-order editing stays on.
+- **Rollback never strands a hold.** Capture and release key off `order.paymentAuth`, never off
+  the flags; the capture sweep reads `orderAmendConfig` directly and **ignores the kill switch**,
+  so turning `twoPhaseCaptureEnabled` off stops NEW holds only.
+- **`captureAfterHours`** (default 24, clamped to [1, 120]): the sweep captures an `authorized`
+  hold older than this even if the order never reached "ready". Prod on 2026-12-10: **1**, so a
+  hold is collected about an hour after checkout whatever the order state (non-capturable
+  statuses excepted).
+- **HYP does NOT enforce the capture ceiling** (sandbox 2026-08-04: ₪5 captured on a ₪1 hold was
+  approved, and a second capture on the same `AuthNum` too). Our own checks are the only
+  protection: `captureOrderPayment` refuses `order total X exceeds authorization Y`, and amend
+  refuses `AMEND_EXCEEDS_AUTHORIZATION` (`routes/order-amend.js`). Never relax them expecting
+  the gateway to catch it.
+- HYP answers `CCode=401` «חובה להזין שם פרטי או משפחה» without `ClientName` / `ClientLName`; every
+  builder in `utils/hyp-pay.js` sends them.
+- **Reading a hold on a raw order: `paymentAuth.status` is authoritative, `ccPaymentRefData.status`
+  is not.** Authorization writes `ccPaymentRefData {provider:"HYP", …, status:"authorized"}`.
+  Capture overwrites `ccPaymentRefData` wholesale, but a release writes only `paymentAuth.*`
+  (`status: "cancelled"`, `cancelledAt`, `releaseAttempts`), so a released hold reads
+  `"authorized"` in `ccPaymentRefData` forever. A clean release = `paymentAuth.status:
+  "cancelled"` with no `refundRequired` / `refundError`; `capturedAmount` / `captureTransId` /
+  `captureAt` null = never captured; `refundedAmount` / `refundTransId` = a charge that was
+  credited, not a hold release. `ccPaymentRefData.data.CCode: "700"` («אישור ללא חיוב») is a J5
+  auth-only answer, not a charge. The admin (`shoofi-delivery-web` `src/utils/charge-state.ts`)
+  reads `paymentAuth` first; a mismatch means someone read Mongo directly.
 
 ## 4. Card tokenization / PCI
 - Cards live in **central `shoofi.creditCards`** (schema `lib/schemas/creditCard.json`):
@@ -162,6 +290,17 @@ hangs the request (CORE invariant 11), so none of them answered.
   charge for primary+secondary+combination fee (`captureCombined`, money IN); retryable.
   `refundPartial` (negative `TransactionSum`) is gated behind `twinOrderConfig.degradeAutoRefund`,
   ZCredit field shape **unverified across terminals — sandbox first**.
+- **Finding a charge in the HYP panel ("פרטי העסקה" / `Info`)** — `utils/hyp-pay.js` defaults:
+  `shoofi-charge-<orderId>` (one-step charge), `shoofi-auth-<orderId>` (J5 hold),
+  `shoofi-capture-<orderId>` (J5 capture). `<orderId>` is the order's 2-part short id
+  (first + last part of `originalOrderId`: `8698-841704-5168` → `8698-5168`).
+  - **A twin is ONE HYP charge with `orderId = group.groupId`**, so the panel shows
+    `shoofi-charge-tg_<ms>_<rand>` (twins never get a J5 hold). The same `ccPaymentRefData` (same
+    HYP Id) is written to BOTH legs, and the group gets `paymentLink {provider, primaryRef,
+    secondaryRef (same ref), captureMode: "combined"}`. Map an HYP row to orders through
+    `shoofi.twinOrderGroups.groupId`. The combination fee exists only on the group.
+  - A manual refund of a whole twin is ONE refund of the group total against the shared HYP Id,
+    never one per leg. `cascadeCancel` returns coins/coupons but moves no money.
 → **Store/driver payouts (MASAV) and settlement refunds are the `accountant` domain, not yours.**
 
 ## 6b. Kopa till money (phase 4d) — bookkeeping, separate from HYP charges
@@ -267,6 +406,9 @@ reference C5.
 - `store {id:1}.credentials` — the platform payment creds (§1).
 - `applePaySessions`, `hypPaySessions`, `hypTokenSessions` — session state machines
   (`pending` → `verified`/`order_created`/`payment_verified` → `completed`/`failed`).
+  ⚠️ `applePaySessions` is the code alias; the physical collection is **`apple-pay-sessions`**
+  (`services/database/DatabaseInitializationService.js`). A hand query on
+  `collection('applePaySessions')` returns nothing. The HYP ones are named as written.
 - `creditCards` (§4), `couponUsages`, `customerCoins`, `storeReports`,
   `amazonconfigs {app: hyp|invoiceProvider|greeninvoice|amazon}`, `stores` (has `hyp{}`).
 - Per-store `orders.ccPaymentRefData` — the union payment record (ZCredit vs HYP shapes) +
@@ -415,9 +557,37 @@ declines from 46 customers, and every one of them paid later.
     an expired default that is already set is still preselected at checkout). Delete confirms
     in an in-app sheet (`components/credit-card/DeleteCardSheet.tsx`). Adding a card from the
     profile uses the same HYP hosted page (platform `hyp_enabled`, no store needed).
-- **Apple/Google Pay**: ZCredit WebCheckout session created **client-side** (`screens/checkout/
-  index.tsx`, `data/zcredit-config.ts`) with `zcredit_api_key`; heavy dedup/retry guards;
-  server verifies & captures. Google Pay routed through the ZCredit web-view (native button disabled).
+- **Apple/Google Pay — two paths, chosen per store** by `getWalletProvider` (`helpers/wallet-provider.ts`):
+  the cart store's `walletPaymentProvider` wins, the platform doc is the fallback, and anything
+  but the exact string `"hyp"` means ZCredit (server side: §3).
+  - **HYP (native sheets)** — `components/payments/hyp-wallet.ts` `processWalletPayment`. Apple Pay
+    via `@rnw-community/react-native-payments` (merchant `merchant.com.shoofi.shopping`, the
+    in-app-payments entitlement). **Google Pay via Google's own `@google/react-native-make-payment`**
+    — required, because only it can send `merchantInfo.merchantId` (the `BCR2…` Business Console
+    id Google demands in PRODUCTION). No WebView, no session; the order is placed inside the
+    sheet's charge callback, after authorization. **This is the only Google Pay that works.**
+  - **ZCredit (hidden WebView)** — WebCheckout session created **client-side**
+    (`screens/checkout/index.tsx`, `data/zcredit-config.ts`) with `zcredit_api_key`; heavy
+    dedup/retry guards; server verifies & captures. **Apple Pay only in practice: ZCredit Google
+    Pay is a dead shell** — its `PaymentRequest`, `canMakePayment()` and `show()` and the hidden
+    `GooglePayButton` are commented out ("React Native 0.79.5 compatibility"), so on a
+    ZCredit-wallet store the Google Pay button validates and then spins with no sheet, no order
+    and no charge. The server still offers `google_pay` there (`routes/payment-methods.js` gates
+    only on the platform `google_pay_support` and app ≥ 1.0.23). The injected readiness script
+    calls `hideZCreditIframe()`, which is defined nowhere, so its poll throws and readiness comes
+    from the 3 s fallback timeout. A wallet is never pre-selected on a ZCredit-wallet store
+    (`checkout_choice_dropped` `wallet_needs_tap`).
+  - **Android Google Pay TEST/PRODUCTION is a NATIVE build constant.** The library builds its
+    `PaymentsClient` from `BuildConfig.GOOGLE_PAY_ENVIRONMENT`, set by the gradle property
+    `GOOGLE_PAY_ENVIRONMENT` (`android/gradle.properties` = `PRODUCTION`, mirrored by
+    `plugins/with-google-pay-meta.js` for a future `expo prebuild`). **Unset, it silently
+    defaults to TEST** (a "you will not be charged" sheet with a test card). The JS request's
+    `environment` and the server's `walletPaymentConfig.googlePayEnvironment` do not switch the
+    sheet; the server value only decides whether a PRODUCTION request is missing its
+    `merchantId` (`googleIdsMissing` → `google_pay_not_configured`). Changing it needs a native
+    rebuild, not a server edit or an OTA. Check without paying: `adb logcat | grep
+    MakePaymentModule` prints `createPaymentsClient env=…`; a PRODUCTION sheet sets FLAG_SECURE,
+    so a screenshot comes back black (a screenshottable sheet is a TEST sheet).
 - **What the client sends**: CC → `paymentData.ccToken` (+cvv/id) into `order/create`; the
   **actual charge is server-side** (`use-checkout-charge-cc.ts` is a deprecated no-op). Apple
   Pay → no card token, just session id; server reads the ZCredit session for the amount.
