@@ -15,8 +15,11 @@
   `prs[] { key, repo, number, title, url, isDraft, checks.status (success|failure|pending|none),
   mergeable (MERGEABLE|CONFLICTING|UNKNOWN), updatedAt }`, `receivedAt`.
 
-Sources: `server` (shoofi-server OpenSearch logs), `client-error` (app crashes from the three
-apps), `payment` (HYP/ZCredit/Apple Pay session failures and abandons), `apps-logs` (the customer
+Sources: `server` (shoofi-server OpenSearch logs), `client-error` (app errors from the three
+apps: crashes and failed requests, labelled «שגיאות אפליקציה»; most rows are failed requests,
+not crashes. The bridge drops a report whose device said it was offline (`allErrorBody.offline:
+true`) and merges the background report of a failure with its dialog twin, same store + device
++ message within 10 s, so one failure is one event), `payment` (HYP/ZCredit/Apple Pay session failures and abandons), `apps-logs` (the customer
 app's checkout funnel errors).
 
 ## 2. Who owns what (the six code owners)
