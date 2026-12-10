@@ -1,6 +1,6 @@
 ---
 domain: payments
-last-verified: shoofi-server@fix/free-delivery-coupon-headline / 2026-12-10 (public coupon page: labelledFreeDelivery); shoofi-server@fix/HIGH-RISK-hyp-connect-retry / 2026-11-29 (invariant 15: retry an HYP call only before the TLS handshake; Known status: DO egress IPs failing TLS to HYP); shoofi-server@fix/HIGH-RISK-percentage-coupon-store-billing / 2026-11-22 (Who a coupon applies to → stores: resolveCartStores, typed store-scoped codes now apply, twin legs); shoofi-server@fix/j5-token-hold-release / 2026-11-20 (invariant 13: a J5 hold HYP refuses to release — getToken retry on 920, hourly retry, expired after the hold window, money summary carries the held amount, HQ check hold-release-refused; Known status: plaintext CVV also sat on orders + orderFlowEvents until 2026-08-13, scripts/scrub-stored-cvv.js); shoofi-server@fix/coupon-draft-customer-area / 2026-11-17 (Who a coupon applies to: supportedCities = the store's pickup zone, supportedAreas = the customer's route); shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12 (Kopa till money: payments / refunds need an open till session, ref §6b); shoofi-server@feat/kopa-phase1 (phase 4d, uncommitted) / 2026-11-12 (Kopa till money section — bookkeeping only; ref §6b); shoofi-server@fix/invoice-retry-twin-aware / 2026-11-06 (invariant 10 — documents fixed at capture, twin-aware retry, `invoicesHeld`; ref §6 addRefund removed); shoofi-server@fix/remove-twin-mixed-vat-guard / 2026-11-02 (invariant 9 — twin mixed VAT pairs allowed, accounting only on the store doc); shoofi-server@feat/coupon-detail-link / 2026-10-30 (public coupon page); shoofi-server@fed9fee3 (feat/coupon-fixed-delivery-price) / 2026-10-26
+last-verified: shoofi-server@fix/order-payment-ownership / 2026-12-11 (Who may pay with what: card / wallet-session ownership at create, repoint, twin capture and twin digital place; Known status: save-path and client-status gaps); shoofi-server@fix/free-delivery-coupon-headline / 2026-12-10 (public coupon page: labelledFreeDelivery); shoofi-server@fix/HIGH-RISK-hyp-connect-retry / 2026-11-29 (invariant 15: retry an HYP call only before the TLS handshake; Known status: DO egress IPs failing TLS to HYP); shoofi-server@fix/HIGH-RISK-percentage-coupon-store-billing / 2026-11-22 (Who a coupon applies to → stores: resolveCartStores, typed store-scoped codes now apply, twin legs); shoofi-server@fix/j5-token-hold-release / 2026-11-20 (invariant 13: a J5 hold HYP refuses to release — getToken retry on 920, hourly retry, expired after the hold window, money summary carries the held amount, HQ check hold-release-refused; Known status: plaintext CVV also sat on orders + orderFlowEvents until 2026-08-13, scripts/scrub-stored-cvv.js); shoofi-server@fix/coupon-draft-customer-area / 2026-11-17 (Who a coupon applies to: supportedCities = the store's pickup zone, supportedAreas = the customer's route); shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12 (Kopa till money: payments / refunds need an open till session, ref §6b); shoofi-server@feat/kopa-phase1 (phase 4d, uncommitted) / 2026-11-12 (Kopa till money section — bookkeeping only; ref §6b); shoofi-server@fix/invoice-retry-twin-aware / 2026-11-06 (invariant 10 — documents fixed at capture, twin-aware retry, `invoicesHeld`; ref §6 addRefund removed); shoofi-server@fix/remove-twin-mixed-vat-guard / 2026-11-02 (invariant 9 — twin mixed VAT pairs allowed, accounting only on the store doc); shoofi-server@feat/coupon-detail-link / 2026-10-30 (public coupon page); shoofi-server@fed9fee3 (feat/coupon-fixed-delivery-price) / 2026-10-26
 scope: shoofi-server + shoofi-app (customer checkout)
 reference: ./reference.md   # provider details, flows, data model, client payment UI
 ---
@@ -256,6 +256,40 @@ plaintext CVV on stored cards goes away as ZCredit is retired (see Known status)
    - **Logs:** `[HYP] connect retry n/2 for <action> <orderId>: <reason>`, and `connectFailures`
      on `[HYP] <action> result`.
 
+## Who may pay with what — payment-reference ownership
+shoofi-server `services/payments/payment-ownership.js` (`fix/order-payment-ownership`,
+2026-12-11). The order body names the instrument: a saved-card `paymentData.ccToken`, a ZCredit
+web-checkout `order.sessionId` / `applePayIntentId`, or an HYP hosted-page `order.hypSessionId`.
+Until this change the server charged or attached whatever was posted, so a customer holding
+someone else's token or session id could pay with it. **The caller is `req.auth.id`**, never a
+body field. An `imp` token carries the impersonated customer's own id, so support passes.
+shoofi-server#804 applies the same rule to the order's `customerId`.
+- **Saved card:** charged only if `shoofi.creditCards` holds `{ccToken, customerId: caller}`
+  (`checkSavedCardOwnership`). This **fails closed**: nothing is charged yet, so a lookup error
+  costs a retry. It does not filter on `isActive`, because a card removed in another session is
+  still the caller's. A non-string token is refused, since it would be a query operator.
+- **Wallet session:** refused only when the stored session names **someone else**
+  (`checkWalletSessionOwnership`). No record, or a lookup error, passes as before: the app saves
+  the session best-effort, and the money may already have moved. Only the customer is compared.
+  Amount and store drift on the caller's own session stay with invariants 3 and 4, because
+  refusing them would leave the caller's own charge without an order.
+- **Where it runs:**
+  - `/api/order/create`: before the dedup lock, the insert and every charge.
+  - `update-apple-pay-order-session`: the new session (403 `session_not_owned`, nothing touched).
+  - Twin `captureCombined` (invariant 8): owner = `group.customerId`, which both callers already
+    bind to the caller. A refusal leaves the group untouched and retryable.
+  - Twin `digital-place-pending`: before the group exists.
+- **Refusal:** 400 `{code: "PAYMENT_METHOD_NOT_OWNED", paymentStatus: "failed"}` with no
+  `paymentError`, so the app shows its own translated order-error dialog. Twin `/pay` returns
+  its usual retryable 402. **Never a 401**, which opens the app's sign-out dialog.
+- **Prod check (90 days to 2026-12-11):**
+  - 9,773 of 9,773 single-store card orders used a token saved under the order's customer;
+    602 of those cards have since been removed.
+  - 306 of 306 ZCredit Apple Pay orders had their session saved under the same customer.
+  - `hypPaySessions` has never held a document.
+- **The rule is only as strong as the save path.** `POST /api/credit-cards` stores any posted
+  token under the caller (Known status).
+
 ## Kopa till money (phase 4d) — bookkeeping, NOT a charge
 shoofi-server `services/kopa/till-money.js` + `routes/kopa/till-money.js` (branch
 `feat/kopa-phase1`, 2026-11-12), and the totals in `services/kopa/till-orders.js`.
@@ -500,6 +534,20 @@ claimed, applied or recorded, and checkout applies coupons exactly as before.
 - **Flagged, needs verdict:** `updateCCPayment` references an undefined `orderId` in its
   background block; `refundPartial`'s ZCredit field shape is unverified across terminals
   (sandbox first).
+- **Flagged 2026-12-11, needs verdict — gaps found while adding payment-reference ownership.**
+  None of these is fixed by it:
+  - `POST /api/credit-cards` (`routes/creditCard.js`) saves any posted `ccToken` under the
+    caller, including `provider: "HYP"`. No client posts an HYP card there, because HYP cards
+    are written server-side by the tokenize flows. So a customer who knows another customer's
+    token can save it, then charge it. Options:
+    - refuse a client-posted `provider: "HYP"`;
+    - refuse a token already saved under another customer (prod holds 0 such tokens).
+  - The create route takes `status` from the client for `APPLEPAY` and `HYP` orders. An
+    `HYP` order with no session, or an `APPLEPAY` order posted at `"6"`, is inserted as
+    paid with nothing verified.
+  - `POST /api/order/hyp-verify` and `verify-apple-pay-payment` look the session or order up
+    by id alone, with no customer check. They are read and finalize only, and move no money
+    to the caller.
 - **RESOLVED by manual invoicing:** the exempt document's TITLE used to be unfixable —
   neither gateway publishes a per-transaction document-type parameter, so `EZ.type` and
   ZCredit's `Type` were guesses that could reject a live charge. Issuing the document
