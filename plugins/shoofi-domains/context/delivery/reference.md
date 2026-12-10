@@ -563,11 +563,12 @@ same two-step receipt upsert, same never-awaited index build — but its own fil
 `assignment-scheduler` (60s — assign due pendings) · `delivery-pickup-checker` (3m) ·
 `delivery-completion-delay-checker` (4m; its courier push names the promise on the Israel clock,
 `israelClockOf` — until 2026-12-04 it printed UTC, "10:25" for 12:25) **Owner decision (Sari, 2026-12-10): stores get NO
-push about a late pickup or a late delivery — only the courier side is notified.** Today that holds
-by accident: both checkers pick store recipients with `storeUsers.find({ appName, isActive: true })`,
-and no store user carries `isActive` (0 of 428 in prod, nothing writes it), so the store block
-sends to nobody. Do NOT "fix" that filter (the overdue checker's `isActive: { $ne: false }`,
-shoofi-server#796, must not be copied here); to clean up, delete the store-push block instead. · `delivery-coverage-alert` (5m → `shoofi` DB, collection
+push about a late pickup or a late delivery — only the courier side is notified.** Neither cron has
+a store-user push any more (removed in shoofi-server#798; before that it selected store users with
+`isActive: true`, which no store user has — 0 of 428 in prod — so it never sent: 0
+`pickup_delayed_store` / `delivery_delayed_store` records ever). Do not add one back. The
+`pickup_delayed` / `delivery_delayed` websocket events to `shoofi-partner` remain, but the partner
+app has no handler for them, so a store sees nothing. · `delivery-coverage-alert` (5m → `shoofi` DB, collection
 **`delivery-coverage-alerts`**; `db.deliveryCoverageAlerts` is only the property binding,
 `DatabaseInitializationService.js`; per pickup zone with an open visible store, see the block
 below and CORE "The coverage alert counts PICKUP ZONES") · `store-delivery-availability` · `driver-shift` (hourly
