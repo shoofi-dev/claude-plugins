@@ -78,6 +78,11 @@ Buckets (`docs/customer-orders-snapshot.md`): **completed** `2,3,10,11,12` ·
   `orderDate` is rewritten to the ready time **only in the default branch** (`currentTime + readyMinutes`, and `currentTime` is the *tablet's* clock, not the server's). A `14` keeps the customer's requested `orderDate` and gets `startPreparingAt = orderDate - readyMinutes` + `isPrinted:true`; a `15` re-sets `orderDate` to itself. See §5 "order dates".
 - **Future → in-progress** (`/start-preparing`) → `14`→`1`.
 - **Cancel/reject** → `4,5,7,8,9`; cascades stock restore + delivery cancel + refunds (§3, §6).
+  ⚠️ **The delivery cancel runs for `4`, `7` and `8` only** (`handleOrderUpdate`, the
+  "main order is cancelled (status 4, 7, or 8)" block: `bookDelivery` → `-3`
+  `CANCELLED_BY_ADMIN` + the `delivery_cancelled_by_order_cancellation` event, DELIVERY orders).
+  A REJECTED `5` (the admin dropdown offers it) or a `9` leaves the courier booking live —
+  known defect, not fixed as of 2026-12-10.
 - **Cron** `fix-stuck-orders` bumps stale `1` → `3` (delivery) or `2` (takeaway).
 - **The delivery leg never writes `orders.status`.** Driver `approve`/`waiting-in-store`/
   `start`/`complete`/`cancel` (`routes/delivery/orders.js`) update only
@@ -96,7 +101,17 @@ Buckets (`docs/customer-orders-snapshot.md`): **completed** `2,3,10,11,12` ·
 **Transition guards you must not weaken:** PENDING(`6`) only from FRAUD_REVIEW
 (`order.js`); `/update/viewd` rejects already-cancelled `4,7,8,9` with a 400
 `ORDER_CANCELLED` (~order.js:6002-6025). That list omits REJECTED `5`, and no other status
-check follows it, so accepting a `5` order overwrites it to `1` (or `14`/`15`);
+check follows it, so accepting a `5` order overwrites it to `1` (or `14`/`15`).
+⚠️ **Accept is not atomic** — known defect, not fixed as of 2026-12-10: the cancelled check
+is a pre-read (`existingOrder`), and the `updateOne` that writes `status`/`isViewd`/`orderDate`
+filters on `_id` only. A cancel that lands between the read and the write is overwritten back
+to `1`/`14`/`15` (the picked-up guard below is the pattern a fix would follow: allowed
+statuses in the write filter, check `matchedCount`). Accept with `isViewd: true` also submits
+the order to the store's external provider (§7 "External order providers").
+**`cancelMoneyDecision` has no role check** — known defect, not fixed as of 2026-12-10: it is
+in the `/api/order/update` body whitelist and the route is `auth.required` only (CORE invariant
+18 "Still `auth.required` only"), so any token, not just the admin web, can send `keep`
+(retain the charge and compensate) or `refund` with a cancel status. Only the admin web sends it.
 `start-preparing` only from `14`; **`10` only from `2` and `11` only from `2`/`3`** on
 `/api/order/update` for every caller without a dashboard role
 (`services/orders/picked-up-guard.js` `pickedUpAllowedFrom`, 2026-11-15). That guard is atomic:
@@ -164,7 +179,14 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
 - **Eligibility** (`filterEligibleStores`, `services/twin-order/twin-eligibility.js`, called
   by `/eligible-stores`): a candidate within `storeRadiusM` of the primary OR
   `customerRadiusM` of the customer, never a coupon or test store; the route first keeps only
-  open, not-busy stores that deliver. **VAT status is not a criterion.** An exempt (עוסק פטור)
+  open, not-busy stores that deliver. It is an **OR**: a store next to the customer pairs with a
+  primary in another town (no same-zone, same-town or max-pair-distance rule), so a cross-town
+  twin is by design, not bad data. The radii come from `delivery-company.deliveryConfig
+  {type: "twin-order"}` (`routes/admin/twin-order-config.js`); the code `DEFAULTS` of 200/200 m
+  are overridden there in prod (500/500 when last read). Geo is checked only at
+  `/eligible-stores`: `/place` and `/digital-place-pending` never re-check it, and
+  `twinOrderGroups.geoEligibilitySnapshot` is always `null` (`createGroup` accepts it, neither
+  caller passes it), so a null snapshot is normal, not a skipped check. **VAT status is not a criterion.** An exempt (עוסק פטור)
   store may pair with a regular one, and neither placement route checks it: manual
   invoicing documents each store under its own status (payments CORE invariant 9). The old
   `rejectMixedVatPair` guard was removed on 2026-11-02. Do not bring it back without that
@@ -716,9 +738,29 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
   as `expire_coins`. The customer routes `/api/coins/*` are `auth.required` and read the
   customer from the token. Store `coinsSettings` is also written by the ungated
   `POST /api/store/update`.
+- **External order providers** (`utils/external-order-providers/`, store field
+  `externalOrderProvider`). KubeGet (`kubeget.js`) is the only provider. The order is sent once,
+  in the background of store accept (`/update/viewd` with `isViewd: true`), skipped when
+  `externalOrderSubmission.success` is already true; the result is saved on the order as
+  `externalOrderSubmission` plus an `external_provider_submit` flow event. A failure never fails
+  the accept. Send `originalOrderId`, never the short `orderId`, as a provider's unique id (CORE
+  invariant 22). ⚠️ **`payload-mapper.js` loses the extras and the store note** — known
+  defect, not fixed as of 2026-12-10: it sends `extras: item.data` (order lines carry
+  `selectedExtras` / `comboSelections`, no `data`) and `note: order.order.note` (the customer's
+  note is `order.order.commentToStore`, CORE invariant 25). The line `note` is correct.
 
 ## 8. Crons (prod-only, `ENABLE_CRONS=true`; distributed locks — `docs/distributed-cron-jobs.md`)
-- `order-overdue-checker` (5 min): flags overdue `1`/`3` orders + runs the **twin overdue sweeper**.
+- `order-overdue-checker` (5 min, `utils/crons/order-overdue-checker.js`): open stores only;
+  orders at status `"1"` only (not `3`), `isViewd: true`, not school, `orderDate` in the past →
+  push «طلب متأخر» (`type: 'order_overdue'`, `storelate.wav`) to EVERY `storeUsers` doc of the
+  store (the `isActive` filter is commented out) + websocket + admin notification; then runs the
+  **twin overdue sweeper**. ⚠️ **No dedupe** — known defect, not fixed as of 2026-12-10:
+  `isOverdueNotified: { $ne: true }` is commented out of the query while the flag (+
+  `overdueNotifiedAt`) is still written, so an order left at `1` past its ready time is pushed
+  every 5 minutes with no cap until it moves. Check this before adding new alert dedupe.
+  `POST /api/store/check-overdue-orders` (`routes/store.js`) runs one round on demand with
+  **no auth**. (The new-order reminder throttle in `persistent-alerts` is a different loop and is
+  live, NOTIFICATIONS above.)
 - `delivery-pickup-checker` (3 min) / `delivery-completion-delay-checker` (4 min): `bookDelivery` delay alerts.
 - `fix-stuck-orders` (daily 7am): iterates ALL store DBs; stale `1` → `3`/`2`. School variant separate.
 - `fraud-check-schedule`, `feedback-notification`, `persistent-alerts`, `growth-snapshots` (feeds twin prep-time).
@@ -1002,6 +1044,65 @@ Role: **places** the order and **tracks** it. The origin of the whole lifecycle.
     single-store coins were capped at items + delivery + drive-in − delivery deal − coupon. Both
     failure directions are in prod: 3046-8991 (screen −39, store 0 → `usedCoins: null`,
     `total` 16) and burger-house 9416-1116 (store 34 sent and debited, `total` not reduced). Test: `__tests__/components/total-price-coins-single-writer.test.tsx`.
+  - **A campaign item hides the coins.** `TotalPriceCMP` loads the cart store's menu
+    (`menuStore.getMenuFromServer(appName)`) and sets `hasCampaignProduct` when any cart line's
+    `supportedCategoryIds` hits a category with `isCampaign: true`; then every `CoinsSelector`
+    (both twin sides) gets `disabled`, which renders `null`, and coins already chosen are reset
+    to 0. It starts hidden until that check finishes (a failed menu load shows the coins). No
+    message is shown; the balance (`/coins/balance/:app`, the coins screen) is unchanged, and
+    the order still EARNS coins. So for "I have coins but checkout shows none", check the cart's
+    categories for `isCampaign` before the code.
+- **No minimum order.** Shoofi has no store or area minimum, and checkout is never blocked by
+  basket size (owner rule). The only minimums are a coupon's / deal's `minOrderAmount`: a
+  "minimum" in checkout UI may only be progress toward that threshold, never a block or a
+  disabled CTA. Two dead fields look like one: the delivery company's
+  `supportedAreas[].minOrder` (`routes/delivery/geography.js`, edited in the admin's
+  `CitiesForm`) is stored and returned but nothing enforces it, and `StoreHeaderCard`'s
+  `store?.minOrder || 120` is computed and never used.
+- **Browsed store ≠ cart store (twin trap).** `storeDataStore.storeData` is whatever store is
+  loaded; in a twin order the customer walks into the SECONDARY, so anything reading it for
+  "the primary" describes the wrong shop (cart group header incl. `isStockManaged`, the
+  per-store subtotal rows and the per-side coins labels in `components/total-price` have all
+  done it). The source is `cartStore.getCartStoreData()`, falling back to
+  `storeDataStore.storeData` only when it is missing. `screens/menu/menu.tsx` reconciles on
+  focus toward `route.params.storePreview.appName` first, then `@storage_storeDB` (which a twin
+  promotion repoints); reconciling to `@storage_storeDB` alone left a permanent skeleton.
+  ⚠️ **The delivery quote is one store-agnostic slot** — known defect, not fixed as of
+  2026-12-10: `shoofiAdminStore.availableDrivers` is written by `fetchAvailableDrivers` from ten
+  call sites (menus, checkout, `total-price`, the address forms). The response is not stamped
+  with the store it was quoted for; `availableDriversVersion` only drops stale responses, so the
+  LAST call wins whatever its store. Checkout then reads it for the fee
+  (`availableDrivers.area.price`), the ETA and the `isAvailableDrivers` submit gate, so a menu
+  that mounts while another store's checkout is open can ship that checkout with the other
+  store's quote. Checkout's refetch (`screens/checkout/index.tsx`) skips when the CUSTOMER
+  location is unchanged and never compares the store, although coverage is keyed on the pickup
+  zone. A fix keys the slot by `{appName, lat, lng}` or stamps `appName` and has checkout
+  ignore foreign quotes.
+- **Cart «قد يعجبك أيضاً»** (`screens/menu/components/BestSellers.tsx` in `screens/cart/cart.tsx`)
+  is single-store. It renders nothing when `menuStore.categoriesAppName` (whose menu is loaded)
+  is known and differs from its store (a cart opened after browsing another store), and it is not
+  mounted on a twin cart. Showing the cart store's own row needs: a separate menu slot (never
+  overwrite `menuStore.categories`, the store page behind the cart reads it); an add path that
+  targets the cart's store, because the product sheet's add (`screens/meal/index2.tsx`) runs
+  `cartStore.isDifferentStore()` against the browsed store and confirming that dialog EMPTIES
+  the cart; and that store's `outOfStockExtras` (`hooks/reorderHelpers.ts` reads `menuStore`).
+- **Reorder replays stored order data.** `resolveReorderItem` (`hooks/reorderHelpers.ts`) rebuilds
+  a line from `order.items[]`. Old orders are not in today's shape (an older build stored a
+  `single` choice as `["optId"]`; stores rename, delete and retype options since), so
+  `normalizeSelectedExtras` maps the selections onto the product's CURRENT extras before they
+  reach price or cart (`calculateExtrasPrice` and the cart's `CartExtras` match a `single` by
+  scalar id: the legacy shape priced ₪0 and threw in render). Anything that replays stored order
+  data (reorder, amend, the "order again" carousel, an invoice re-render) must normalise first.
+  Combos are validated against the current definition and go to the product sheet
+  (`blocked-required-extras`) when short. ⚠️ A NON-combo line is not: a required `single` the
+  product GAINED since the old order (a new size) is left unanswered and the line goes into the
+  cart without it — known defect, not fixed as of 2026-12-10.
+- **A render throw silently resets the app to home.** `App.tsx` wraps the app in
+  `react-native-error-boundary` with a `CustomFallback` that calls `props.resetError()` during
+  render and returns an empty `View`, so any render error remounts the tree at the initial route
+  with no message. The tell in `apps-logs`: the screen's page view is missing (its effects never
+  ran), then `Home`. `onError` reports to `client-error` (CORE "Where an order that never
+  happened lives" for where those rows land).
 - **Gotchas**: `order/create` is **multipart** (twin / Apple-Pay / HYP calls are JSON);
   the client `ORDER_STATUS` enum **omits `"0"` and `"13"`** (used only as literals) — keep
   in mind when reasoning about pending-payment/fraud states on the customer side.
@@ -1115,6 +1216,12 @@ Role: receives orders, **accepts**, prepares, prints, and drives status forward.
   whether its print failed or went through. Read-only: no status, delay, amend or courier actions.
   (`addRefund` is gone: the app dialog was deleted under HQ #1a2f9e and the server route removed
   in shoofi-server 29ed5252, 2026-11-03.)
+- **The partner app shows no customer delivery address.** No order screen reads
+  `order.order.address` (street, floor, the `notes` courier landmark), and the address /
+  `locationText` / `geo_positioning` blocks on every printed ticket
+  (`components/order-invoice*`) are commented out. `components/address/{place-pick,text-address}`
+  read `editOrderData.order.locationText` for the legacy edit-order flow only. The address is
+  shown to the courier (`bookDelivery` snapshot) and in the admin web (C4).
 - **Transition rule**: ACCEPT goes through **`order/update/viewd`** (NOT `order/update`);
   all other forward/back transitions use `order/update` with an explicit `status` the
   client computes in `stores/orders/index.tsx`: forward `updateOrderStatus` →
@@ -1346,6 +1453,28 @@ Role: receives orders, **accepts**, prepares, prints, and drives status forward.
     to 30–60s, and the ceiling when the PNG size is unreadable. The JS ceiling is that + 15s.
     `testPrint` (boolean) is kept as `!== "failed"`. Urovo/Sunmi map their boolean to
     printed/failed.
+  - **Built-in heads (Urovo, Sunmi).** `helpers/printer/index.ts` is the one print entry; it
+    routes on `printerConfig.type`, which `App.tsx` fills from `printerTypeForStore(storeData)`
+    (`helpers/printer/printer-selection.ts` `resolvePrinterType`): only an explicit,
+    case-insensitive `"urovo"` / `"sunmi"` leaves Epson; missing, null, a typo or anything else is
+    Epson. **Nothing on the server or the admin web writes `store.printerType`**: a store is
+    switched by setting it by hand on its store DB `store` doc (`id: 1`). A built-in store never
+    falls back to Epson when its head is missing; it fails with a logged diagnostic. The Urovo
+    driver is the local Expo module `modules/urovo-printer/` (Android only, autolinked), which
+    reaches the firmware API by reflection (no vendor jar, so iOS and ordinary Android builds
+    are unaffected). Traps confirmed on the i9200 (Android 13), recorded in
+    `UrovoPrinterDriver.kt`: the API is `android.device.PrinterManager` (in
+    `/system/framework/com.ubx.platform.jar`; `dexdump` it for real signatures);
+    **`setupPage(w, h)` is required**, without it every call returns 0 and the paper feeds blank
+    (page order: `setGrayLevel(4)` → `setupPage` → `drawBitmap(bmp,0,0)` → `printPage(0)` →
+    `paperFeed(n)` → `clearPage()`); `open()` is a stub that proves nothing; `getStatus()` is
+    `-4` for a moment right after a page while it feeds, so check it before printing, never
+    after; the head is 384 dots (58mm); the constructor's package whitelist
+    (`persist.sys.urv.btprinter.whitelist.pkgs`) is empty on our terminals = allow all, else it
+    throws `SecurityException`. From the on-device test, not in the code: `getPrintLength()` is a
+    lifetime dot-line counter and the objective "did it print" probe (it advances by the bitmap
+    height), and solid-black test bitmaps stall the head like a paper jam (test with sparse,
+    receipt-like content).
   - **Capture**: `getInvoiceSP` returns one slot per queued order (or distribution group),
     `null` where capture failed (`utils/print-queue.ts` `captureAlignedToQueue`). The loop
     pairs `orderInvoicesPS[i]` with `queue[i]` and never prints or marks a `null` slot.
