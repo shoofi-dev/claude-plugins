@@ -1816,8 +1816,9 @@ go out as before, without the fields. No cache (the search is not cached). Tests
 switch under Settings → Shoofi (delivery-web `ShoofiSettings.tsx`, `tr()` labels), default **off**.
 No server endpoint reads it: the server always sends the fields.
 
-**App** (`shoofi-app` `components/search/DishResults.tsx`, the after-Enter results of
-`screens/SearchScreen.tsx`; the redesign arrived in shoofi-app#188). Off: store rows only, and no
+**App** (`shoofi-app` `components/search/DishResults.tsx`, the full results of
+`screens/SearchScreen.tsx`, shown as soon as a search answers while the customer types — no Enter
+needed (shoofi-app#194; Enter only adds the word to recents); the redesign arrived in shoofi-app#188). Off: store rows only, and no
 `GET /api/menu` is fetched for search. On: a per-store carousel built from the server fields; a
 store's `GET /api/menu` is fetched (once per session, 4 at a time) only when one of its dishes has no
 `price` (older server) or `onMenu: false`, and then the menu dish wins — the orphan twin is swapped
