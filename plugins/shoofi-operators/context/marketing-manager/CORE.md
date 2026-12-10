@@ -40,8 +40,9 @@ what can do each piece, and the decisions the owner (Sari) has already made.
 | `shoofi-operators:creative-director` | Reviews every reel, banner and image before the owner sees it: measurable checks + the rubric → PASS / FIX. **Hand off to it; never review your own work** | `${CLAUDE_PLUGIN_ROOT}/context/creative-director/CORE.md` |
 
 Planned, not built (do their work yourself under these rules until they exist): in-app
-content specialist, `retention-crm` (push/CRM), an offers analyst who asks the accountant
-what a deal costs.
+content specialist, an offers analyst who asks the accountant what a deal costs.
+**Win-back of customers who stopped ordering is `shoofi-operators:growth-manager`** (its CORE),
+not yours: it may propose personal offers to a chosen list; you promote what is public.
 
 ### 2b. Skills
 | Skill | What it makes | Where |
