@@ -128,6 +128,28 @@ the server's). Anything reading `order.readyMinutes` (e.g. `computeOrderDelays` 
 
 ## 3. Order creation pipeline (understand; do not edit without sign-off)
 `POST /api/order/create` (`order.js`) — ordered side effects:
+**Whose order — always the token's customer** (`resolveOrderCustomerId`,
+`services/orders/order-customer.js`, since 2026-12-11; shoofi-server `fix/order-create-customer-from-token`).
+`/api/order/create` and twin `/place` + `/digital-place-pending` used to read
+`body.customerId || req.auth.id`, and a customer token passes `auth.required`, so a customer could
+name another customer and spend THEIR personal coupon / partial-use credit (entitlement + the
+`couponUsages` row are keyed on that id), redeem their coins, and write the order, its address and
+the confirmed address onto their profile (`customers.orders[]`, `addresses`, `customerDetails` shown
+to the store). Now a body id that differs from `req.auth.id` is **ignored with a warn log** (`order
+customer id from the request ignored`), never refused — no live flow sends one (the app's checkout
+leaves `customerId` unset; the twin calls send none; harnesses send the token's own id), and with
+APPLEPAY/HYP a 4xx here would orphan a charge. **No act-for-a-customer branch:** the RN apps'
+legacy "store admin orders for a customer" branch (`use-checkout-submit.ts`, `isAdmin()` +
+`adminCustomerStore`) never produced an order in prod (0 with `isAdmin: true`, checked
+2026-12-11), every `store-users` doc is `isAdmin`, and no admin screen creates orders; support
+uses impersonation, whose token IS the customer. Adding a branch = explicit `hasAdminRole` + tests.
+The coupon-code read side is gated separately (customers: `GET /api/coupons/auto-apply/:customerId`,
+shoofi-server#800 / claude-plugins#596).
+Not covered, open: `POST /api/order/update/all` (legacy edit-order; any token can `$set` any order
+by `db_orderId` in any store, status back to `1`; never used in prod — needs a gate); the posted
+`paymentData.ccToken`, `order.hypSessionId` and `applePayIntentId` are not checked against the
+customer inside `/api/order/create` (the card charge and both session lookups key on the posted
+value alone; payments domain).
 **saved-address guard** (only when `shoofi.store{id:1}.requireSavedDeliveryAddress === true`,
 default off: a DELIVERY order to an address that is not one of the customer's saved ones →
 400 `DELIVERY_ADDRESS_REQUIRED`; APPLEPAY / HYP exempt — customers CORE invariant 19) →
