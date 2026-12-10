@@ -1193,6 +1193,48 @@ Role: receives orders, **accepts**, prepares, prints, and drives status forward.
   The live v2 screens still carry their own inline copies of these rules and are untouched
   by that branch. A rule change has to land in the screen copy as well until they import
   the helper.
+- **Card order inside a tab** (`sortOrdersForTab`, `tabSortTime`, `newestFirstTabs` in
+  `order-rules.ts`; newest-first since shoofi-partner 1c844d9, keys since
+  fix/orders-list-seed-tab-order, 2026-12-05). Tabs the store still works through —
+  preparing «بالتحضير» (1), future (14), iftar (15) — show the OLDEST first by `orderDate`
+  (the promised ready time; the next one to make on top). Finished tabs — ready «جاهزة»
+  (2+3) and picked up «استلمت» (10+11) — show the NEWEST first by **`completedAt`** (when
+  the order was made ready: the server writes it on 2 / 3, `routes/order.js` ~5685, and
+  `board-move` stamps it on the tablet), falling back to `orderDate` when it is missing
+  (past-day cron rows). `orderDate` is the promise — accept and every delay move it — so
+  it does not say which order was finished last. Nothing records the pick-up itself
+  (10 / 11), so «استلمت» also uses `completedAt`. Times compare as instants (moment), never
+  as strings (customer-sent / twin `orderDate`s can carry another offset, a day over a
+  clock change mixes +02/+03); no time sorts last; equal times tie-break by `_id`.
+  Every write of the phone list (`screens/admin/order/list/index.v3.tsx`), every column of
+  the tablet board (`OrdersBoardV3`) and `board-move` go through `sortOrdersForTab`.
+- **Which page comes first.** `POST /api/order/admin/orders/:page` pages 55 at a time
+  (`lib/paginateOptimized.js`) in the direction of `oderDirecton` (sic; `-1`/`"-1"`/`"desc"`
+  newest first, anything else ascending) by `utils/orders-list-sort.js`:
+  - default key: `{ orderDate, _id }` (string `orderDate`, as before);
+  - `sortBy: "readyAt"`: a computed `_listReadyAt` = `$dateFromString(completedAt)`, else
+    `$dateFromString(orderDate)` (real instants; unparseable → null, last when newest
+    first), then `_id`. The field is added before `$sort` and projected away, so the app
+    never sees it (`paginateDataOptimized(…, options.preSort / options.hide)`).
+  `_id` keeps the order stable, so a page boundary never repeats or drops orders that share
+  a time. The partner sends `oderDirecton: -1, sortBy: "readyAt"` for the finished tabs only
+  (`serverSortForTab`, through `ordersStore.getOrders(…, sort)` /
+  `getOrdersFromServer(…, { sortDirection, sortBy })`), so page 1 of a busy «استلمت» is the
+  55 made ready LAST — the same key the cards sort by. Paging by `orderDate` while the
+  cards sorted by `completedAt` left an order promised 10:05 but made ready 19:50 on page 2
+  (missing from the first 55, on top only after scrolling / «عرض المزيد»; local test
+  2026-12-08). Other tabs and the legacy screens send neither field (ascending by
+  `orderDate`, unchanged). An older server ignores `sortBy` and pages by `orderDate`.
+- **Picked-up card time.** A «استلمت» card shows «جاهزة HH:mm» from `completedAt` — the
+  time the list sorts by (`OrderCardV3`, `partner-v3.ready-since`). Without `completedAt`
+  it shows «موعد الجاهزية HH:mm» from `orderDate`, as the sort falls back to. It used to
+  show the promise always, so an order made ready early read 19:30 among 16:11, 16:04.
+- **First paint from the cache.** The phone screen's first paint from the store's cached
+  page (`ordersStore.ordersList`, the raw unsorted last page) goes through
+  `ordersCacheSeed`: sorted for the tab, and never once a fetch has landed. Before that
+  fix the seed was `orderBy(…, "asc")` for every tab and stayed armed while the earlier
+  tabs came back empty, so «استلمت» painted oldest first and flipped to newest first on
+  the next refresh (Cacao, 2026-12-05, «الترتيب بتغير»).
 - **Status constants** match server 0-15 (`consts/shared.ts`).
 - **Twin**: read-only from the order payload (`order.twinGroup`, `twinPeerInfo.orderDate`);
   the partner caps the **second store's** prep window (`TWIN_SECONDARY_EARLY_MAX_MIN=10`):
