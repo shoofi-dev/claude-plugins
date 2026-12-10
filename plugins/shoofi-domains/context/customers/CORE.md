@@ -795,7 +795,13 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       `change: {logo, said, free: true}`; the rest of the note is drawn as before. No store logo →
       422 `no_store_logo`. A text-free social post gets a logo ONLY when asked (owner, 2026-12-10):
       a `composed` asset with `stamp: true` (top-right logo tiles, `composeStampHtml`), which
-      `engine.shownAssets` shows, saves and publishes; `none` removes it.
+      `engine.shownAssets` shows, saves and publishes; `none` removes it. The «מה לא טוב? → אחר» typed
+      note goes through the same reader (`logoFromNote` in routes/marketing-generate.js, 2026-12-10:
+      «הלוגו קטן מדי» typed there had gone to the drawing twice and the logo never grew).
+    - **The logo stands on the picture without its box** (2026-12-10, `creative/logo-cut.js`): a store
+      logo on a plain square is cut out ONCE per URL (our CDN only) to a transparent PNG
+      (`marketing-generate/logos/<sha1>.png`, `creativeLogoCuts`) and set bare with a shadow
+      (`.logo.cut`); a photo logo, a dark mark or a failed cut keeps the white tile. Never throws.
     - **The chips before drawing replace the idea cards** (owner, 2026-12-10, `creative/pins.js`). The
       creation chat asks «מה עוד חשוב לכם בתמונה?» (regular look only): `dishes` one|several, `logo`
       store|shoofi|both|none, `bag` yes|no, `text` yes|no (the post). Each group optional (untouched =
