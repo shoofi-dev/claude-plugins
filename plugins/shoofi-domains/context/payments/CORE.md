@@ -1,6 +1,6 @@
 ---
 domain: payments
-last-verified: shoofi-server@fix/order-payment-ownership / 2026-12-11 (Who may pay with what: card / wallet-session ownership at create, repoint, twin capture and twin digital place; Known status: save-path and client-status gaps); shoofi-server@fix/free-delivery-coupon-headline / 2026-12-10 (public coupon page: labelledFreeDelivery); shoofi-server@fix/HIGH-RISK-hyp-connect-retry / 2026-11-29 (invariant 15: retry an HYP call only before the TLS handshake; Known status: DO egress IPs failing TLS to HYP); shoofi-server@fix/HIGH-RISK-percentage-coupon-store-billing / 2026-11-22 (Who a coupon applies to → stores: resolveCartStores, typed store-scoped codes now apply, twin legs); shoofi-server@fix/j5-token-hold-release / 2026-11-20 (invariant 13: a J5 hold HYP refuses to release — getToken retry on 920, hourly retry, expired after the hold window, money summary carries the held amount, HQ check hold-release-refused; Known status: plaintext CVV also sat on orders + orderFlowEvents until 2026-08-13, scripts/scrub-stored-cvv.js); shoofi-server@fix/coupon-draft-customer-area / 2026-11-17 (Who a coupon applies to: supportedCities = the store's pickup zone, supportedAreas = the customer's route); shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12 (Kopa till money: payments / refunds need an open till session, ref §6b); shoofi-server@feat/kopa-phase1 (phase 4d, uncommitted) / 2026-11-12 (Kopa till money section — bookkeeping only; ref §6b); shoofi-server@fix/invoice-retry-twin-aware / 2026-11-06 (invariant 10 — documents fixed at capture, twin-aware retry, `invoicesHeld`; ref §6 addRefund removed); shoofi-server@fix/remove-twin-mixed-vat-guard / 2026-11-02 (invariant 9 — twin mixed VAT pairs allowed, accounting only on the store doc); shoofi-server@feat/coupon-detail-link / 2026-10-30 (public coupon page); shoofi-server@fed9fee3 (feat/coupon-fixed-delivery-price) / 2026-10-26
+last-verified: shoofi-server@fix/credit-card-save-ownership (#813) / 2026-12-11 (no new ZCredit card while hyp_enabled: save + validate-card refused; Who may pay with what: the save path refuses a foreign token and a client HYP card; Known status: ZCredit proof options); shoofi-server@fix/order-payment-ownership / 2026-12-11 (Who may pay with what: card / wallet-session ownership at create, repoint, twin capture and twin digital place; Known status: save-path and client-status gaps); shoofi-server@fix/free-delivery-coupon-headline / 2026-12-10 (public coupon page: labelledFreeDelivery); shoofi-server@fix/HIGH-RISK-hyp-connect-retry / 2026-11-29 (invariant 15: retry an HYP call only before the TLS handshake; Known status: DO egress IPs failing TLS to HYP); shoofi-server@fix/HIGH-RISK-percentage-coupon-store-billing / 2026-11-22 (Who a coupon applies to → stores: resolveCartStores, typed store-scoped codes now apply, twin legs); shoofi-server@fix/j5-token-hold-release / 2026-11-20 (invariant 13: a J5 hold HYP refuses to release — getToken retry on 920, hourly retry, expired after the hold window, money summary carries the held amount, HQ check hold-release-refused; Known status: plaintext CVV also sat on orders + orderFlowEvents until 2026-08-13, scripts/scrub-stored-cvv.js); shoofi-server@fix/coupon-draft-customer-area / 2026-11-17 (Who a coupon applies to: supportedCities = the store's pickup zone, supportedAreas = the customer's route); shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12 (Kopa till money: payments / refunds need an open till session, ref §6b); shoofi-server@feat/kopa-phase1 (phase 4d, uncommitted) / 2026-11-12 (Kopa till money section — bookkeeping only; ref §6b); shoofi-server@fix/invoice-retry-twin-aware / 2026-11-06 (invariant 10 — documents fixed at capture, twin-aware retry, `invoicesHeld`; ref §6 addRefund removed); shoofi-server@fix/remove-twin-mixed-vat-guard / 2026-11-02 (invariant 9 — twin mixed VAT pairs allowed, accounting only on the store doc); shoofi-server@feat/coupon-detail-link / 2026-10-30 (public coupon page); shoofi-server@fed9fee3 (feat/coupon-fixed-delivery-price) / 2026-10-26
 scope: shoofi-server + shoofi-app (customer checkout)
 reference: ./reference.md   # provider details, flows, data model, client payment UI
 ---
@@ -287,8 +287,13 @@ shoofi-server#804 applies the same rule to the order's `customerId`.
     602 of those cards have since been removed.
   - 306 of 306 ZCredit Apple Pay orders had their session saved under the same customer.
   - `hypPaySessions` has never held a document.
-- **The rule is only as strong as the save path.** `POST /api/credit-cards` stores any posted
-  token under the caller (Known status).
+- **The rule is only as strong as the save path.** `POST /api/credit-cards`
+  (shoofi-server#813, 2026-12-11) refuses a client-posted provider other than ZCREDIT (400
+  `CARD_PROVIDER_NOT_ALLOWED`, HYP cards are saved only by the server tokenize flow) and a
+  token already saved under ANOTHER customer, active or removed (409 `CARD_TOKEN_NOT_OWNED`, no
+  write, warn log without the token). Same owner matching as `customerIdCandidates`. Re-adding
+  one's own token still inserts a second row. What it does NOT prove: that a never-saved ZCredit
+  token is the caller's (Known status).
 
 ## Kopa till money (phase 4d) — bookkeeping, NOT a charge
 shoofi-server `services/kopa/till-money.js` + `routes/kopa/till-money.js` (branch
@@ -511,6 +516,9 @@ claimed, applied or recorded, and checkout applies coupons exactly as before.
   (`components/payment-method/index.tsx` `cvv: defaultCard.cvv`), so it resolves as ZCredit is
   retired. **Do not independently rip out saved-card CVV handling.** An HYP card is no longer
   saved with a `cvv` key at all (`routes/creditCard.js`; it was `''`).
+  Correction 2026-12-11: that `delete` sat on the `POST /api/credit-cards` HYP branch, which no
+  client used. Every real HYP card is written by the tokenize flow in `routes/hyp-pay.js`, with
+  `cvv: ''` (an empty key, never a value). shoofi-server#813 refuses HYP on `POST /api/credit-cards`.
 - **FOUND 2026-11-20 — orders and flow events (not a migration dependency):** before
   `redactPaymentSecrets` (`routes/order.js`, ~2026-08-13) the order kept the request's
   `paymentData.cvv`: **33,990 orders in 176 stores** (`<store>.orders.paymentData.cvv`, 3
@@ -542,6 +550,25 @@ claimed, applied or recorded, and checkout applies coupons exactly as before.
     token can save it, then charge it. Options:
     - refuse a client-posted `provider: "HYP"`;
     - refuse a token already saved under another customer (prod holds 0 such tokens).
+
+    **Both built in shoofi-server#813 (draft, 2026-12-11).** Still open, needs a product call:
+    a ZCredit token reaches the route from the client, and nothing proves the caller tokenized
+    it. `POST /api/payments/validate-card` is unauthenticated, the app calls it with bare axios,
+    and it records nothing. Options listed in #813: (1) validate-card records the issued token
+    per caller, (2) it returns a signed proof the save requires, (3) the server saves inside an
+    authenticated validate-card, or (4) refuse new ZCredit saves altogether. Options 1-3 break
+    old bundles. On option 4: `hyp_enabled` is true, and the last ZCredit card was saved
+    2026-10-14.
+
+    **Option 4 approved by the owner and built in #813 (2026-12-11).** While `hyp_enabled` is on,
+    `POST /api/credit-cards` refuses a ZCredit save (400 `ZCREDIT_CARD_SAVE_DISABLED`, no
+    write). `POST /api/payments/validate-card` also refuses, with the same code and before
+    ZCredit is called, so an anonymous caller can no longer test cards on the platform
+    terminal. It is refused outright rather than put behind `auth.required`: any signed-in
+    customer could still test cards behind auth, and no screen reaches it while HYP is on. The
+    app calls it with bare axios, outside the 401 interceptor. With HYP off, both routes work
+    as before, still with the ownership refusals and still unauthenticated. The proof question
+    therefore applies only while HYP is off.
   - The create route takes `status` from the client for `APPLEPAY` and `HYP` orders. An
     `HYP` order with no session, or an `APPLEPAY` order posted at `"6"`, is inserted as
     paid with nothing verified.
@@ -575,6 +602,16 @@ claimed, applied or recorded, and checkout applies coupons exactly as before.
   block every HYP card at every store. It was reconstructed from a deployed OTA bundle, so its
   semantics are a reconstruction, not recovered intent. **Do not wire it up; deletion or a
   corrected signature is a human decision.**
+  **Update 2026-12-11 (shoofi-server#813), the entry above still holds for charges:**
+  `hyp_enabled` now has two server-side readers, and both are card-SAVE gates, never charge
+  gates. `POST /api/credit-cards` and `POST /api/payments/validate-card` refuse to create a
+  ZCredit card while it is truthy. They read the same document the app reads (`shoofi.store
+  {id:1}`, the only document there) with the same truthiness as `isHypEnabled`. In shoofi-app
+  origin/main the ZCredit form opens only when the flag is falsy:
+  - checkout → `PaymentMethodCMP openNewCreditCardDialog`;
+  - `screens/credit-cards handleAddCard`.
+  The `add-credit-card` route has no navigator to it, `dialogs/new-credit-card.tsx` is never
+  rendered, and `new-address-based-event.tsx` only imports the form.
 
 ## Recipe — touching a charge path
 1. Identify which of the three paths you're in (CC / HYP token / digital-wallet) and say so in
