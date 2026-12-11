@@ -156,6 +156,22 @@ never awaited** — `fireStoreOwnerNotifications`, see §7) → flow event →
 coupon usage, coins, invoice) → success flow event → release lock in `finally`.
 Delivery is **not** booked here — it's booked at store-accept.
 
+**The legacy whole-order rewrite is retired** (`POST /api/order/update/all`,
+`services/orders/order-rewrite.js`, since 2026-12-11; shoofi-server `fix/order-update-all-auth`;
+verified against shoofi-server origin/main 4a1109ec and the PR head on 2026-12-11).
+It was `auth.required` only, so every customer, driver and partner token reached a handler built to
+`$set: { ...body }` over any order in any store by `db_orderId` (`customerId` from the body, `status`
+back to `"1"`). It never wrote: `offsetHours` was out of scope since the first commit, so each call
+threw before `updateOne` and hung, after multer + `imagesService.uploadImage` had run on any attached
+image. Now `auth.required` + `checkAdminRole(["admin"])` (master passes) run BEFORE multer, and an
+admin gets `410 ORDER_REWRITE_RETIRED`; nothing is written. Its callers are dead: app/shoofir
+`updateOrderAdmin` needs `ordersStore.editOrderData`, set only by `onOrderEdit` on the admin order
+lists, whose data routes answer customer/driver tokens 403 (CORE invariant 18), so no edit button is
+ever rendered; partner never calls `onOrderEdit`; no web/kopa/server caller. Prod: no order carries
+`db_orderId`, and none of 153,916 orders of the last year has `created` later than its insert time.
+Do not repair it — a body-spread rewrite would overwrite the insert-only fields (CORE invariants 15,
+24, 25, 31; `paymentData` redaction) and skip the status guards. Edits go through amend.
+
 ## 4. Twin orders (one customer, two stores, one driver)
 Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
 (`services/twin-order/twin-group-service.js`): `pending_payment` →
@@ -799,7 +815,7 @@ Role: **places** the order and **tracks** it. The origin of the whole lifecycle.
   `prepareMarketingForOrder()` (`services/marketing-events.ts`), which first sends the
   queued taps (≤1.5s, never throws) so the server can credit the order from its own events.
   It belongs in `submitOrder`, not `getCartData`, because `getCartData` also feeds the
-  legacy `updateOrderAdmin`. On twin checkouts it goes TOP-LEVEL on the `twin-order/place`
+  legacy `updateOrderAdmin` (dead: its route `order/update/all` is retired, §3). On twin checkouts it goes TOP-LEVEL on the `twin-order/place`
   / `digital-place-pending` JSON body, not inside `primary`/`secondary`.
 - **Payment**: CC is charged **server-side inside `order/create`** (client passes
   `paymentData`; the client-side charge is deprecated). Apple/Google Pay use a ZCredit
