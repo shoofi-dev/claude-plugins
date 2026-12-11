@@ -794,6 +794,20 @@ documents **we issued** through HYP/EZcount, answered as JSON (`contentBase64` +
   `{app:"hyp"}` also carries `CUSTOMER_DOC_UA_UUID` (customer-document sub-account; empty = don't send)
   and `USE_DEMO`/`API_ENDPOINT`/`DEMO_ENDPOINT`. **No admin UI edits this document** — prod changes are a manual Mongo write.
 - **`shoofi.couponUsages`** — per-source discount rows (store/shoofi × items/delivery).
+- **`shoofi.retention-coupons`** (`db.retentionCoupons`) — one row per retention grant, written next
+  to the coupon by `POST /api/admin/retention-coupons` (`insertLedgerRow`,
+  `services/coupons/retention-ledger.js`): `payingParty: 'shoofi'`, `source: 'retention'`,
+  `issuedBy` from the token, `deliveries`, `couponCode`, the config numbers at issue time. Shoofi's
+  cost trail and the retention budget's input; settlement never reads it. Fields and the budget
+  gate: orders reference §5b; money: CORE invariant 24. Prod 2026-12-11: 32 rows, Sep–Dec 2026.
+- **`shoofi.marketing-config`** — one document per `type`: `retention-budget` (the retention
+  budget numbers; absent in prod 2026-12-11, so `DEFAULTS` in `services/coupons/retention-config.js`
+  apply: ₪10,000/month, 85 per agent, ₪38 per redemption, ₪25,000 solvency stop) and
+  `retention-staff-exclusions` (`phones[]`). Written by `POST /api/admin/retention-coupons/config`
+  (master only).
+- **`shoofi.couponCampaigns` / `campaignPhones` / `couponCampaignMessages`** — phone-list coupon
+  campaigns (`routes/admin/coupon-campaigns.js`). No budget and no ledger; the coupons are
+  customer-specific, so Shoofi-funded (CORE invariant 24). Fields: orders reference §5b.
 - **`shoofi.coupon-drafts`** (`db.couponDrafts`) — support's coupon drafts, central DB only:
   `status draft → approving → created | discarded`, `templateId`, `params`, `funding{mode, shoofiPercent?}`
   (always stored on the coupon as `splitType: 'percentage'`, CORE invariant 13), `approval{code, fields, at, by, translationKeys}`, `coupon{_id, code, at}`,

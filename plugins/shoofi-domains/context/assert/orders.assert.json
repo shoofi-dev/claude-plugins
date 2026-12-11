@@ -4,6 +4,18 @@
   "repos": {
     "shoofi-server": {
       "files": [
+        "routes/admin/retention-coupons.js",
+        "services/coupons/retention-config.js",
+        "services/coupons/retention-budget.js",
+        "services/coupons/retention-ledger.js",
+        "services/coupons/retention-templates.js",
+        "services/coupons/retention-roi.js",
+        "services/coupons/retention-staff-check.js",
+        "routes/admin/coupon-campaigns.js",
+        "services/coupons/campaign-types.js",
+        "services/coupons/campaign-claim.js",
+        "services/coupons/campaign-messaging.js",
+        "services/coupons/duplicate-check.js",
         "routes/order.js",
         "routes/twin-order.js",
         "routes/order-fraud-checks.js",
@@ -74,6 +86,15 @@
         "routes/order-fraud-detector.js"
       ],
       "symbols": {
+        "services/coupons/retention-budget.js": ["evaluateGate", "computeRetentionState", "calendarMonthRange"],
+        "services/coupons/retention-config.js": ["getRetentionConfig", "updateRetentionConfig"],
+        "services/coupons/retention-ledger.js": ["insertLedgerRow", "loadRedemptions", "countIssuedByAgentInWindow"],
+        "services/coupons/retention-templates.js": ["buildRetentionTemplate", "retentionTemplateId"],
+        "services/coupons/retention-roi.js": ["computeRetentionRoi"],
+        "services/coupons/retention-staff-check.js": ["checkRetentionStaffExclusion"],
+        "services/coupons/campaign-claim.js": ["claimCampaignCouponsForCustomer"],
+        "services/coupons/campaign-messaging.js": ["dispatchCampaignMessage"],
+        "routes/admin/coupon-campaigns.js": ["processPhoneBatch"],
         "services/kopa/table-orders.js": ["createTableOrder", "priceItems", "storeOpenState", "checkLocation", "buildTableOrderDoc"],
         "services/orders/order-source.js": ["isKopaQrOrder"],
         "services/orders/picked-up-guard.js": ["pickedUpAllowedFrom", "statusAlreadyChangedBody"],
@@ -178,6 +199,20 @@
         ]
       },
       "patterns": [
+        {"file": "routes/admin/retention-coupons.js", "regex": "const RETENTION_ROLES = \\['master', 'admin'\\];\\s*const CONFIG_WRITE_ROLES = \\['master'\\];", "desc": "CORE invariant 38 / reference 5b: retention issue + reads are master/admin, config writes master only (manager is in neither)"},
+        {"file": "routes/admin/retention-coupons.js", "regex": "checkRetentionStaffExclusion[\\s\\S]*?status\\(503\\)[\\s\\S]*?CUSTOMER_IS_SHOOFI_STAFF[\\s\\S]*?ALREADY_ISSUED[\\s\\S]*?evaluateGate\\([\\s\\S]*?createCouponFromTemplate\\([\\s\\S]*?insertLedgerRow\\(", "desc": "reference 5b: issue order - staff exclusion (503 when it cannot run) -> 60s double-submit -> gate -> coupon -> ledger row"},
+        {"file": "services/coupons/retention-budget.js", "regex": "AGENT_QUOTA_EXHAUSTED[\\s\\S]*?overridable: false[\\s\\S]*?CEILING_EXPOSURE_EXHAUSTED[\\s\\S]*?overridable: false[\\s\\S]*?MONTHLY_BUDGET_EXHAUSTED", "desc": "CORE invariant 38: gate order - agent quota, then the ceiling solvency stop (both not overridable), then the monthly budget"},
+        {"file": "services/coupons/retention-budget.js", "regex": "if \\(override && isMaster\\) \\{\\s*return \\{ allowed: true, code: 'BUDGET_OVERRIDDEN'", "desc": "CORE invariant 38: only the monthly budget is overridable, and only by a master"},
+        {"file": "services/coupons/retention-config.js", "regex": "const COLLECTION = 'marketing-config';\\s*const CONFIG_TYPE = 'retention-budget';", "desc": "reference 5b: config doc shoofi.marketing-config {type:'retention-budget'}"},
+        {"file": "services/coupons/retention-config.js", "regex": "monthlyBudgetNIS: 10000,[\\s\\S]*?agentMonthlyQuota: 85,[\\s\\S]*?maxDiscountPerRedemptionNIS: 38,[\\s\\S]*?minOrderAmountNIS: 70,[\\s\\S]*?validityDays: 90,[\\s\\S]*?expectedCostPerOpenLegNIS: 6\\.93,[\\s\\S]*?hardStopCeilingExposureNIS: 25000,", "desc": "reference 5b: retention DEFAULTS (prod has no config doc on 2026-12-11, so these are live)"},
+        {"file": "services/coupons/retention-ledger.js", "regex": "const COLLECTION = 'retention-coupons';", "desc": "reference 5b: the retention ledger collection"},
+        {"file": "services/coupons/retention-templates.js", "regex": "type: 'fixed_amount',\\s*discountType: 'delivery',\\s*isFreeDelivery: true,[\\s\\S]*?value: ceiling,\\s*maxDiscount: ceiling,", "desc": "CORE invariant 38: a retention coupon is fixed_amount + isFreeDelivery with value === maxDiscount (never free_delivery, which is uncapped on auto-apply)"},
+        {"file": "services/coupons/retention-templates.js", "regex": "isCustomerSpecific: true,\\s*isAutoApply: true,\\s*isForNewUser: false,", "desc": "reference 5b: retention coupons are personal, auto-applied, not new-user"},
+        {"file": "services/coupons/retention-roi.js", "regex": "const COMPLETED_STATUSES = \\['2', '3', '10', '11', '12'\\];", "desc": "reference 5b: ROI counts the completed bucket only"},
+        {"file": "services/coupons/campaign-types.js", "regex": "free_delivery_3x_min80: \\{[\\s\\S]*?type: 'free_delivery',[\\s\\S]*?maxDiscount: null,\\s*minOrderAmount: 70,[\\s\\S]*?isForNewUser: true,", "desc": "CORE invariant 38: the one campaign template - free_delivery uncapped, min 70 despite the name, isForNewUser"},
+        {"file": "routes/admin/coupon-campaigns.js", "regex": "const CAMPAIGN_ROLES = \\['master', 'admin', 'manager'\\];", "desc": "reference 5b: coupon-campaign routes are master/admin/manager"},
+        {"file": "routes/admin/coupon-campaigns.js", "regex": "collection\\('couponCampaignMessages'\\)", "desc": "reference 5b: one couponCampaignMessages row per send"},
+        {"file": "routes/customer.js", "regex": "claimCampaignCouponsForCustomer\\(", "desc": "reference 5b: pending campaign phones are claimed at signup (POST /api/customer/create)"},
         {"file": "services/coupons/coupon-usage.js", "regex": "(?:function isPartialUseBalance\\(couponDoc, snapshot\\)|remainingStoreDiscount = Math\\.max\\(\\(coupon\\.storeDiscount \\|\\| 0\\) - totalStoreUsed, 0\\);)", "desc": "CORE invariant 35: a full_discount split is per redemption; the per-customer budget is only for a partial-use ₪ balance (isPartialUseBalance) - valid-before leg is main's budget-for-every-coupon line; drop it once fix/full-discount-repeat-use-split has merged"},
         {"file": ["services/twin-order/twin-coupon-sides.js", "routes/twin-order.js"], "regex": "(?:await resolveTwinFullDiscountBreakdowns\\(\\{ req, body, customerId \\}\\);|appliedCoupon, // CouponApplication \\| null — already split per side by the client$)", "desc": "CORE invariant 35 twin legs: enforceTwinCouponSides ends with the server's per-leg full_discount breakdown, in both twin routes - valid-before leg is main's buildSkeletonOrder comment; drop it once fix/full-discount-repeat-use-split has merged"},
         {"file": "services/coupons/coupon-usage.js", "regex": "(?:sliceAmount \\* itemsRatio, sliceAmount \\* deliveryRatio|totalStoreRemaining \\+= Math\\.max\\(\\(src\\.storeDiscount \\|\\| 0\\) - \\(prior\\[0\\]\\?\\.s \\|\\| 0\\), 0\\);)", "desc": "CORE invariant 35: a stack's slices are each split by their own coupon's funder and stored as breakdown.sources - valid-before leg is main's pooled store share; drop it once fix/full-discount-repeat-use-split has merged"},
@@ -1205,12 +1240,20 @@
     },
     "shoofi-delivery-web": {
       "files": [
+        "src/views/admin/growth/RetentionCoupons.tsx",
+        "src/components/retention/RetentionGrantPanel.tsx",
+        "src/apis/admin/retention-coupons.ts",
+        "src/views/admin/coupon-campaigns/CouponCampaignsList.tsx",
+        "src/apis/admin/coupon-campaigns.ts",
         "src/utils/combo-order-display.ts",
         "src/components/Cards/CardOrder.tsx",
         "src/components/Modals/AmendOrderModal.tsx"
       ],
       "symbols": {},
       "patterns": [
+        {"file": "src/components/Modals/CustomerDetailsModal.tsx", "regex": "<RetentionGrantPanel customerId=\\{customerId\\} context=\\{retentionContext\\} />", "desc": "reference 5b: the retention grant is a panel in the customer modal"},
+        {"file": "src/views/admin/growth/churn-360/ChurnRisk360.tsx", "regex": "retentionContext=\"churn_360\"", "desc": "reference 5b: churn-360 opens the grant with context churn_360"},
+        {"file": "src/views/admin/customers/deletion-requests/DeletionRequests.tsx", "regex": "retentionContext=\"deletion_request\"", "desc": "reference 5b: the deletion queue opens it with context deletion_request"},
         {"file": "src/utils/combo-order-display.ts", "regex": "comboSelectionsOf\\(item\\)\\.length > 0", "desc": "CORE invariant 12 readers / ref C4: lineHasChoices counts a combo line's comboSelections, not only its selectedExtras ({} on a combo line)"},
         {"file": "src/components/Cards/CardOrder.tsx", "regex": "items\\?\\.some\\(\\(product: any\\) => lineHasChoices\\(product\\)\\)", "desc": "ref C4: the admin card's \"הצג פרטי תוספות\" button is offered for a combo line too"},
         {"file": "src/components/Cards/CardOrder.tsx", "regex": "<OrderComboPicksWeb item=\\{product\\} menu=\\{orderMenuData\\?\\.menu \\|\\| null\\} />", "desc": "CORE invariant 12 readers / ref C4: the admin order card lists a combo line's picks under its line"},
