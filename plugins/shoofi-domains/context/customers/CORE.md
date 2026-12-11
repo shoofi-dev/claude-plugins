@@ -810,6 +810,14 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       `engine.shownAssets` shows, saves and publishes; `none` removes it. The «מה לא טוב? → אחר» typed
       note goes through the same reader (`logoFromNote` in routes/marketing-generate.js, 2026-12-10:
       «הלוגו קטן מדי» typed there had gone to the drawing twice and the logo never grew).
+    - **«העיצוב של האינסטגרם שלהם» — the store's own design, exactly** (2026-12-11, `creative/own-design.js`).
+      The Instagram scan also reads the page's TEXT design (`instagram.style.design`: logo place/shape,
+      headline place/colour/font, label and price boxes, a bottom strip with address/phone, shade),
+      checked by `validateDesign`. The `design: instagram` chip is EXCLUSIVE and offered only when that
+      design exists: chosen, every other chip is dropped, every rule is off, `useInstagram` + the
+      `store_page` scene are forced, the post carries words, and each job is composed by
+      `composeDesignHtml` (the strip's address/phone from `<appName>.store`, never the model). The
+      words guard stays. Scans before 2026-12-11 have no design until scanned again.
     - **The logo stands on the picture without its box** (2026-12-10, `creative/logo-cut.js`): a store
       logo on a plain square is cut out ONCE per URL (our CDN only) to a transparent PNG
       (`marketing-generate/logos/<sha1>.png`, `creativeLogoCuts`) and set bare with a shadow
