@@ -95,10 +95,17 @@ customer's id, name, `isAdmin` and `isBlocked`.
 ## 3. Admin auth (separate system)
 `utils/admin-auth-service.js` + `routes/shoofi-admin-users.js`: `shoofiAdminUsers` with
 **bcrypt password** (cost 10), `roles[]` (`master|admin|manager|operator|viewer|editor`),
-access token **180m**, refresh **365d**, temp-reset **10m**. Endpoints: `login`,
-`change-password`, `forgot-password` (6-digit code, 15-min expiry), `verify-reset-code`,
-`reset-password`, `refresh-token`, `logout`. `checkAdminRole(roles)` reads `req.auth.roles`.
-Unlike customers, admin verification **skips stored-token equality** (signature + user exists).
+access token **60m** (bound to a session by `sid`), session idle **12h** / hard cap **90d**,
+temp-reset **10m**. Endpoints: `login` (→ `{user, token, refreshToken}`), `change-password`,
+`forgot-password` (6-digit code, 15-min expiry), `verify-reset-code`, `reset-password`,
+`refresh-token` (`{refreshToken}` → `{token, refreshToken?}`, rotated), `logout`
+(`auth.optional`, `{refreshToken}`). `checkAdminRole(roles)` reads `req.auth.roles`.
+Unlike customers, admin verification **skips stored-token equality** (signature + user exists);
+instead a token with a `sid` must belong to a live session in **`shoofi.shoofi-admin-sessions`**
+(`{userId, tokenHash, prevTokenHash, rotatedAt, createdAt, lastUsedAt, expiresAt,
+absoluteExpiresAt, revokedAt, revokeReason, userAgent, ip}`). CORE invariant 25. Before
+2026-12 the access token lived 180m and the refresh route trusted `jwt.decode` of it; the
+365d JWT refresh helpers in `admin-auth-service.js` were never called and are gone.
 
 **Impersonation** — `POST /api/admin/impersonation/order-token` : **`master`-only**,
 audited, mints a 15-min `imp:true` JWT to open the partner/driver/customer app as that user.
@@ -265,8 +272,9 @@ It does **not** overwrite the subject's stored token. **Keep the master gate + a
   §C4). Its `token` is the live session (CORE invariant 2), so no admin reply carries it.
 - **`delivery-company.customers`** (drivers) — `role`, `isActive`, `companyId`,
   `personalSupportedAreas` (delivery-owned field).
-- **`shoofi.shoofiAdminUsers`** — `phoneNumber`, `password`(bcrypt), `roles[]`, `refreshToken`,
-  `resetCode`+`resetCodeExpiry`, `isFirstLogin`.
+- **`shoofi.shoofiAdminUsers`** — `phoneNumber`, `password`(bcrypt), `roles[]`, `refreshToken`
+  (legacy, never written; sessions live in `shoofi-admin-sessions`, §3), `resetCode`+`resetCodeExpiry`,
+  `isFirstLogin`, `lastTokenRefresh` (legacy).
 - **`shoofi.tasteProfiles`** (AI helper) — one doc per owner, `owner: {customerId}` **or**
   `owner: {deviceId}`; `stated`, `confirmed`, server-only `inferred`, `people` (≤ 8 family
   members the customer orders for: name, relation, what they don't eat, tagged dishes) and
@@ -994,10 +1002,16 @@ send while one is out. What reaches the field:
   iOS shows no "allow paste" prompt.
 
 ### C4. shoofi-delivery-web (admin) — `app-type: shoofi-admin`
-**Password login** `admin/users/login` → `{user, token}`; `isFirstLogin` forces a password
-change. Token in `localStorage['@storage_userToken']` + `adminUser`, sent as
-**`Authorization: Bearer`** (note: Bearer here, `Token` in the RN apps). A 401 triggers the
-**refresh-token flow** in the interceptor (guarded against loops) → retry, else logout+redirect.
+**Password login** `admin/users/login` → `{user, token, refreshToken}`; `isFirstLogin` forces a
+password change. Access token in `localStorage['@storage_userToken']`, refresh token in
+`'@storage_adminRefreshToken'`, plus `adminUser`; sent as **`Authorization: Bearer`** (note:
+Bearer here, `Token` in the RN apps). `src/utils/admin-session.ts` renews (one refresh at a
+time, raw axios): ahead of expiry in the request interceptor and `getFreshAccessToken()` (the
+masav download), and once on a 401 with a replay; a failed refresh → logout + redirect
+(CORE invariant 25). 12 hours with no click/key/wheel/touch in any tab
+(`@storage_adminLastActivity`) → idle logout: revoke, clear, login page with the reason
+(`sessionStorage['@admin_logout_reason']`); a request made while idle is cancelled. Until 2026-12 the 401 handler read `refreshResponse.data.token` from an
+already-unwrapped body, threw, and logged every admin out at the 3-hour mark.
 Roles/permissions: `contexts/AdminAuthContext`, `ProtectedRoute`, `RoleBasedAccess`,
 `RestrictedRoleGuard` (e.g. `accountant` limited to invoice screens).
 **`/api/analytics/*` is admin-token only** (shoofi-server `utils/analytics-access.js`,
@@ -1082,8 +1096,10 @@ Do not "fix" them opportunistically; they are scheduled work, not bugs to discov
    `cash-restrict` and the `/api/shoofiAdmin/store*` routes (§C4) already are.
 5. **Mass-assignment** — `POST /api/customer/update`  spreads `req.body` into `$set`,
    so `token`/`roles`/`isBlocked` could be overwritten by a caller.
-6. **`jwt.decode` without verification** — `admin/users/refresh-token`  and
-   `customer-feedback`  read unverified payloads. Never trust those for authorization.
+6. **`jwt.decode` without verification** — `customer-feedback` reads an unverified payload.
+   Never trust it for authorization. (`admin/users/refresh-token` did too until 2026-12 and
+   minted a real admin token from a forged one; it now takes a stored refresh token only, CORE
+   invariant 25.)
 7. **~4-year customer token expiry** (`auth-service.js`) — mitigated by stored-token equality
    (logout works), but very long-lived.
 8. **NOT a bug (verified) — push-token registration routes on `app-type`, not `app-name`.**
