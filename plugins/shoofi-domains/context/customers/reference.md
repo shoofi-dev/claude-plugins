@@ -95,7 +95,7 @@ customer's id, name, `isAdmin` and `isBlocked`.
 ## 3. Admin auth (separate system)
 `utils/admin-auth-service.js` + `routes/shoofi-admin-users.js`: `shoofiAdminUsers` with
 **bcrypt password** (cost 10), `roles[]` (`master|admin|manager|operator|viewer|editor`),
-access token **60m** (bound to a session by `sid`), session idle **30d** / hard cap **90d**,
+access token **60m** (bound to a session by `sid`), session idle **12h** / hard cap **90d**,
 temp-reset **10m**. Endpoints: `login` (→ `{user, token, refreshToken}`), `change-password`,
 `forgot-password` (6-digit code, 15-min expiry), `verify-reset-code`, `reset-password`,
 `refresh-token` (`{refreshToken}` → `{token, refreshToken?}`, rotated), `logout`
@@ -1008,7 +1008,9 @@ password change. Access token in `localStorage['@storage_userToken']`, refresh t
 Bearer here, `Token` in the RN apps). `src/utils/admin-session.ts` renews (one refresh at a
 time, raw axios): ahead of expiry in the request interceptor and `getFreshAccessToken()` (the
 masav download), and once on a 401 with a replay; a failed refresh → logout + redirect
-(CORE invariant 25). Until 2026-12 the 401 handler read `refreshResponse.data.token` from an
+(CORE invariant 25). 12 hours with no click/key/wheel/touch in any tab
+(`@storage_adminLastActivity`) → idle logout: revoke, clear, login page with the reason
+(`sessionStorage['@admin_logout_reason']`); a request made while idle is cancelled. Until 2026-12 the 401 handler read `refreshResponse.data.token` from an
 already-unwrapped body, threw, and logged every admin out at the 3-hour mark.
 Roles/permissions: `contexts/AdminAuthContext`, `ProtectedRoute`, `RoleBasedAccess`,
 `RestrictedRoleGuard` (e.g. `accountant` limited to invoice screens).
