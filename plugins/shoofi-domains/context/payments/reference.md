@@ -145,10 +145,28 @@ wins, a tie goes to the deal). Settlement readers of the snapshot are the `accou
   token from `getToken` (J5 hosted flow), charged with the soft protocol.
 - **Owner field:** `customerId` is an **ObjectId** on every prod card (7,415 of 7,415 on
   2026-12-11). Readers still match `{$in: [String(id), ObjectId(id)]}`. Writers:
-  - `POST /api/credit-cards`: owner = `req.auth.id`, but it accepts any posted token
-    (CORE Known status);
+  - `POST /api/credit-cards`: owner = `req.auth.id`. Only the legacy ZCredit add-card form
+    calls it (shoofi-app `components/credit-card/index.tsx` / `AddCreditCard.tsx` →
+    `stores/creditCards addCreditCard`; the same inherited code is in partner and shoofir). It
+    posts `{ccToken, last4Digits, ccType, holderName, isDefault, cvv, id}` and **no provider**.
+    The token comes from `POST /api/payments/validate-card`: the server calls ZCredit
+    `ValidateCard` with the card number and expiry, then hands the token back to the client.
+    That endpoint has no auth and keeps no record. Since shoofi-server#813 the save refuses:
+    - a provider other than ZCREDIT: 400 `CARD_PROVIDER_NOT_ALLOWED`;
+    - a non-string or empty token: 400 `INVALID_CARD_TOKEN`;
+    - a token saved under another customer, `isActive` ignored: 409 `CARD_TOKEN_NOT_OWNED`;
+    - and fails closed (500) on a lookup error.
+
+    It never answers 401. A duplicate of one's own token inserts a second row, as before.
+    Tokens are per tokenization, not per card: prod 2026-12-11 had 449 ZCredit and 36 HYP
+    re-adds of the same last4+brand by one customer, all with different tokens, and 0 tokens
+    on two rows;
   - `hyp-process-token`: owner = `req.auth.id`, after `session.customerId === req.auth.id`;
-  - `hyp-tokenize-success`: owner = the tokenize session's customer.
+  - `hyp-tokenize-success`: owner = the tokenize session's customer;
+  - direct DB writes only in scripts / e2e seeds (`scripts/vat-exempt-live-orders.js`,
+    `e2e/seed-device-world.js`, `e2e/flows/*`). The admin web only reads
+    `credit-cards/count/:customerId`. Prod: all 1,324 HYP cards carry `hypTransId` (= the
+    tokenize flow), and none was saved through `POST /api/credit-cards`.
 
 ## 5. Per-order customer receipt (invoicing you own)
 The provider (ZCredit/HYP) emits the **customer** receipt at charge time; the server
