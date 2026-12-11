@@ -1083,6 +1083,14 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
         `endedAt`/`endedBy`. It stays listed as ended with its results (an ended note shows as
         `ended_recently` for 7 days). A draft is 409 `NOT_PUBLISHED`, one already over 409
         `ALREADY_ENDED`, a push or social post 400 `NOT_ENDABLE`.
+      - **Stories are never deleted by the database** (shoofi-server fix/stories-no-ttl-delete,
+        2026-12-11). Until then `routes/stories.js` `ensureIndexes` built a TTL index on
+        `stories.expiresAt` (`expiresAt_1`, `expireAfterSeconds: 86400`, present in prod), so
+        Mongo hard-deleted every story — ended with הפסק להציג or given a real end date — a day
+        after `expiresAt`, results and all. Only the "never" default (+50 years) kept 150 of 152
+        prod stories alive. `ensureIndexes` now drops that TTL where it exists
+        (`dropStoriesTtlIndex`) and never builds it. Until that deploy, do NOT set a real
+        `expiresAt` on a story you need to keep.
       - **Remove** = `POST …/:channel/:id/archive` AND every channel's `DELETE` route (ads,
         stories, notes, customer-campaigns, marketing/social): `archivedAt`/`archivedBy`, images
         kept. `visibleQuery` (every customer read), the admin lists, the active list, the drafts
