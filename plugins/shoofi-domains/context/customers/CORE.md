@@ -845,9 +845,13 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       (`marketing-generate/logos/<sha1>.png`, `creativeLogoCuts`) and set bare with a shadow
       (`.logo.cut`); a photo logo, a dark mark or a failed cut keeps the white tile. Never throws.
     - **The chips before drawing replace the idea cards** (owner, 2026-12-10, `creative/pins.js`). The
-      creation chat asks «מה עוד חשוב לכם בתמונה?» (regular look only): `dishes` one|several, `logo`
+      creation chat asks «מה עוד חשוב לכם בתמונה?»: `dishes` one|several, `logo`
       store|shoofi|both|none, `bag` yes|no, `text` yes|no (the post). Each group optional (untouched =
-      the creator decides); an option the subject lacks is not offered and is refused (400
+      the creator decides). «עם אנשים» is a chip of the `design` row there (owner, 2026-12-11, web
+      `ChatPane`), not a question of its own — the separate «עם אנשים או בלי?» is asked only when the
+      subject has no chips. With people the other groups go, their Instagram design is greyed (only
+      «העיצוב של שופי» goes with people); their Instagram design greys «עם אנשים»; untouched or
+      «שהיוצר יחליט» = no people; an option the subject lacks is not offered and is refused (400
       `pin_unavailable`). Every chip is kept by CODE, not only told to the director: dishes cut to one
       in the plan, `logoMark` on every job, «no bag» drops Shoofi's logo reference, `text` → `postWords`;
       the director gets MUST lines and the plan's criteria get one per chip, which the reviewer checks.
