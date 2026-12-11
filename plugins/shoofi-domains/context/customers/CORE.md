@@ -821,8 +821,13 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       (`instagram.readDesign`): one vision call over the pictures the scan already copied to our CDN —
       never Instagram, so Meta's rate limit does not block it — saved once (`null` = no words, not read
       again). A rescan that FAILS keeps a store's finished style (`ready`, the error kept) instead of
-      switching it off.
-    - **Their setting, per dish** (2026-12-12, `instagram.settingsFor`). With the store's Instagram style,
+      switching it off. The drawing leaves the design's word band empty (`own-design.designLayout`,
+      one layout instead of the catalogue's), and a composed picture that fails in a FIXED design
+      (own or Shoofi's) draws the background again within the reviewer's 2 redraws — the free fixes
+      (shade / move words) change nothing there. The chip keeps two rules on (`calmArea`, `safeZones`:
+      the band must stay empty); the banner band is 42%; both reviewers judge THAT band, never a calm
+      side, and the composed check expects only the words the design shows (no kicker).
+    - **Their setting, per dish** (2026-12-11, `instagram.settingsFor`). With the store's Instagram style,
       the setting photos are picked for the picture's dishes: the scan keeps `style.postLooks` (what each
       stored picture shows and on what surface; older scans get it on first use with the design), and one
       short text call picks their picture of the SAME item first, else the same kind of food — never two
