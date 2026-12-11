@@ -187,6 +187,11 @@
         {"file": "routes/twin-order.js", "regex": "twinGroupId: group\\.groupId,\\s*(?:\\.\\.\\.push\\.data,\\s*)?// A new task[^\\n]*\\n\\s*taskAlarm: true,", "desc": "CORE invariant 28: the twin admin assign push to each chosen courier (notifyNewDriver) is marked as a new task"},
         {"file": "routes/twin-order.js", "regex": "twinGroupId: group\\.groupId,\\s*// Has the shape of an assignment[^\\n]*\\n\\s*taskAlarm: false,", "desc": "CORE invariant 28: the twin admin assign push to the previous courier (notifyOldDriver) is marked NOT a new task"},
         {
+          "file": "services/twin-order/twin-delivery-price.js",
+          "regex": "shippingPrice:\\s*isPrimary\\s*\\?\\s*sideBody\\.shippingPrice\\s*:\\s*0",
+          "desc": "a twin secondary's delivery fee is 0 by design; only the primary carries the area fee, so a DELIVERY order at shippingPrice 0 with twinGroup.role 'secondary' is not a missing quote"
+        },
+        {
           "file": "consts/consts.js",
           "regex": "DELIVERY_STATUS",
           "desc": "authoritative delivery status enum"
