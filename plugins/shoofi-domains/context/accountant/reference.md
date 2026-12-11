@@ -1,6 +1,6 @@
 # Accountant / Settlement / Payouts — Domain Context
 
-> last-verified §5 HYP create-account company number checked before HYP (9 digits + check digit, codes + Hebrew messages, companyIdCheck, redacted HYP logs): shoofi-server@fix/hyp-create-account-crn + shoofi-delivery-web@fix/hyp-create-account-crn / 2026-12-09; §5/§8 one-time charge installments "(N מ- M)" (services/payments/installments.js; PDF, HYP line text, partner oneTimeChargesList; start date required): shoofi-server@fix/installment-number + shoofi-partner@fix/installment-number + shoofi-delivery-web@fix/installment-number / 2026-12-04; §6b (the courier app's next payout, CORE invariant 22): shoofi-server@feat/courier-next-payout / 2026-11-16; §7a server invoice bank line (utils/bank-codes.js, the same 12-bank list and exact matching; utils/hyp.js + utils/greeninvoice.js import getBankNumber from it): shoofi-server@fix/HIGH-RISK-invoice-bank-list / 2026-11-15; §7a (the one bank list, stored NAME or CODE, exact match after normalising, unknown values flagged in the MASAV Excel): shoofi-delivery-web@fix/bank-codes-export + shoofi-shoofir@fix/bank-codes / 2026-11-14; §3 CASH coupon rule from the cutoff (CORE invariant 7): shoofi-server@fix/HIGH-RISK-cash-coupon-settlement / 2026-11-22; §4 Kopa QR table orders (CORE invariant 20: split off the sales row, `tableOrders*` only, every reader listed): shoofi-server@fix/HIGH-RISK-table-orders-no-commission / 2026-11-13; §4 (partner/summary + daily-orders validate their period first, 400 INVALID_PERIOD; reportPeriod guards its day loop): shoofi-server@fix/partner-summary-date-validation / 2026-11-12; §12 (Kopa till sessions, Z/X, drawer, till reports, receipts built-but-off; till money separate from settlement): shoofi-server@feat/kopa-phase1 / 2026-11-12; §12 "No money without a shift" (session gate, money leases, window end): shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12; §1/§4 (partner/summary + daily-orders = the store report's figures from generateStoreReportData in-process, opt-in via `figures: "report"`, else the legacy answer unchanged; stores-export-new's body in services/payments/store-sales.js): shoofi-server@fix/partner-summary-figures / 2026-11-09; §3/§4 (flat-15% routes deleted: partner/details, admin/partners, admin/analytics): shoofi-server@chore/remove-flat-15-commission-routes / 2026-11-08; §5 (send-invoice when Shoofi owes the store): shoofi-server@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK + shoofi-delivery-web@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK / 2026-11-08; §5 (send-invoice for an all-cash store): shoofi-server@fix/send-invoice-no-store-doc + shoofi-delivery-web@fix/send-invoice-no-store-doc / 2026-11-08; §5/§8/§9 (the owner's EZcount consent): shoofi-server@feat/tax-consent-renewal + shoofi-delivery-web@feat/tax-consent-renewal / 2026-11-07; §6/§8/§9/§10: shoofi-server@fix/report-problems-from-facts + shoofi-delivery-web@fix/report-problems-from-facts / 2026-11-06 (report state derived from the facts); §5/§8/§9/§10: shoofi-server@feat/invoice-allocation-guard + shoofi-delivery-web@feat/invoice-allocation-guard / 2026-11-05
+> last-verified §2/§8/§9 the store's carried debt «יתרת חובה מחודש קודם» (store.accounting.carriedDebt + carriedDebtLog, applyCarriedDebt in the generate route: balance = totalForTransfer − carriedDebt, invoices untouched; consumed on /send with a 409 when stale, released on delete; GET/PUT carried-debt routes; retired one-time types; seed script; reader table): shoofi-server@feat/store-carried-debt + shoofi-delivery-web@feat/store-carried-debt (uncommitted worktrees) / 2026-12-11; §5 HYP create-account company number checked before HYP (9 digits + check digit, codes + Hebrew messages, companyIdCheck, redacted HYP logs): shoofi-server@fix/hyp-create-account-crn + shoofi-delivery-web@fix/hyp-create-account-crn / 2026-12-09; §5/§8 one-time charge installments "(N מ- M)" (services/payments/installments.js; PDF, HYP line text, partner oneTimeChargesList; start date required): shoofi-server@fix/installment-number + shoofi-partner@fix/installment-number + shoofi-delivery-web@fix/installment-number / 2026-12-04; §6b (the courier app's next payout, CORE invariant 22): shoofi-server@feat/courier-next-payout / 2026-11-16; §7a server invoice bank line (utils/bank-codes.js, the same 12-bank list and exact matching; utils/hyp.js + utils/greeninvoice.js import getBankNumber from it): shoofi-server@fix/HIGH-RISK-invoice-bank-list / 2026-11-15; §7a (the one bank list, stored NAME or CODE, exact match after normalising, unknown values flagged in the MASAV Excel): shoofi-delivery-web@fix/bank-codes-export + shoofi-shoofir@fix/bank-codes / 2026-11-14; §3 CASH coupon rule from the cutoff (CORE invariant 7): shoofi-server@fix/HIGH-RISK-cash-coupon-settlement / 2026-11-22; §4 Kopa QR table orders (CORE invariant 20: split off the sales row, `tableOrders*` only, every reader listed): shoofi-server@fix/HIGH-RISK-table-orders-no-commission / 2026-11-13; §4 (partner/summary + daily-orders validate their period first, 400 INVALID_PERIOD; reportPeriod guards its day loop): shoofi-server@fix/partner-summary-date-validation / 2026-11-12; §12 (Kopa till sessions, Z/X, drawer, till reports, receipts built-but-off; till money separate from settlement): shoofi-server@feat/kopa-phase1 / 2026-11-12; §12 "No money without a shift" (session gate, money leases, window end): shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12; §1/§4 (partner/summary + daily-orders = the store report's figures from generateStoreReportData in-process, opt-in via `figures: "report"`, else the legacy answer unchanged; stores-export-new's body in services/payments/store-sales.js): shoofi-server@fix/partner-summary-figures / 2026-11-09; §3/§4 (flat-15% routes deleted: partner/details, admin/partners, admin/analytics): shoofi-server@chore/remove-flat-15-commission-routes / 2026-11-08; §5 (send-invoice when Shoofi owes the store): shoofi-server@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK + shoofi-delivery-web@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK / 2026-11-08; §5 (send-invoice for an all-cash store): shoofi-server@fix/send-invoice-no-store-doc + shoofi-delivery-web@fix/send-invoice-no-store-doc / 2026-11-08; §5/§8/§9 (the owner's EZcount consent): shoofi-server@feat/tax-consent-renewal + shoofi-delivery-web@feat/tax-consent-renewal / 2026-11-07; §6/§8/§9/§10: shoofi-server@fix/report-problems-from-facts + shoofi-delivery-web@fix/report-problems-from-facts / 2026-11-06 (report state derived from the facts); §5/§8/§9/§10: shoofi-server@feat/invoice-allocation-guard + shoofi-delivery-web@feat/invoice-allocation-guard / 2026-11-05
 
 > **Who you are:** the agent that owns **money OUT + the books** — computing what stores
 > and delivery companies/drivers are owed, issuing tax invoices, and generating bank
@@ -63,8 +63,31 @@ totalOutcomes   = totalCommission + vat + oneTimeFees + monthlyFees + campaigns
                   - couponsFromShoofi - compensationsFromShoofi
 totalForTransfer = creditCardRevenue + driveInCreditCard - totalOutcomes   ← the MASAV/bank figure
 totalForInvoice  = creditCardRevenue + driveInCreditCard                    ← tax-invoice gross
-balance          = totalForTransfer   (no VAT adjustment for any businessType — CORE invariant 1)
+balance          = totalForTransfer   (the ENGINE's: no VAT adjustment for any businessType — CORE invariant 1)
+
+-- a report GENERATED by POST /reports/generate, from 2026-12 (CORE invariant 25):
+carriedDebt              = store.accounting.carriedDebt at generation (0 when none; always written)
+balanceBeforeCarriedDebt = totalForTransfer
+balance                  = totalForTransfer − carriedDebt   ← «יתרה להעברה בנקאית», the bank figure
 ```
+`applyCarriedDebt` (`services/payments/carried-debt.js`) is called by the generate route on the
+engine's result — NOT inside `generateStoreReportData`, so the financial overview and the partner
+screen (which run the engine for any range) never see a debt. It touches no invoice figure:
+`totalForTransfer`, `totalOutcomes`, `totalForInvoice`, commission and VAT are the engine's.
+Who reads which (2026-12-11):
+
+| Reader | Reads | Why |
+|---|---|---|
+| PDF «יתרה להעברה בנקאית» box (`generateReportHTMLTemplate`) | `balance`; when `carriedDebt > 0` two lines above it: «יתרה מהחודש הנוכחי» = `balanceBeforeCarriedDebt`, «יתרת חובה מחודש קודם» = −`carriedDebt` (`carriedDebtRowsHTML`) | what the store is paid |
+| `/send` (WhatsApp `monthly_report`, the commented-out email) | `balance` / the PDF | same |
+| list sign filter `hideZeroNet/hideAboveZero/hideBelowZero` | `reportData.balance` | the sign ops pays or collects by |
+| GreenInvoice `invoiceType` (create-invoice route) | `totalForTransfer > 0` | a tax decision; the debt is cash only |
+| `routes/hyp.js` (both invoices, the 330 credit note) | `totalOutcomes`, `creditCardRevenue`, … — never `balance` | unchanged |
+| partner screen (`partner-summary.js`) | stored report: `balance` (after debt), `carriedDebt`, `balanceBeforeCarriedDebt`; live: no debt; stored↔live compare on `balanceBeforeCarriedDebt` | the month's own money must tie out |
+| financial overview (`STORE_COMPARE_FIELDS`) | `totalForTransfer` | unchanged |
+| admin web ReportDetail / ReportsList (row «transfer», Excel) | `balance ?? totalForTransfer`; the Excel gets a column «יתרת חובה מחודש קודם (נוכתה מהיתרה להעברה)» only when some exported report carries a debt | |
+| `generate-stores-summaries.tsx` (web) | its OWN live derivation (column Z), not report data | left alone — it does not show the line |
+
 Revenue comes from an internal self-call to **`stores-export-new`** (§4, the real engine; its
 per-store body is `services/payments/store-sales.js` since 2026-11). The engine's optional
 `sources` argument replaces its reads with in-process readers — only the partner screen passes
@@ -122,6 +145,17 @@ no approval fields, and `createdBy`, `order.appName`/`storeData.appName` (partne
 **Lifecycle**: `draft →(approve)→ approved →(send: WhatsApp monthly_report to the store's active
 billingContacts)→ sent`; `send-invoice`; `create-invoice` (§5); status toggles `reportSent/invoiceSent/
 invoiceReceived/transferPerformed`. Carry-over comps marked collected only on **send** (idempotency).
+**Carried debt on send / delete** (CORE invariant 25, `services/payments/carried-debt.js`): before any
+message goes out, `/send` refuses with **409 `CARRIED_DEBT_CHANGED`** a report generated with the rule
+whose `reportData.carriedDebt` ≠ the store's current debt (delete + regenerate). After the status
+update `consumeOnSend` claims the report (`carriedDebtBefore`, `carriedDebtAfter`,
+`carriedDebtAppliedAt` on the report doc, only while `carriedDebtAfter` is absent) and compare-and-sets
+`store.accounting.carriedDebt = max(0, −balance)` + a `report-send` log entry; the response carries
+`carriedDebt: { status }` (`applied` | `already-applied` | `legacy` | `stale` | `raced` | `no-store`).
+A report without `reportData.carriedDebt` (generated before 2026-12) is `legacy`: the store's debt is
+not touched. Delete (`releaseOnDelete`) restores `carriedDebtBefore` only when the store's last
+log entry is THIS report's `report-send` and the value still equals `carriedDebtAfter`; otherwise
+it leaves the debt and answers `{ carriedDebt: { status: 'kept' }, warning }` (the web toasts it).
 This recipient rule is the STORE path only. Driver reports pick their recipients differently (§6).
 
 ## 3. Commission & fee math — `lib/payments/calc.js` (+ tiered helper)
@@ -656,7 +690,11 @@ documents **we issued** through HYP/EZcount, answered as JSON (`contentBase64` +
   compensationsFromShoofi, totalIncomes, commission, coinsCommission, vatOnCommission, oneTime/
   monthlyCharges, campaigns, compensationsTo*, carryover*, driveInShoofi, totalOutcomes,
   totalForTransfer, totalForInvoice, balance, commissionPercent, businessType,
-  compensationWindow{start, endExclusive} (2026-10+; absent on older reports)}, reportSent,
+  compensationWindow{start, endExclusive} (2026-10+; absent on older reports),
+  carriedDebt, balanceBeforeCarriedDebt (2026-12+, both always written by POST /reports/generate; absent
+  on older reports, which /send and delete treat as "legacy" — CORE invariant 25)},
+  carriedDebtBefore, carriedDebtAfter, carriedDebtAppliedAt (top level, set once by /send — the store's
+  carried debt before and after this report; CORE invariant 25), reportSent,
   invoiceSent, invoiceReceived, transferPerformed, pdfUrl, greenInvoice*, hyp*Invoice*,
   hypStoreInvoiceAllocationNumber, hypStoreInvoiceAllocationCheckedAt, hypStoreInvoiceCreateResponse (the
   whole createDoc answer), hypStoreInvoiceCreatingAt (idempotency claim while createDoc runs),
@@ -764,6 +802,27 @@ documents **we issued** through HYP/EZcount, answered as JSON (`contentBase64` +
   ezcountCrn, taxMinistryURL, businessDataUnavailable oauth_scope|error, lookupError, approvalState, raw},
   taxAuthorityLastCheckError{at, by, error}|null}`. `businessType` values in prod:
   `authorized_dealer` | `company` | `exempt` (and legacy `licensed`); 46 stores had none on 2026-11-05.
+  **`carriedDebt`** (2026-12, CORE invariant 25): a POSITIVE number of shekels the store owes Shoofi
+  from earlier reports, 2 decimals (0 or missing = none), and **`carriedDebtLog[]`** (last 200, newest
+  last): `{at, by{id,name}, from, to, reason, source 'manual'|'report-send'|'report-delete'|'seed',
+  reportId?}`. Written ONLY by `services/payments/carried-debt.js` (report send / delete, the manual
+  route below) and `scripts/seed-store-carried-debt.js`, always as a compare-and-set on the value
+  read. `POST /api/store/update` keeps the stored values whatever `accounting` copy it is given
+  (`keepStoredCarriedDebt`, dotted `accounting.carriedDebt*` keys dropped).
+  Routes (admin-reports.js): `GET /api/payments/admin/stores/:storeId/carried-debt` (any dashboard role)
+  → `{appName, carriedDebt, log (newest first)}`; `PUT` same path `{amount, reason}` — dashboard gate +
+  `checkAdminRole(["admin","manager","accountant"])` (master passes), amount a finite number ≥ 0 with ≤ 2
+  decimals and ≤ ₪1,000,000, reason required (≤ 500 chars) → 400 `CARRIED_DEBT_INVALID` (Hebrew
+  `message`), 409 `CARRIED_DEBT_RACED` if the value moved between read and write. Admin web: the
+  «יתרת חובה מחודש קודם» card on the store accounting screen's contract tab
+  (`views/admin/accounting/CarriedDebtCard.tsx`: amount, עריכה, «איפוס (החוב שולם)», the history).
+  **Seed** (2026-12, once): `scripts/seed-store-carried-debt.js --env <abs .env> --csv <file>
+  [--apply [--overwrite] [--partial] [--reason …] [--by …]] | --undo <file>` — CSV
+  `storeName,companyNumber,carriedDebt`; matches `shoofi.stores.name_he`/`name_ar` exactly and
+  cross-checks `bankAccount.companyId`/`comp_crn` (digits, leading zeros ignored); dry run by default
+  (match table, current debt, the retired contract rows below = double-count risk); `--apply` refuses
+  unmatched / ambiguous / mismatched rows (unless `--partial`) and stores that already carry a debt
+  (unless `--overwrite`), writes an undo JSON next to the CSV first, logs `source: 'seed'`.
   Who may write it: `POST /api/store/update` takes `accounting` (and `hyp`, `coinsSettings`) only from a
   dashboard token. A partner token's write is cut to its store-management toggles (menu-catalog CORE
   invariant 28). The billing-contacts screen saves through that route with the admin's own token.
@@ -787,6 +846,13 @@ documents **we issued** through HYP/EZcount, answered as JSON (`contentBase64` +
   (delivery-web `generate-stores-summaries.tsx`) carry a mirror of the same rule. The contract
   screen refuses to save a one-time row with no start date (2026-12): a row without one is billed
   from the start of history and shows no installment number.
+  **Retired types (2026-12, CORE invariant 25): 'יתרה מחודש קודם' and 'יתרת חוב מחודשים קודמים'.** Ops
+  used them to re-bill a negative balance; as a one-time charge it sat in `totalOutcomes` and so was
+  invoiced a second time on Shoofi's tax invoice. The store's `carriedDebt` replaces them. The admin
+  dropdown no longer offers them (a row that already has one keeps it, labelled «(הוחלף ביתרת חובה)»,
+  and keeps billing until it ends); `POST /api/store/update` answers 400 `RETIRED_ONETIME_TYPE` for a
+  NEW row of either type (`newRetiredOnetimeRows`: by row `id`, against the stored contract). The
+  financial overview still classifies existing rows as `balance` (`contract-charges.js`).
 - **`shoofi.tax-consent-settings`** — one doc `{_id:"settings", remindersEnabled (default false — the
   renewal reminder sends nothing), whatsappTemplate (null = legacy `tax_authority_approval`), updatedAt,
   updatedBy}`. Written only by `PUT /api/hyp/admin/tax-consent/settings` (master).
@@ -826,7 +892,10 @@ previous calendar month (Israel calendar, `invoice-steps/reportPeriod.ts`, kept 
 returns to it), never all-time; a 400 for a period over 12 months shows its Hebrew reason. The support
 button sits inside the issues rail on md+ so it covers no content. "בדיקה מקדימה לחשבוניות" creates nothing; bulk create / send run 3 at a time with a
 per-store result.
-`ReportDetail.tsx` adds the full step history with EZcount's raw answers. The delivery-company list
+`ReportDetail.tsx` adds the full step history with EZcount's raw answers, and — when the report carried a
+debt — «יתרה מהחודש הנוכחי» and «יתרת חובה מחודש קודם» (−₪) inside the «יתרה להעברה בנקאית» box
+(`reports/carriedDebt.ts`). A 409 `CARRIED_DEBT_CHANGED` on send and a delete `warning` are toasted
+with the server's text. The delivery-company list
 (`driver-reports/DriverReportsList.tsx`, 2026-11-06) uses the same row and components through
 `companyRowModel.ts`: dots דוח → אשראי → תוספות → הקצאה → שליחה, the report's own WhatsApp folded into
 the דוח dot; same chips, pre-check (`/hyp/admin/driver-reports/invoice-precheck`) and results modal;

@@ -163,9 +163,13 @@
         "services/promotions/",
         "routes/admin/coupon-drafts.js",
         "services/coupons/coupon-drafts.js",
-        "services/coupons/coupon-draft-assistant.js"
+        "services/coupons/coupon-draft-assistant.js",
+        "services/payments/carried-debt.js",
+        "scripts/seed-store-carried-debt.js"
       ],
       "shoofi-delivery-web": [
+        "src/views/admin/accounting/CarriedDebtCard.tsx",
+        "src/views/admin/reports/carriedDebt.ts",
         "src/views/admin/DriverPayments.tsx",
         "src/views/admin/DriverBonuses.tsx",
         "src/views/admin/CompensationManagement.tsx",
