@@ -821,7 +821,12 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       (`instagram.readDesign`): one vision call over the pictures the scan already copied to our CDN —
       never Instagram, so Meta's rate limit does not block it — saved once (`null` = no words, not read
       again). A rescan that FAILS keeps a store's finished style (`ready`, the error kept) instead of
-      switching it off.
+      switching it off. The drawing leaves the design's word band empty (`own-design.designLayout`,
+      one layout instead of the catalogue's), and a composed picture that fails in a FIXED design
+      (own or Shoofi's) draws the background again within the reviewer's 2 redraws — the free fixes
+      (shade / move words) change nothing there. The chip keeps two rules on (`calmArea`, `safeZones`:
+      the band must stay empty); the banner band is 42%; both reviewers judge THAT band, never a calm
+      side, and the composed check expects only the words the design shows (no kicker).
     - **«העיצוב של שופי» — Shoofi's own brand** (2026-12-11, `creative/shoofi-design.js`). A second option
       of the exclusive `design` chip, always offered and the one chip the people look keeps: the words in
       Shoofi's brand (lime / neon / dark green, the SHOOFI wordmark, rounded diamonds, the app's chips),
