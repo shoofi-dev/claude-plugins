@@ -2093,8 +2093,9 @@ reads are three new read-only routes in shoofi-server `routes/kopa/orders.js` (l
   scope is reliable: it is the owning store. Rows: `_id, storeAppName, isOwnStory, mediaType,
   media{uri}, thumbnail{uri}, durationMs, caption{ar, he}, link, publishedAt, expiresAt,
   isActive, state (draft|inactive|scheduled|expired|live), viewsCount`. Never `approval` (it
-  names admins), `marketingItemId` or `cityAreas`. The `stories` TTL index deletes a story a
-  day after `expiresAt`, so `expired` rows only last that long.
+  names admins), `marketingItemId` or `cityAreas`. `expired` rows stay: the `stories` TTL index
+  that deleted a story a day after `expiresAt` is dropped by `ensureIndexes` (shoofi-server
+  fix/stories-no-ttl-delete, 2026-12-11; until it is deployed they still vanish after a day).
 
 ### Kopa till: phases 3, 4 and 6 (CORE invariant 30)
 These routes write only Kopa collections (`services/kopa/store-data.js` `STORE`), never `orders`,
