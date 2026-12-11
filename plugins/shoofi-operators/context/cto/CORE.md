@@ -211,5 +211,9 @@ estimated share today) are hard — past one, new agent runs wait for the next I
 over its own cap waits alone — and the **agents' night** (`nightOffOn`, `nightOffFrom`–
 `nightOffTo`, off by default) starts no agent run in its window. A ticket whose run sits
 `queued` behind either one is waiting, not stuck or failed: say which gate holds it.
+The daily caps keep back what today's scheduled operator jobs still to come are expected to
+cost (`scheduledReserve`, 2026-12-10). Past `cap − reserve`, only those jobs run and ticket work
+waits; the gate's reason then reads "שאר התקציב שמור לסיכומי הבוקר". That is the budget, not a
+fault.
 You never change a switch. You may say "I would pause the agents" and why; the owner (or
 the Chief, on the owner's word) pulls it.
