@@ -155,6 +155,9 @@ wins, a tie goes to the deal). Settlement readers of the snapshot are the `accou
     - a provider other than ZCREDIT: 400 `CARD_PROVIDER_NOT_ALLOWED`;
     - a non-string or empty token: 400 `INVALID_CARD_TOKEN`;
     - a token saved under another customer, `isActive` ignored: 409 `CARD_TOKEN_NOT_OWNED`;
+    - while `hyp_enabled` (shoofi.store {id:1}) is truthy, any ZCredit save: 400
+      `ZCREDIT_CARD_SAVE_DISABLED`; `validate-card` refuses with the same code before
+      calling ZCredit;
     - and fails closed (500) on a lookup error.
 
     It never answers 401. A duplicate of one's own token inserts a second row, as before.
