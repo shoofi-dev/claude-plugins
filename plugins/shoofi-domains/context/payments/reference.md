@@ -141,7 +141,10 @@ wins, a tie goes to the deal). Settlement readers of the snapshot are the `accou
   `customerId, ccToken, last4Digits, ccType, holderName, cvv, provider(ZCREDIT|HYP),
   isDefault, isActive, tokef, hypTransId`.
 - Server persists only **token + last4** (full PAN transits only `validate-card` and
-  client→ZCredit). ZCredit token from `ValidateCard`; HYP token = 19-digit permanent
+  client→ZCredit). ⚠️ Not quite: ZCredit cards also keep a plaintext `cvv` (CORE Known
+  status), every ZCredit card order keeps the charge request in `ccPaymentRefData.payload`
+  (`CardNumber` = the token, `CVV`, the terminal `Password`), and `validate-card` logged the full
+  PAN on a ZCredit failure until shoofi-server#817. ZCredit token from `ValidateCard`; HYP token = 19-digit permanent
   token from `getToken` (J5 hosted flow), charged with the soft protocol.
 - **Owner field:** `customerId` is an **ObjectId** on every prod card (7,415 of 7,415 on
   2026-12-11). Readers still match `{$in: [String(id), ObjectId(id)]}`. Writers:
