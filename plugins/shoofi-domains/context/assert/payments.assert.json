@@ -111,6 +111,9 @@
         ]
       },
       "patterns": [
+        {"file": "routes/order.js", "regex": "if\\(paymentProvider === 'APPLEPAY'\\) \\{\\n      orderStatus = \"0\";|orderStatus = parsedBodey\\.order\\?\\.status; // Start with pending", "desc": "payments CORE Who decides an order is paid: APPLEPAY inserts at \"0\", never the posted status (old alternative: main before fix/order-create-verify-paid-status)"},
+        {"file": "routes/order.js", "regex": "if \\(applePayClaimToVerify\\) \\{|if \\(parsedBodey\\.order\\?\\.status === \"6\" && parsedBodey\\.order\\?\\.sessionId\\) \\{", "desc": "payments CORE Who decides an order is paid: a posted Apple Pay paid claim is verified with ZCredit after the insert, then finalizeApplePayOrder"},
+        {"file": ["services/payments/paid-status.js", "routes/order.js"], "regex": "if \\(charged \\+ AMOUNT_TOLERANCE < due\\) return \\{ paid: false, reason: 'amount_short' \\};|orderStatus = parsedBodey\\.order\\?\\.status \\|\\| \"0\";", "desc": "payments CORE Who decides an order is paid: HYP hosted is paid only on a verified own session covering the total"},
         {"file": "utils/hyp-http.js", "regex": "const neverSent = \\(state, err\\) => Boolean\\(state\\.opened && !state\\.secured && !\\(err && err\\.response\\)\\);", "desc": "CORE invariant 15: an HYP attempt is retried only when our agent opened it, it never reached secureConnect, and there is no HTTP response"},
         {"file": "utils/hyp-http.js", "regex": "const MAX_RETRIES = 2;", "desc": "CORE invariant 15: at most 2 retries (3 attempts)"},
         {"file": "utils/hyp-http.js", "regex": "NOT_SENT_PREFIX = \"HYP not reached, no TLS connection\"", "desc": "CORE invariant 15: the error of a call that never reached HYP — proof the customer was not charged"},

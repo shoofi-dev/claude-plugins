@@ -132,7 +132,8 @@ the server's). Anything reading `order.readyMinutes` (e.g. `computeOrderDelays` 
 default off: a DELIVERY order to an address that is not one of the customer's saved ones →
 400 `DELIVERY_ADDRESS_REQUIRED`; APPLEPAY / HYP exempt — customers CORE invariant 19) →
 lock (Redis `SET NX` + in-mem fallback + 30s dup check) → fraud checks → generate
-`originalOrderId`/`orderId` → image upload → decide initial status → validate coins
+`originalOrderId`/`orderId` → image upload → decide initial status (server-side; never the
+posted `order.status`, payments CORE "Who decides an order is paid") → validate coins
 (no debit; measured against the ITEMS price `orderPrice`, all-or-nothing; a refusal only logs
 and keeps the order with `usedCoins: null` and the client's `total`, CORE invariant 32) → price
 corrections, in this order: coupon entitlement (`enforceCouponEntitlement`:
@@ -145,7 +146,7 @@ and never rejects → **percent-split shares re-resolved on the posted discount*
 `[shippingPriceCheck]` fired and **never awaited** (log-only; a DELIVERY fee below the area
 tariff → one warn line + `order.shippingPriceCheck`, CORE invariant 20) →
 **stock decrement if status≠"0"** → first-order attribution → Apple Pay session
-self-heal → fraud persistence → **push `customers.orders[]` snapshot (central)** (+ seed
+self-heal → **Apple Pay posted-paid claim verified with ZCredit, then `finalizeApplePayOrder`** → fraud persistence → **push `customers.orders[]` snapshot (central)** (+ seed
 `addresses[]` for a customer with none — a real address only, with an `_id`:
 `addressToSaveFromOrder`, customers CORE invariant 19) →
 remember the confirmed delivery address (`rememberConfirmedAddress`, **fire-and-forget**,
@@ -790,7 +791,10 @@ Role: **places** the order and **tracks** it. The origin of the whole lifecycle.
   `shippingPrice` = `availableDrivers.area.price || 0` (the PRE-discount tariff; coupons ride on
   `discountAmount`, deals on `total`), so a quote with no `area` posts ₪0 — the paused-area
   bug. The server only logs and flags a fee below the tariff (CORE invariant 20).
-  Initial status is `"0"` (CC) or `"6"` (digital success), decided client-side. **The target
+  The client posts `order.status` (`"0"` for CC, `"6"` after a ZCredit digital success), but
+  the **server** decides the inserted status (payments CORE "Who decides an order is paid",
+  shoofi-server `fix/order-create-verify-paid-status`). APPLEPAY and HYP no longer take the
+  posted value. **The target
   store is the cart's stamp:** checkout passes `storeData: cartStoreData || storeDataStore.storeData`
   and `submitOrder` sends `app-name: order.storeData?.appName` — so whatever stamps an empty
   cart decides the store DB the order lands in (CORE invariant 13).
