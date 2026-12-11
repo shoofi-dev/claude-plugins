@@ -818,6 +818,12 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       `store_page` scene are forced, the post carries words, and each job is composed by
       `composeDesignHtml` (the strip's address/phone from `<appName>.store`, never the model). The
       words guard stays. Scans before 2026-12-11 have no design until scanned again.
+    - **«העיצוב של שופי» — Shoofi's own brand** (2026-12-11, `creative/shoofi-design.js`). A second option
+      of the exclusive `design` chip, always offered and the one chip the people look keeps: the words in
+      Shoofi's brand (lime / neon / dark green, the SHOOFI wordmark, rounded diamonds, the app's chips),
+      rules stay on, the post carries words. Five layouts, one per picture and stable per job
+      (`job.shoofiLayout`): diamond, full photo, cut-out and pop-out (the dish's menu photo cut by
+      `logo-cut.cutOf`, only when it cut cleanly), people (the presenters' photo).
     - **The logo stands on the picture without its box** (2026-12-10, `creative/logo-cut.js`): a store
       logo on a plain square is cut out ONCE per URL (our CDN only) to a transparent PNG
       (`marketing-generate/logos/<sha1>.png`, `creativeLogoCuts`) and set bare with a shadow

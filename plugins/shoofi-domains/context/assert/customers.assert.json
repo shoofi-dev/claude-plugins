@@ -730,6 +730,7 @@
         {"file": "services/social-posts/render-service.js", "regex": "out\\.notMine \\? \\{ stale: true \\} : out", "desc": "CORE invariant 16: a finish for a non-social id is answered by the marketing renders module"},
         {"file": "services/database/DatabaseInitializationService.js", "regex": "db\\.marketingGenerations = db\\.collection\\('marketingGenerations'\\);", "desc": "CORE invariant 16: the generation jobs collection is registered"},
         {"file": "routes/marketing-generate.js", "regex": "router\\.post\\(\"/api/admin/marketing/generate/:jobId/revise\", \\.\\.\\.ownerTier,", "desc": "CORE invariant 16: revising a picture is owner-tier"},
+        {"file": "services/marketing/creation-sets.js", "regex": "if \\(b\\.look === \"people\"\\) pins = pinsLib\\.isShoofiDesign\\(pins\\) \\? \\{ design: \"shoofi\" \\} : null;", "desc": "CORE: the people look keeps only the Shoofi-design chip"},
         {"file": "services/marketing/creative/pins.js", "regex": "if \\(out\\.design\\) return \\{ design: out\\.design \\};", "desc": "CORE: the store's own design chip drops every other chip"},
         {"file": "services/marketing/creation-sets.js", "regex": "parsed\\.rules = \\{ off: rulesCatalogue\\.IDS\\.slice\\(\\), free: false, modelWords: false \\};", "desc": "CORE: the own-design chip switches every rule off"},
         {"file": "services/marketing/creative/engine.js", "regex": "logoUrl: cut\\.url, logoCut: cut\\.cut", "desc": "CORE: the compositor gets the logo's cut-out copy when there is one (logo-cut.js)"},
