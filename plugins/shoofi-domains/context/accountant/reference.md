@@ -729,7 +729,15 @@ documents **we issued** through HYP/EZcount, answered as JSON (`contentBase64` +
   `payingParty !== compensationFor` is enforced on add/edit
   (`services/compensations/validate-parties.js`). `customer` needs only `_id` on add/edit — `name` is
   display-only and may be empty (a customer who closed the app's name screen); the admin modal sends the
-  phone as `name` then. `order._id` is the store order `_id` (admin web,
+  phone as `name` then. `customer.phone` may arrive empty: the partner app stops getting
+  `customerDetails.phone` once the store accepts (`customerDetails.phoneHidden`), so
+  `BusinessCompensationRequestModal` posts `""`. `add` then fills it (`loadCompensationCustomerPhone`)
+  from the STORED order in the per-store DB (`customerDetails.phone`, else `shoofi.customers` by that
+  order's `customerId`); never by the body's `customer._id`, which the partner form sets to the ORDER
+  `_id`. Not found = stored `""`, the add still succeeds. A partner caller never gets the phone back:
+  `add`'s response, `order/:orderId` and `business/:storeId` drop `customer.phone` and
+  `order.customerDetails.phone` for it (`withoutCustomerPhoneForStore`, response-only; admin and driver
+  callers and the stored row unchanged). `order._id` is the store order `_id` (admin web,
   partner) or the `bookDelivery._id` (driver-filed). `createdBy` is an admin `_id` or, on mobile rows,
   the store's or driver's name. `requestedByBusiness` / `requestedByDriver` flag mobile rows: 49 and
   279 in prod, the newest driver row dated 2026-05-27. `compensationFor:'shoofi'` = the store (or driver) owes

@@ -919,6 +919,11 @@ balance** (owes Shoofi) → settled via a credit note (docType 330).
       `order.appName`/`storeData.appName` = the token's store (store report), and
       `deliveryCompany._id` = the driver's company (driver report). An item for anyone else is
       403. `payingParty` is still the caller's choice, and the approving admin reviews it.
+    - **A store never reads the customer's phone here** (2026-12-11): `add` fills an empty
+      `customer.phone` from the stored order (reference §data model, `shoofi.compensations`), and
+      every response to a partner token drops `customer.phone` / `order.customerDetails.phone`
+      (`withoutCustomerPhoneForStore`). Admin and driver callers are unchanged. Pinned in
+      `test/integration/compensation-customer-phone.js`.
     - Pinned in `test/integration/compensations-auth.js`.
 17. **The settlement and payout routes are gated in their own route lines, by audience — and the
     store report's self-call carries the generating admin's token.** Until 2026-10-30 eight of them
