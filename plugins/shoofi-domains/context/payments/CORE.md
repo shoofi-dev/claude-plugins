@@ -1,6 +1,6 @@
 ---
 domain: payments
-last-verified: shoofi-server@fix/free-delivery-coupon-headline / 2026-12-10 (public coupon page: labelledFreeDelivery); shoofi-server@fix/HIGH-RISK-hyp-connect-retry / 2026-11-29 (invariant 15: retry an HYP call only before the TLS handshake; Known status: DO egress IPs failing TLS to HYP); shoofi-server@fix/HIGH-RISK-percentage-coupon-store-billing / 2026-11-22 (Who a coupon applies to → stores: resolveCartStores, typed store-scoped codes now apply, twin legs); shoofi-server@fix/j5-token-hold-release / 2026-11-20 (invariant 13: a J5 hold HYP refuses to release — getToken retry on 920, hourly retry, expired after the hold window, money summary carries the held amount, HQ check hold-release-refused; Known status: plaintext CVV also sat on orders + orderFlowEvents until 2026-08-13, scripts/scrub-stored-cvv.js); shoofi-server@fix/coupon-draft-customer-area / 2026-11-17 (Who a coupon applies to: supportedCities = the store's pickup zone, supportedAreas = the customer's route); shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12 (Kopa till money: payments / refunds need an open till session, ref §6b); shoofi-server@feat/kopa-phase1 (phase 4d, uncommitted) / 2026-11-12 (Kopa till money section — bookkeeping only; ref §6b); shoofi-server@fix/invoice-retry-twin-aware / 2026-11-06 (invariant 10 — documents fixed at capture, twin-aware retry, `invoicesHeld`; ref §6 addRefund removed); shoofi-server@fix/remove-twin-mixed-vat-guard / 2026-11-02 (invariant 9 — twin mixed VAT pairs allowed, accounting only on the store doc); shoofi-server@feat/coupon-detail-link / 2026-10-30 (public coupon page); shoofi-server@fed9fee3 (feat/coupon-fixed-delivery-price) / 2026-10-26
+last-verified: shoofi-server@fix/order-create-verify-paid-status / 2026-12-11 (Who decides an order is paid: server-decided insert status per provider, Apple Pay paid claim verified after insert, HYP hosted needs a verified own session); shoofi-server@fix/free-delivery-coupon-headline / 2026-12-10 (public coupon page: labelledFreeDelivery); shoofi-server@fix/HIGH-RISK-hyp-connect-retry / 2026-11-29 (invariant 15: retry an HYP call only before the TLS handshake; Known status: DO egress IPs failing TLS to HYP); shoofi-server@fix/HIGH-RISK-percentage-coupon-store-billing / 2026-11-22 (Who a coupon applies to → stores: resolveCartStores, typed store-scoped codes now apply, twin legs); shoofi-server@fix/j5-token-hold-release / 2026-11-20 (invariant 13: a J5 hold HYP refuses to release — getToken retry on 920, hourly retry, expired after the hold window, money summary carries the held amount, HQ check hold-release-refused; Known status: plaintext CVV also sat on orders + orderFlowEvents until 2026-08-13, scripts/scrub-stored-cvv.js); shoofi-server@fix/coupon-draft-customer-area / 2026-11-17 (Who a coupon applies to: supportedCities = the store's pickup zone, supportedAreas = the customer's route); shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12 (Kopa till money: payments / refunds need an open till session, ref §6b); shoofi-server@feat/kopa-phase1 (phase 4d, uncommitted) / 2026-11-12 (Kopa till money section — bookkeeping only; ref §6b); shoofi-server@fix/invoice-retry-twin-aware / 2026-11-06 (invariant 10 — documents fixed at capture, twin-aware retry, `invoicesHeld`; ref §6 addRefund removed); shoofi-server@fix/remove-twin-mixed-vat-guard / 2026-11-02 (invariant 9 — twin mixed VAT pairs allowed, accounting only on the store doc); shoofi-server@feat/coupon-detail-link / 2026-10-30 (public coupon page); shoofi-server@fed9fee3 (feat/coupon-fixed-delivery-price) / 2026-10-26
 scope: shoofi-server + shoofi-app (customer checkout)
 reference: ./reference.md   # provider details, flows, data model, client payment UI
 ---
@@ -288,6 +288,39 @@ Full rules: reference §6b. Orders CORE invariant 30 owns the till order itself.
 - The Z / X sessions and till reports (`services/kopa/till-sessions.js`, `till-reports.js`)
   read `discount.amount`, `tip.amount` and `refunds[]` from the order. This doc does not
   cover them.
+
+## Who decides an order is paid — the server, never the body
+shoofi-server `fix/order-create-verify-paid-status` (2026-12-11). Totals are still client-trusted
+(invariant 5). **Paid-ness is not.** The create route used to insert APPLEPAY and HYP orders at
+the client-posted `order.status`. A body saying `"6"` became a paid order the store prepares:
+with no session, with a session ZCredit says is unpaid, or (HYP) with no hosted-page session.
+Now the status at insert is the server's:
+
+| Provider | Inserted at | Marked paid only by |
+|---|---|---|
+| `CASH` (and zero-total, downgraded to CASH) | `"6"` (fraud → `"13"`, school → `"1"`) | n/a: cash is collected on delivery |
+| `CREDITCARD` (ZCredit), `HYP_TOKEN` (incl. J5) | `"0"` | the server's own charge or J5 hold in the same request |
+| `HYP_APPLEPAY` / `HYP_GOOGLEPAY` | `"0"` | the server's own wallet charge (the token is single-use; nothing moves on the device) |
+| `APPLEPAY` (ZCredit), posted `"0"` | `"0"` | `finalizeApplePayOrder`, from `verify-apple-pay-payment`, the ZCredit callback, or the create-time self-heal |
+| `APPLEPAY`, posted `"6"` + `order.sessionId` | `"0"` | right after the insert, ZCredit `GetSessionStatus`. This is the call the route always made for that body, now actually checked. Then `finalizeApplePayOrder`. Unconfirmed → stays `"0"` for the callback / verify endpoint |
+| `HYP` (hosted page) | `"6"` only if `hypPaySessions` holds a `verified` session with CCode `"0"`, opened by `req.auth.id`, `Amount ≥ total − 0.01` (`isVerifiedHypPaySession`, `services/payments/paid-status.js`); else `"0"` | there is no later finalize for HYP hosted. It has no live client, and the collection has never held a document |
+| Twin legs | `"6"` cash, `"0"` otherwise (`buildSkeletonOrder`; no body status read) | `captureCombined` / digital finalize |
+
+- **Ignored, not refused.** A different posted status only logs `order status from the request
+  ignored`. With APPLEPAY or HYP the money may already have moved, so a 4xx would leave it
+  without an order. The nested `order.status` copy is overwritten too, because the delivery
+  admin reads it first. The store push at insert now reads the server's status.
+- **Amount:** an Apple Pay claim charged below the total goes to FRAUD_REVIEW (invariant 3),
+  never `"6"`.
+- **Customer:** an Apple Pay claim on a session saved under someone else is not verified. The
+  order stays `"0"`, and with the ownership gate (shoofi-server#812) it is refused first.
+- **Prod (90 days to 2026-12-11, `orderFlowEvents order_created`):**
+  - every card / wallet order was inserted at `"0"`: CREDITCARD 6,209, HYP_TOKEN 3,557,
+    HYP_APPLEPAY 7,124, HYP_GOOGLEPAY 725, APPLEPAY 306;
+  - CASH 20,681 at `"6"` and 1,222 at `"13"`;
+  - 0 APPLEPAY or HYP orders inserted at a client-claimed paid status. No ZCredit `GOOGLEPAY`
+    provider and no HYP hosted order at all;
+  - every APPLEPAY order past `"0"` carries a ZCredit `InvoiceRecieptNumber`.
 
 ## Method resolution — what the picker offers (UI-only)
 `GET /api/payment-methods` (`routes/payment-methods.js`) decides the list; the app only adds
