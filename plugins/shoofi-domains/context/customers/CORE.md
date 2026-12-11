@@ -817,7 +817,11 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       design exists: chosen, every other chip is dropped, every rule is off, `useInstagram` + the
       `store_page` scene are forced, the post carries words, and each job is composed by
       `composeDesignHtml` (the strip's address/phone from `<appName>.store`, never the model). The
-      words guard stays. Scans before 2026-12-11 have no design until scanned again.
+      words guard stays. A scan from before 2026-12-11 (no `design` key) gets its design on first use
+      (`instagram.readDesign`): one vision call over the pictures the scan already copied to our CDN —
+      never Instagram, so Meta's rate limit does not block it — saved once (`null` = no words, not read
+      again). A rescan that FAILS keeps a store's finished style (`ready`, the error kept) instead of
+      switching it off.
     - **«העיצוב של שופי» — Shoofi's own brand** (2026-12-11, `creative/shoofi-design.js`). A second option
       of the exclusive `design` chip, always offered and the one chip the people look keeps: the words in
       Shoofi's brand (lime / neon / dark green, the SHOOFI wordmark, rounded diamonds, the app's chips),
