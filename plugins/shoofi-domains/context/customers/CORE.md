@@ -822,6 +822,13 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       never Instagram, so Meta's rate limit does not block it — saved once (`null` = no words, not read
       again). A rescan that FAILS keeps a store's finished style (`ready`, the error kept) instead of
       switching it off.
+    - **Their setting, per dish** (2026-12-12, `instagram.settingsFor`). With the store's Instagram style,
+      the setting photos are picked for the picture's dishes: the scan keeps `style.postLooks` (what each
+      stored picture shows and on what surface; older scans get it on first use with the design), and one
+      short text call picks their picture of the SAME item first, else the same kind of food — never two
+      surfaces. The brief and the prompt put the food on THAT surface. Fallback: the scan's
+      `settingPosts`. The background reviewer is told every setting of their page is right (never
+      `off_plan` for using one of theirs).
     - **«העיצוב של שופי» — Shoofi's own brand** (2026-12-11, `creative/shoofi-design.js`). A second option
       of the exclusive `design` chip, always offered and the one chip the people look keeps: the words in
       Shoofi's brand (lime / neon / dark green, the SHOOFI wordmark, rounded diamonds, the app's chips),
