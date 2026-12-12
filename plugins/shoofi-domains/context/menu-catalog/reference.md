@@ -1824,6 +1824,48 @@ store's `GET /api/menu` is fetched (once per session, 4 at a time) only when one
 `price` (older server) or `onMenu: false`, and then the menu dish wins — the orphan twin is swapped
 for the menu dish of the same `nameHE`, or dropped. Test: `__tests__/components/search-dish-results.test.tsx`.
 
+## 7p. Store cover + category icon «צור בעזרת AI» (admin)
+**Asked by** operations on 2026-12-07: run the guide's image process inside the admin instead of
+ChatGPT. **Server:** `services/catalog/image-generate.js` and `routes/catalog-image-generate.js`
+(repo doc `docs/catalog-image-generate.md`). **Admin:** `views/admin/catalog-image/CatalogImageDialog.tsx`,
+opened from the store edit cover field (`stores/StoreForm.tsx`) and the platform category form
+(`AddCategory.tsx`, `shoofi.categories.image`). The general categories and the store menu
+categories have no button.
+
+| Route | Body | What it does |
+|---|---|---|
+| `GET /api/admin/catalog-image/cover/options/:appName` | none | the store's name, logo and dishes (`marketing/generate/references.js candidates`, kind `store`) |
+| `POST /api/admin/catalog-image/cover` | `{ appName, productIds?, type?, exampleUrl? }` | starts a 5:3 cover |
+| `POST /api/admin/catalog-image/category-icon` | `{ series: restaurants\|market, category, description, referenceUrl, categoryId? }` | starts a 1:1 icon |
+| `GET /api/admin/catalog-image/:id` | none | the poll: `status`, `imageUrl`, `waiting` |
+| `GET /api/admin/catalog-image/:id/file` | none | the finished picture's bytes, read from our CDN |
+
+Gate: `master, admin, manager, senior, operator, editor` (no viewer or accountant, because it
+spends Artlist credits).
+
+- **The prompt is the guide's, read live.** It comes from the guide pages: `image-guide`, the copy
+  box whose label has «קאבר»; `category-icons`, the «מסעדות» or «מרקט» box. A saved, visible
+  `shoofi.agentGuidePages` page wins over `services/agent-guide/builtin-pages.json`.
+  - Only the placeholders are filled: `[למלא כאן]` = the store name (he / ar) plus the type staff typed, `[לפרט כאן …]` = the dish names, `[CATEGORY NAME]`, and `[DESCRIBE THE MAIN OBJECT …]` = the description (Arabic is fine).
+  - A placeholder someone edited away is added as its own line instead.
+- **References.**
+  - Cover: the store logo with role `style`, so the prompt's "no logo" holds; up to 4 dish photos (role `subject`); and one guide cover example.
+  - Icon: one approved icon of the same series.
+  - Dishes are picked by product id, and their URLs are built from the database.
+  - A style reference must match `https://<host>/guide/(cover|icon)-<name>.jpg`, the admin web's own public guide files.
+  - The renderer fetches that URL, so it doesn't work from a `localhost` admin.
+- **The render is a marketing render.** It is a `shoofi.marketingGenerations` row with
+  `what: "catalog-image"`, `kind`, and one queued asset whose `frame` is 5:3 or 1:1.
+  - The bridge claims it through `renders.js claimOnce` and draws it. `image-models.js CLOSE_SHAPES["5:3"]` draws 16:9 and `finish` cuts it.
+  - The credits are logged to `aiUsage`, and the row counts against `marketingImageDailyLimit` (`budget.js imagesToday` reads `what ∈ {image, catalog-image}`).
+  - `finish` skips `keepImageJobAsset`, so the picture does not go into «יצירות».
+  - No bridge online answers 503 `no_renderer` and inserts nothing.
+- **Nothing is written to the catalog by these routes.** «השתמש בתמונה» downloads the file and
+  adds it to the form as a picked file. The form's normal save writes it:
+  - `POST /api/shoofiAdmin/store/update/:id` puts it into `cover_sliders`.
+  - `/category/update/:id` sets `image` and runs `clearExploreCache`.
+  - So the cache invalidation stays the one those routes already own (§6).
+
 ## 8. Cross-repo consumers (inferred from endpoint surface — not verified against client repos)
 - **Customer app** (`shoofi-app`/`shoofi-shopping`): `GET /api/menu`, `/api/menu/mock`, `/api/menu/search`, `/api/category/general/all`, `/api/getTranslations`, `/api/global-search`; listens for `menu_refresh`; sends `x-client-features: combo` from the bundle that renders combos (§6b). "For you":
   `POST /api/for-you/suggest` from `components/for-you/` + `screens/for-you/`, gated on the
