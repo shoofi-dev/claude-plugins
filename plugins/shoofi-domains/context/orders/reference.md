@@ -860,9 +860,9 @@ Role: **places** the order and **tracks** it. The origin of the whole lifecycle.
     orange since 2026-12-04, orders CORE invariant 37; a pickup order the store delayed says the
     new time);
     a white sheet scrolls up with the courier's first name (role «الكابتن» / «השליח») or the
-    store, a WhatsApp button — to the courier while on the way when the booking carries
-    `driver.phone` (`driverWhatsAppPhone`, 05x → 9725x; Sari 2026-12-04), else Shoofi support
-    (`waSupportPhone`; twins and «مشكلة في الطلب؟» always support) — the twin note, rating once
+    store, a WhatsApp button — always Shoofi support (`waSupportPhone`), never the courier: the
+    courier link (`driverWhatsAppPhone`, Sari 2026-12-04) was taken back off on 2026-12-12 (Sari),
+    and twins and «مشكلة في الطلب؟» were always support; the server no longer sends the courier's phone to a customer either — the twin note, rating once
     delivered, the items (`order.order.items`),
     store → `order.order.address` (+ `notes`), and the price summary
     (`helpers/order-price-breakdown`, shared with the order screen). Shop vs restaurant for the
@@ -2093,8 +2093,9 @@ reads are three new read-only routes in shoofi-server `routes/kopa/orders.js` (l
   scope is reliable: it is the owning store. Rows: `_id, storeAppName, isOwnStory, mediaType,
   media{uri}, thumbnail{uri}, durationMs, caption{ar, he}, link, publishedAt, expiresAt,
   isActive, state (draft|inactive|scheduled|expired|live), viewsCount`. Never `approval` (it
-  names admins), `marketingItemId` or `cityAreas`. The `stories` TTL index deletes a story a
-  day after `expiresAt`, so `expired` rows only last that long.
+  names admins), `marketingItemId` or `cityAreas`. `expired` rows stay: the `stories` TTL index
+  that deleted a story a day after `expiresAt` is dropped by `ensureIndexes` (shoofi-server
+  fix/stories-no-ttl-delete, 2026-12-11; until it is deployed they still vanish after a day).
 
 ### Kopa till: phases 3, 4 and 6 (CORE invariant 30)
 These routes write only Kopa collections (`services/kopa/store-data.js` `STORE`), never `orders`,

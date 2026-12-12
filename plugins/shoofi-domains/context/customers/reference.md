@@ -95,10 +95,17 @@ customer's id, name, `isAdmin` and `isBlocked`.
 ## 3. Admin auth (separate system)
 `utils/admin-auth-service.js` + `routes/shoofi-admin-users.js`: `shoofiAdminUsers` with
 **bcrypt password** (cost 10), `roles[]` (`master|admin|manager|operator|viewer|editor`),
-access token **180m**, refresh **365d**, temp-reset **10m**. Endpoints: `login`,
-`change-password`, `forgot-password` (6-digit code, 15-min expiry), `verify-reset-code`,
-`reset-password`, `refresh-token`, `logout`. `checkAdminRole(roles)` reads `req.auth.roles`.
-Unlike customers, admin verification **skips stored-token equality** (signature + user exists).
+access token **60m** (bound to a session by `sid`), session idle **12h** / hard cap **90d**,
+temp-reset **10m**. Endpoints: `login` (→ `{user, token, refreshToken}`), `change-password`,
+`forgot-password` (6-digit code, 15-min expiry), `verify-reset-code`, `reset-password`,
+`refresh-token` (`{refreshToken}` → `{token, refreshToken?}`, rotated), `logout`
+(`auth.optional`, `{refreshToken}`). `checkAdminRole(roles)` reads `req.auth.roles`.
+Unlike customers, admin verification **skips stored-token equality** (signature + user exists);
+instead a token with a `sid` must belong to a live session in **`shoofi.shoofi-admin-sessions`**
+(`{userId, tokenHash, prevTokenHash, rotatedAt, createdAt, lastUsedAt, expiresAt,
+absoluteExpiresAt, revokedAt, revokeReason, userAgent, ip}`). CORE invariant 25. Before
+2026-12 the access token lived 180m and the refresh route trusted `jwt.decode` of it; the
+365d JWT refresh helpers in `admin-auth-service.js` were never called and are gone.
 
 **Impersonation** — `POST /api/admin/impersonation/order-token` : **`master`-only**,
 audited, mints a 15-min `imp:true` JWT to open the partner/driver/customer app as that user.
@@ -265,8 +272,9 @@ It does **not** overwrite the subject's stored token. **Keep the master gate + a
   §C4). Its `token` is the live session (CORE invariant 2), so no admin reply carries it.
 - **`delivery-company.customers`** (drivers) — `role`, `isActive`, `companyId`,
   `personalSupportedAreas` (delivery-owned field).
-- **`shoofi.shoofiAdminUsers`** — `phoneNumber`, `password`(bcrypt), `roles[]`, `refreshToken`,
-  `resetCode`+`resetCodeExpiry`, `isFirstLogin`.
+- **`shoofi.shoofiAdminUsers`** — `phoneNumber`, `password`(bcrypt), `roles[]`, `refreshToken`
+  (legacy, never written; sessions live in `shoofi-admin-sessions`, §3), `resetCode`+`resetCodeExpiry`,
+  `isFirstLogin`, `lastTokenRefresh` (legacy).
 - **`shoofi.tasteProfiles`** (AI helper) — one doc per owner, `owner: {customerId}` **or**
   `owner: {deviceId}`; `stated`, `confirmed`, server-only `inferred`, `people` (≤ 8 family
   members the customer orders for: name, relation, what they don't eat, tagged dishes) and
@@ -546,12 +554,13 @@ body (test: "a client cannot set owner or inferred"). `inferred` is written only
 | `GET /api/admin/marketing/generate/options?kind=&id=&appName=` | same | `{models[{id,label,maker,credits}], defaultModel, references:{logo:{url}\|null, dishes[{id,name,url}], menu[...]}}` — declared before `/:jobId` |
 | `GET /api/admin/marketing/generate/:jobId` | same | `status` queued → generating → rendering → ready / failed (`errorCode`: `no_renderer`, `no_valid_copy`, `no_ai`); `copy`; `images[{id, lang ar\|he\|all, aspectRatio, status, url}]`. Reaps stale jobs and renders on read |
 | `GET /api/admin/marketing/generate/:jobId/images/:imageId` | same | the bytes of a rendered image, fetched server-side from our CDN only (the CDN sends no CORS) |
-| `POST /api/admin/marketing/generate/:jobId/revise` | same | `{notes?, model?}` ≤ 600; `model` without notes = the same brief drawn by another model. No notes = re-render the same brief and words; notes = a new brief told what to change, through the guard. 202 the job; 400 notes too long / not an image job; 409 `busy` or not promotable; 429 image limit |
+| `POST /api/admin/marketing/generate/:jobId/revise` | same | `{notes?, model?}` ≤ 600; `model` without notes = the same brief drawn by another model. No notes = re-render the same brief and words; notes = a new brief told what to change, through the guard; a note about the logo sets `logoMark` by code (free when only the logo: 202 + `change {logo, said, free}`; 422 `no_store_logo`). 202 the job; 400 notes too long / not an image job; 409 `busy` or not promotable; 429 image limit |
 | `POST /api/admin/marketing/generate/:jobId/versions/:versionId/restore` | same | 200 the job with that version current; the current result becomes a version. 404 no such version, 409 `busy` |
 | `POST /api/admin/marketing/creative/sets` | same | creation set: `{subject, places[banner\|story\|social\|popup\|note\|push], timing{mode: now\|schedule, start?, end?}, note?, styleMode?, useInstagram?, useFieldStyle?, model?, references?}` → 202 `{data: Set}`; ONE director call, one picture job per banner/story/social (popup reuses the story's), copy for note/push. Refusals `{code, message_he}`: `places_empty`, `place_unknown`, `reel_from_story`, `story_needs_store`, `timing_bad\|past\|far\|end`, `note_too_long`, `budget` |
 | `GET /api/admin/marketing/creative/sets/:id` | same | the poll: place `status` queued\|working\|ready\|failed + `stage_he`, derived from the jobs (no AI) |
 | `PUT /api/admin/marketing/creative/sets/:id` | same | `{places?, timing?, note?, retry?, copy?, look?, choices?}` — a place added later uses the SAME plan; `copy` (note / push words) passes the guard. `look` (`"people"` \| null) and `choices` (the picture's pinned choices, `creative/choices.js`) take effect on the next picture made and are resolved again then; the people look is drawn for the set's `social` / `story` places; its other pictures (a banner, a popup of its own) are made WITHOUT people in the same idea (`isPlain`, `plainSide`, `plainPlanFor` → `plainPlan`), and `look_bad` is only a set with no post and no story. The set's public shape says `look`, `lookPlaces`, `choices`, `choicesPicked` |
-| `PUT /api/admin/marketing/creative/sets/:id` (ideas) | same | «רעיון לפני ציור»: `POST …/sets {ideasFirst: true}` plans 3 ideas (one director call per angle, `focus.ideaAngles`), draws nothing and parks the set in phase `choosing` with `ideas[{id, concept_he, why_he, words}]`; the picture jobs wait (`waitingForIdea`, skipped by `reapStaleJobs`). `{idea: id \| "auto", ideaChange?}` makes the set with that idea's plan and words (`presetWords`); `{moreIdeas: true}` plans another round. Refusals: 409 `not_choosing`, 400 `idea_unknown` \| `idea_change`; a retry while choosing is 409 `set_busy`. No usable idea → made the old way |
+| `GET /api/admin/marketing/creative/sets/pins` | same | «מה עוד חשוב לכם בתמונה» (2026-12-10, `creative/pins.js`): `?kind=&id=&appName=&places=a,b` → `{groups: [{id, he, ar, options: [{id, he, ar}]}]}` — only options the subject can have (store logo, ≥2 dishes); `text` only with the post. `POST …/sets {pins: {dishes?, logo?, bag?, text?}}` → `set.pins` + `set.logoMark`; 400 `pin_unavailable` \| `pins_bad`; ignored with the people look |
+| `PUT /api/admin/marketing/creative/sets/:id` (ideas) | same | **The admin no longer asks for ideas** (2026-12-10: the idea cards were replaced by the chips above); the server path stays for a set left in `choosing`, which the admin finishes with «צייר עכשיו» = `{idea: "auto"}`. «רעיון לפני ציור»: `POST …/sets {ideasFirst: true}` plans 3 ideas (one director call per angle, `focus.ideaAngles`), draws nothing and parks the set in phase `choosing` with `ideas[{id, concept_he, why_he, words}]`; the picture jobs wait (`waitingForIdea`, skipped by `reapStaleJobs`). `{idea: id \| "auto", ideaChange?}` makes the set with that idea's plan and words (`presetWords`); `{moreIdeas: true}` plans another round. Refusals: 409 `not_choosing`, 400 `idea_unknown` \| `idea_change`; a retry while choosing is 409 `set_busy`. No usable idea → made the old way |
 | `POST /api/admin/marketing/creative/sets` (post as a video) | same | `{postVideo: true}` (only with `social`; else 400 `post_video_bad`): the post is the presenters' reel — no picture job, `places[].reel / reelId`, started by `startReel` when the set is made (after the pick, with ideas first), caption by `runCopy`. The public place has `video: true` + `reel`; stage `approve` (status `queued`) while the stills wait for the person's yes; saved as a social post with `mediaType: "video"` (`copyVideoToManualMedia`) |
 | `GET /api/admin/marketing/creative/sets/options` | same | what the ONE creation screen offers beyond a set's fields: `{looks, lookPlaces, choices: publicChoices()}`. Owner 2026-11-22: every screen that creates goes through the creation screen — the admin's «צור» and the weekly plan render the same picker (`create/ChoicesPicker.tsx`) |
 | `POST /api/admin/marketing/creative/sets/:id/translate` | same | «תרגם מערבית» (2026-12-03): `{place: note\|push, ar: {title?, body}}` → `{place, he: {title?, body}}` — the Hebrew written from the Arabic now in the editor (`generate/copy.js` `translateCopy`, one AI call; facts only for Hebrew names). Nothing stored: the editor fills the Hebrew, `PUT …{copy}` checks and saves. Refusals: `copy_place`, `translate_bad`, `translate_failed` (502), `no_ai` (503) |
@@ -993,10 +1002,16 @@ send while one is out. What reaches the field:
   iOS shows no "allow paste" prompt.
 
 ### C4. shoofi-delivery-web (admin) — `app-type: shoofi-admin`
-**Password login** `admin/users/login` → `{user, token}`; `isFirstLogin` forces a password
-change. Token in `localStorage['@storage_userToken']` + `adminUser`, sent as
-**`Authorization: Bearer`** (note: Bearer here, `Token` in the RN apps). A 401 triggers the
-**refresh-token flow** in the interceptor (guarded against loops) → retry, else logout+redirect.
+**Password login** `admin/users/login` → `{user, token, refreshToken}`; `isFirstLogin` forces a
+password change. Access token in `localStorage['@storage_userToken']`, refresh token in
+`'@storage_adminRefreshToken'`, plus `adminUser`; sent as **`Authorization: Bearer`** (note:
+Bearer here, `Token` in the RN apps). `src/utils/admin-session.ts` renews (one refresh at a
+time, raw axios): ahead of expiry in the request interceptor and `getFreshAccessToken()` (the
+masav download), and once on a 401 with a replay; a failed refresh → logout + redirect
+(CORE invariant 25). 12 hours with no click/key/wheel/touch in any tab
+(`@storage_adminLastActivity`) → idle logout: revoke, clear, login page with the reason
+(`sessionStorage['@admin_logout_reason']`); a request made while idle is cancelled. Until 2026-12 the 401 handler read `refreshResponse.data.token` from an
+already-unwrapped body, threw, and logged every admin out at the 3-hour mark.
 Roles/permissions: `contexts/AdminAuthContext`, `ProtectedRoute`, `RoleBasedAccess`,
 `RestrictedRoleGuard` (e.g. `accountant` limited to invoice screens).
 **`/api/analytics/*` is admin-token only** (shoofi-server `utils/analytics-access.js`,
@@ -1081,8 +1096,10 @@ Do not "fix" them opportunistically; they are scheduled work, not bugs to discov
    `cash-restrict` and the `/api/shoofiAdmin/store*` routes (§C4) already are.
 5. **Mass-assignment** — `POST /api/customer/update`  spreads `req.body` into `$set`,
    so `token`/`roles`/`isBlocked` could be overwritten by a caller.
-6. **`jwt.decode` without verification** — `admin/users/refresh-token`  and
-   `customer-feedback`  read unverified payloads. Never trust those for authorization.
+6. **`jwt.decode` without verification** — `customer-feedback` reads an unverified payload.
+   Never trust it for authorization. (`admin/users/refresh-token` did too until 2026-12 and
+   minted a real admin token from a forged one; it now takes a stored refresh token only, CORE
+   invariant 25.)
 7. **~4-year customer token expiry** (`auth-service.js`) — mitigated by stored-token equality
    (logout works), but very long-lived.
 8. **NOT a bug (verified) — push-token registration routes on `app-type`, not `app-name`.**

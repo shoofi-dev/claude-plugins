@@ -389,6 +389,11 @@
           "file": "services/coupons/public-coupon.js",
           "regex": "const UPCOMING_WINDOW_DAYS = 30;",
           "desc": "CORE: an upcoming coupon shows only within 30 days of its start"
+        },
+        {
+          "file": "services/coupons/public-coupon.js",
+          "regex": "delivery === 'discount' && type === 'fixed_amount' && num\\(coupon\\.value\\) > 0 && isLabelledFreeDelivery\\(coupon\\)",
+          "desc": "CORE 'labelledFreeDelivery': only a fixed ₪-off delivery discount whose label key says free delivery; wording only, pricing unchanged"
         }
       ]
     },
