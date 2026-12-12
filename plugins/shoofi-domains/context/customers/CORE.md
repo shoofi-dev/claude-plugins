@@ -844,6 +844,10 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       logo on a plain square is cut out ONCE per URL (our CDN only) to a transparent PNG
       (`marketing-generate/logos/<sha1>.png`, `creativeLogoCuts`) and set bare with a shadow
       (`.logo.cut`); a photo logo, a dark mark or a failed cut keeps the white tile. Never throws.
+      A story VIDEO dresses its words the same way (2026-12-12, `engine.lookOf` / `composeFor` in
+      video.js `assemble`): the cut-out logo, the people look; their Instagram design and Shoofi's design
+      move the finished picture itself (no words laid over it). Before, the video's words were always the
+      plain look with the logo on a tile.
     - **The price in seven designs** (owner, 2026-12-12, `creative/price-design.js`): tag, ring, ribbon,
       big number on a brush line (with the words); hang tag, round badge with burst lines, starburst
       (alone in a corner). ONE per promotion (hash of the creation set's id) so its places match; a
@@ -853,9 +857,10 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
     - **The chips before drawing replace the idea cards** (owner, 2026-12-10, `creative/pins.js`). The
       creation chat asks «מה עוד חשוב לכם בתמונה?»: `dishes` one|several, `logo`
       store|shoofi|both|none, `bag` yes|no, `text` yes|no (the post). Each group optional (untouched =
-      the creator decides). «עם אנשים» is a chip of the `design` row there (owner, 2026-12-11, web
-      `ChatPane`), not a question of its own — the separate «עם אנשים או בלי?» is asked only when the
-      subject has no chips. With people the other groups go, their Instagram design is greyed (only
+      the creator decides). Since 2026-12-12 the chat is the simple one (web `SimpleChat`): every answer
+      has a default, the chips sit in ONE row «איך ייראה» for the whole promotion (owner: people and design
+      "once for all"; picture or video stays per place, on each place's card), and «עם אנשים» is a chip of
+      the `design` row there — alone in the row when the subject has no chips. With people the other groups go, their Instagram design is greyed (only
       «העיצוב של שופי» goes with people); their Instagram design greys «עם אנשים»; untouched or
       «שהיוצר יחליט» = no people; an option the subject lacks is not offered and is refused (400
       `pin_unavailable`). Every chip is kept by CODE, not only told to the director: dishes cut to one
@@ -1092,6 +1097,12 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
           - **Run states:** a picture the reviewer rejected is `skipped`; a refusal is `failed` with its code.
           - **Resets:** a new story job resets the run. A new choice clears a failed / skipped run; a started
             one is 409 `story_video_started`.
+          - **Saving puts the ready video in the story** (owner, 2026-12-12; `readyStoryVideo` in
+            `saveSet`): the in-app story gets each language's video (`mediaAR` / `mediaHE`, `video/mp4`,
+            the picture as thumbnail, `durationMs` = the video's length); the Instagram / Facebook story is
+            posted as the Arabic video (`format: "story"`). Not ready / failed / skipped → the picture, and
+            the place's `note_he` says why; saving again once ready swaps it. The popup keeps the picture.
+            Before this the video was never used by saving (the social story's could not be used at all).
     - **Create = draft**, whoever creates it. A new push is `status: "draft"` even if the form
       said send-now, so nothing is sent on create any more. Editing a published item saves
       directly (as a coupon does after approval). A push `in_progress`/`completed` can't be
