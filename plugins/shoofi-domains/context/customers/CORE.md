@@ -844,6 +844,10 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       logo on a plain square is cut out ONCE per URL (our CDN only) to a transparent PNG
       (`marketing-generate/logos/<sha1>.png`, `creativeLogoCuts`) and set bare with a shadow
       (`.logo.cut`); a photo logo, a dark mark or a failed cut keeps the white tile. Never throws.
+      A story VIDEO dresses its words the same way (2026-12-12, `engine.lookOf` / `composeFor` in
+      video.js `assemble`): the cut-out logo, the people look; their Instagram design and Shoofi's design
+      move the finished picture itself (no words laid over it). Before, the video's words were always the
+      plain look with the logo on a tile.
     - **The chips before drawing replace the idea cards** (owner, 2026-12-10, `creative/pins.js`). The
       creation chat asks «מה עוד חשוב לכם בתמונה?»: `dishes` one|several, `logo`
       store|shoofi|both|none, `bag` yes|no, `text` yes|no (the post). Each group optional (untouched =
