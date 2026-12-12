@@ -19,7 +19,13 @@ Sources: `server` (shoofi-server OpenSearch logs), `client-error` (app errors fr
 apps: crashes and failed requests, labelled «שגיאות אפליקציה»; most rows are failed requests,
 not crashes. The bridge drops a report whose device said it was offline (`allErrorBody.offline:
 true`) and merges the background report of a failure with its dialog twin, same store + device
-+ message within 10 s, so one failure is one event), `payment` (HYP/ZCredit/Apple Pay session failures and abandons), `apps-logs` (the customer
++ message within 10 s, so one failure is one event; `customerId` is missing on over 90% of rows,
+so the phone is `deviceId` — saved by shoofi-server `routes/client-error-handler.js` from the
+partner app's body `deviceId` or the `device-id` header of the customer and courier apps — and,
+on rows saved before that, the iOS install folder `…/Data/Application/<UUID>/` in
+`allErrorBody.stack`. HQ live health's «שגיאות באפליקציה — N אנשים» counts people that way, so a
+phone that drops its connection and fails 10–30 urls at once is one person, not 10–30
+(shoofi-server `docs/hq.md` *Live health*)), `payment` (HYP/ZCredit/Apple Pay session failures and abandons), `apps-logs` (the customer
 app's checkout funnel errors).
 
 ## 2. Who owns what (the six code owners)
