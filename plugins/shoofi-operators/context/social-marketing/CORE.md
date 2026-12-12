@@ -136,6 +136,17 @@ draft should assume a per-town account exists.
   out (`approved` / `scheduled` / `publishing`) — cancel the publication first. An archived
   draft was rejected by a person: do not re-propose the same brief unasked.
 
+### 3a2. The store on Instagram: @mention + collaborator invite (2026-12-12)
+A promotion's post about a store whose Instagram handle we know is published with the store
+@mentioned in the INSTAGRAM caption (added at publish time; the stored caption stays the same for
+Facebook, which would show plain text) and the store invited as a collaborator — once it accepts in
+its app, the post shows on its profile too, in front of its own followers. Fields on the publication:
+`instagramMentions`, `instagramCollaborators` (usernames, no "@", at most 3). A story takes neither.
+The scheduling screen shows both with × until Instagram goes out. Meta refuses an invite it cannot
+send (a private account): the post goes out without it and `targets.instagram.collaboratorsDropped`
+says why. Facebook page tagging through the API is restricted — nothing is added there. Don't write
+the store's @handle into a draft's caption yourself: it would show on Facebook too.
+
 ### 3b. How posts did — read back from Meta (2026-10-26)
 The admin's **ביצועים ברשתות** screen (`/admin/social-insights`) shows followers, daily
 reach / views / engagements / new followers / profile views, and per-post reach, views,
