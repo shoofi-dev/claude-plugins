@@ -1,0 +1,45 @@
+{
+  "doc": "ad-packages",
+  "lastVerified": "shoofi-server@main e1a7960d / 2026-12-13. The domain is planned, not built: these pins are the existing code it builds on (CORE §3, invariant 4). Pin the package files when they land.",
+  "repos": {
+    "shoofi-server": {
+      "patterns": [
+        {
+          "file": "routes/payments/admin-reports.js",
+          "regex": "const isPaymentActiveInRange = \\(payment, startDate, endDate\\) => \\{",
+          "desc": "CORE invariant 4: a contract one-time row bills its full amount in every period its dates touch"
+        },
+        {
+          "file": "services/payments/installments.js",
+          "regex": "module\\.exports = \\{ installmentOf, installmentSuffix \\};",
+          "desc": "CORE invariant 4: a row spanning months is an instalment plan, labelled (n מ- m)"
+        },
+        {
+          "file": "services/financial-overview/contract-charges.js",
+          "regex": "\"קמפיין\": \"campaign\"",
+          "desc": "CORE §3: today a package is a contract one-time charge of type «קמפיין»"
+        },
+        {
+          "file": "routes/ads.js",
+          "regex": "\\{ cityAreas: \\{ \\$exists: false \\} \\}",
+          "desc": "CORE §3: banners target regions through cityAreas; a banner with none is global"
+        },
+        {
+          "file": "routes/stories.js",
+          "regex": "paidFirst: storyBarOrder\\.parsePaidFirst\\(req\\.body\\.paidFirst\\)",
+          "desc": "CORE §3: a story can be sponsored-first (paidFirst)"
+        },
+        {
+          "file": "services/customer-campaigns/marketing-push-policy.js",
+          "regex": "const CONFIG_KEY = \"marketingPushCap\";",
+          "desc": "CORE §3/§4: the per-customer marketing push cap exists (off in prod)"
+        },
+        {
+          "file": "services/marketing/creation-sets.js",
+          "regex": "const BANNER_DEFAULT_DAYS = 14;",
+          "desc": "CORE §3: the creator gives a banner with no end 14 days; a package must pass its own dates"
+        }
+      ]
+    }
+  }
+}
