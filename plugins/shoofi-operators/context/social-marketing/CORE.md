@@ -150,6 +150,16 @@ What that means for this operator:
 - **Read performance from there, don't guess it.** When asked what works, the per-post rows
   are the evidence — and they include posts made by hand in Business Suite, not only the
   ones that went through our approval chain (those carry `publicationId`).
+- **Judge a post against OUR usual, not by its raw reach** (2026-12-12): every post and story row
+  carries `outlier.reach` — its reach over the median reach of our posts in view on the same
+  platform (stories against stories; null with fewer than 3) — and `outlier.sharesPerReach`. The
+  screen shows it as «מול הרגיל» ×N with a sort. "What worked" = the high multiples, not the
+  biggest numbers (a follower jump lifts every raw number).
+- **The offer goes where the feed shows it** (2026-12-12): Instagram shows only the first two lines
+  (~125 characters) before "... more". A draft caption puts the dish or store name and the price in
+  a first line under 125 characters, with no hashtags. The admin shows «מה רואים בפיד» under every
+  caption and flags a hidden price or name (`services/social-posts/caption-check.js`); the caption
+  options carry the same `check`.
 - "Reach" over a window is a **sum of daily reach**, not unique people; say so if you quote it.
 - A metric that is missing is missing (Meta retired the name, or the account is too new) —
   never report it as 0.
