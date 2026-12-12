@@ -165,7 +165,8 @@ left out keeps its stored value; a nested object (`coinsSettings`, `accounting`)
   caller by `normalizeTimedStatusWrite` (`services/catalog/store-timed-status.js`); `POST /api/store`
   reads ended values as ended and, for customer-facing callers only, returns `minReady`/`maxReady`
   raised by the active `prepExtra.minutes`. Ended values are cleared in the DB by the one-minute
-  `utils/crons/store-timed-status-cron.js`.
+  `utils/crons/store-timed-status-cron.js`. A busy never outlasts the store's hours
+  (`capBusyAtClose` on write, `isBusyOutsideHours` in the cron; CORE invariant 30).
 - `closedUntil` (ISO or null, with `isStoreClose`) and `closedDays` (`["YYYY-MM-DD"]`) — special
   hours (CORE invariant 31), also in `PARTNER_STORE_FIELDS`; `closedDaysApplied` (`"YYYY-MM-DD"`) is
   written only by the cron. Same normaliser and cron; customers read only `isStoreClose` +
