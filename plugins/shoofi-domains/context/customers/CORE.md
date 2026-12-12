@@ -1086,6 +1086,12 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
           - **Run states:** a picture the reviewer rejected is `skipped`; a refusal is `failed` with its code.
           - **Resets:** a new story job resets the run. A new choice clears a failed / skipped run; a started
             one is 409 `story_video_started`.
+          - **Saving puts the ready video in the story** (owner, 2026-12-12; `readyStoryVideo` in
+            `saveSet`): the in-app story gets each language's video (`mediaAR` / `mediaHE`, `video/mp4`,
+            the picture as thumbnail, `durationMs` = the video's length); the Instagram / Facebook story is
+            posted as the Arabic video (`format: "story"`). Not ready / failed / skipped → the picture, and
+            the place's `note_he` says why; saving again once ready swaps it. The popup keeps the picture.
+            Before this the video was never used by saving (the social story's could not be used at all).
     - **Create = draft**, whoever creates it. A new push is `status: "draft"` even if the form
       said send-now, so nothing is sent on create any more. Editing a published item saves
       directly (as a coupon does after approval). A push `in_progress`/`completed` can't be
