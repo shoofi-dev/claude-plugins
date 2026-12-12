@@ -860,9 +860,9 @@ Role: **places** the order and **tracks** it. The origin of the whole lifecycle.
     orange since 2026-12-04, orders CORE invariant 37; a pickup order the store delayed says the
     new time);
     a white sheet scrolls up with the courier's first name (role «الكابتن» / «השליח») or the
-    store, a WhatsApp button — to the courier while on the way when the booking carries
-    `driver.phone` (`driverWhatsAppPhone`, 05x → 9725x; Sari 2026-12-04), else Shoofi support
-    (`waSupportPhone`; twins and «مشكلة في الطلب؟» always support) — the twin note, rating once
+    store, a WhatsApp button — always Shoofi support (`waSupportPhone`), never the courier: the
+    courier link (`driverWhatsAppPhone`, Sari 2026-12-04) was taken back off on 2026-12-12 (Sari),
+    and twins and «مشكلة في الطلب؟» were always support; the server no longer sends the courier's phone to a customer either — the twin note, rating once
     delivered, the items (`order.order.items`),
     store → `order.order.address` (+ `notes`), and the price summary
     (`helpers/order-price-breakdown`, shared with the order screen). Shop vs restaurant for the
