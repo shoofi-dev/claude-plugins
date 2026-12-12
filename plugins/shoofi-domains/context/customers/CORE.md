@@ -848,6 +848,12 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       video.js `assemble`): the cut-out logo, the people look; their Instagram design and Shoofi's design
       move the finished picture itself (no words laid over it). Before, the video's words were always the
       plain look with the logo on a tile.
+    - **The price in seven designs** (owner, 2026-12-12, `creative/price-design.js`): tag, ring, ribbon,
+      big number on a brush line (with the words); hang tag, round badge with burst lines, starburst
+      (alone in a corner). ONE per promotion (hash of the creation set's id) so its places match; a
+      person's `priceStyle` wins. A corner design needs a lone price ("₪40") and a free corner —
+      `placement.priceCorner` from the same vision call — else it stays with the words. The upscale panel,
+      the people look and the framed designs (theirs, Shoofi's) keep their own price.
     - **The chips before drawing replace the idea cards** (owner, 2026-12-10, `creative/pins.js`). The
       creation chat asks «מה עוד חשוב לכם בתמונה?»: `dishes` one|several, `logo`
       store|shoofi|both|none, `bag` yes|no, `text` yes|no (the post). Each group optional (untouched =
