@@ -87,6 +87,16 @@ disables its de-dupe), `dropoffParentCityId` + `dropoffTownName{AR,HE}`, `delive
 not `undefined` — the driver DB has `ignoreUndefined` off, so undefined would persist as `null`
 and surface in `{twinGroupId:{$exists:true}}` queries).
 
+**The fee comes off the REGION, found by array containment** (`resolveRegionDeliveryOnlyFees`,
+`delivery-only.js`). The link is one-way — `city-areas.cityIds[]`; a `cities` doc has no
+back-reference to its region — so the lookup is `cityAreas.find({cityIds: {$in: [String(cityId),
+ObjectId(cityId)]}})` (both forms: `area.cityId` is a string, `cityIds[]` holds ObjectIds).
+Nothing stops one zone sitting in **two** regions; then the lowest region `_id` wins, so the
+amount is at least deterministic. Region `isActive` is deliberately not filtered. A zone in **no**
+region resolves to `0/0` and the booking still goes through — Shoofi earns nothing, silently, on
+every route out of that zone. Before trusting any delivery-only revenue figure, run
+`scripts/delivery-only-preflight.js`; assigning the orphan zone to a region fixes all its routes.
+
 **De-dupe is two-layered:** a lock `delivery_only_lock:<key>` → `{duplicate:true, inProgress:true}`,
 then an `originalBookId` lookup → `{duplicate:true, bookId}`. Both return **success**, so a retry
 after a timeout confirms the existing booking instead of reading as "no courier available".
@@ -320,6 +330,39 @@ once per response; it never throws.
  Geo helpers in `lib/delivery/helpers` (`computeSupportedAreasForCities`,
 `resolveParentCityGeometryId`, `populateAreaGeometry`, `calculateDistance`, …).
 
+**The customer's delivery price is geometry only: `areas.price` of the one area
+`findBestAreaForLocation` picks** (customer pin → `areas-geometry` → `areas` with
+`isActive: true` → the `cities` polygon holding the store pin → `area.cityId === city._id.toString()`).
+No city name, no `parentCities`/`cityAreas`, no distance enters the price.
+- **`store.supportedAreas[].price` is not what the customer pays.** It is seeded once from
+  `area.price` (`/admin/area/quick-add` with `autoAssignCompanies`, `routes/delivery/admin.js`),
+  then edited separately (`POST /api/delivery/company/:companyId/area/update/:areaId`,
+  `geography.js`) and drifts. Its only reader is `POST /api/delivery/company/price-by-location`,
+  which no client calls, and `sanitizeAvailableCompanies` (`lib/delivery/helpers.js`) strips
+  `supportedAreas` from the `available-drivers` answer. Editing it changes nothing a customer sees.
+- **The pin alone decides the area.** A customer address carries free-text `city`/`street` and a
+  `location` pin, and nothing on the server compares them — a pin dropped in the wrong place bills
+  (and navigates the courier to) the pin's area, whatever the label says. The address-form side of
+  this belongs to `customers`.
+- **Pin fault vs. stale quote.** The area is resolved twice, independently: at checkout
+  (`POST /api/delivery/available-drivers`) and again at booking (`book-delivery.area`, written by
+  `createPendingDelivery` / `bookDelivery`). Same area in both → config and caching are fine and
+  the **pin** is wrong. Different → suspect the app's stale quote (C4). Order creation does not
+  re-price (orders domain: the client's `shippingPrice` wins).
+- **A store pin in no pickup zone kills delivery for that store, before any coverage config is
+  read.** If the store's `location` lies in no `cities` polygon, `findBestAreaForLocation`
+  returns `null` for every customer point; `findAllMatchingDrivers` stops at `NO_AREA_MATCH`
+  before `supportedCities`/`supportedAreas`/`personalSupportedAreas` are read, and
+  `createPendingDelivery` writes the booking with `area: null` — no company, no driver, stuck at
+  "waiting for assignment". `POST /api/store/update` (`routes/store.js`) `$set`s a posted
+  `location` with no check that it lands in a pickup zone, so one mis-dragged pin in the admin does
+  this. `utils/crons/store-delivery-availability-cron.js` (every 30 min) detects it as reason
+  `no_pickup_zone` in `shoofi.store-delivery-availability-alerts` (`db.storeDeliveryAvailabilityAlerts`),
+  emails, and the HQ inbox lists those stores (`services/hq/inbox-sources.js`). **When a delivery
+  has no area/company, check the store pin and that alert first** — not the customer address,
+  `cityId`, or company coverage. The fix is restoring the pin (data); validating `location` on
+  store update is not built (known gap, 2026-12-10).
+
 ## 5. Driver shifts, availability, location, active-status
 - **Active-status chokepoint:** NEVER write `customers.isActive` directly — always
   `services/delivery/driver-status-service.js:setDriverActiveStatus` (it writes
@@ -399,6 +442,11 @@ once per response; it never throws.
   gated by `useBookingSystem`; peak-hours per `cityArea`; permanent-drivers; block/unblock.
   `/shifts/book` refuses a slot whose start has passed (400 `SHIFT_ALREADY_STARTED`, CORE
   "DEAD CONFIG" bullet).
+  **Seats are per REGION, not per town.** A `driverShifts` doc is one per `cityAreaId` (a
+  multi-town `cityAreas` region, `models/DriverShift.js`) with one `minDrivers`/`maxDrivers` and
+  a flat `bookedDrivers[]`. A courier who covers only one town of the region still takes a
+  region-wide seat, so a region can read "full" while some of its towns have no booked courier.
+  There are no per-town seat buckets on main (`townCapacities` does not exist).
 
 ## 5b. Courier task info + problem reports (shoofir redesign, Nov 2026)
 `routes/delivery/driver-task-info.js` + `routes/delivery/driver-issues.js` (mounted LAST in
@@ -514,11 +562,26 @@ same two-step receipt upsert, same never-awaited index build — but its own fil
 ## 6. Crons (prod-only, Redis-locked; `docs/distributed-cron-jobs.md`)
 `assignment-scheduler` (60s — assign due pendings) · `delivery-pickup-checker` (3m) ·
 `delivery-completion-delay-checker` (4m; its courier push names the promise on the Israel clock,
-`israelClockOf` — until 2026-12-04 it printed UTC, "10:25" for 12:25) · `delivery-coverage-alert` (5m → `shoofi` DB, collection
+`israelClockOf` — until 2026-12-04 it printed UTC, "10:25" for 12:25) **Owner decision (Sari, 2026-12-10): stores get NO
+push about a late pickup or a late delivery — only the courier side is notified.** Neither cron has
+a store-user push any more (removed in shoofi-server#798; before that it selected store users with
+`isActive: true`, which no store user has — 0 of 428 in prod — so it never sent: 0
+`pickup_delayed_store` / `delivery_delayed_store` records ever). Do not add one back. The
+`pickup_delayed` / `delivery_delayed` websocket events to `shoofi-partner` remain, but the partner
+app has no handler for them, so a store sees nothing. · `delivery-coverage-alert` (5m → `shoofi` DB, collection
 **`delivery-coverage-alerts`**; `db.deliveryCoverageAlerts` is only the property binding,
 `DatabaseInitializationService.js`; per pickup zone with an open visible store, see the block
 below and CORE "The coverage alert counts PICKUP ZONES") · `store-delivery-availability` · `driver-shift` (hourly
-deactivate off-shift / remind) · `driver-daily-hours` (precompute hours) ·
+deactivate off-shift / remind) · `driver-daily-hours` (precompute hours, 03:15 IL for the
+previous working day; ⚠️ **known defect, not fixed as of 2026-12-10:** `processDay` calls
+`computeDayBuckets` with no `openEnd`, which then defaults to the working-day end 09:00 — but at
+03:15 that day has not closed, so a courier still online at cron time is credited straight to
+09:00. Signature (for a courier online across 02:00): `outsideWorkingHoursMinutes` of exactly 7:00
+(02:00→09:00) and a last stored interval ending exactly 09:00. Pay is unaffected (the phantom lies outside the 09:00–02:00
+`inWorkingHoursMinutes` window), but `activeMinutes` is inflated and the stored doc disagrees with
+any live computation of the same day. Fix shape: `openEnd: min(now, dayEnd)` as
+`utils/driver-connected-hours.js` does. When a courier disputes hours, recompute the day live from
+`driver-status-history` before trusting this doc) ·
 `driver-inactivate` (**currently disabled** — commented out in app.js) · `customer-eta`
 (every minute, lock `cron:customer-eta` — re-sets `customerEtaAt` ONCE when the courier collects
 (`startedAt` + travel, marker `customerEtaCollectResetAt`, since 2026-12-04), skips a booking once
@@ -564,6 +627,21 @@ separate `delivery_support` type, unchanged).
 - The race itself is not fixed in the cron.
 
 ## 7. Data model (delivery-company DB)
+⚠️ **Code names are property bindings, not collection names.**
+`services/database/DatabaseInitializationService.js` binds `db.bookDelivery` →
+**`book-delivery`**, `db.areasGeometry` → **`areas-geometry`**, `db.cityAreas` → **`city-areas`**,
+`db.driverDailyHours` → `driver-daily-hours`, `db.driverShifts` → `driver-shifts` (but
+`driverLocationHistory` really is camelCase — read the binding, never guess). In mongosh or a script that opens
+collections by name, the camelCase name is a different, empty collection: it returns 0 rows
+silently, which reads like "the customer is outside all coverage" or "no bookings". Two scripts
+still open `collection('bookDelivery')` (`scripts/analyze-assignments.js`,
+`test-delivery-status-notifications.js`), not the live data.
+
+**Moving a driver to another company** is `services/delivery/driver-company-move.js` (admin
+"העבר חברה", `POST /api/delivery/admin/driver/:driverId/move-company[/preview]`), never a hand
+edit of `customers.companyId`: the company is copied onto `book-delivery` (`company`,
+`driver.companyId` string), `shoofi.compensations`, `drivers-bonuses` and `driver-daily-hours`.
+shoofi-server `docs/driver-company-move.md` has the table, the report blocker and the rollback.
 - `bookDelivery` — `{status, isPendingAssignment, assignDriverAt, pickupTime, created,
   expectedDeliveryAt, area(embedded), company(embedded), driver(embedded), bookId,
   originalBookId, appName, customerLocation, order(snapshot), twinGroupId,
@@ -936,7 +1014,14 @@ customer-app city/address remnants, `screens/menu/menu.tsx.backup`.
 (`stores/shoofi-admin` `fetchAvailableDrivers` → `shoofiAdminStore.availableDrivers`) is the
 delivery quote. `area.price` is the fee posted as `shippingPrice`, `area.minETA/maxETA` the ETA
 lines, and `available`/`isAreaSupported`/`isDeliveryPaused` the coverage decisions (see §4 `POST /api/delivery/available-drivers`;
-`area` present ≠ supported). **After the order:**
+`area` present ≠ supported). ⚠️ **The quote cache is keyed on the customer point only — known
+defect, not fixed as of 2026-12-10.** The re-fetch guard `sameCustomerLocation`
+(`components/total-price/index.tsx`, `screens/checkout/index.tsx`) compares
+`shoofiAdminStore.customerLocation` with the address pin and skips the fetch when a quote is
+already held; the store is not part of the check. Switching to another store at the same address
+therefore keeps the previous store's area (fee + ETA) until something else re-quotes (an address
+pick in `components/address/*`). `shoofiAdminStore.clearAvailableDrivers` would reset it but has
+no caller. **After the order:**
 `delivery/book/:bookId` with `order.orderId` (`ordersStore.getDeliveryByBookId`). It is used by
 the `order-timer.tsx` in `screens/order/{active,history,item}` and by
 `twin-active-order-header.tsx`, both polling every 30 s, and it reads only `status` and
