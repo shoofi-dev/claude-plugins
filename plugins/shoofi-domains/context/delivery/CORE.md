@@ -935,7 +935,8 @@ logic `services/courier-messages/*`, collections **`delivery-company.courier-mes
       name, id, company or token), plus `customerEtaAt`, `isDelayed`, `deliveredAt`,
       `mapAvailable`. The phone (`courierPhoneOf`: trimmed, `null` without digits) was withheld
       under D3 until Sari reversed it on 2026-12-04 so the tracking sheet's WhatsApp button
-      reaches the courier, not support (team feedback 04-12).
+      reaches the courier, not support (team feedback 04-12). Since 2026-12-12 the customer app
+      no longer uses it (the button is back on support, Sari); the server still sends it.
       Store, courier and dashboard tokens keep the full redacted document. Customer pushes from
       `routes/delivery/admin.js` go through `sendCustomerOrderPush` too: no courier name/phone,
       `appType: "shoofi-shopping"` (the customer socket's registered type; the old
