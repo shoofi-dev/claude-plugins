@@ -1828,7 +1828,10 @@ Checkout-screen events that explain the "reached checkout, didn't send" layer:
   hooks/checkout/ensure-delivery-location.ts` + `helpers/delivery-location-gate.ts`). Before any
   charge, a DELIVERY order must have the phone's location: permission is asked for, a live fix
   (Balanced accuracy, 8 s cap) falls back to a cached fix up to 10 min old, and otherwise a
-  dialog (open settings / turn on location / retry / cancel) replaces the send. Fields:
+  native `Alert` (`helpers/ask-delivery-location.ts`: open settings / allow / retry, plus cancel)
+  replaces the send. On Android with location services off, Android's own "turn on device
+  location" prompt comes first. A Paper dialog mounted on checkout was tried first and was never
+  drawn there (the send button spun), which is why it is an Alert. Fields:
   `outcome` ∈ {`granted`, `services_enabled_in_app`, `services_enable_declined`, `blocked`} — `blocked` is one row per dialog shown, so a later `granted` row in the same session means the customer recovered —, `reason` ∈ {`granted`, `denied`, `services_off`, `timeout`,
   `error`}, `source` (`live`|`last_known`), `attempt`, `elapsed_ms`, `choice`, `entry`
   ∈ {`checkout_button`, `hyp_wallet`, `zcredit_wallet`}, `platform`. **Not gated:** pickup /
