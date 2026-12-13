@@ -1533,6 +1533,17 @@ All of these are **known and accepted for now**. They are scheduled work, not di
   WhatsApp. The courier's way out is the code screen's "send by SMS" link after the
   countdown. **Whether the server should fall back to SMS is a product decision pending Sari**:
   don't add the fallback unasked, and don't describe the choice as having one.
+- **KNOWN — partner/driver login matches the phone as an exact string (found 2026-12-13,
+  super-abu-waheed).** `POST /api/customer/create` looks up `store-users` / drivers with
+  `findOne({ phone: req.body.phone })` on the raw body value (`routes/customer.js`, the -7 branch):
+  no trim, no digit-only normalisation. The partner login screen (`screens/login/index.v3.tsx`)
+  checks for 10 digits by COUNTING them, then sends the field as typed, so a space, a dash or an
+  invisible direction mark from paste/autofill passes the check, misses the lookup, and shows the
+  `maybe-wrong-app-type` (-7) "not registered as a store" dialog to a registered owner. The
+  typed phone is not in the client-error row. Unblock: type the 10 digits by hand. A client-side
+  digit strip on the partner login is the low-risk fix (not built, offered to Sari 2026-12-13);
+  server-side normalisation touches a high-risk file and changes the
+  match for every audience.
 - **KNOWN — fix pending in shoofi-dev/shoofi-server#613 + shoofi-dev/shoofi-shoofir#48 (found
   2026-11-14 in the OTP-channel review, separate from it):** the OTP provider error paths log the
   whole axios error, and that error carries the request: the body with the **code**, plus the
