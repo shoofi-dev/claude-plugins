@@ -1798,6 +1798,9 @@ apart — always establish which is meant:
    `payment_method_invalid` is mostly friction, not loss — checkout starts with NO payment
    method (the cash default is commented out) and forgets the choice on remount, so ~94% of
    those customers pick one and order within 30 min.
+   A **delivery order with no phone location** is also stopped here (since 2026-12, shoofi-app
+   `feat/force-location-on-delivery`): `checkout_delivery_location` with `outcome: blocked`,
+   see the event list below.
 2. **Submitted and never paid** — status `"0"` order rows, per store DB. See the
    `FAILED_PAYMENT_STATUS` note; that is the only layer carrying an issuer reason.
 3. **Never reached checkout** — `page_viewed` with `properties.page_name` ∈
@@ -1821,6 +1824,18 @@ apart — always establish which is meant:
    "why" columns too.
 
 Checkout-screen events that explain the "reached checkout, didn't send" layer:
+- **`checkout_delivery_location`** — the delivery location gate (`shoofi-app
+  hooks/checkout/ensure-delivery-location.ts` + `helpers/delivery-location-gate.ts`). Before any
+  charge, a DELIVERY order must have the phone's location: permission is asked for, a live fix
+  (Balanced accuracy, 8 s cap) falls back to a cached fix up to 10 min old, and otherwise a
+  dialog (open settings / turn on location / retry / cancel) replaces the send. Fields:
+  `outcome` ∈ {`granted`, `services_enabled_in_app`, `services_enable_declined`, `blocked`} — `blocked` is one row per dialog shown, so a later `granted` row in the same session means the customer recovered —, `reason` ∈ {`granted`, `denied`, `services_off`, `timeout`,
+  `error`}, `source` (`live`|`last_known`), `attempt`, `elapsed_ms`, `choice`, `entry`
+  ∈ {`checkout_button`, `hyp_wallet`, `zcredit_wallet`}, `platform`. **Not gated:** pickup /
+  dine-in, web, an admin editing an order or ordering for a customer, twin orders, and every
+  path that only records a payment that already happened (ZCredit `onSuccess`/`onFailure`, the
+  success-URL fallback) — those keep the old best-effort lookup, so a charge never ends up with
+  no order. If the gate itself throws, the order goes through.
 - **`checkout_left`** — checkout lost focus (`reason`: `blur`|`unmount`) without a completed
   order: `seconds_on_screen`, `attempted`, and the payment method / shipping / timing / price
   the customer had at that moment. Payment method and order timing live in screen state
