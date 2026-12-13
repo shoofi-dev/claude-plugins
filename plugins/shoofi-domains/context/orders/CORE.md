@@ -1827,13 +1827,26 @@ Checkout-screen events that explain the "reached checkout, didn't send" layer:
 - **`checkout_delivery_location`** — the delivery location gate (`shoofi-app
   hooks/checkout/ensure-delivery-location.ts` + `helpers/delivery-location-gate.ts`). Before any
   charge, a DELIVERY order must have the phone's location: permission is asked for, a live fix
-  (Balanced accuracy, 8 s cap) falls back to a cached fix up to 10 min old, and otherwise a
-  native `Alert` (`helpers/ask-delivery-location.ts`: open settings / allow / retry, plus cancel)
-  replaces the send. On Android with location services off, Android's own "turn on device
-  location" prompt comes first. A Paper dialog mounted on checkout was tried first and was never
-  drawn there (the send button spun), which is why it is an Alert. Fields:
-  `outcome` ∈ {`granted`, `services_enabled_in_app`, `services_enable_declined`, `blocked`} — `blocked` is one row per dialog shown, so a later `granted` row in the same session means the customer recovered —, `reason` ∈ {`granted`, `denied`, `services_off`, `timeout`,
-  `error`}, `source` (`live`|`last_known`), `attempt`, `elapsed_ms`, `choice`, `entry`
+  (Balanced accuracy, 8 s cap) falls back to a cached fix up to 10 min old. **Only the
+  customer's own choice blocks** — permission refused (`denied`) or location switched off
+  (`services_off`): a native `Alert` (`helpers/ask-delivery-location.ts`: allow / open settings,
+  plus cancel) replaces the send. A **technical failure** (`timeout`, `error` — e.g. an Android
+  phone without Google Play services) never blocks: the order goes without a location
+  (`outcome: sent_without_location`) and reaches the fraud check as `noCurrentLocation`, as
+  before the gate. "Open settings" looks again first, so a customer who already fixed it
+  elsewhere (app switcher, quick settings) is sent straight on (`recheck: true`). On Android with
+  location services off, Android's own "turn on device location" prompt comes first; leaving
+  the app while it shows counts as declined (no hang, checked on a Samsung). On an iPhone with
+  Location Services off for the whole phone, iOS reports the permission as denied and the app's
+  settings page shows Location greyed out, so the gate checks services first and the alert names
+  the path (Settings › Privacy & Security › Location Services) with one OK button. A Paper dialog
+  mounted on checkout was tried first and was never drawn there (the send button spun), which is
+  why it is an Alert. Fields:
+  `outcome` ∈ {`granted`, `sent_without_location`, `services_enabled_in_app`,
+  `services_enable_declined`, `blocked`} — `blocked` is one row per dialog shown, so a later
+  `granted` row in the same session means the customer recovered —, `reason` ∈ {`granted`,
+  `denied`, `services_off`, `timeout`, `error`}, `source` (`live`|`last_known`), `attempt`,
+  `elapsed_ms`, `choice`, `recheck`, `entry`
   ∈ {`checkout_button`, `hyp_wallet`, `zcredit_wallet`}, `platform`. **Not gated:** pickup /
   dine-in, web, an admin editing an order or ordering for a customer, twin orders, and every
   path that only records a payment that already happened (ZCredit `onSuccess`/`onFailure`, the
