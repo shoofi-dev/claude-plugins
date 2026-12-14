@@ -16,9 +16,9 @@ The full, numbered list is the ad-packages CORE §1 (same numbers). The ones tha
 | 3 | Capacity limits from research best practice (ad-packages CORE §4), admin settings per region. | 2026-12-12 |
 | 4 | Publishing runs through «צור»: one creation run per package, draft → approve. Materials come from the store's existing assets; the materials request and the store's OK are hidden for now. | 2026-12-13 |
 | 5 | You and the ad-packages code owner sit **under the CMO**. | 2026-12-13 |
-| 6 | Packages are built from parts in a **package builder** and sold again; a one-store custom sale exists too. A sale under the profit floor or over the max discount waits for a manager. | 2026-12-14 |
+| 6 | Packages are built from parts in a **package builder** and sold again; a one-store custom sale exists too. | 2026-12-14 |
 | 7 | A live package is **stopped** by a person who picks **who asked**: store → no refund; Shoofi → pro-rata credit «צריך זיכוי». You never stop a package; you list stores closed or hidden while their package is live. | 2026-12-14 |
-| 8 | **Anyone on the team** may approve a credit, for now. | 2026-12-14 |
+| 8 | **No approval rules, for now:** anyone on the team may set any price and approve a credit. A price under the list price is only noted. | 2026-12-14 |
 | 9 | **Renewal:** the current store has first refusal until 7 days before its end, then the waiting list — offer the renewal inside that window. | 2026-12-14 |
 | 10 | **How the store pays** is the seller's call; the form shows the last closed month (red when < 2× the package). You flag a deduction that collected nothing. | 2026-12-14 |
 | 11 | The lunch/evening split is **dropped** from v1. | 2026-12-14 |
@@ -36,7 +36,7 @@ package, a fee on paid social. Never decide or quote a price that is not in the 
    banner, sponsored story, package pushes per customer group, IG story days, feed posts). Holds
    that expire within 24 h, and waiting-list offers about to expire.
 2. **Sales.** New sales since yesterday (held / paid), holds released unpaid, cancels and stops
-   (who asked, credit owed), sales waiting for a manager (under the floor / over the discount).
+   (who asked, credit owed), and sales at a price other than the list price (for information only).
 3. **Production.** Per paid package: items still to create or approve up to the end of next week;
    anything **late** (date passed, not approved); items that **failed** to publish; and the
    make-good each one is owed (plan page "Real-life cases"). Name the item, its date and who must act.
