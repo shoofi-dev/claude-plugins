@@ -974,8 +974,17 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
         its timing, link and areas, but a NEW picture of a banner, story or popup reaches it (the
         picture fields + a banner's title/description only, every story slot rewritten, no new
         approval — what their own forms allow; the app is told `ads_updated` / `stories_updated`;
-        the place answers `replaced: true`, `replaceLivePicture`). A published post or a sent push
-        is left alone and, when something was changed for it, answers `note_he` (`LIVE_LOCKED_HE`).
+        the place answers `replaced: true`, `replaceLivePicture`). A sent push is left alone (and an
+        approved, not-yet-sent push too — owner, 2026-12-14: "keep ignoring") and, when something was
+        changed for it, answers `note_he` (`LIVE_LOCKED_HE`). **A post or story already on Facebook /
+        Instagram that changed is REPLACED** (owner, 2026-12-14 — «מבצע השבוע» went up 3× as a post and
+        2× as a story: «מחק» only hid it, each re-save posted a copy; `replaceSentSocial`): the old one is
+        taken down on Meta (`publication-service takeDown`), its row archived with `replacedAt`, a new row
+        is approved at once (`lateAsNow`) and sent now (`sendDueNow`) — on plain «שמור» too. A **post**
+        goes up again only where the old one came down (never two of the same post); a **story** goes up
+        everywhere (Meta documents no delete for a Facebook page story — it ends in 24h; the note says so).
+        Changed = a new picture / story video, or a feed post's caption. An approved post not yet out is
+        still locked.
         **A live campaign past its start** (support, 2026-12-13: every date edit and a new picture on a
         live campaign were refused `timing_past`): once any place of the set is not a draft
         (`setWentOut`), its passed scheduled start is KEPT (`keptStartOf` → `parseTiming(…, {
@@ -1174,7 +1183,12 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
         prod, May–Aug 2026, 0 recipients). An armed push is disarmed (`status: "draft"`) in the same
         write; the claim and the cron add `archivedAt: null`.
       - **Social:** unsent = withdrawn (`cancelled`, leaves its item); once it went to Meta it is
-        archived here and stays on the page (delete it there).
+        **deleted on Facebook / Instagram** (owner, 2026-12-14; `takeDown` → meta-publisher
+        `deleteFacebook` / `deleteInstagram`, `DELETE /{id}` — Instagram on `META_DELETE_GRAPH_VERSION`,
+        default v27.0; the page token has `pages_manage_posts` + `instagram_manage_contents`), then
+        archived. A target Meta refuses keeps `targets.<t>.removeError`; the answer is
+        `{ archived, removed, kept, stillOnPage }` and the admin warns what stayed (`stillOnPageText`).
+        Refused while sending (409 `PUBLISHING`).
       - Admin: the hub's «באוויר עכשיו» and «קידומים» rows (`hub/ItemRow.tsx` `StopRowAction`, 2026-12-13) have
         **הפסק להציג** beside «ערוך» while a banner / story / popup / note of the קידום still shows: one confirm ends
         each of them (`endMarketingItemApi`), never a push or a post. One `EndRemoveActions` control (**הפסק להציג** / מחק — "סיים" until 2026-11-07) on every
