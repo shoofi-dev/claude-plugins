@@ -1,6 +1,6 @@
 # Accountant / Settlement / Payouts — Domain Context
 
-> last-verified §5 HYP create-account company number checked before HYP (9 digits + check digit, codes + Hebrew messages, companyIdCheck, redacted HYP logs): shoofi-server@fix/hyp-create-account-crn + shoofi-delivery-web@fix/hyp-create-account-crn / 2026-12-09; §5/§8 one-time charge installments "(N מ- M)" (services/payments/installments.js; PDF, HYP line text, partner oneTimeChargesList; start date required): shoofi-server@fix/installment-number + shoofi-partner@fix/installment-number + shoofi-delivery-web@fix/installment-number / 2026-12-04; §6b (the courier app's next payout, CORE invariant 22): shoofi-server@feat/courier-next-payout / 2026-11-16; §7a server invoice bank line (utils/bank-codes.js, the same 12-bank list and exact matching; utils/hyp.js + utils/greeninvoice.js import getBankNumber from it): shoofi-server@fix/HIGH-RISK-invoice-bank-list / 2026-11-15; §7a (the one bank list, stored NAME or CODE, exact match after normalising, unknown values flagged in the MASAV Excel): shoofi-delivery-web@fix/bank-codes-export + shoofi-shoofir@fix/bank-codes / 2026-11-14; §3 CASH coupon rule from the cutoff (CORE invariant 7): shoofi-server@fix/HIGH-RISK-cash-coupon-settlement / 2026-11-22; §4 Kopa QR table orders (CORE invariant 20: split off the sales row, `tableOrders*` only, every reader listed): shoofi-server@fix/HIGH-RISK-table-orders-no-commission / 2026-11-13; §4 (partner/summary + daily-orders validate their period first, 400 INVALID_PERIOD; reportPeriod guards its day loop): shoofi-server@fix/partner-summary-date-validation / 2026-11-12; §12 (Kopa till sessions, Z/X, drawer, till reports, receipts built-but-off; till money separate from settlement): shoofi-server@feat/kopa-phase1 / 2026-11-12; §12 "No money without a shift" (session gate, money leases, window end): shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12; §1/§4 (partner/summary + daily-orders = the store report's figures from generateStoreReportData in-process, opt-in via `figures: "report"`, else the legacy answer unchanged; stores-export-new's body in services/payments/store-sales.js): shoofi-server@fix/partner-summary-figures / 2026-11-09; §3/§4 (flat-15% routes deleted: partner/details, admin/partners, admin/analytics): shoofi-server@chore/remove-flat-15-commission-routes / 2026-11-08; §5 (send-invoice when Shoofi owes the store): shoofi-server@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK + shoofi-delivery-web@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK / 2026-11-08; §5 (send-invoice for an all-cash store): shoofi-server@fix/send-invoice-no-store-doc + shoofi-delivery-web@fix/send-invoice-no-store-doc / 2026-11-08; §5/§8/§9 (the owner's EZcount consent): shoofi-server@feat/tax-consent-renewal + shoofi-delivery-web@feat/tax-consent-renewal / 2026-11-07; §6/§8/§9/§10: shoofi-server@fix/report-problems-from-facts + shoofi-delivery-web@fix/report-problems-from-facts / 2026-11-06 (report state derived from the facts); §5/§8/§9/§10: shoofi-server@feat/invoice-allocation-guard + shoofi-delivery-web@feat/invoice-allocation-guard / 2026-11-05
+> last-verified memory audit (§4 Shoofi-expenses surfaces, §5 store invoice number gap, §6/§8 driver invoice send marks only when a WhatsApp went out, §7b accountant screen month overlap + columns, §8 compensation coupon link + defects, §10.15 gift-card store settled like a store): shoofi-server@main + shoofi-delivery-web@main / 2026-12-10; §5 HYP create-account company number checked before HYP (9 digits + check digit, codes + Hebrew messages, companyIdCheck, redacted HYP logs): shoofi-server@fix/hyp-create-account-crn + shoofi-delivery-web@fix/hyp-create-account-crn / 2026-12-09; §5/§8 one-time charge installments "(N מ- M)" (services/payments/installments.js; PDF, HYP line text, partner oneTimeChargesList; start date required): shoofi-server@fix/installment-number + shoofi-partner@fix/installment-number + shoofi-delivery-web@fix/installment-number / 2026-12-04; §6b (the courier app's next payout, CORE invariant 22): shoofi-server@feat/courier-next-payout / 2026-11-16; §7a server invoice bank line (utils/bank-codes.js, the same 12-bank list and exact matching; utils/hyp.js + utils/greeninvoice.js import getBankNumber from it): shoofi-server@fix/HIGH-RISK-invoice-bank-list / 2026-11-15; §7a (the one bank list, stored NAME or CODE, exact match after normalising, unknown values flagged in the MASAV Excel): shoofi-delivery-web@fix/bank-codes-export + shoofi-shoofir@fix/bank-codes / 2026-11-14; §3 CASH coupon rule from the cutoff (CORE invariant 7): shoofi-server@fix/HIGH-RISK-cash-coupon-settlement / 2026-11-22; §4 Kopa QR table orders (CORE invariant 20: split off the sales row, `tableOrders*` only, every reader listed): shoofi-server@fix/HIGH-RISK-table-orders-no-commission / 2026-11-13; §4 (partner/summary + daily-orders validate their period first, 400 INVALID_PERIOD; reportPeriod guards its day loop): shoofi-server@fix/partner-summary-date-validation / 2026-11-12; §12 (Kopa till sessions, Z/X, drawer, till reports, receipts built-but-off; till money separate from settlement): shoofi-server@feat/kopa-phase1 / 2026-11-12; §12 "No money without a shift" (session gate, money leases, window end): shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12; §1/§4 (partner/summary + daily-orders = the store report's figures from generateStoreReportData in-process, opt-in via `figures: "report"`, else the legacy answer unchanged; stores-export-new's body in services/payments/store-sales.js): shoofi-server@fix/partner-summary-figures / 2026-11-09; §3/§4 (flat-15% routes deleted: partner/details, admin/partners, admin/analytics): shoofi-server@chore/remove-flat-15-commission-routes / 2026-11-08; §5 (send-invoice when Shoofi owes the store): shoofi-server@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK + shoofi-delivery-web@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK / 2026-11-08; §5 (send-invoice for an all-cash store): shoofi-server@fix/send-invoice-no-store-doc + shoofi-delivery-web@fix/send-invoice-no-store-doc / 2026-11-08; §5/§8/§9 (the owner's EZcount consent): shoofi-server@feat/tax-consent-renewal + shoofi-delivery-web@feat/tax-consent-renewal / 2026-11-07; §6/§8/§9/§10: shoofi-server@fix/report-problems-from-facts + shoofi-delivery-web@fix/report-problems-from-facts / 2026-11-06 (report state derived from the facts); §5/§8/§9/§10: shoofi-server@feat/invoice-allocation-guard + shoofi-delivery-web@feat/invoice-allocation-guard / 2026-11-05
 
 > **Who you are:** the agent that owns **money OUT + the books** — computing what stores
 > and delivery companies/drivers are owed, issuing tax invoices, and generating bank
@@ -292,6 +292,27 @@ royal-asado and crunchy-toost (₪4,111.92 owed, sent August reports) once they 
 (`metrics.storedReportCoverage`: `exact` | `wider` (multi-month, e.g. abuissa-grills / the-x
 01.07–31.08) | `partial` | `none` — any overlap counts as present; only `exact` is diffed).
 
+**"Shoofi expenses" — two surfaces that disagree; trust the PAYER one.** The legacy
+`GET /api/payments/admin/shoofi-expenses` (`admin-reports.js`, `auth.required`; still the "expenses"
+tab of `AccountantInvoices.tsx`) sums `reportData.couponsFromShoofi` + `compensationsFromShoofi` off store
+reports and `earningsByCoupons` + `totalBonuses` + `totalCompensations` off driver reports. Those
+compensation fields are **recipient** filters, so a store- or courier-paid compensation is drawn as
+Shoofi spend (about 45% of it, per the header of `spend-metrics.js`). The payer-filtered model is
+`services/exec-dashboard/spend-metrics.js` (`computeShoofiSpend` / `finalizeShoofiSpend`, exec-dashboard
+snapshot); its header is the written inventory of what Shoofi pays: `deliverySponsorship` (from
+`delivery-metrics.js`), `storeCoupons` (`couponsFromShoofi`), `compensations` read from
+`shoofi.compensations` with `status === 1 && payingParty === 'shoofi'`, `driverBonuses`,
+`driverMinGuarantee`, and `driverCharges` (negative). A compensation carrying a `couponCode` is a
+commitment, counted only at redemption (inside `storeCoupons` / delivery sponsorship). The live overview
+also reads compensations by payer. Traps:
+- **The payer/recipient enum's store value is `'business'`**; a `payingParty: 'store'` filter matches
+  nothing and fails silently.
+- CARD-side delivery sponsorship (the courier paid the full fee while Shoofi captured fee − coupon)
+  exists only per driver as `driverPayments[].earningsByCouponsFromCreditCard`, never as a `reportData`
+  total.
+- Not modelled anywhere: gateway fees (ZCredit/HYP), invoice document fees, MASAV/bank fees,
+  SMS/WhatsApp, a refund ledger.
+
 ## 5. Store ↔ Shoofi tax invoices — `routes/hyp.js` / `utils/{hyp,greeninvoice,invoice-provider}.js`
 Provider = `amazonconfigs {app:"invoiceProvider"}.active` (`greeninvoice` default | `hyp`).
 **Who may call `/api/hyp/admin/*`** (CORE invariant 17): every route not on
@@ -402,6 +423,16 @@ since then every `/api/hyp/admin` write is in `services/audit/admin-audit-routes
      `ignoreApproval`, `addApprovalNumber`, `furtherObjection`, `cancel`, `reverseTax` (our
      `cancelInvoice` uses this one — it also issues a zero-VAT document). Our recovery is
      `recheck-allocation` after the owner renews / unlocks.
+- **A gap in a store's own invoice numbers** ("why is my invoice 10003, where are 10001/10002"). A
+  store→Shoofi invoice is numbered in the **store's own EZcount account** (its key, `createInvoiceOnBehalf`);
+  a new account starts at 10001. A gap means documents exist in that account that our DB does not know
+  (`hypStoreInvoice*` holds one uuid/number per report): before the `hypStoreInvoiceCreatingAt` claim (2026-11) a
+  create call that timed out could leave one at EZcount and a retry made another; or someone issued in the
+  account by hand. Our store
+  key cannot list or search the account; finding them takes the distributor portal, the owner or EZcount.
+  **Never "fix" it with `cancel-store-invoice`** — it acts on the saved `hypStoreInvoiceDocUuid`, which is
+  the VALID invoice — **nor with `reset-invoice`**, which issues a new number (a duplicate tax document).
+  An extra tax invoice is undone with a credit note (330), agreed with both accountants.
 - **Per-step tracking** of the store run (`services/invoicing/report-steps.js`, CORE invariant 19):
   `recordStep` from `reports/generate` (generate), `create-store-invoice` (storeInvoice + allocation),
   `create-invoice` (shoofiInvoice), `send-invoice` (allocation + send), `recheck-allocation`
@@ -513,9 +544,12 @@ to full documents in this order: current page → one list refetch with the same
 4. otherwise **sent**.
 
 A send counts as success only if the HTTP call resolved AND `results[]` has at least one `success: true`.
-Anything else is listed as failed, with the company and the reason. Because the server has already marked a
-failed one sent, the summary offers "retry the failed ones" by id. A plain re-run with "only not-yet-sent"
-would skip them. Even a counted success is only "the server reported a send" (see above), never proof of
+Anything else is listed as failed, with the company and the reason. The summary offers "retry the failed ones"
+by id. Since 2026-11-06 the server leaves a failed one unmarked (502, `hypCompanyInvoiceSent` unset), so a
+plain re-run with "only not-yet-sent" picks it up too (a report marked before that date may carry the flag
+without a delivery).
+(The comment on `isInvoiceSendSuccess` in `bulkInvoiceSend.ts` still says the server "has already marked the
+report sent" — it is out of date.) Even a counted success is only "the server reported a send" (see above), never proof of
 delivery. Pinned by `__tests__/bulkInvoiceSend.test.ts` and `tests/e2e/reports/driver-invoice-bulk-send.spec.ts`.
 The list shows the send state on the row's stepper (the שליחה dot) and has chips הכל / עם בעיה / מוכן
 לשליחה / הושלם (`stepFilter`, `deriveCompanyReportState` — the facts, CORE invariant 19). The bulk report **"שלח"** and bulk create run 3
@@ -610,6 +644,18 @@ documents **we issued** through HYP/EZcount, answered as JSON (`contentBase64` +
   [106,118)+[118,130) (2 decimals; zero = bare `0`), spaces to 178.
 - **Month = the DOCUMENT date** (end of the report end date's month, as `create-invoice` dates it),
   not the reports list's date-range overlap — a multi-month report is exported once.
+- **The screen's store rows are NOT bucketed that way** (`AccountantInvoices.tsx` → `GET
+  /api/payments/admin/reports?startDate&endDate` = **date-range overlap**). A report spanning two calendar
+  months (e.g. 01/07–31/08) is listed — and summed — in BOTH months, while HYP (document date
+  `reportEndDate.endOf('month')` in `routes/hyp.js`) has it once, in the later month. So the screen's
+  monthly «חשבונית שופי» total never ties to HYP's income summary while such a report exists: list the
+  month's reports whose `dateRange` crosses a month boundary before hunting for missing revenue. Column
+  sums: «חשבונית שופי» = Σ `reportData.totalOutcomes` (VAT-inclusive); «חשבונית חנות» = Σ
+  `reportData.creditCardRevenue` (`getStoreInvoiceAmount`) — it leaves out `driveInCreditCard`, so it
+  understates the real store-invoice total (`totalForInvoice`, CORE invariant 1). Store→Shoofi documents
+  are issued with each store's own key, so they never appear in Shoofi's HYP income summary; Shoofi's own
+  settlement documents are docType 305 (tax invoice, no receipt), so HYP's receipts summary stays ~0 for them. HYP documents
+  issued by hand (not by our system) are in HYP and not on the screen.
 - **Amounts are EZcount's, not ours** (`ezcountInclusiveTotals`): per item line net =
   round(price/1.18, 4), VAT = round(net×0.18, 4); document net and VAT = those sums rounded to 2;
   gross = net + VAT. `storeInvoiceTotals` rebuilds the line prices `create-invoice` sends
@@ -715,8 +761,8 @@ documents **we issued** through HYP/EZcount, answered as JSON (`contentBase64` +
   totalDeliveryBookingDriverFees, totalMinGuaranteeTopUp, netTotal, driverPayments[]}, status,
   transferPerformed, pdfUrl, hypCompanyInvoice{PdfLink,DocId,DocNumber,DocUuid,CreatedAt,Items},
   hypCompanyAdditionsInvoice{PdfLink,DocId,DocNumber,DocUuid,CreatedAt},
-  hypCompanyInvoiceSent, hypCompanyInvoiceSentAt (set by `/api/hyp/admin/driver-reports/:id/send-invoice` even
-  when every WhatsApp failed, §6), hypCompanyInvoiceHistory[]}`. Company → Shoofi documents (CORE invariant 18):
+  hypCompanyInvoiceSent, hypCompanyInvoiceSentAt (set by `/api/hyp/admin/driver-reports/:id/send-invoice` only
+  when at least one WhatsApp went out; all failed → 502, both left unset, §6), hypCompanyInvoiceHistory[]}`. Company → Shoofi documents (CORE invariant 18):
   `hypCompanyInvoiceItems` is written only when invoice 1 carried the negative deductions row. Both the
   admin web (`DriverReportDetail.tsx`, `DriverReportsList.tsx`) and `send-invoice` show whichever
   link exists, so a report with only invoice 1 displays correctly.
@@ -734,6 +780,18 @@ documents **we issued** through HYP/EZcount, answered as JSON (`contentBase64` +
   the store's or driver's name. `requestedByBusiness` / `requestedByDriver` flag mobile rows: 49 and
   279 in prod, the newest driver row dated 2026-05-27. `compensationFor:'shoofi'` = the store (or driver) owes
   Shoofi — store report outcome `compensationsToShoofi`, driver report `totalDriverCharges`; no coupon.
+  **Compensation → customer coupon: the only link is `items[].couponCode`**, written by the admin web
+  after `/api/admin/coupon/create`. The coupon is built in `CompensationManagement.tsx` `openCouponModal`
+  (`COMP-<orderNumber>`, `fixed_amount` + `full_discount`, `shoofiDiscount` = value, `storeDiscount` null,
+  `allowPartialUse`, no store restriction, 3 months). The server never touches the coupon on
+  approve / decline / delete / edit of the item. Known defects, not fixed as of 2026-12-10: the «צור קופון»
+  button shows for every `compensationFor: 'customer'` item whatever its `status` (pending and declined
+  included), and the value is `item.approvedAmount || item.amount`, so a coupon can be minted above the
+  approved amount, or for an item approved at 0; declining or deleting the item leaves its coupon live.
+  The money still flows by design: a store-paid one bills the store `compensationsToCustomers` in the
+  `createdAt` month and credits the REDEEMING store `couponsFromShoofi` at redemption (CORE invariant 7).
+  A customer compensation with no coupon has no payout path in code — such rows are mostly card-refund /
+  double-charge records, not money paid by settlement.
   **Reason fields** (optional, per item; `services/compensations/reasons.js`, shoofi-server#639,
   shoofi-delivery-web#426): `reasonCode` (`missing_items` | `return_delivery` | `delivery_cancellation` |
   `quality_complaint` | `damaged_in_delivery` | `wrong_address` | `delayed_delivery`), `reasonVariant`
@@ -920,6 +978,18 @@ approves, sends reports, and exports the MASAV Excel. (Full-stack: server comput
     business type (now blocks their invoice). 6 disagree with EZcount on exempt status (blocks: also moves
     the exempt ÷1.18 payout, CORE invariant 1). Every company has a phone; 47 have no email (warns).
     35 have no company number (blocks only above the ceiling).
+15. **The gift-card store is settled like any store — known defect, not fixed as of 2026-12-10.** Gift
+    cards are sold by the store `shoofi-coupons` (`isCouponStore: true`); a paid order there mints the
+    codes (`generateAndSendPurchasedCoupons`, shoofi-server `routes/order.js`: one coupon per unit,
+    value = `item.price`, `full_discount`, partial-use, transferable, 5 years, `isPurchasedCoupon`). That
+    money is **Shoofi's liability until redeemed**, not a store's income — but nothing in settlement
+    (`routes/payments/admin-reports.js`, `services/payments/store-sales.js`, `admin.js`) excludes
+    `isCouponStore`, so a report generated for that store carries its card sales (less commission and charges) in
+    `totalForTransfer`, owed to the "store". A read-only audit (2026-10) found approved gift-store reports with such a
+    transfer. **Never approve, invoice or pay out a `shoofi-coupons` report** until the owner rules. The
+    HQ money audit flags the sales (`checks-settlement.js` `gift-card-sales`: "זה כסף של שופי עד המימוש").
+    Redemptions are settled correctly: the redeeming store is credited the items portion through the
+    Shoofi-funded `full_discount` path, cash included (CORE invariant 7).
 
 ## 11. Definition of done
 Inherit `_shared-guardrails.md` §7. For accountant specifically: for ANY change to a payout or
