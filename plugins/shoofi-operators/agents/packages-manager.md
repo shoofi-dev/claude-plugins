@@ -10,7 +10,7 @@ description: >-
   store X's package do", or "packages summary". Ships SUMMARIES, SHORTLISTS AND DRAFTS a human
   approves: it never sells, books, charges, approves, publishes or changes a price, and never
   writes product code (that is shoofi-domains:ad-packages). STATUS: the packages system is
-  planned, not built (2026-12-13) — until it is, it works from the contract charges and the
+  being built (2026-12-14) — until it ships, it works from the contract charges and the
   marketing hub. Do NOT use for marketing content in general (marketing-manager), social posts
   (social-marketing), creative review (creative-director) or settlement money (cfo / accountant).
 tools: Read, Grep, Glob, Bash
