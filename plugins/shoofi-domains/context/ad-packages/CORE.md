@@ -1,6 +1,6 @@
 # Ad Packages — CORE (always read)
 
-> **Status (2026-12-13): planned, not built.** No package, slot or capacity code exists. Today a
+> **Status (2026-12-14): planned, not built.** No package, slot or capacity code exists. Today a
 > package is a contract one-time charge typed by hand (type «קמפיין») plus marketing items made in
 > the hub. Everything below marked *planned* is the agreed design; everything marked *exists* is
 > verified in code (see `assert/ad-packages.assert.json`).
@@ -20,27 +20,40 @@
 | 3 | Capacity limits come from research best practice, not from today's usage (§4). They are admin settings per region. | 2026-12-12 |
 | 4 | After a sale, publishing runs through the existing creator «צור»: one creation run per package, draft → approve, scheduled publishing. **Materials come from the store's existing assets** (logo, cover, menu photos); the materials request and the store's OK are hidden for now. | 2026-12-13 |
 | 5 | The packages agents sit **under the CMO**: this code owner and `shoofi-operators:packages-manager` are on the marketing board's team. | 2026-12-13 |
+| 6 | **Package builder:** packages are built from parts (weeks, banner + swaps, pushes a week, in-app story weeks, IG story sets a week, feed posts in total, «مقترح لك», «شوفي جديد», instalments) with a price per slot, saved to the catalog and sold again. A one-store custom sale exists too. Below the profit floor or over the max discount vs the parts price → a manager approves the sale. | 2026-12-14 |
+| 7 | **Stopping a live package:** whoever stops it picks **who asked** (the store / Shoofi) from a dropdown, plus a reason and a note. Store → no refund, remaining instalments stay due. Shoofi → pro-rata credit for the weeks not run, marked «צריך זיכוי». No automatic classification. | 2026-12-14 |
+| 8 | **Who may approve money back:** everyone on the team, for now. | 2026-12-14 |
+| 9 | **Renewal:** the current store has first refusal until 7 days before its end, then the waiting list. | 2026-12-14 |
+| 10 | **How the store pays:** no hard rule. The sale form shows the store's last closed month (red when < 2× the package) before the seller chooses deduction or direct payment. | 2026-12-14 |
+| 11 | **The lunch/evening split is dropped from v1.** Half slots, banner hours and results by half are not built. | 2026-12-14 |
 
 **Still open (the owner decides; do not pick for them):** current price list vs the suggested one
-(reference §3); the lunch/evening split; payment up front vs settlement deduction; the price of
-instalments; the no-banner «בוסט» package; a management fee on paid social.
+(reference §3); the price of instalments; the no-banner «בוסט» package; a management fee on paid
+social; pushes in phase 1 (one region push a week by hand vs no pushes until customer groups
+exist); the definition of "an order from the ad" and the no-guarantee line in the terms. The full
+list of real-life cases (stop, pause, take-down, make-goods, money back) is in the plan page's
+"Real-life cases" section (2026-12-14); its "must" rows are the launch checklist.
 
 ## 2. Invariants (hold them from the first line of code)
 
-1. **One slot, one sale.** A booking doc per region × channel × slot × half × week with a unique
+1. **One slot, one sale.** A booking doc per region × channel × slot × week with a unique
    index. A held booking carries `heldUntil` (48 h) and is released when it passes unpaid.
 2. **Every channel is checked, not only the banner.** A sale fits only if, for every week of it:
    the banner slot is free, paid stories < limit, IG story days < limit, feed posts < limit (in
    weeks that carry a post), and enough customer groups have package pushes < limit.
 3. **A sale copies its package.** Price, weeks and contents are snapshotted on the sale; a later
    price-list change never touches a sold package.
-4. **Charge rows: one per payment, start and until in the same month.** `isPaymentActiveInRange`
-   (routes/payments/admin-reports.js) bills a row's full amount in every period its dates touch,
-   and `installmentOf` (services/payments/installments.js) labels it "(n מ- m)". ₪4,000 typed over
-   3 months bills ₪12,000. Instalments: only on the 3-month package, at most one payment per month
-   of service, only for a store with a positive balance. The accountant domain writes the row.
-5. **Cancel:** before the start = full refund, every slot freed, unbilled rows removed. After the
-   start = no refund; remaining instalments stay due.
+4. **Charge rows: one per payment, dated in the month the service runs.** `isPaymentActiveInRange`
+   (routes/payments/admin-reports.js) bills a row's full amount in every report whose range its
+   dates touch, and `installmentOf` (services/payments/installments.js) labels it "(n מ- m)".
+   ₪4,000 typed over 3 months bills ₪12,000. Planned: the server `$push`es the row with
+   `packageId`, start = until = the 1st of the service month as a plain `YYYY-MM-DD` (never the
+   sale month), so a cancel before the start always precedes that month's report. A package paid
+   directly gets **no** row. **Never a negative row** (see §3). The accountant domain owns the row.
+5. **Cancel and stop:** before the start = full refund, every slot freed, unbilled rows removed.
+   After the start = «עצור» (decision 7): every live item taken down, future items cancelled,
+   future weeks freed; money follows who asked. A credit is never a contract row: the package is
+   marked «צריך זיכוי» and the accountant issues a manual single-line 330.
 6. **A region is sold only while it has active delivery** (at least one `isActive === true`
    route). Taibe/Qalansawe/Tira has none today (2026-12-12).
 7. **Nothing publishes without approval.** The production plan creates dated drafts; the hub's
@@ -57,8 +70,17 @@ instalments; the no-banner «בוסט» package; a management fee on paid social
   gross (VAT included); a line on the monthly HYP 305 invoice. No store card charge, no prepayment,
   no per-line credit note.
 - **Banners:** `shoofi.ads` with `cityAreas` (region targeting) and dates; `GET /ads/valid` in
-  `routes/ads.js` resolves the customer's point to regions. No cap, no slots; carousel order is the
-  manual `order` field. The «4 = full» rule is only a web calendar hint.
+  `routes/ads.js` resolves the customer's point to regions and filters **only by dates and
+  region**: a banner keeps showing while its store is closed or hidden (stories, by contrast, skip
+  `business_visible !== true` stores). No cap, no slots; carousel order is the manual `order`
+  field. The «4 = full» rule is only a web calendar hint.
+- **Billing traps (accountant check, 2026-12-14):** the HYP invoice line shows only the row's
+  `type`, not its name, and leaves out rows with amount ≤ 0 while the invoice total still counts
+  them (so a negative row breaks the invoice); a Shoofi→business compensation adds commission on
+  the refund; a 330 exists only as a whole-report `cancel-invoice`. The contract screen saves the
+  whole `contract` it loaded, so it erases a row the server wrote meanwhile — package rows must be
+  read-only there and kept on save. A closed store's future rows are silently not billed
+  (`settlement-stores.js` skips a store with no activity).
 - **Stories:** `paidFirst` puts a store's story group first (`routes/stories.js`,
   `services/marketing/story-bar-order.js`); the creator writes `false`.
 - **Pushes:** `customer-campaigns`, one `cityAreaId` per campaign, scheduled one-offs. The
@@ -73,7 +95,7 @@ instalments; the no-banner «בוסט» package; a management fee on paid social
 
 - Regions: «אזור כפר קאסם» ~10,300 customers, ~115 stores; «אזור טייבה וקלנסווה וטירה» ~4,500
   customers, delivery off. ~4,300 customers have no region.
-- So at most **2 banner packages at once** today (4 with the lunch/evening split).
+- So at most **2 banner packages at once** today (the lunch/evening split that would make it 4 is dropped from v1).
 - Lunch (07–16, business day) = 25.5% of orders, 28.5% of banner views, 30% of taps; Friday lunch
   12.8%. Splitting a slot earns only ~7–12% more; its value is serving more stores at once.
 - Only 4 package charges ever (₪2,500); 2 of the 4 stores had a negative balance, so the
@@ -87,5 +109,5 @@ instalments; the no-banner «בוסט» package; a management fee on paid social
 2. `packageId` on «קידום», creation sets, channel docs and `aiUsage` rows.
 3. Several dated pushes from one package, each to a customer group (groups do not exist).
 4. Creator places that take the package's dates and slot; re-running «צור» for one place (swap).
-5. Carousel order set from the slot; optional start/end hours on banners (lunch/evening).
+5. Carousel order set from the slot: paid banners pinned to positions 1 and 2.
 6. Results scoped to the promoted store; the end report to the partner inbox.

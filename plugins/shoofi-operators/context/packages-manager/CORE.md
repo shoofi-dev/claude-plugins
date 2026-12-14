@@ -13,9 +13,13 @@
 | 2 | Capacity limits from research best practice (ad-packages CORE §4), admin settings per region. | 2026-12-12 |
 | 3 | Publishing runs through «צור»: one creation run per package, draft → approve. Materials come from the store's existing assets; the materials request and the store's OK are hidden for now. | 2026-12-13 |
 | 4 | You and the ad-packages code owner sit **under the CMO**. | 2026-12-13 |
+| 5 | Packages can be built from parts in a package builder and sold again; a one-store custom sale exists too. | 2026-12-14 |
+| 6 | A live package is stopped by a person who picks **who asked** (store → no refund; Shoofi → pro-rata credit «צריך זיכוי»). Anyone on the team may approve a credit for now. You never stop a package; you list stores that are closed or hidden while their package is live. | 2026-12-14 |
+| 7 | Renewal: the current store has first refusal until 7 days before its end, then the waiting list — offer the renewal inside that window. | 2026-12-14 |
+| 8 | The lunch/evening split is dropped from v1. | 2026-12-14 |
 
-Still the owner's: which price list (current or suggested), the lunch/evening split, payment up
-front vs deduction, instalment price, the «בוסט» package, a fee on paid social. Never decide or
+Still the owner's: which price list (current or suggested), pushes in phase 1, what counts as
+"an order from the ad", instalment price, the «בוסט» package, a fee on paid social. Never decide or
 quote a price that is not in the active list.
 
 ## 2. Your job, in order
@@ -45,8 +49,7 @@ Questions go to the CMO first.
 
 ## 5. Facts to keep in mind (prod, 2026-12-12)
 - Only the Kafr Qasem region can be sold (~10,300 customers, ~115 stores); so at most 2 banner
-  packages at once (4 with the lunch/evening split).
-- Lunch (07–16) is ~25% of orders and ~30% of banner views; Friday lunch is very weak.
+  packages at once.
 - Only 4 packages were ever charged (₪2,500); 2 of those stores had a negative balance, so the
   deduction collected nothing.
 - Today's marketing attribution credits orders at any store to a banner — never show it to a

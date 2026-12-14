@@ -6,9 +6,9 @@ Everything here is **planned** (2026-12-13) unless it says *exists*. CORE §3 li
 
 | Collection | One doc is | Key fields |
 |---|---|---|
-| `adPackageProducts` | a package in the catalog | key, name AR/HE, weeks, banner (bool), slots allowed, prices per slot (slot 1 / slot 2 / no-banner price), contents (banners and swaps per month, pushes per week, story, IG story sets, feed posts per month, «مقترح لك», «شوفي جديد»), instalments allowed, version |
-| `storePackages` | a sale | appName, region, product snapshot, slot, half (full / lunch / eve), start, end, status (held → paid → live → ended / cancelled), heldUntil, price, paid-social amount, payment (full / instalments, charge rows), soldBy, cost (AI ₪, staff minutes, ad spend, commission), history |
-| `adSlots` | one booking | region, channel, slot or group, half, weekStart, storePackageId, state (held / booked) — **unique index on (region, channel, slot, half, weekStart)** |
+| `adPackageProducts` | a package in the catalog (built-in or from the builder) | key, name AR/HE, for (who it suits), weeks, banner (bool), slots allowed, prices per slot (slot 1 / slot 2 / no-banner price), contents (banner swaps, pushes per week, in-app story weeks, IG story sets per week, feed posts in total, «مقترح لك», «شوفي جديد»), instalments allowed, source (built-in / builder), version |
+| `storePackages` | a sale | appName, region, product snapshot, slot, start, end, status (held → paid → live → ended / stopped / cancelled), heldUntil, price, list price (custom sales), approval (manager, when under the floor / over the max discount), paid-social amount, payment method (deduction / direct) and plan (full / instalments, charge rows, receipt reference), stopped {by: store / shoofi, reason, note, week, credit}, soldBy, owner + backup, cost (AI ₪, staff minutes, ad spend, commission), history |
+| `adSlots` | one booking | region, channel, slot or group, weekStart, storePackageId, state (held / booked) — **unique index on (region, channel, slot, weekStart)** |
 | `adCapacity` | the limits of one region | paid banners, split on/off, customer groups, package pushes per customer per week, paid stories; account-wide: feed posts per week, IG story days, staff hours |
 | `packageDeliverables` | one thing to make and publish | storePackageId, kind (banner, swap, «مقترح لك», story, «شوفي جديد», push, ig, post, social, report), week, time, detail (slot, group), status (plan → draft → approved → published; or late), marketingItemId, channel doc id |
 
@@ -33,7 +33,7 @@ Everything here is **planned** (2026-12-13) unless it says *exists*. CORE §3 li
 | New store | ₪400, takes a slot | ₪400, no slot |
 | Boost | — | ₪800 / 4 weeks · ₪250 / week |
 | Paid social | ₪300 / week, all to Meta | ₪300 / week = ₪240 ad budget + ₪60 fee |
-| Lunch / evening half | — | ~35% / ~75% of the slot price |
+| Lunch / evening half | — | dropped from v1 (2026-12-14) |
 
 ## 4. Production (decision #4)
 Paid → the server builds the deliverables with dates → «צור הכול» runs the creator once for the
@@ -49,10 +49,10 @@ ending within 7 days. Hidden for now: the materials request, the store's OK, sto
 (catalog cards: contents, prices, capacity used, next start) · מקומות ולוח זמנים (slot calendar
 and per-channel counts; a free cell opens a sale) · מכירות (list, mark paid, cancel, production
 progress) · חנויות להציע להן (store score and suggested package) · קיבולת ומחירון (limits, split,
-price list) · the new-sale form (live fit check, next free week, alternatives, half, instalments,
+price list) · the new-sale form (live fit check, next free week, alternatives, payment method with the last-closed-month note, instalments,
 paid social) · the package's «הפקה» page.
 
 ## 6. Store score (for suggestions; computed in code, never by an agent)
 Order size (30 days), trend (falling = needs a push, rising = momentum), rating (low = fix first),
 balance (negative = direct collection or a small package), past package results, days since last
-promoted, new store (≤30 days), lunch share (for a lunch half).
+promoted, new store (≤30 days).
