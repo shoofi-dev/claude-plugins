@@ -265,7 +265,8 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
    `POST /:id/unschedule` sit behind the same `...adminOnly` (2026-10-28). They are declared
    **before** `/:id`, which would otherwise read `push-cap-config` as a campaign id. Pinned by `test/integration/marketing-routes-auth.js`, which also covers the
    other marketing write paths (ads, stories, notes, `notifications/send*`, coupon campaigns,
-   admin coupons) — those files have no domain owner yet.
+   admin coupons) — those files have no domain owner yet, except coupon campaigns
+   (`routes/admin/coupon-campaigns.js`: orders CORE invariant 38).
 11. **Every marketing surface opens ONE `link` shape, and it points at something real.** The
    home banner (ads), stories and launch popups, the home note banner and push campaigns carry
    `link` = `none | store{appName} | product{appName,productId} | deal{appName,promotionId} |

@@ -498,6 +498,141 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
     delivered/completed transition to hook (CORE invariant 1) — don't add one to a
     status-transition path for it.
 
+## 5b. Personal coupons made outside checkout — retention grants, phone-list campaigns, drafts (CORE invariant 38)
+Three admin paths write a **customer-specific** coupon (`isCustomerSpecific: true`, one
+`customerId`) into `shoofi.coupons`. Checkout then treats it like any personal coupon
+(auto-apply, the wallet, `couponUsages`). None of them goes through the marketing hub's
+draft → approve step, the push opt-out, the push frequency cap or a holdout (customers CORE
+invariants 12–13 cover push campaigns only). Verified against shoofi-server `origin/main`
+f23e3082, 2026-12-11.
+
+### Retention coupons — staff grant 1/2/3 free deliveries
+- **Purpose:** a retention agent working the churn-360 queue or the account-deletion queue
+  gives one customer 1, 2 or 3 free deliveries in one click. Admin web: the
+  `RetentionGrantPanel` inside `CustomerDetailsModal`, opened with `retentionContext`
+  `churn_360` (`views/admin/growth/churn-360/ChurnRisk360.tsx`) or `deletion_request`
+  (`views/admin/customers/deletion-requests/DeletionRequests.tsx`); the dashboard is
+  `/admin/growth/retention-coupons` (`views/admin/growth/RetentionCoupons.tsx`, API
+  `src/apis/admin/retention-coupons.ts`).
+- **Endpoints** (`routes/admin/retention-coupons.js`, mounted on `/api/admin`, central
+  `shoofi` DB only):
+
+  | Route | Roles | What |
+  |---|---|---|
+  | `GET /retention-coupons/config` | `RETENTION_ROLES` = master, admin | config, live budget state, measured coefficients, the caller's monthly quota |
+  | `POST /retention-coupons/config` | `CONFIG_WRITE_ROLES` = master only | write config keys (an agent who could raise their own budget has none) |
+  | `POST /retention-coupons` | master, admin | body `{ customerId, deliveries: 1\|2\|3, context?, override?, overrideReason? }` → 201 grant |
+  | `GET /retention-coupons/customer/:customerId` | master, admin | every grant with used / remaining legs (the wallet drops a used-up coupon) |
+  | `GET /retention-coupons/dashboard[?month=YYYY-MM]` | master, admin | by month / agent / size + ROI |
+
+  `manager` is NOT in either list.
+- **Template** (`services/coupons/retention-templates.js`, `buildRetentionTemplate`; kept out of
+  `campaign-types.js` so the phone-list dropdown never offers it): `type: 'fixed_amount'` +
+  `isFreeDelivery: true`, `discountType: 'delivery'`, `value === maxDiscount ===`
+  `maxDiscountPerRedemptionNIS`, so the typed-code path (`min(value, fee)`) and the auto-apply
+  path (`isFreeDelivery` capped at `maxDiscount`) both give `min(fee, ceiling)`. A
+  `type: 'free_delivery'` coupon would be UNCAPPED on auto-apply. `minOrderAmount` = config
+  (items only for a delivery coupon), `usageLimit = usagePerUser = deliveries`,
+  `durationDays = validityDays`, `isCustomerSpecific`, `isAutoApply`, `isForNewUser: false`
+  (so it is not in the app's `/api/coupons/delivery-status` widget, only the wallet),
+  `shoofiDiscount: 0, storeDiscount: 0, splitType: 'fixed'`, `createdBy` = the verified
+  token id. Ledger `templateId` = `retention_free_delivery_<N>x`.
+- **Config:** `shoofi["marketing-config"]` `{ type: 'retention-budget' }`
+  (`services/coupons/retention-config.js`), stored numbers over `DEFAULTS` key by key:
+  `monthlyBudgetNIS` 10000, `agentMonthlyQuota` 85, `maxDiscountPerRedemptionNIS` 38,
+  `minOrderAmountNIS` 70, `validityDays` 90, `expectedCostPerOpenLegNIS` 6.93,
+  `hardStopCeilingExposureNIS` 25000. A failed read falls back to the defaults. The same
+  collection holds `{ type: 'retention-staff-exclusions', phones[] }`.
+  **Prod (read 2026-12-11): the `retention-budget` document does not exist, so the defaults
+  apply.**
+- **Issue order in `POST /retention-coupons`:** 400 checks (customerId, deliveries ∈ 1/2/3,
+  context ∈ `churn_360 | deletion_request | other`) → 404 unknown customer (a soft-deleted
+  customer is still grantable) → **staff exclusion** (`checkRetentionStaffExclusion`:
+  `isShoofiEmployee`, phone last 9 digits = a `shoofi-admin-users` phone, or the manual list;
+  403 `CUSTOMER_IS_SHOOFI_STAFF`; a check that cannot run is **503**, it fails closed) →
+  60-second double-submit guard (same agent + customer + size → 200 `ALREADY_ISSUED`) →
+  **the gate** (`evaluateGate`, `services/coupons/retention-budget.js`), in this order:
+  1. agent quota (`agentIssuedThisMonth >= agentMonthlyQuota`) → 409 `AGENT_QUOTA_EXHAUSTED`, not overridable;
+  2. solvency stop: open legs × ceiling + this grant at the ceiling > `hardStopCeilingExposureNIS`
+     → 409 `CEILING_EXPOSURE_EXHAUSTED`, not overridable;
+  3. monthly budget: realized + open legs × `expectedCostPerOpenLegNIS` + this grant >
+     `monthlyBudgetNIS` → 409 `MONTHLY_BUDGET_EXHAUSTED`, overridable only by a master with
+     `override: true` (code `BUDGET_OVERRIDDEN`, recorded on the ledger row).
+
+  The month is the calendar month in Asia/Jerusalem (not the 04:30 business day). Realized =
+  `couponUsages.discountAmount` of legs used in the month, whatever the issue month; open legs
+  count from every issue month until used or expired. The gate does not fail open.
+  Then `createCouponFromTemplate` and one ledger row.
+- **Ledger `shoofi["retention-coupons"]`** (`services/coupons/retention-ledger.js`,
+  `db.retentionCoupons`; indexes `{ 'issuedBy.id', createdAt }`, `{ customerId, createdAt }`,
+  unique `couponCode`): `{ couponId, couponCode, customerId, customerPhone, deliveries,
+  templateId, context, payingParty: 'shoofi', source: 'retention', issuedBy{id,name} (from the
+  token), ceilingPerRedemptionNIS, minOrderAmountNIS, expectedCostPerOpenLegNIS, couponStart,
+  couponEnd, overriddenBy?, overrideReason?, overrideDetail?, createdAt, updatedAt }`. It is
+  the only way to tell a retention coupon from a campaign coupon: the shapes are the same.
+  A sidecar, because the admin coupon update route rewrites the coupon document wholesale.
+  **Prod (read 2026-12-11): 32 retention coupons issued, Sep–Dec 2026.**
+- **ROI** (`computeRetentionRoi`, `services/coupons/retention-roi.js`, an enrichment the
+  dashboard drops on error): joins `couponUsages` (short order number, no store) to
+  `customers.orders[]` on `(userId, orderIdNumber)` to find the store, then reads the live
+  store order. Reports `basketNIS` (`orderPrice` of completed coupon orders, statuses
+  `2,3,10,11,12`, twin groups counted once), `couponOrders`, `customersReturned` (a completed
+  order after the first grant), `returnRatePercent`, `unmatchedUsageRows` (`temp-` ids and misses).
+  **There is no holdout or control group:** "returned" counts customers who might have
+  returned anyway, so it is not lift.
+
+### Coupon campaigns — a phone list → a coupon (admin «קופון לרשימת טלפונים»)
+- **Routes** `routes/admin/coupon-campaigns.js` on `/api/admin`, every one `...adminOnly` =
+  `CAMPAIGN_ROLES` master, admin, manager: `GET /coupon-campaigns/types`, `POST /coupon-campaigns`
+  (create + first phones), `POST /:campaignId/phones` (chunked upload), list / detail / phones /
+  phone-ids, `PATCH /:campaignId`, `DELETE /:campaignId/phones/:phoneId`,
+  `POST /:campaignId/send`, `GET /:campaignId/messages`. Admin web: `views/admin/coupon-campaigns/`,
+  `src/apis/admin/coupon-campaigns.ts`.
+- **One template** (`services/coupons/campaign-types.js`, `CAMPAIGN_COUPON_TYPES`):
+  `free_delivery_3x_min80` — `type: 'free_delivery'`, `discountType: 'delivery'`,
+  `maxDiscount: null` (the whole fee, uncapped), **`minOrderAmount: 70` despite the "min80" in
+  its id**, `usageLimit = usagePerUser = 3`, `durationDays` 30 (create may override 1–365),
+  **`isForNewUser: true`**, `isAutoApply`, `isCustomerSpecific`, `shoofiDiscount = storeDiscount = 0`;
+  WhatsApp template `free_3_deliveries_new_customers` (ar). The coupon gets `campaignId`.
+- **Upload** (`processPhoneBatch`): normalise the phone, dedupe within the batch and the
+  campaign, then: already holds an active campaign coupon (`services/coupons/duplicate-check.js`
+  — coupons with a `campaignId` only; the new-user welcome coupon does not count) → row with
+  `skippedReason: 'already_has_active_campaign_coupon'`; an existing customer → coupon now;
+  otherwise the row waits with `customerId: null`.
+- **Claim on signup:** `POST /api/customer/create` (`routes/customer.js`), on a NEW customer
+  only, calls `claimCampaignCouponsForCustomer` (`services/coupons/campaign-claim.js`): every
+  pending row for the phone, oldest campaign first, one active campaign coupon at most; wrapped
+  in try/catch so it never fails the signup.
+- **Send** (`POST /:campaignId/send`, `services/coupons/campaign-messaging.js`): channels push
+  (registered customers only), WhatsApp template, SMS; audience = picked rows or the list
+  filter; `skipAlreadySent` per channel. One `couponCampaignMessages` row per send with stats;
+  `campaignPhones.lastMessageStatus` never downgrades a `sent`.
+- **What it skips:** no draft → approve, no `marketingPushOptOut` check, no frequency cap, no
+  holdout, no `marketingPushAudience` rows. The upload stores `allowBroadcast` / `allowSMS` per
+  row, but the send path never reads them. Listed read-only in the marketing hub's active list
+  (`services/marketing/active.js`, channel `coupon_phones`).
+- **Collections** (central): `couponCampaigns` `{ campaignId, name, description, couponType,
+  couponTemplate (a copy), totalPhones, isActive, createdAt, createdBy }`; `campaignPhones`
+  `{ campaignId, name, countryCode, phoneRaw, phoneNormalized, allowBroadcast, allowSMS,
+  wasRegisteredAtUpload, customerId, couponId, couponCode, registeredAt, claimedAt, usageCount,
+  skippedReason, existingCouponCode, lastMessageStatus{push,whatsapp,sms,sentAt,messageId},
+  messageCounts, createdAt }`; `couponCampaignMessages` `{ campaignId, channels,
+  audienceFilter, selectedCount, title_*, body_*, whatsappTemplate, whatsappLanguage, sentAt,
+  sentBy, stats }`.
+
+### Coupon drafts hold at most one customer
+A draft (accountant CORE invariant 13) has one `params.customerId` (and `customer` snapshot),
+set only on a template with a `customer` field: from a phone the server looks up (exactly one
+match, else a question) or `PATCH { customerId }` (400 on a template without one).
+`buildCreateFields` sends one `customerId`. A list of customers is not a draft — it is a
+campaign or N drafts.
+
+### No coupon holdout anywhere
+No coupon path — retention, phone-list campaigns, drafts, compensation, the welcome coupon —
+keeps a control group. The only holdout on the platform is the push campaign's
+(`services/customer-campaigns/holdout.js`, customers CORE invariant 13). Any coupon "lift" figure
+today is a before/after or a return rate, not a causal number.
+
 ## 6. Idempotency & invariants — never break these
 1. **Stock**: `decrementOrderStock`/`restoreOrderStock` gated by the
    `stockDecremented && !stockRestored` pair (`order-stock.js`) + `store.isStockManagment`.
