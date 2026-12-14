@@ -974,9 +974,11 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
         its timing, link and areas, but a NEW picture of a banner, story or popup reaches it (the
         picture fields + a banner's title/description only, every story slot rewritten, no new
         approval — what their own forms allow; the app is told `ads_updated` / `stories_updated`;
-        the place answers `replaced: true`, `replaceLivePicture`). A sent push is left alone (and an
-        approved, not-yet-sent push too — owner, 2026-12-14: "keep ignoring") and, when something was
-        changed for it, answers `note_he` (`LIVE_LOCKED_HE`). **A post or story already on Facebook /
+        the place answers `replaced: true`, `replaceLivePicture`). A sent push (`in_progress` /
+        `completed`) is never changed or sent again and, when something was changed for it, answers
+        `note_he` (`LIVE_LOCKED_HE`). An approved push **not sent yet takes the new words** (owner,
+        2026-12-14: "the goal is never to re-push one that went out"; `updateArmedPush` →
+        `updateCampaign(…, { refuseInProgress })`; its time, audience and approval stay; `updated: true`). **A post or story already on Facebook /
         Instagram that changed is REPLACED** (owner, 2026-12-14 — «מבצע השבוע» went up 3× as a post and
         2× as a story: «מחק» only hid it, each re-save posted a copy; `replaceSentSocial`): the old one is
         taken down on Meta (`publication-service takeDown`), its row archived with `replacedAt`, a new row
