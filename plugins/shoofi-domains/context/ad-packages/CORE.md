@@ -28,10 +28,11 @@
 | 11 | **The lunch/evening split is dropped from v1.** Half slots, banner hours and results by half are not built. | 2026-12-14 |
 | 12 | **Package pushes are automatic from phase 1.** Customers with no `cityAreaId` count as «אזור כפר קאסם» customers: a package push in that region targets the region **plus** no-region customers. Customer groups and the weekly scheduled package push move into phase 1. | 2026-12-14 |
 | 13 | **"An order from the ad"** = an order at the promoted store within 24 hours after the same customer tapped its banner or story or opened its push; each order counted once. The terms say there is no guarantee of a number of orders. | 2026-12-14 |
+| 14 | **Push time per store:** 30 min before the store's own busiest hour, in the half where it gets most orders (lunch 10:00–15:00, evening 16:00–23:00), from its last 90 days, recalculated monthly. < 60 orders in that half → default **18:30**, or **11:30** for a lunch-first store. Never 22:00–09:00; ≤1 package push per customer a day. (Kafr Qasem 13.09–12.12: 64 of 104 stores get their own time, 40 the default.) | 2026-12-14 |
 
 **Still open (the owner decides; do not pick for them):** current price list vs the suggested one
 (reference §3); the price of instalments; the no-banner «בוסט» package; a management fee on paid
-social; push hours (suggested: 18:30, or 11:30 for a lunch store; never 22:00–09:00). The full
+social. The full
 list of real-life cases (stop, pause, take-down, make-goods, money back) is in the plan page's
 "Real-life cases" section (2026-12-14); its "must" rows are the launch checklist.
 

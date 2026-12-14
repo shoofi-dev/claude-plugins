@@ -19,7 +19,7 @@
 | 8 | The lunch/evening split is dropped from v1. | 2026-12-14 |
 | 9 | Package pushes are automatic; customers with no region count as Kafr Qasem. "An order from the ad" = an order at the store within 24 h after the same customer tapped its banner/story or opened its push, counted once — use only this when you quote results. | 2026-12-14 |
 
-Still the owner's: which price list (current or suggested), push hours, instalment price, the «בוסט» package, a fee on paid social. Never decide or
+Still the owner's: which price list (current or suggested), instalment price, the «בוסט» package, a fee on paid social. Never decide or
 quote a price that is not in the active list.
 
 ## 2. Your job, in order
