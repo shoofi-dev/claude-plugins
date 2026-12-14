@@ -871,6 +871,15 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       budget, each a counted paid render, on top of placement's retries (which no longer count the
       reviewer's). Still failing → kept and shown with its score, but the create workspace shows NO
       problems list and no «תקן» for a picture that did not pass.
+    - **How long a picture took** (2026-12-13, `creative/timing.js`): `job.timing` keeps `startedAt`
+      (runBrief's claim; a revision starts a new clock), one `draws[]` entry per background drawn
+      (`renders.finish` — a redraw overwrites the asset's own stamps) and `endedAt` (`renders.settle`).
+      `timingOf(job)` → stages plan / write / wait / draw / check / compose / final + each draw and why it
+      was drawn again; it is `timing` on the job the admin reads (inspector «כמה זמן לקח») and ONE log line
+      per finished picture, `creative: picture timing`. Measured 30 days: ~3 min median, one drawing ~1 min,
+      and the time is redraws (51 of 96 jobs). Shoofi's design: the after-words check is told the SHOOFI
+      wordmark is the design (all 5 of its redraws called it «an extra word»), and a story keeps its words
+      out of the app's covered top 14% / bottom 20%.
     - **No town on the picture** (2026-12-10): the store's town stays in the facts (`facts.town`;
       captions, notes and pushes may name it), but the brief forbids it in the words on a picture and
       `engine.withoutTown` cuts it (with «•» / «ב» / «في» before it) from the creator's words; a person's
