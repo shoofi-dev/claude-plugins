@@ -17,9 +17,9 @@
 | 6 | A live package is stopped by a person who picks **who asked** (store → no refund; Shoofi → pro-rata credit «צריך זיכוי»). Anyone on the team may approve a credit for now. You never stop a package; you list stores that are closed or hidden while their package is live. | 2026-12-14 |
 | 7 | Renewal: the current store has first refusal until 7 days before its end, then the waiting list — offer the renewal inside that window. | 2026-12-14 |
 | 8 | The lunch/evening split is dropped from v1. | 2026-12-14 |
+| 9 | Package pushes are automatic; customers with no region count as Kafr Qasem. "An order from the ad" = an order at the store within 24 h after the same customer tapped its banner/story or opened its push, counted once — use only this when you quote results. | 2026-12-14 |
 
-Still the owner's: which price list (current or suggested), pushes in phase 1, what counts as
-"an order from the ad", instalment price, the «בוסט» package, a fee on paid social. Never decide or
+Still the owner's: which price list (current or suggested), push hours, instalment price, the «בוסט» package, a fee on paid social. Never decide or
 quote a price that is not in the active list.
 
 ## 2. Your job, in order

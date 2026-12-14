@@ -26,11 +26,12 @@
 | 9 | **Renewal:** the current store has first refusal until 7 days before its end, then the waiting list. | 2026-12-14 |
 | 10 | **How the store pays:** no hard rule. The sale form shows the store's last closed month (red when < 2× the package) before the seller chooses deduction or direct payment. | 2026-12-14 |
 | 11 | **The lunch/evening split is dropped from v1.** Half slots, banner hours and results by half are not built. | 2026-12-14 |
+| 12 | **Package pushes are automatic from phase 1.** Customers with no `cityAreaId` count as «אזור כפר קאסם» customers: a package push in that region targets the region **plus** no-region customers. Customer groups and the weekly scheduled package push move into phase 1. | 2026-12-14 |
+| 13 | **"An order from the ad"** = an order at the promoted store within 24 hours after the same customer tapped its banner or story or opened its push; each order counted once. The terms say there is no guarantee of a number of orders. | 2026-12-14 |
 
 **Still open (the owner decides; do not pick for them):** current price list vs the suggested one
 (reference §3); the price of instalments; the no-banner «בוסט» package; a management fee on paid
-social; pushes in phase 1 (one region push a week by hand vs no pushes until customer groups
-exist); the definition of "an order from the ad" and the no-guarantee line in the terms. The full
+social; push hours (suggested: 18:30, or 11:30 for a lunch store; never 22:00–09:00). The full
 list of real-life cases (stop, pause, take-down, make-goods, money back) is in the plan page's
 "Real-life cases" section (2026-12-14); its "must" rows are the launch checklist.
 
@@ -58,8 +59,9 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
    route). Taibe/Qalansawe/Tira has none today (2026-12-12).
 7. **Nothing publishes without approval.** The production plan creates dated drafts; the hub's
    approval gate (`approval.status: draft|published`) is the only way to publish.
-8. **Results count only the promoted store's orders.** Today's marketing attribution does not
-   (an order at any store is credited to a banner) — fix or filter before showing a store a report.
+8. **Results count only the promoted store's orders**, by the decision-13 rule (24 h after a tap
+   or push open, same customer, once). Today's marketing attribution does not (an order at any
+   store is credited to a banner) — fix or filter before showing a store a report.
 9. **A store package is not a coupon or a deal.** Never create or change a coupon from here.
 
 ## 3. What exists today that you build on (verified)
@@ -83,9 +85,12 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
   (`settlement-stores.js` skips a store with no activity).
 - **Stories:** `paidFirst` puts a store's story group first (`routes/stories.js`,
   `services/marketing/story-bar-order.js`); the creator writes `false`.
-- **Pushes:** `customer-campaigns`, one `cityAreaId` per campaign, scheduled one-offs. The
-  per-customer cap `marketingPushCap` exists (`services/customer-campaigns/marketing-push-policy.js`)
-  and is **off** in prod. No customer groups.
+- **Pushes:** `customer-campaigns`, one `cityAreaId` per campaign, scheduled one-offs at the time a
+  person picks. `buildCityAreaFilter` (`controllers/customerCampaignController.js`) takes one
+  region id or `'none'` (customers without a `cityAreaId`), never both — decision 12 needs a
+  region-plus-none filter. The per-customer cap `marketingPushCap`
+  (`services/customer-campaigns/marketing-push-policy.js`) counts pushes in a window, has no
+  quiet hours, and is **off** in prod. No customer groups.
 - **Creator «צור»:** `services/marketing/creation-sets.js` makes one «קידום» with one draft per
   place; a banner without an end date gets `BANNER_DEFAULT_DAYS` (14).
 - **Cost:** HQ «עלויות יצירה» prices every creation from `aiUsage`; rows carry the store, not a
