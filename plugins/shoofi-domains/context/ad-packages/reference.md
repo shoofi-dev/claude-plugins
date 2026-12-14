@@ -2,7 +2,7 @@
 
 Everything here is **planned** (2026-12-13) unless it says *exists*. CORE §3 lists what exists.
 
-## 1. Planned data model (shoofi DB)
+## 1. Data model (shoofi DB) — built in slice A (shoofi-server#843; see docs/ad-packages.md there for the exact fields)
 
 | Collection | One doc is | Key fields |
 |---|---|---|

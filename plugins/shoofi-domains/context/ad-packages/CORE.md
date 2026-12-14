@@ -1,9 +1,13 @@
 # Ad Packages — CORE (always read)
 
-> **Status (2026-12-14): planned, not built.** No package, slot or capacity code exists. Today a
-> package is a contract one-time charge typed by hand (type «קמפיין») plus marketing items made in
-> the hub. Everything below marked *planned* is the agreed design; everything marked *exists* is
-> verified in code (see `assert/ad-packages.assert.json`).
+> **Status (2026-12-14): slice A built, not merged** — shoofi-server#843 (`routes/ad-packages.js`,
+> `services/ad-packages/`, docs/ad-packages.md): catalog + builder, capacity, fit/booking, sales
+> (held → paid → cancelled; stop; move), the production timeline with per-store push times, the
+> expire-held cron. Until it merges, `main` has none of it. Still planned: the billing row
+> (slice E, accountant), drafts through «צור» and push sending (slice D), the HQ morning report
+> (slice B), the admin «חבילות» tab (slice C), the partner page. Today a package is still a
+> contract one-time charge typed by hand (type «קמפיין»). Everything marked *exists* is verified in
+> code (see `assert/ad-packages.assert.json`).
 >
 > Design pages (owner-private claude.ai artifacts): plan
 > https://claude.ai/artifact/P1Kvgxd7z1XtZXVS7HoQFE · interactive prototype of the «חבילות» tab
@@ -38,8 +42,12 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
 
 ## 2. Invariants (hold them from the first line of code)
 
-1. **One slot, one sale.** A booking doc per region × channel × slot × week with a unique
-   index. A held booking carries `heldUntil` (48 h) and is released when it passes unpaid.
+1. **One slot, one sale.** An `ad-slots` doc per unit of capacity per week, whose **`_id` is the
+   place** (`${region}|banner|${slot}|${week}`, `…|story|${i}|…`, `…|push|${group}.${i}|…`,
+   `all|ig|${i}|…`, `all|post|${i}|…`) — Mongo's `_id` uniqueness stops a double sale from the
+   first insert, with no index build to wait for (built: `services/ad-packages/bookings.js`; a
+   race → 409 `TAKEN`, nothing left behind). A held sale keeps its places 48 h (`HOLD_MS`);
+   `utils/crons/ad-packages-cron.js` frees expired holds every 10 min.
 2. **Every channel is checked, not only the banner.** A sale fits only if, for every week of it:
    the banner slot is free, paid stories < limit, IG story days < limit, feed posts < limit (in
    weeks that carry a post), and enough customer groups have package pushes < limit.
@@ -97,6 +105,16 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
 - **Cost:** HQ «עלויות יצירה» prices every creation from `aiUsage`; rows carry the store, not a
   package.
 
+- **Built in slice A (shoofi-server#843, not merged):** `routes/ad-packages.js` (admin/manager +
+  master, prefix `/api/admin/ad-packages`); `services/ad-packages/` — `catalog.js` (builder
+  validation, `seedBuiltins` = the price sheet), `capacity.js` (`ad-capacity`, region doc + `all`),
+  `region.js` (store → regions via `supportedCities` ∩ `city-areas.cityIds`, the creator's rule;
+  sellable = an `isActive` route from a region zone), `bookings.js` (fit / earliest / book /
+  release), `sales.js` (create, approve, markPaid, cancel, stop, move, expireHeld,
+  `listSales`, `capacityForWeeks`), `plan.js` (`planRows`, `buildPlan`, `editDeliverable`,
+  `deliverablesDue`), `push-time.js` (decision 14). A store in two regions must name its
+  `cityAreaId`. Tests: `test/integration/ad-packages.js`.
+
 ## 4. Facts that size the product (prod, read-only, 2026-12-12)
 
 - Regions: «אזור כפר קאסם» ~10,300 customers, ~115 stores; «אזור טייבה וקלנסווה וטירה» ~4,500
@@ -111,7 +129,8 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
   stories at once; ≤4 paid feed posts a week (whole account); ≤3 paid IG stories a day.
 
 ## 5. Known gaps (planned work, in order)
-1. Catalog, sale, booking and capacity records + the «חבילות» admin tab (reference §5).
+1. ~~Catalog, sale, booking and capacity records~~ (built, shoofi-server#843) + the «חבילות»
+   admin tab (reference §5, slice C) + the billing row in `markPaid` (slice E, accountant).
 2. `packageId` on «קידום», creation sets, channel docs and `aiUsage` rows.
 3. Several dated pushes from one package, each to a customer group (groups do not exist).
 4. Creator places that take the package's dates and slot; re-running «צור» for one place (swap).
