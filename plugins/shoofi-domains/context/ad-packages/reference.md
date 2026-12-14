@@ -44,7 +44,7 @@ swap «צור» runs for the banner only → at the end the banner and story com
 items not created / not approved by the end of next week, late items, failed sends and packages
 ending within 7 days. Hidden for now: the materials request, the store's OK, store-made designs.
 
-## 5. Screens (admin «חבילות» tab in the marketing hub; see the prototype)
+## 5. Screens (admin «חבילות» tab in the marketing hub — built: shoofi-delivery-web `src/views/admin/marketing/hub/packages/`, docs/marketing-screens.md «חבילות»; v1 leaves out «חנויות להציע להן», the lunch/evening split, a second price list and the materials steps)
 סקירה (can we sell now, are we full, 12-week capacity, what production needs) · החבילות שלנו
 (catalog cards: contents, prices, capacity used, next start) · מקומות ולוח זמנים (slot calendar
 and per-channel counts; a free cell opens a sale) · מכירות (list, mark paid, cancel, production

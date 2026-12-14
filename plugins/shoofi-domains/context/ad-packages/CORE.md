@@ -5,8 +5,11 @@
 > (held → paid → cancelled; stop; move), the production timeline with per-store push times, the
 > expire-held cron. Until it merges, `main` has none of it. **Slice B built, not merged** —
 > shoofi-server#844 (stacked on #843 and #837): the HQ packages morning report. Still planned: the
-> billing row (slice E, accountant), drafts through «צור» and push sending (slice D), the admin
-> «חבילות» tab (slice C), the partner page. Today a package is still a
+> billing row (slice E, accountant), drafts through «צור» and push sending (slice D), the partner
+> page. **Slice C built, not merged** — shoofi-delivery-web#541: the marketing hub's «חבילות» tab
+> (`/admin/marketing?tab=packages`, `src/views/admin/marketing/hub/packages/`, API
+> `src/apis/admin/ad-packages.ts`) and the HQ brief's «חבילות» block (`views/admin/hq/HqPackages.tsx`);
+> it needs #843 + #844 deployed. Today a package is still a
 > contract one-time charge typed by hand (type «קמפיין»). Everything marked *exists* is verified in
 > code (see `assert/ad-packages.assert.json`).
 >
@@ -140,8 +143,10 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
   stories at once; ≤4 paid feed posts a week (whole account); ≤3 paid IG stories a day.
 
 ## 5. Known gaps (planned work, in order)
-1. ~~Catalog, sale, booking and capacity records~~ (built, shoofi-server#843) + the «חבילות»
-   admin tab (reference §5, slice C) + the billing row in `markPaid` (slice E, accountant).
+1. ~~Catalog, sale, booking and capacity records~~ (built, shoofi-server#843) + ~~the «חבילות»
+   admin tab~~ (built, shoofi-delivery-web#541) + the billing row in `markPaid` (slice E,
+   accountant). The tab's payment note (the store's last CLOSED month vs 2× the package) shows
+   "not available yet": no admin API returns that balance per store.
 2. `packageId` on «קידום», creation sets, channel docs and `aiUsage` rows.
 3. Several dated pushes from one package, each to a customer group (groups do not exist).
 4. Creator places that take the package's dates and slot; re-running «צור» for one place (swap).
