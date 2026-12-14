@@ -296,6 +296,18 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
   routes (`applyFirstOrderFlag`, `services/orders/first-order-at-store.js`), never rewritten.
   Absent = unknown (failed lookup, or an order from before 2026-11-08), so a reader badges only
   `=== true`. Index `customerId_idx` `{ customerId: 1 }`. Rules: CORE invariant 24.
+- **`orders.customerDetails`** = `{ name, phone }`, a create-time snapshot from `shoofi.customers`
+  (some reads re-add it from `customers`: `admin/not-viewd`, the school print). The STORED phone
+  is always kept. What a STORE receives follows CORE invariant 39
+  (`utils/customer-phone-visibility.js`): after accept (anything but `status "6"` with
+  `isViewd !== true`) the response copy has no `phone`, gains `phoneHidden: true`, and loses
+  `studentDetails.phone`, unless the store document `<appName>.store` has
+  `alwaysShowCustomerPhone: true` (missing = false; admin-only, not in `PARTNER_STORE_FIELDS`;
+  returned by `POST /api/store` as `storeData.alwaysShowCustomerPhone`). Helper API:
+  `PHONE_VISIBLE_STATUSES` (`["6"]`), `isStoreCaller(req)`, `isAcceptedForPhone(order)`,
+  `isCustomerPhoneVisibleToStore(order, store)`, `withStoreCustomerPhone(order, store)`,
+  `withStoreCustomerPhoneList`, `loadStorePhoneSetting(storeDb)` (a failed read = off),
+  `forStoreCaller(req, storeDb, orders)`. The endpoint list is in CORE invariant 39.
 - **`orders.order.address`** (the INNER `order`, beside `items` / `commentToCourier`; there is no
   top-level `orders.address`) = a snapshot of the **saved address** the customer delivered to. The
   customer app sends the address object whole (`screens/checkout/index.tsx` `addressLocationRef` →
@@ -1083,6 +1095,11 @@ Role: executes the **delivery leg**; drives `bookDelivery` status only — never
 
 ## C3. shoofi-partner — the STORE-OWNER app (React Native, MobX)
 Role: receives orders, **accepts**, prepares, prints, and drives status forward.
+- **Customer phone** (CORE invariant 39): the server sends `customerDetails.phone` only while the
+  order is new (`status "6"`, `isViewd !== true`), else `customerDetails.phoneHidden: true` and no
+  `studentDetails.phone`, unless `storeData.alwaysShowCustomerPhone` (from `POST /api/store`,
+  `STORE_API.GET_STORE_API`) is true. The app applies the same rule itself; printed tickets never
+  show the phone.
 - **API client**: axios (`utils/http-interceptor/index.ts`), token `@storage_userToken`
   as `"Token …"`, `app-type: shoofi-partner`, `app-name` = `@storage_storeDB` (per-call overridable),
   `app-version` (the build), and `device-id` (a stable per-install id) from the build that ships
@@ -1835,6 +1852,10 @@ Role: receives orders, **accepts**, prepares, prints, and drives status forward.
 
 ## C4. shoofi-delivery-web — the ADMIN dashboard (React web)
 Role: oversight — list/monitor, manual intervention, fraud queue, **twin group admin**, config.
+- **Store form, «טלפון הלקוח בחנות»** (`src/views/admin/stores/StoreData.tsx`): the checkbox
+  `alwaysShowCustomerPhone` is part of the per-store document this sub-form loads from
+  `GET store/get/:appName` and saves with `POST store/update` (dashboard token, every field), so
+  it lands on `<appName>.store`, not on `shoofi.stores`. Off by default. CORE invariant 39.
 - **API client**: axios (`src/utils/http-interceptor/index.ts`), **Bearer** token
   `@storage_userToken`, `app-type: shoofi-admin`, `app-name` per-call (store `appName`);
   401 → auto-refresh via `admin/users/refresh-token`. Base ends in `/api/`, so calls omit the leading `/api`.

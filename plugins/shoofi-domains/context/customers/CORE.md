@@ -34,6 +34,10 @@ push-audience}.js`, invariant 13). Measuring lift FROM that record is `orders`' 
 order facts); the record itself, and its exactness, is yours.
 **Not yours:** order history content (`orders`), coins/rewards (growth), driver coverage
 fields (`delivery`) — you own the identity record they hang off.
+**The customer's phone shown to a STORE** is `orders`' rule (orders CORE invariant 39,
+`utils/customer-phone-visibility.js`): a partner token gets it only until the store accepts the
+order, unless the store document has `alwaysShowCustomerPhone: true`. `shoofi.customers.phone`
+and the stored `orders.customerDetails.phone` are never changed by it.
 Also yours: the **Kopa** (store till back-office) customers and staff reads
 (`routes/kopa/customers.js`, `services/kopa/customers.js`) — reference §5f. Read-only, partner
 token, `KOPA_REPORTS` / `KOPA_OWNER` gates from `services/kopa/access.js`. A store's customer is
