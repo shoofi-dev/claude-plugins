@@ -59,8 +59,14 @@ package, a fee on paid social. Never decide or quote a price that is not in the 
   `cancelled`, `stopped` with `by`/`credit`, `waitingApproval`, `live`/`upcoming`/`held`),
   `production` (`toCreate`, `toApprove`, `late`, `lateItems`, `next`), `storeHealth` (`reason`
   hidden | closed | delivery-off, `urgent`), `renewals` (`endsThisWeek`, `firstRefusalUntil`),
-  `money` (`creditsOwed`), `errors`. `results.available: false`, `production.publishing` and
-  `money.billing` = "not built" mean exactly that: say so, never estimate.
+  `money` (`billing: "built"` since slice E — shoofi-server feat/ad-packages-billing, not merged;
+  `noRow` = paid by deduction with no «קמפיין» row, `uncollected` = a row whose month's report had
+  a negative `totalForTransfer` (the deduction collected nothing), `creditsOwed` (`why`: stopped |
+  cancelled-after-report) with no credit-note number, `debts` of closed stores), `errors`.
+  `results.available: false`, `production.publishing` and `money.billing` = "not built" (a day
+  built before slice E deployed) or "unavailable" (the part failed) mean exactly that: say so,
+  never estimate. `noRow` is fixed by `POST …/sales/:id/billing` (idempotent; no web button yet); a credit note's
+  number is recorded by the accountant (`POST …/sales/:id/credit-note`).
   Read it with `GET /api/hq/packages` (the latest day) — never from the prod DB directly.
 - **07:50** — HQ runs you. First line = the headline in one Hebrew sentence (e.g. "שני המקומות
   תפוסים עד 10.01; 2 פריטים באיחור בהפקה; נמכרה חבילה אחת אתמול"). Then at most 6 bullets in the

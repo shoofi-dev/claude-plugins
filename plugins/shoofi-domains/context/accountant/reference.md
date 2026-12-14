@@ -31,7 +31,8 @@ happens next depends entirely on **who physically collected the money**:
 
 **Consequence:** a store's bank transfer is computed from **credit-card revenue only, minus
 ALL outcomes** (commission on cash orders included). A mostly-cash store can have a
-**negative balance** (owes Shoofi) → settled via a credit note (docType 330). Internalize this
+**negative balance** (owes Shoofi) — nothing in the code settles or carries it, and a 330 does
+not (the code issues 330 only to cancel a whole report's invoice; CORE mental model). Internalize this
 before touching any settlement math.
 
 ## 2. Store settlement reports — `routes/payments/admin-reports.js`
@@ -313,7 +314,10 @@ since then every `/api/hyp/admin` write is in `services/audit/admin-audit-routes
   CC revenue + driveIn-CC (coins-CC is a line inside it, netted back out); **no ÷1.18 for any business type**
   since 2026-08-03 (CORE invariant 1); docType **300 (receipt) if exempt else 305**;
   uses the **store's own** HYP `api_key` (`createInvoiceOnBehalf`), customer = Shoofi.
-- **Credit notes** = docType **330** (reversals / negative balance).
+- **Credit notes** = docType **330** — issued by the code only as a whole-report reversal
+  (`cancel-invoice` / `cancel-store-invoice`, driver `cancel-invoice`); never for a negative
+  balance and never per line (a package credit is a 330 typed by hand in HYP; its number is
+  recorded on the sale, ad-packages `creditNote`).
 - **`ua_uuid` is for CUSTOMER documents only.** The per-order customer document
   (`utils/hyp.createCustomerInvoice`, payments' territory) is issued on behalf of a
   sub-account via `ua_uuid`. None of the settlement documents above send it, deliberately:

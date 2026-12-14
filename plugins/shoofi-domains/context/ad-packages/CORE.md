@@ -7,11 +7,15 @@
 > shoofi-server#844 (stacked on #843 and #837): the HQ packages morning report. **Slice D built,
 > not merged** — shoofi-server PR on `feat/ad-packages-run` (stacked on #844): the package runs
 > itself (`services/ad-packages/run.js`, `results.js`, `groups.js`; §3 "Running a package").
-> Still planned: the billing row (slice E, accountant), the AI creative run of «צור» for a package
-> (drafts come from the store's existing assets today), the partner page. **Slice C built, not merged** — shoofi-delivery-web#541: the marketing hub's «חבילות» tab
+> **Slice E built, not merged** — shoofi-server PR on `feat/ad-packages-billing` (stacked on
+> `feat/ad-packages-run`, accountant domain): the «קמפיין» contract rows, cancel/move/lock, the
+> credit-note number, the balance note, the package day's money (§3 "Billing").
+> Still planned: the AI creative run of «צור» for a package
+> (drafts come from the store's existing assets today), the partner page, read-only package rows
+> on the admin contract screen. **Slice C built, not merged** — shoofi-delivery-web#541: the marketing hub's «חבילות» tab
 > (`/admin/marketing?tab=packages`, `src/views/admin/marketing/hub/packages/`, API
 > `src/apis/admin/ad-packages.ts`) and the HQ brief's «חבילות» block (`views/admin/hq/HqPackages.tsx`);
-> it needs #843 + #844 deployed. Today a package is still a
+> it needs #843 + #844 deployed. Until slice E deploys, a package is still a
 > contract one-time charge typed by hand (type «קמפיין»). Everything marked *exists* is verified in
 > code (see `assert/ad-packages.assert.json`).
 >
@@ -62,14 +66,24 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
 4. **Charge rows: one per payment, dated in the month the service runs.** `isPaymentActiveInRange`
    (routes/payments/admin-reports.js) bills a row's full amount in every report whose range its
    dates touch, and `installmentOf` (services/payments/installments.js) labels it "(n מ- m)".
-   ₪4,000 typed over 3 months bills ₪12,000. Planned: the server `$push`es the row with
-   `packageId`, start = until = the 1st of the service month as a plain `YYYY-MM-DD` (never the
-   sale month), so a cancel before the start always precedes that month's report. A package paid
-   directly gets **no** row. **Never a negative row** (see §3). The accountant domain owns the row.
-5. **Cancel and stop:** before the start = full refund, every slot freed, unbilled rows removed.
+   ₪4,000 typed over 3 months bills ₪12,000. **Built (slice E, `billing.js`):** `markPaid` with
+   `method: "deduct"` `$push`es the row(s) with `packageId` + `saleId`, start = until = the 1st of
+   the service month as a plain `YYYY-MM-DD` (never the sale month): the start month, or the next
+   month of the service when a report already covers it (all covered → 409 `MONTH_REPORTED`, the
+   sale stays held). Instalments → one row per month, split in agorot, rounding in the last.
+   Amount = price + paid social, gross. Written once (the push matches only while no row of the
+   sale exists). A package paid directly gets **no** row. **Never a negative or zero row** (see
+   §3). **The lock:** a row a `storeReports` report (any status) covers is never changed or
+   removed by the packages code. The accountant domain owns the row.
+5. **Cancel and stop:** before the start = full refund, every slot freed, unbilled rows removed
+   (built). A row a report already covers → cancel refused 409 `ROW_REPORTED` `{credit, months}`,
+   or with `acceptCredit` cancelled with that row kept and `cancelCredit` («צריך זיכוי»).
    After the start = «עצור» (decision 7): every live item taken down, future items cancelled,
-   future weeks freed; money follows who asked. A credit is never a contract row: the package is
-   marked «צריך זיכוי» and the accountant issues a manual single-line 330.
+   future weeks freed; money follows who asked — the rows stay (store → instalments stay due;
+   Shoofi → `stopped.credit`). A credit is never a contract row: the package is marked
+   «צריך זיכוי» and the accountant issues a manual single-line 330, then records its number
+   (`POST …/sales/:id/credit-note`, `creditNote {number, amount, at, by}`). A closed store:
+   `billing.storeClosed` moves future-month rows to `billing.debt` (not wired to any path yet).
 6. **A region is sold only while it has active delivery** (at least one `isActive === true`
    route). Taibe/Qalansawe/Tira has none today (2026-12-12).
 7. **Nothing publishes without approval.** The production plan creates dated drafts; the hub's
@@ -95,9 +109,22 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
   `type`, not its name, and leaves out rows with amount ≤ 0 while the invoice total still counts
   them (so a negative row breaks the invoice); a Shoofi→business compensation adds commission on
   the refund; a 330 exists only as a whole-report `cancel-invoice`. The contract screen saves the
-  whole `contract` it loaded, so it erases a row the server wrote meanwhile — package rows must be
-  read-only there and kept on save. A closed store's future rows are silently not billed
-  (`settlement-stores.js` skips a store with no activity).
+  whole `contract` it loaded — **since slice E `POST /api/store/update` keeps the stored package
+  rows** (`keepPackageRows`); the screen still shows them editable (follow-up: read-only). A
+  closed store's future rows are silently not billed (`settlement-stores.js` skips a store with no
+  activity) — `billing.storeClosed` handles it when called.
+- **Billing (slice E, built, not merged — shoofi-server `services/ad-packages/billing.js`):**
+  rows `{ id: "pkg-<saleId>-<YYYY-MM>", type: "קמפיין", name: "<package> · dd.mm–dd.mm"[ · תשלום n
+  מתוך m], amount, startDate = untilDate, packageId, saleId }` on `<appName>.store`
+  (`findOne({})`, the doc the report reads). Sale fields: `billing { rows, total, writtenAt,
+  debt? }`, `cancelCredit`, `creditNote`. Routes: `GET …/stores/:appName/balance` (the last
+  CLOSED month's stored `totalForTransfer`, null if none — decision 10's note), `POST
+  …/sales/:id/billing` (write missing rows, idempotent), `POST …/sales/:id/credit-note` (admin,
+  manager, accountant). Move re-dates the rows (refused if one is locked). The package day's
+  `money`: `noRow`, `uncollected` (a row whose month's report has a negative `totalForTransfer`),
+  `creditsOwed` (no `creditNote.number`), `debts`. **Open (owner):** rename the row type on the
+  invoice so a store does not confuse «קמפיין» with the coupon line «קמפיינים» — that is
+  `routes/hyp.js` (HIGH-RISK), not done.
 - **Stories:** `paidFirst` puts a store's story group first (`routes/stories.js`,
   `services/marketing/story-bar-order.js`); the creator writes `false`.
 - **Pushes:** `customer-campaigns`, one `cityAreaId` per campaign, scheduled one-offs at the time a
@@ -123,8 +150,9 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
 - **Built in slice B (shoofi-server#844, stacked, not merged):** `services/hq/package-day.js`
   builds `hq-package-days` (`_id` = the Israel day) at 07:40 from `listSales`,
   `capacityForWeeks`, `earliest`, `deliverablesDue` and `regionSellable` — canSell, holdsExpiring,
-  sales since yesterday, production, storeHealth, renewals, money; `results`, publishing and
-  billing are reported as not built. The packages manager runs at 07:50 by default; the brief keeps
+  sales since yesterday, production, storeHealth, renewals, money (since slice E the money part is
+  `billing.moneyPicture`: paid by deduction with no row, uncollected rows, credits owed without a
+  credit-note number, debts). The packages manager runs at 07:50 by default; the brief keeps
   `packages`, and its Slack push carries `packagesLine`. Inbox source `packages`
   (`inbox-sources.js` `packageStores`): a live package whose store is hidden, closed past the next
   24 h, or in a delivery-off region is urgent. Routes `GET /api/hq/packages`,
@@ -163,9 +191,9 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
 
 ## 5. Known gaps (planned work, in order)
 1. ~~Catalog, sale, booking and capacity records~~ (built, shoofi-server#843) + ~~the «חבילות»
-   admin tab~~ (built, shoofi-delivery-web#541) + the billing row in `markPaid` (slice E,
-   accountant). The tab's payment note (the store's last CLOSED month vs 2× the package) shows
-   "not available yet": no admin API returns that balance per store.
+   admin tab~~ (built, shoofi-delivery-web#541) + ~~the billing row in `markPaid`~~ (slice E,
+   built, not merged). The tab's payment note (the store's last CLOSED month vs 2× the package)
+   can now read `GET …/stores/:appName/balance`; the web does not call it yet.
 2. ~~`packageId` on channel docs~~ (slice D); still missing on creation sets and `aiUsage` rows —
    the package's drafts come from the store's existing assets, not an AI «צור» run, so they cost
    no AI today. An AI creative run for a package (and the swap re-run) is the next step.
