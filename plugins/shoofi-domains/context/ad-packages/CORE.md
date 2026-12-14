@@ -3,9 +3,10 @@
 > **Status (2026-12-14): slice A built, not merged** — shoofi-server#843 (`routes/ad-packages.js`,
 > `services/ad-packages/`, docs/ad-packages.md): catalog + builder, capacity, fit/booking, sales
 > (held → paid → cancelled; stop; move), the production timeline with per-store push times, the
-> expire-held cron. Until it merges, `main` has none of it. Still planned: the billing row
-> (slice E, accountant), drafts through «צור» and push sending (slice D), the HQ morning report
-> (slice B), the admin «חבילות» tab (slice C), the partner page. Today a package is still a
+> expire-held cron. Until it merges, `main` has none of it. **Slice B built, not merged** —
+> shoofi-server#844 (stacked on #843 and #837): the HQ packages morning report. Still planned: the
+> billing row (slice E, accountant), drafts through «צור» and push sending (slice D), the admin
+> «חבילות» tab (slice C), the partner page. Today a package is still a
 > contract one-time charge typed by hand (type «קמפיין»). Everything marked *exists* is verified in
 > code (see `assert/ad-packages.assert.json`).
 >
@@ -114,6 +115,16 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
   `listSales`, `capacityForWeeks`), `plan.js` (`planRows`, `buildPlan`, `editDeliverable`,
   `deliverablesDue`), `push-time.js` (decision 14). A store in two regions must name its
   `cityAreaId`. Tests: `test/integration/ad-packages.js`.
+- **Built in slice B (shoofi-server#844, stacked, not merged):** `services/hq/package-day.js`
+  builds `hq-package-days` (`_id` = the Israel day) at 07:40 from `listSales`,
+  `capacityForWeeks`, `earliest`, `deliverablesDue` and `regionSellable` — canSell, holdsExpiring,
+  sales since yesterday, production, storeHealth, renewals, money; `results`, publishing and
+  billing are reported as not built. The packages manager runs at 07:50 by default; the brief keeps
+  `packages`, and its Slack push carries `packagesLine`. Inbox source `packages`
+  (`inbox-sources.js` `packageStores`): a live package whose store is hidden, closed past the next
+  24 h, or in a delivery-off region is urgent. Routes `GET /api/hq/packages`,
+  `POST /api/hq/packages/rebuild` (master). Its numbers are what the packages manager reports —
+  a new field the manager should watch belongs there, not in the agent's prompt.
 
 ## 4. Facts that size the product (prod, read-only, 2026-12-12)
 

@@ -53,13 +53,23 @@ package, a fee on paid social. Never decide or quote a price that is not in the 
 
 ## 3. The morning report (HQ, every day)
 - **07:40** — the server builds the packages day (`hq-package-days`, `_id` = the Israel day): every
-  number in §2, computed in code. You never compute a total of your own.
+  number in §2, computed in code (shoofi-server `services/hq/package-day.js`, #844). You never
+  compute a total of your own. Its parts: `canSell` (per region: `thisWeek` banners, `nextFreeBannerWeek`,
+  `fits[]` with `today`/`from`), `holdsExpiring`, `sales` (`created`, `paid`, `expired`,
+  `cancelled`, `stopped` with `by`/`credit`, `waitingApproval`, `live`/`upcoming`/`held`),
+  `production` (`toCreate`, `toApprove`, `late`, `lateItems`, `next`), `storeHealth` (`reason`
+  hidden | closed | delivery-off, `urgent`), `renewals` (`endsThisWeek`, `firstRefusalUntil`),
+  `money` (`creditsOwed`), `errors`. `results.available: false`, `production.publishing` and
+  `money.billing` = "not built" mean exactly that: say so, never estimate.
+  Read it with `GET /api/hq/packages` (the latest day) — never from the prod DB directly.
 - **07:50** — HQ runs you. First line = the headline in one Hebrew sentence (e.g. "שני המקומות
   תפוסים עד 10.01; 2 פריטים באיחור בהפקה; נמכרה חבילה אחת אתמול"). Then at most 6 bullets in the
   order of §2, each with who must act. End with `hq-result: ok | partial | failed — <why>`.
-- **08:00** — the morning brief carries a «חבילות» section (the day's counts + your headline), and
-  Slack gets the packages line with the brief. Something urgent (a live package for a closed
-  store, a failed push) is an urgent HQ item and pushes on its own.
+- **08:00** — the morning brief carries a «חבילות» section (the day's counts + your summary), and
+  Slack gets the packages line with the brief (e.g. «חבילות: אזור כפר קאסם: 2/2 מקומות (פנוי
+  מ-20.12) · 4 באוויר · 2 באיחור בהפקה»). A live package whose store is hidden, closed past the
+  next day or in a delivery-off region is already an urgent HQ item (inbox source `packages`) —
+  name it first, don't raise it again. A failed push joins that once slice D publishes.
 - Until the system is built, say so in the headline and work from the «קמפיין» charges and the
   hub's items for those stores.
 
