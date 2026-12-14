@@ -512,6 +512,16 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       campaign `failed` and is logged; it never rejects unhandled. A restart mid-send leaves it
       `in_progress` (as it always did for the cron). The list (`GET /api/customer-campaigns`)
       never returns `execution.results`.
+    - **A package push (ad-packages slice D) is the same campaign with three server-only fields.**
+      `packageId`, `deliverableId` and `packageAudience {region, includeNoRegion, groups, group}`
+      are set only by `services/ad-packages/run.js` through `createCampaign(data, req, pkg)`'s third
+      argument; the create body drops them and the admin `PUT` (refuseInProgress) strips them. At
+      send, its audience is `groups.regionFilter` (the region, plus customers with no `cityAreaId`
+      when `includeNoRegion`) instead of `buildCityAreaFilter`, then only `groups.inGroup` customers;
+      the opt-out, the cap and the holdout apply as for any push. Before any of that, a hidden /
+      template store or one closed by its `isStoreClose` switch → the campaign is `cancelled` with
+      `execution.skippedReason` `store_hidden` / `store_closed` and NOTHING is sent
+      (`packageStoreBlocked`). The ad-packages CORE owns the rule; this doc owns the sender.
     - **`scheduling.scheduledDate` is a Date.** A wall-clock string without an offset is read in
       the campaign's timezone (`Asia/Jerusalem`). The cron queries `$lte: <Date>`, and a stored
       string never matches it. That is why no scheduled campaign ever sent before 2026-10-28,

@@ -1,6 +1,6 @@
 {
   "doc": "ad-packages",
-  "lastVerified": "shoofi-server@feat/ad-packages-core 7c5ee1c2 (PR #843) / 2026-12-14. The first seven pins are the existing code the domain builds on (CORE §3, invariant 4); the rest pin slice A (built, not merged — they fail against main until #843 merges). The last three pin slice B (shoofi-server#844, stacked on #843 and #837).",
+  "lastVerified": "shoofi-server@feat/ad-packages-core 7c5ee1c2 (PR #843) / 2026-12-14. The first seven pins are the existing code the domain builds on (CORE §3, invariant 4); the rest pin slice A (built, not merged — they fail against main until #843 merges). The last three pin slice B (shoofi-server#844, stacked on #843 and #837). The slice-D pins (run.js, results.js, groups.js, the package push in customerCampaignController.js, the paid-first banner sort) match shoofi-server feat/ad-packages-run (stacked on #844) and fail against main until it merges.",
   "repos": {
     "shoofi-server": {
       "patterns": [
@@ -93,6 +93,36 @@
           "file": "services/hq/inbox-sources.js",
           "regex": "id: \"packages\",",
           "desc": "CORE §3 slice B: a live package whose store cannot sell is an urgent HQ item"
+        },
+        {
+          "file": "services/ad-packages/run.js",
+          "regex": "const LATE_GRACE_MS = 2 \\* DAY_MS;",
+          "desc": "Real-life case: a push/story up to 2 days late still goes out; older is skipped with a make-good"
+        },
+        {
+          "file": "services/ad-packages/results.js",
+          "regex": "const WINDOW_MS = 24 \\* 60 \\* 60 \\* 1000;",
+          "desc": "Decision 13: an order counts within 24 h of the same customer's tap / push open, at the promoted store only"
+        },
+        {
+          "file": "services/ad-packages/groups.js",
+          "regex": "return parseInt\\(hex, 16\\) % size;",
+          "desc": "Decision 12: a customer's package-push group is stable (md5 of the id, mod n)"
+        },
+        {
+          "file": "controllers/customerCampaignController.js",
+          "regex": "packageId: _p, packageAudience: _pa, deliverableId: _d, \\.\\.\\.data",
+          "desc": "A package push's audience is server-only: the create body never sets it"
+        },
+        {
+          "file": "controllers/customerCampaignController.js",
+          "regex": "if \\(blocked\\) \\{",
+          "desc": "A package push for a hidden or closed store is skipped at send, nothing sent"
+        },
+        {
+          "file": "routes/ads.js",
+          "regex": "\\$sort: \\{ _paidSort: 1, _orderSort: 1, createdAt: -1 \\}",
+          "desc": "Real-life case 'slot 1 isn't protected': paid package banners sort first by packageSlot"
         }
       ]
     }

@@ -4,9 +4,11 @@
 > `services/ad-packages/`, docs/ad-packages.md): catalog + builder, capacity, fit/booking, sales
 > (held → paid → cancelled; stop; move), the production timeline with per-store push times, the
 > expire-held cron. Until it merges, `main` has none of it. **Slice B built, not merged** —
-> shoofi-server#844 (stacked on #843 and #837): the HQ packages morning report. Still planned: the
-> billing row (slice E, accountant), drafts through «צור» and push sending (slice D), the partner
-> page. **Slice C built, not merged** — shoofi-delivery-web#541: the marketing hub's «חבילות» tab
+> shoofi-server#844 (stacked on #843 and #837): the HQ packages morning report. **Slice D built,
+> not merged** — shoofi-server PR on `feat/ad-packages-run` (stacked on #844): the package runs
+> itself (`services/ad-packages/run.js`, `results.js`, `groups.js`; §3 "Running a package").
+> Still planned: the billing row (slice E, accountant), the AI creative run of «צור» for a package
+> (drafts come from the store's existing assets today), the partner page. **Slice C built, not merged** — shoofi-delivery-web#541: the marketing hub's «חבילות» tab
 > (`/admin/marketing?tab=packages`, `src/views/admin/marketing/hub/packages/`, API
 > `src/apis/admin/ad-packages.ts`) and the HQ brief's «חבילות» block (`views/admin/hq/HqPackages.tsx`);
 > it needs #843 + #844 deployed. Today a package is still a
@@ -142,13 +144,33 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
   a week (1 Shoofi + 2 packages), ≤1 a day; region split into 3 customer groups; ≤3 paid in-app
   stories at once; ≤4 paid feed posts a week (whole account); ≤3 paid IG stories a day.
 
+- **Running a package (slice D, built, not merged):** «צור הכול» = `POST /sales/:id/create-all` —
+  banner / story / push rows become DRAFTS through the hub's own writers (`channel-writers.js`,
+  `createCampaign`), one marketing item per row, from the store's cover (`stores.cover_sliders[0]`)
+  and names, never a price or an offer; no cover → row `error.code NO_MEDIA`. Docs carry
+  `packageId` + `deliverableId`; a banner `packageSlot` (routes/ads.js sorts it first, slot 1 then
+  2, before `order`); a story `paidFirst` until its story weeks end. «אשר הכול» =
+  `POST /sales/:id/approve-all` → the hub's `approveItemNow` per row; **late rule** < 2 days →
+  `movePlace` to now, older → `skipped` + `makeGood`. A package push carries `packageAudience`
+  (server-only; the create body and the admin PUT drop it): region + customers with no
+  `cityAreaId` for the one region that takes them (account capacity `noRegionTo`, else the only
+  sellable region), then one group (`md5(customerId) mod groups`). **A hidden / template / closed
+  store at send → the push is `cancelled` with `execution.skippedReason`, nothing sent.** The
+  10-minute packages cron syncs rows (published / failed / skipped). Results = decision 13 from
+  `marketingOrderFacts.touches` (`GET /sales/:id/results`, the package day). Manual rows:
+  Instagram, feed posts, paid Meta, «مقترح لك» and «شوفي جديد» (no end-dated paid membership in the
+  app — listed as tasks in the package day).
+
 ## 5. Known gaps (planned work, in order)
 1. ~~Catalog, sale, booking and capacity records~~ (built, shoofi-server#843) + ~~the «חבילות»
    admin tab~~ (built, shoofi-delivery-web#541) + the billing row in `markPaid` (slice E,
    accountant). The tab's payment note (the store's last CLOSED month vs 2× the package) shows
    "not available yet": no admin API returns that balance per store.
-2. `packageId` on «קידום», creation sets, channel docs and `aiUsage` rows.
-3. Several dated pushes from one package, each to a customer group (groups do not exist).
-4. Creator places that take the package's dates and slot; re-running «צור» for one place (swap).
-5. Carousel order set from the slot: paid banners pinned to positions 1 and 2.
-6. Results scoped to the promoted store; the end report to the partner inbox.
+2. ~~`packageId` on channel docs~~ (slice D); still missing on creation sets and `aiUsage` rows —
+   the package's drafts come from the store's existing assets, not an AI «צור» run, so they cost
+   no AI today. An AI creative run for a package (and the swap re-run) is the next step.
+3. ~~Several dated pushes from one package, each to a customer group~~ (slice D). The package
+   push is not yet *reserved* ahead of Shoofi's own under the per-customer cap — both count the same.
+4. ~~Carousel order from the slot~~ (slice D).
+5. ~~Results scoped to the promoted store~~ (slice D); the end report to the partner inbox is not
+   built. «مقترح لك» / «شوفي جديد» paid membership with an end date is not built (manual tasks).
