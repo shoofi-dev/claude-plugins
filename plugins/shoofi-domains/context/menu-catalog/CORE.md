@@ -1509,7 +1509,8 @@ boundary and say so in the PR.
       searched «اوصي» as a dish. So are the "I feel like" words («جاي عبالي», «نفسي ب», «מתחשק»):
       «جاي عبالي اشي حلو» said no sweets were open while 20 dessert stores were.
       «غير هدول / محلات ثانية» (`OTHERS_WORDS`) is "more" even with a dish named (the stores already
-      shown leave too when a store word is in it); «مين عليه تقييم اعلى؟» (`BEST_WORDS`) is one dish
+      shown leave too when a store word is in it). A typed search returns up to 12 cards
+      (`SEARCH_LIMIT`, still ≤ 2 per store; openers and quick modes 6). «مين عليه تقييم اعلى؟» (`BEST_WORDS`) is one dish
       per store under the same conditions, best-rated stores first (`byRating`: weighted by count,
       so 4.7/24 does not beat 4.5/938), each card «⭐ rating · count» — `best_rated`. This is the
       first place customers see store ratings (owner's decision, 2026-12-15).
