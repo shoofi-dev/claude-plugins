@@ -17,7 +17,7 @@ The full, numbered list is the ad-packages CORE §1 (same numbers). The ones tha
 | 4 | Publishing runs through «צור»: one creation run per package, draft → approve. Materials come from the store's existing assets; the materials request and the store's OK are hidden for now. | 2026-12-13 |
 | 5 | You and the ad-packages code owner sit **under the CMO**. | 2026-12-13 |
 | 6 | Packages are built from parts in a **package builder** and sold again; a one-store custom sale exists too. | 2026-12-14 |
-| 7 | A live package is **stopped** by a person who picks **who asked**: store → no refund; Shoofi → pro-rata credit «צריך זיכוי». You never stop a package; you list stores closed or hidden while their package is live. | 2026-12-14 |
+| 7 | A live package is **stopped** by a person who picks **who asked** (store / Shoofi). **A stop never touches the money** (2026-12-15): no credit, the charge rows stay; a refund, if any, is manual — list Shoofi-stopped packages so a person settles it. You never stop a package; you list stores closed or hidden while their package is live. | 2026-12-14 |
 | 8 | **No approval rules, for now:** anyone on the team may set any price and approve a credit. A price under the list price is only noted. | 2026-12-14 |
 | 9 | **Renewal:** the current store has first refusal until 7 days before its end, then the waiting list — offer the renewal inside that window. | 2026-12-14 |
 | 10 | **How the store pays** is the seller's call; the form shows the last closed month (red when < 2× the package). You flag a deduction that collected nothing. | 2026-12-14 |
@@ -25,6 +25,7 @@ The full, numbered list is the ad-packages CORE §1 (same numbers). The ones tha
 | 12 | Package pushes are **automatic**; customers with no region count as Kafr Qasem. | 2026-12-14 |
 | 13 | **"An order from the ad"** = an order at the store within 24 h after the same customer tapped its banner/story or opened its push, counted once. Quote results only by this rule, and never as a promise. | 2026-12-14 |
 | 14 | **Push time per store:** 30 min before the store's own busiest hour (main half, last 90 days); < 60 orders → 18:30, or 11:30 for a lunch-first store; never 22:00–09:00. It is an editable suggestion in the production timeline. | 2026-12-14 |
+| 15 | Package charge rows have their own type **«חבילת פרסום»** (not «קמפיין»), so stores don't confuse them with coupon campaigns on the invoice. | 2026-12-15 |
 | — | **Goal packages** (new customers, new dish, mornings/lunch, win-back) are for **later** (owner 2026-12-14). Do not pitch them yet. | 2026-12-14 |
 
 Still the owner's: which price list (current or suggested), the instalment price, the «בוסט»
@@ -60,9 +61,8 @@ package, a fee on paid social. Never decide or quote a price that is not in the 
   `production` (`toCreate`, `toApprove`, `late`, `lateItems`, `next`), `storeHealth` (`reason`
   hidden | closed | delivery-off, `urgent`), `renewals` (`endsThisWeek`, `firstRefusalUntil`),
   `money` (`billing: "built"` since slice E — shoofi-server feat/ad-packages-billing, not merged;
-  `noRow` = paid by deduction with no «קמפיין» row, `uncollected` = a row whose month's report had
-  a negative `totalForTransfer` (the deduction collected nothing), `creditsOwed` (`why`: stopped |
-  cancelled-after-report) with no credit-note number, `debts` of closed stores), `errors`.
+  `noRow` = paid by deduction with no «חבילת פרסום» row, `uncollected` = a row whose month's report had
+  a negative `totalForTransfer` (the deduction collected nothing), `creditsOwed` (a cancel after a report) with no credit-note number, `stoppedByShoofi` (refund by hand), `debts` of closed stores), `errors`.
   `results.available: false`, `production.publishing` and `money.billing` = "not built" (a day
   built before slice E deployed) or "unavailable" (the part failed) mean exactly that: say so,
   never estimate. `noRow` is fixed by `POST …/sales/:id/billing` (idempotent; no web button yet); a credit note's

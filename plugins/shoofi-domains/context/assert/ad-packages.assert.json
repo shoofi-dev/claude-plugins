@@ -126,8 +126,8 @@
         },
         {
           "file": "services/ad-packages/billing.js",
-          "regex": "const\\ ROW_TYPE\\ =\\ \"קמפיין\";",
-          "desc": "Invariant 4: a package is billed as a «קמפיין» contract row (slice E)"
+          "regex": "const\\ ROW_TYPE\\ =\\ \"חבילת\\ פרסום\";",
+          "desc": "Invariant 4 + decision 15: a package is billed as its own «חבילת פרסום» contract row (slice E)"
         },
         {
           "file": "services/ad-packages/billing.js",

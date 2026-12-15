@@ -35,7 +35,7 @@
 | 4 | After a sale, publishing runs through the existing creator «צור»: one creation run per package, draft → approve, scheduled publishing. **Materials come from the store's existing assets** (logo, cover, menu photos); the materials request and the store's OK are hidden for now. | 2026-12-13 |
 | 5 | The packages agents sit **under the CMO**: this code owner and `shoofi-operators:packages-manager` are on the marketing board's team. | 2026-12-13 |
 | 6 | **Package builder:** packages are built from parts (weeks, banner + swaps, pushes a week, in-app story weeks, IG story sets a week, feed posts in total, «مقترح لك», «شوفي جديد», instalments) with a price per slot, saved to the catalog and sold again. A one-store custom sale exists too.  | 2026-12-14 |
-| 7 | **Stopping a live package:** whoever stops it picks **who asked** (the store / Shoofi) from a dropdown, plus a reason and a note. Store → no refund, remaining instalments stay due. Shoofi → pro-rata credit for the weeks not run, marked «צריך זיכוי». No automatic classification. | 2026-12-14 |
+| 7 | **Stopping a live package:** whoever stops it picks **who asked** (the store / Shoofi) from a dropdown, plus a reason and a note. **A stop never touches the money** (owner, 2026-12-15): no credit is computed, the charge rows stay, and any refund is handled by hand. No automatic classification. | 2026-12-14 / 2026-12-15 |
 | 8 | **No approval rules, for now:** anyone on the team may set any price (catalog, builder or custom) and approve a credit. The list price is kept on the sale for the record. ("no need for rules for now, any one can edit") | 2026-12-14 |
 | 9 | **Renewal:** the current store has first refusal until 7 days before its end, then the waiting list. | 2026-12-14 |
 | 10 | **How the store pays:** no hard rule. The sale form shows the store's last closed month (red when < 2× the package) before the seller chooses deduction or direct payment. | 2026-12-14 |
@@ -43,6 +43,7 @@
 | 12 | **Package pushes are automatic from phase 1.** Customers with no `cityAreaId` count as «אזור כפר קאסם» customers: a package push in that region targets the region **plus** no-region customers. Customer groups and the weekly scheduled package push move into phase 1. | 2026-12-14 |
 | 13 | **"An order from the ad"** = an order at the promoted store within 24 hours after the same customer tapped its banner or story or opened its push; each order counted once. The terms say there is no guarantee of a number of orders. | 2026-12-14 |
 | 14 | **Push time per store:** 30 min before the store's own busiest hour, in the half where it gets most orders (lunch 10:00–15:00, evening 16:00–23:00), from its last 90 days, recalculated monthly. < 60 orders in that half → default **18:30**, or **11:30** for a lunch-first store. Never 22:00–09:00; ≤1 package push per customer a day. It is a **suggestion in the production timeline**, not a sale field: every deliverable's day and time is editable (one item, or all pushes at once); a time-only change keeps the approval. (Kafr Qasem 13.09–12.12: 64 of 104 stores get their own time, 40 the default.) | 2026-12-14 |
+| 15 | **Package rows have their own type «חבילת פרסום»** on the store contract, so the HYP invoice line (which shows `type` only) does not read like the coupon «קמפיינים» line. `contract-charges.js` maps it to `campaign`. `routes/hyp.js` is unchanged. | 2026-12-15 |
 
 **Still open (the owner decides; do not pick for them):** current price list vs the suggested one
 (reference §3); the price of instalments; the no-banner «בוסט» package; a management fee on paid
@@ -79,9 +80,9 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
    (built). A row a report already covers → cancel refused 409 `ROW_REPORTED` `{credit, months}`,
    or with `acceptCredit` cancelled with that row kept and `cancelCredit` («צריך זיכוי»).
    After the start = «עצור» (decision 7): every live item taken down, future items cancelled,
-   future weeks freed; money follows who asked — the rows stay (store → instalments stay due;
-   Shoofi → `stopped.credit`). A credit is never a contract row: the package is marked
-   «צריך זיכוי» and the accountant issues a manual single-line 330, then records its number
+   future weeks freed; **the money is untouched** whoever asked — the rows stay, no credit is
+   computed, any refund is manual (decision 7). A credit (only a cancel after a report) is never
+   a contract row: the accountant issues a manual single-line 330, then records its number
    (`POST …/sales/:id/credit-note`, `creditNote {number, amount, at, by}`). A closed store:
    `billing.storeClosed` moves future-month rows to `billing.debt` (not wired to any path yet).
 6. **A region is sold only while it has active delivery** (at least one `isActive === true`
