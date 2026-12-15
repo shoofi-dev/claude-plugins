@@ -1862,8 +1862,14 @@ lines are added through `addProductToCartForStore`, then the cart opens and what
 rows today, ~620 B each).
 
 ## 7r. Proactive nudges (CORE invariant 38)
-shoofi-server `feat/proactive-nudges` (open 2026-12-15), full contract `docs/proactive-nudges.md`. Tests
+shoofi-server #849 (merged 2026-12-15), full contract `docs/proactive-nudges.md`. Tests
 `test/integration/proactive-*.js`.
+
+- Switches in the admin: Settings → Shoofi (delivery-web `ShoofiSettings.tsx`, `tr()` labels, after the
+  For You bubble switches): `isProactiveEnabled`, `isProactiveForAll`, `isProactivePushEnabled`,
+  `isSavedCartsEnabled`, `isSavedCartsForAll`, all default off; saved through the generic
+  `POST /api/shoofiAdmin/store/update` on the `shoofi` store doc. The numbers (`proactiveNudgeConfig`)
+  still have no screen.
 
 - `GET /api/nudges?lat=&lng=` → `{ nudges: [{ id, kind, priority, params }] }` (≤ 2, highest priority first,
   one per store; 400 without a valid location; any failure `{ nudges: [] }`).
