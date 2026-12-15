@@ -43,7 +43,7 @@
 | 12 | **Package pushes are automatic from phase 1.** Customers with no `cityAreaId` count as «אזור כפר קאסם» customers: a package push in that region targets the region **plus** no-region customers. Customer groups and the weekly scheduled package push move into phase 1. | 2026-12-14 |
 | 13 | **"An order from the ad"** = an order at the promoted store within 24 hours after the same customer tapped its banner or story or opened its push; each order counted once. The terms say there is no guarantee of a number of orders. | 2026-12-14 |
 | 14 | **Push time per store:** 30 min before the store's own busiest hour, in the half where it gets most orders (lunch 10:00–15:00, evening 16:00–23:00), from its last 90 days, recalculated monthly. < 60 orders in that half → default **18:30**, or **11:30** for a lunch-first store. Never 22:00–09:00; ≤1 package push per customer a day. It is a **suggestion in the production timeline**, not a sale field: every deliverable's day and time is editable (one item, or all pushes at once); a time-only change keeps the approval. (Kafr Qasem 13.09–12.12: 64 of 104 stores get their own time, 40 the default.) | 2026-12-14 |
-| 15 | **Package rows have their own type «חבילת פרסום»** on the store contract, so the HYP invoice line (which shows `type` only) does not read like the coupon «קמפיינים» line. `contract-charges.js` maps it to `campaign`. `routes/hyp.js` is unchanged. | 2026-12-15 |
+| 15 | **Package rows have their own type «חבילת פרסום»** on the store contract, so the HYP invoice line (which shows `type` only) does not read like the coupon «קמפיינים» line. `contract-charges.js` maps it to `campaign`. `routes/hyp.js` is unchanged.  The paid-social add-on (extra Meta spend the store chooses) is a **separate «פרסום ממומן» row**; the package row alone covers everything the package promises. | 2026-12-15 |
 
 **Still open (the owner decides; do not pick for them):** current price list vs the suggested one
 (reference §3); the price of instalments; the no-banner «בוסט» package; a management fee on paid
@@ -72,7 +72,9 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
    the service month as a plain `YYYY-MM-DD` (never the sale month): the start month, or the next
    month of the service when a report already covers it (all covered → 409 `MONTH_REPORTED`, the
    sale stays held). Instalments → one row per month, split in agorot, rounding in the last.
-   Amount = price + paid social, gross. Written once (the push matches only while no row of the
+   The «חבילת פרסום» row = the package price, gross — it covers everything the package promises;
+   the **paid-social add-on is its own «פרסום ממומן» row** (`pkg-<sale>-<YYYY-MM>-social`, first
+   billed month, not split) — decision 15. Written once (the push matches only while no row of the
    sale exists). A package paid directly gets **no** row. **Never a negative or zero row** (see
    §3). **The lock:** a row a `storeReports` report (any status) covers is never changed or
    removed by the packages code. The accountant domain owns the row.

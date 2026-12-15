@@ -25,7 +25,7 @@ The full, numbered list is the ad-packages CORE §1 (same numbers). The ones tha
 | 12 | Package pushes are **automatic**; customers with no region count as Kafr Qasem. | 2026-12-14 |
 | 13 | **"An order from the ad"** = an order at the store within 24 h after the same customer tapped its banner/story or opened its push, counted once. Quote results only by this rule, and never as a promise. | 2026-12-14 |
 | 14 | **Push time per store:** 30 min before the store's own busiest hour (main half, last 90 days); < 60 orders → 18:30, or 11:30 for a lunch-first store; never 22:00–09:00. It is an editable suggestion in the production timeline. | 2026-12-14 |
-| 15 | Package charge rows have their own type **«חבילת פרסום»** (not «קמפיין»), so stores don't confuse them with coupon campaigns on the invoice. | 2026-12-15 |
+| 15 | Package charge rows have their own type **«חבילת פרסום»** (not «קמפיין»), so stores don't confuse them with coupon campaigns on the invoice. The package row covers everything the package promises; **paid social** (extra Meta spend) is a separate **«פרסום ממומן»** row. | 2026-12-15 |
 | — | **Goal packages** (new customers, new dish, mornings/lunch, win-back) are for **later** (owner 2026-12-14). Do not pitch them yet. | 2026-12-14 |
 
 Still the owner's: which price list (current or suggested), the instalment price, the «בוסט»
