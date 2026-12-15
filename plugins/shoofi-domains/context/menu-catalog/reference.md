@@ -1104,8 +1104,9 @@ the chips are "complete the order" · a drink · something sweet · surprise, an
 are sent with the cart's store and product ids (`cartForServer` in `ForYouScreen.tsx`).
 `cross_sell` is asked by the quick add (below), once per store per chat, right after a dish goes
 in — with `dropIfEmpty`, so an empty reply shows nothing — and its cards render as compact
-`CrossSellPill`s (`isCrossSell` in `ForYouScreen.tsx`). "Complete the order" and the cart dock
-(`CartDock.tsx`, reads `cartStore`) open the normal `cart` screen; with an empty cart and an active
+`CrossSellPill`s (`isCrossSell` in `ForYouScreen.tsx`). "Complete the order" and the cart dock's order
+button (`CartDock.tsx`, reads `cartStore`) open the normal `cart` screen (the dock's body asks which
+line to change, `onEditLines`, CORE invariant 19); with an empty cart and an active
 order the chips are "where is my order?" and "order again" (`usual`). The chat places no order.
 
 **`hasRequiredOptions`** (`utils/extras-required.js`), set by `applyLiveMenu` on every card of both
@@ -1164,7 +1165,12 @@ cross-sell pill, through `hooks/useChatAddToCart.ts` `quickAdd`:
    `order_which_group` (chips, answered chips echoed as the customer's bubble, a new question
    scrolls into view), then `order_added` (+ `order_undo` / `order_edit`), `order_missing`,
    `order_out_of_stock`, `order_over_cap`, `order_note`, `order_complete_choice` (sheet),
-   `order_open_store` (fallback). `applyOptionMatch` starts from the defaults minus out-of-stock
+   `order_open_store` (fallback). The "+" on a card with `optionMatch` runs the same flow for that card
+   (`requestFromMatch`); every add says `order_added` / `order_added_plain` with `order_undo` /
+   `order_edit` keyed by that message (`addedLines`); `order_edit` opens the line
+   (`editLine` → sheet `edit: { index, line }`, `initialQty`, button «حفظ» `for_you_save`) and
+   `saveEdit` replaces it in place → `order_edited`; gone → `order_edit_gone`. The cart dock body →
+   `cart_edit_which` with `cart_line:<i>` chips. `applyOptionMatch` starts from the defaults minus out-of-stock
    ones, unselects `deselect`, adds `matched` (`addOption`: a `single` replaces, a `multi` adds
    within `maxCount ?? max`), applies an `ambiguous` word when the menu leaves one, else asks.
    «شو الإضافات؟» → `extras_list` from the loaded menu product (`extrasListText`: one line per
@@ -1842,11 +1848,11 @@ it); full contract in shoofi-server `docs/for-you.md` › "What a message is, be
 | reorder | `reorder.js` `reorderIntent` («نفس الطلب الأخير», «وجبتي المفضلة», «سلتي الأسبوعية») | `reorder_last { kind, count }` + `reorder`, or `reorder_none { kind, login? }` | `customers.orders[]` (15 newest) → store `orders` (completed, 3 newest); `shoofi.savedCarts` (5 newest, `active != false`) |
 | groceries | `grocery.js` (`groceryIntent`, `looksLikeGroceryList`, a single word that matched no food) | `grocery_list { found, of, store }` + `grocery`, `grocery_none { items }`, `grocery_ask {}` | one `distinct` on `{storeKind, appName}`, one index query (≤ 12 items, ≤ 3000 rows), the top 3 stores live-checked |
 | budget | `chat-turn.js` `parseTurn` (an amount with a currency / after a price word, ₪5–2000) | `budget_results { maxPrice, sort, cheaper?, was? }` / `budget_none { maxPrice, sort, cheapest }` | the candidates, live prices |
-| group | `parseTurn` («ل 5 اشخاص», 1–30) | `group_bundle { people, perPerson, total, built, withSide, store }` + `bundle`, or `group_none { people }` | ≤ 4 stores; a side query on `course: side` / `dishType: side\|salad` ≤ ₪25 |
+| group | `parseTurn` («ل 5 اشخاص», 1–30) | nothing named to eat and no `group` answer → `group_ask { people }`, no cards (`needsGroupAsk`); else `group_bundle { people, perPerson, total, built, withSide, store }` + `bundle`, or `group_none { people }` | `group_ask`: nothing; else ≤ 4 stores; a side query on `course: side` / `dishType: side\|salad` ≤ ₪25 |
 | follow-up | `chat-filters.js` `mergeFilters` («ارخص», «بدون بصل», «اشي ثاني», «للعيلة») | the same codes; `more_none` when nothing unseen is left | the conversation's `filters` |
 
 **`understood`** = `{ filters: { text?, displayText?, dish?, maxPrice?, sort?: "price_asc", people?,
-exclude?: string[], attrs?: string[], store?, shownMin? }, chips: [{ key, label_ar, label_he,
+group?: "same", exclude?: string[], attrs?: string[], store?, shownMin? }, chips: [{ key, label_ar, label_he,
 filtersWithout }] }`. `shownMin` is the cheapest card of the reply («ارخص» goes under it next). The app
 (`components/for-you/UnderstoodChips.tsx`) draws the chips above the newest reply's cards; only the newest
 are removable.
@@ -1857,6 +1863,16 @@ every line is resolved against the store's menu today (`hooks/reorderHelpers`, t
 "order again" resolver) and shown as `ok` / `changed` (a choice it had is gone) / `choose` (opens the dish
 sheet) / `missing` (not sold / out of stock) / `not_found` (a grocery word with no product); the ticked
 lines are added through `addProductToCartForStore`, then the cart opens and what was left out is said.
+
+**The group walk in the app** (`hooks/useChatGroupOrder.ts`, `helpers/chat-group.ts`; CORE invariant
+37): `group_ask` gets the chips `group_same` / `group_each`. Each person: `group_person { count, of }`
+with `group_popular` (mode `popular`), `group_usual` (mode `usual`), `group_for:<id>` (mode `opener` +
+`forPerson` for that request only — `forYouStore.ask` input `forPerson`), `group_skip`, and from person
+2 `group_done`; free text is that person's search (`askText` adds `store` once locked). The first add
+says `group_locked { stores }`; a card of another store → `group_other_store { stores }` and nothing
+added (`useChatAddToCart` hook `canAdd`); `onAdded` takes the turn (no cross-sell, no «لمين هاد؟»).
+End: `group_summary { people, list, total }` + `group_cart` (opens the cart), or
+`group_summary_empty`. Lines are the picks still in the cart (`findAddedLine`).
 
 **Index cost on prod** (read-only counts, 2026-12-15): 12 grocery stores ≈ +10,500 index rows (5,860 food
 rows today, ~620 B each).

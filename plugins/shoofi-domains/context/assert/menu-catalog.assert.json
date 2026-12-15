@@ -2990,7 +2990,7 @@
         },
         {
           "file": "hooks/useChatAddToCart.ts",
-          "regex": "(?:return \\{ sheet, busyCardId, quickAdd, addFromSheet, closeSheet, clearSheet, onAction, decrement \\};|return \\{ sheet, busyCardId, quickAdd, addFromSheet, closeSheet, clearSheet, onAction, decrement, startFromReply \\};)",
+          "regex": "(?:return \\{ sheet, busyCardId, quickAdd, addFromSheet, closeSheet, clearSheet, onAction, decrement \\};|return \\{ sheet, busyCardId, quickAdd, addFromSheet, closeSheet, clearSheet, onAction, decrement, startFromReply \\};|return \\{ sheet, busyCardId, quickAdd, addFromSheet, closeSheet, clearSheet, onAction, decrement, startFromReply, askWhichLine \\};)",
           "desc": "doc CORE invariant 19 / reference §7f: the chat-add hook's own API — startFromReply is the one-message order entry point, alongside quickAdd and the sheet. TRANSITIONAL: the first alternative is the pre-#83 form of the same return — drop it once shoofi-app #83 is on main"
         },
         {
