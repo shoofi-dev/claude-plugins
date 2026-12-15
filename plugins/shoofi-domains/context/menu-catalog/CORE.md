@@ -1509,9 +1509,10 @@ boundary and say so in the PR.
       searched «اوصي» as a dish. So are the "I feel like" words («جاي عبالي», «نفسي ب», «מתחשק»):
       «جاي عبالي اشي حلو» said no sweets were open while 20 dessert stores were.
       «غير هدول / محلات ثانية» (`OTHERS_WORDS`) is "more" even with a dish named (the stores already
-      shown leave too when a store word is in it); «مين عليه تقييم اعلى؟» (`BEST_WORDS`) is the most
-      ordered under the same conditions, `popular_near_you` — never a star rating, which customers
-      are not shown.
+      shown leave too when a store word is in it); «مين عليه تقييم اعلى؟» (`BEST_WORDS`) is one dish
+      per store under the same conditions, best-rated stores first (`byRating`: weighted by count,
+      so 4.7/24 does not beat 4.5/938), each card «⭐ rating · count» — `best_rated`. This is the
+      first place customers see store ratings (owner's decision, 2026-12-15).
     - **Groceries read only `storeKind: "grocery"` rows** (invariant 11): an errand, a list with no
       meal in it, or a single word that matched no food. The avoid list is NOT applied (the customer
       named each item). Spelling pairs are folded both ways (`VARIANT_PAIRS`: رز/أرز, بندورة/طماطم,

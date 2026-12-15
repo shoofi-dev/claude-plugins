@@ -908,8 +908,11 @@ by `services/catalog/store-sort-data.js` (delivery reference §4, `docs/store-so
   (absent, never 0). 78 of 117 visible stores qualified on 2026-12-06.
 - All time, per `appName`; one `$group` (~300 ms from a laptop to prod), held in process memory
   30 min (`RATING_TTL_MS`) stale-while-revalidate — after the first fill no request waits for it.
-- **Not shown anywhere yet.** Whether customers see ratings is an open owner decision; the field
-  is there so a client can sort once that is decided.
+- **Shown in one place: the For-you chat.** «مين عليه تقييم اعلى؟ / شو الاحسن؟» answers with one
+  dish per store, best-rated first, each card «⭐ 4.5 · 938 تقييم» (shoofi-server
+  `suggest-service.js` `byRating`, ranked by the average pulled toward the area mean by 100 ratings;
+  owner's decision 2026-12-15, menu-catalog reference §7q `best`). Home / search store cards still
+  carry the fields unrendered.
 
 ## 6. Referrals (`routes/customer-referrals.js`)
 8-char code (ambiguity-free alphabet) + TinyURL short link with `/r/:code` fallback. Config on
