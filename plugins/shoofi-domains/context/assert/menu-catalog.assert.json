@@ -2309,8 +2309,13 @@
         },
         {
           "file": "routes/for-you.js",
-          "regex": "if \\(ids\\.size >= MAX_SEEN\\) break;",
+          "regex": "function sanitizeSeen\\(seen, max = MAX_SEEN\\) \\{[\\s\\S]*?if \\(ids\\.size >= max\\) break;",
           "desc": "doc CORE invariant 23: a quick reply prefers what the chat has not shown — the first 40 sent are kept — the newest, as the list is newest first"
+        },
+        {
+          "file": "routes/for-you.js",
+          "regex": "shown: page === true \\? sanitizeSeen\\(shown, MAX_SHOWN\\) : \\[\\],",
+          "desc": "doc reference §7q show more: «عرض المزيد» sends every card id of the row as `shown`, up to MAX_SHOWN (400); `seen` stays 40"
         },
         {
           "file": "routes/for-you.js",
@@ -2990,7 +2995,7 @@
         },
         {
           "file": "hooks/useChatAddToCart.ts",
-          "regex": "(?:return \\{ sheet, busyCardId, quickAdd, addFromSheet, closeSheet, clearSheet, onAction, decrement \\};|return \\{ sheet, busyCardId, quickAdd, addFromSheet, closeSheet, clearSheet, onAction, decrement, startFromReply \\};)",
+          "regex": "(?:return \\{ sheet, busyCardId, quickAdd, addFromSheet, closeSheet, clearSheet, onAction, decrement \\};|return \\{ sheet, busyCardId, quickAdd, addFromSheet, closeSheet, clearSheet, onAction, decrement, startFromReply \\};|return \\{ sheet, busyCardId, quickAdd, addFromSheet, closeSheet, clearSheet, onAction, decrement, startFromReply, askWhichLine \\};)",
           "desc": "doc CORE invariant 19 / reference §7f: the chat-add hook's own API — startFromReply is the one-message order entry point, alongside quickAdd and the sheet. TRANSITIONAL: the first alternative is the pre-#83 form of the same return — drop it once shoofi-app #83 is on main"
         },
         {
@@ -3095,8 +3100,8 @@
         },
         {
           "file": "components/for-you/bubble-math.ts",
-          "regex": "export const BUBBLE_HIDDEN_ROUTES = \\[\\n\\s*\"for-you\",\\n\\s*\"checkout-screen\",\\n\\s*\"pick-time-screen\",\\n\\s*\"credit-cards\",\\n\\s*\"add-credit-card\",\\n\\s*\"order-submitted\",\\n\\s*\"login\",\\n\\s*\"verify-code\",\\n\\s*\"insert-customer-name\",\\n\\s*\"ai-helper-onboarding\",\\n\\s*\"product-preview\",\\n\\];",
-          "desc": "doc CORE invariant 20 / reference §7g: the bubble never floats over the chat, checkout, payment, order-submitted, login or onboarding — matched by ROUTE NAME, so a new money / order / login screen must be added here"
+          "regex": "export const BUBBLE_HIDDEN_ROUTES = \\[\\n\\s*\"for-you\",\\n\\s*\"checkout-screen\",\\n\\s*\"pick-time-screen\",\\n\\s*\"credit-cards\",\\n\\s*\"add-credit-card\",\\n\\s*\"order-submitted\",\\n\\s*// Order tracking: the bubble sat on the sheet's WhatsApp / call buttons \\(bottom-left\\)\\.\\n\\s*\"active-orders\",\\n\\s*\"order-tracking\",\\n\\s*\"login\",\\n\\s*\"verify-code\",\\n\\s*\"insert-customer-name\",\\n\\s*\"ai-helper-onboarding\",\\n\\s*\"product-preview\",\\n\\];",
+          "desc": "doc CORE invariant 20 / reference §7g: the bubble never floats over the chat, checkout, payment, order-submitted, order tracking, login or onboarding — matched by ROUTE NAME, so a new money / order / login screen must be added here"
         },
         {
           "file": "components/for-you/bubble-math.ts",
