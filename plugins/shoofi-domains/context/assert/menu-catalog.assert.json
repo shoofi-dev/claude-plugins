@@ -2309,8 +2309,13 @@
         },
         {
           "file": "routes/for-you.js",
-          "regex": "if \\(ids\\.size >= MAX_SEEN\\) break;",
+          "regex": "function sanitizeSeen\\(seen, max = MAX_SEEN\\) \\{[\\s\\S]*?if \\(ids\\.size >= max\\) break;",
           "desc": "doc CORE invariant 23: a quick reply prefers what the chat has not shown — the first 40 sent are kept — the newest, as the list is newest first"
+        },
+        {
+          "file": "routes/for-you.js",
+          "regex": "shown: page === true \\? sanitizeSeen\\(shown, MAX_SHOWN\\) : \\[\\],",
+          "desc": "doc reference §7q show more: «عرض المزيد» sends every card id of the row as `shown`, up to MAX_SHOWN (400); `seen` stays 40"
         },
         {
           "file": "routes/for-you.js",
