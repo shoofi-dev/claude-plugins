@@ -1122,8 +1122,11 @@ card (a stepper once the dish is in the cart; "−" removes the dish's last line
 cross-sell pill, through `hooks/useChatAddToCart.ts` `quickAdd`:
 - **The card tap** opens the same sheet (`quickAdd(card, { show: true })`: the dish, its description
    and choices; never a straight add). Flag `isChatOrderingEnabled` off: the card still opens the store.
-- **Which sheet** (`chatSheetMode`, `helpers/chat-cart-line.ts`): `chips` — every extra a `single` /
-   `multi`; `menu` — `soldByWeight`, a `weight` extra or a legacy `categoryId: "weight"` one,
+- **Which sheet** (`chatSheetMode`, `helpers/chat-cart-line.ts`). The SHEET looks the same for both
+   (since shoofi-app PR #209, 2026-12-15, owner: "like the store product page"): the menu's
+   `ExtrasSection` radio / checkbox rows and the shared `Counter` pill; the chat's own chips are gone,
+   options carry `testID="extras-option-<id>"`. The mode still decides what the chat may do around the
+   sheet (a straight add, the lines flow): `chips` — every extra a `single` / `multi`; `menu` — `soldByWeight`, a `weight` extra or a legacy `categoryId: "weight"` one,
    `pizza-topping`, `counter`, a group header with `freeCount > 0` (free toppings — the pricer applies
    them to `pizza-topping` only, §4): `ChatProductSheet` renders the menu's `ExtrasSection`
    (controlled; `onChange` through `setExtraSelection` = `extrasStore.setSelection`'s rule) under a
@@ -1156,8 +1159,8 @@ cross-sell pill, through `hooks/useChatAddToCart.ts` `quickAdd`:
    screen was deliberately not refactored to share it, so the three must change together.
 - **Straight in only when nothing is chosen for the customer**: no defaults and valid with no
    selection. Otherwise `ChatProductSheet.tsx` opens with the defaults pre-selected (a priced
-   default is shown, never added silently); single replaces, multi toggles within its cap, an
-   out-of-stock option cannot be picked. Closing it — an add, a dismiss, a fallback — only HIDES it
+   default is shown, never added silently); the rows follow the menu's own rules (single replaces,
+   multi toggles within its cap, an out-of-stock option cannot be picked). Closing it — an add, a dismiss, a fallback — only HIDES it
    (`hideSheet`); its content is cleared on the modal's `onModalHide` (`clearSheet`). Clearing both
    at once flashed an empty sheet (spinner, no photo, "₪0") for the length of the slide-out.
 - **An order from one message** (`startFromReply`, `helpers/chat-order.ts`; CORE invariant 19): the

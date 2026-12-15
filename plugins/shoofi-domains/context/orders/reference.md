@@ -1017,7 +1017,7 @@ Role: **places** the order and **tracks** it. The origin of the whole lifecycle.
     or a `CrossSellPill` loads the store and its menu with the fetch-only
     `getStoreDataFromServer` / `getMenuFromServer` (2-min per-store cache), builds the line as the
     menu's product screen does (`helpers/chat-cart-line.ts` `buildCartLine`; choices in
-    `ChatProductSheet`, `single` / `multi` only) and calls `cartStore.addProductToCartForStore`.
+    `ChatProductSheet`, the store's `ExtrasSection` rows) and calls `cartStore.addProductToCartForStore`.
     Straight in only when there is nothing to choose and no default pre-chosen. A dish the store
     no longer sells (not `isInStore`, stock 0, a mandatory choice all out of stock) is said in
     the chat (`add_unavailable`) and nothing is added. Anything it cannot do exactly like the
