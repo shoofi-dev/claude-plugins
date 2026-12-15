@@ -718,8 +718,8 @@ boundary and say so in the PR.
      app, so the two never disagree on who is in the pilot. `POST /api/for-you/suggest` checks it
      before any work and answers the usual `200 unavailable` when it says no — no index read, no
      Claude call. A gate that cannot read its switches stays shut. The proactive nudges and saved
-     carts (invariant 38) have their OWN flags; the app puts them under this master switch, the
-     server does not.
+     carts (invariant 38) have their OWN flags; the app puts them under this master switch. On the
+     server only the proactive PUSHES also need it (invariant 38); the in-app routes do not.
    - **Every reply is served with a `suggestionId`** and leaves, without delaying the reply, one
      `[for-you] served` log line (path rules · ai · ai_fallback · off · error with the fallback
      reason, reply code, counts before/after avoid, cards dropped by the live and the last check,
@@ -1504,15 +1504,19 @@ boundary and say so in the PR.
     EVERY CAP OR IS NOT SENT** (`services/proactive/`, `routes/nudges.js`,
     `utils/crons/proactive-nudges-cron.js`, `docs/proactive-nudges.md`; `services/saved-carts/`,
     `routes/saved-carts.js`, `docs/saved-carts.md`; reference §7r, §7s). shoofi-server
-    `feat/proactive-nudges` + `feat/saved-carts` (open, 2026-12-15); app in `feat/for-you-chat-freestyle`.
+    `feat/proactive-nudges` + `feat/saved-carts` (#849, #850 merged 2026-12-15); app #206 merged; push
+    gate on the chat switch: `fix/proactive-push-needs-chat`.
     - **Flags** on `shoofi.store {id:1}`, all public (`SHOOFI_CONFIG_PUBLIC_FIELDS`), all off:
       `isProactiveEnabled`, `isProactiveForAll` (off = employees, `access.js isEmployee` — exported
       for this), `isProactivePushEnabled` (needs `isProactiveEnabled`); `isSavedCartsEnabled`,
       `isSavedCartsForAll`. Numbers in `proactiveNudgeConfig` (NOT public; each value bounded, a bad
       value falls back to its default so a typo never lifts a cap). A gate that cannot read its
-      switches stays shut. **The server does not check the For-you master switch** for either; the
-      app does (`helpers/for-you-access.ts` `proactive` / `savedCarts` need `chat`). So pushes can go
-      out with For you off — turn the proactive flags off with it.
+      switches stays shut. **Pushes follow the For-you master switch on the server**
+      (`push.js runPushTick`, Sari 2026-12-15): chat off → the tick stops after store tracking
+      (`skipped: "chat_off"`); `isChatSuggestForAll` off → pushes to employees only, even with
+      `isProactiveForAll` on. `loadProactiveConfig` reads the two chat flags from the same document.
+      The in-app `GET /api/nudges` and the saved-carts routes do NOT read them; the app hides those
+      (`helpers/for-you-access.ts` `proactive` / `savedCarts` need `chat`).
     - **Routes are `auth.required` + customer `app-type` (absent or `shoofi-shopping`) only**; partner
       / driver tokens get 403. The customer is always `req.auth.id`; another customer's nudge or
       saved cart is a 404.
