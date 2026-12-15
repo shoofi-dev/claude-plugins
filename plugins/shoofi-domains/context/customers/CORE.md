@@ -55,8 +55,9 @@ across login, logout and deletion — the owner/merge helpers in
 suggestions is menu-catalog's (shoofi-server `docs/ai-helper.md`).
 Also yours: the **public store rating** built from `customers-feedback`
 (`services/store-analytics/store-rating.js`): average `orderRating` only — never
-`deliveryRating` — and nothing below `MIN_RATINGS_FOR_STORE_RATING` (10) rated orders. Data only;
-no client shows it yet (reference §5l).
+`deliveryRating` — and nothing below `MIN_RATINGS_FOR_STORE_RATING` (10) rated orders. Shown to
+customers in one place only: the For-you chat's «مين عليه تقييم اعلى؟» answer (owner's decision
+2026-12-15; menu-catalog §7q `best`). Store lists still don't show it (reference §5l).
 
 ## The model — ONE auth, FOUR audiences, routed by `app-type`
 Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `app-type` header

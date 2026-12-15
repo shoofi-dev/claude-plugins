@@ -710,7 +710,8 @@ boundary and say so in the PR.
      until the app restarts (memory only, nothing persisted); a new onboarding starts fresh.
    - **Never over money, order or identity screens.** `overlayVisible` hides the bubble while the
      keyboard is open and on every route in `BUBBLE_HIDDEN_ROUTES`: `for-you`, `checkout-screen`,
-     `pick-time-screen`, `credit-cards`, `add-credit-card`, `order-submitted`, `login`,
+     `pick-time-screen`, `credit-cards`, `add-credit-card`, `order-submitted`, `active-orders`,
+     `order-tracking` (it covered the tracking sheet's WhatsApp / call buttons, 2026-12-15), `login`,
      `verify-code`, `insert-customer-name`, `ai-helper-onboarding`, `product-preview`. It matches
      ROUTE NAMES, so a new screen in those flows must be added to the list.
    - **Back minimizes only what is worth coming back to, and never blocks the app's own
@@ -1506,7 +1507,15 @@ boundary and say so in the PR.
       «لمين هاد؟» mid-walk; the end lists each person's line still in the cart with the total and
       «روح للسلة». With one store in play `popular` drops the 2-per-store cap (`popularMode`,
       `modeCaps`). Ordering verbs («اوصي», «اطلب», «תזמין», "order") are `FILLER_WORDS`: «اوصي ل 5»
-      searched «اوصي» as a dish.
+      searched «اوصي» as a dish. So are the "I feel like" words («جاي عبالي», «نفسي ب», «מתחשק»):
+      «جاي عبالي اشي حلو» said no sweets were open while 20 dessert stores were.
+      «غير هدول / محلات ثانية» (`OTHERS_WORDS`) is "more" even with a dish named (the stores already
+      shown leave too when a store word is in it). A typed search returns up to 12 cards
+      (`SEARCH_LIMIT`, still ≤ 2 per store; openers and quick modes 6) and `hasMore`; «عرض المزيد»
+      pages it (`page` + `shown`, stateless, appended to the same row) until `page_end`. «مين عليه تقييم اعلى؟» (`BEST_WORDS`) is one dish
+      per store under the same conditions, best-rated stores first (`byRating`: weighted by count,
+      so 4.7/24 does not beat 4.5/938), each card «⭐ rating · count» — `best_rated`. This is the
+      first place customers see store ratings (owner's decision, 2026-12-15).
     - **Groceries read only `storeKind: "grocery"` rows** (invariant 11): an errand, a list with no
       meal in it, or a single word that matched no food. The avoid list is NOT applied (the customer
       named each item). Spelling pairs are folded both ways (`VARIANT_PAIRS`: رز/أرز, بندورة/طماطم,

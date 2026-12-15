@@ -1122,8 +1122,11 @@ card (a stepper once the dish is in the cart; "−" removes the dish's last line
 cross-sell pill, through `hooks/useChatAddToCart.ts` `quickAdd`:
 - **The card tap** opens the same sheet (`quickAdd(card, { show: true })`: the dish, its description
    and choices; never a straight add). Flag `isChatOrderingEnabled` off: the card still opens the store.
-- **Which sheet** (`chatSheetMode`, `helpers/chat-cart-line.ts`): `chips` — every extra a `single` /
-   `multi`; `menu` — `soldByWeight`, a `weight` extra or a legacy `categoryId: "weight"` one,
+- **Which sheet** (`chatSheetMode`, `helpers/chat-cart-line.ts`). The SHEET looks the same for both
+   (since shoofi-app PR #209, 2026-12-15, owner: "like the store product page"): the menu's
+   `ExtrasSection` radio / checkbox rows and the shared `Counter` pill; the chat's own chips are gone,
+   options carry `testID="extras-option-<id>"`. The mode still decides what the chat may do around the
+   sheet (a straight add, the lines flow): `chips` — every extra a `single` / `multi`; `menu` — `soldByWeight`, a `weight` extra or a legacy `categoryId: "weight"` one,
    `pizza-topping`, `counter`, a group header with `freeCount > 0` (free toppings — the pricer applies
    them to `pizza-topping` only, §4): `ChatProductSheet` renders the menu's `ExtrasSection`
    (controlled; `onChange` through `setExtraSelection` = `extrasStore.setSelection`'s rule) under a
@@ -1156,8 +1159,8 @@ cross-sell pill, through `hooks/useChatAddToCart.ts` `quickAdd`:
    screen was deliberately not refactored to share it, so the three must change together.
 - **Straight in only when nothing is chosen for the customer**: no defaults and valid with no
    selection. Otherwise `ChatProductSheet.tsx` opens with the defaults pre-selected (a priced
-   default is shown, never added silently); single replaces, multi toggles within its cap, an
-   out-of-stock option cannot be picked. Closing it — an add, a dismiss, a fallback — only HIDES it
+   default is shown, never added silently); the rows follow the menu's own rules (single replaces,
+   multi toggles within its cap, an out-of-stock option cannot be picked). Closing it — an add, a dismiss, a fallback — only HIDES it
    (`hideSheet`); its content is cleared on the modal's `onModalHide` (`clearSheet`). Clearing both
    at once flashed an empty sheet (spinner, no photo, "₪0") for the length of the slide-out.
 - **An order from one message** (`startFromReply`, `helpers/chat-order.ts`; CORE invariant 19): the
@@ -1861,6 +1864,9 @@ it); full contract in shoofi-server `docs/for-you.md` › "What a message is, be
 | budget | `chat-turn.js` `parseTurn` (an amount with a currency / after a price word, ₪5–2000) | `budget_results { maxPrice, sort, cheaper?, was? }` / `budget_none { maxPrice, sort, cheapest }` | the candidates, live prices |
 | group | `parseTurn` («ل 5 اشخاص», 1–30) | nothing named to eat and no `group` answer → `group_ask { people }`, no cards (`needsGroupAsk`); else `group_bundle { people, perPerson, total, built, withSide, store }` + `bundle`, or `group_none { people }`; the bundle uses ready dishes first (a `hasRequiredOptions` dish or side only when the store has nothing ready; `bundle.needsChoice` counts what still needs a choice) and a store with `needsChoice: 0` wins | `group_ask`: nothing; else ≤ 4 stores; a side query on `course: side` / `dishType: side\|salad` ≤ ₪25 |
 | follow-up | `chat-filters.js` `mergeFilters` («ارخص», «بدون بصل», «اشي ثاني», «للعيلة») | the same codes; `more_none` when nothing unseen is left | the conversation's `filters` |
+| others | `chat-turn.js` `OTHERS_WORDS` («غير هدول», «غيرهم», «محلات ثانية», «חנויות אחרות») — `more` even with a dish in the message («ملان محلات برجر غير هدول» → «برجر»); a store word sets `otherStores` | the dish's codes over dishes not in `seen`; with `otherStores` the stores `seen` came from leave too, back in when no other store matches (trace `otherStores: "none_left"`) | the candidates |
+| best | `chat-turn.js` `BEST_WORDS` («مين عليه تقييم اعلى؟», «شو الاحسن؟», «احسن برجر», «הכי טוב») → `best` | `best_rated` (first card rated) or `popular_near_you`: `suggest-service.js` `byRating` over 60 ranked dishes — one per store, rated stores (`store-rating.js`, ≥ 10 rated orders) first by a weighted score (average pulled to the area mean by `RATING_PRIOR` = 100 ratings), card reason `rated { rating, count }`; `seen` not applied; nothing asked yet → `popular`; never sent to Claude | the candidates + the cached rating map |
+| show more | the app's «عرض المزيد» tile, `{ page: true, shown, filters }` (`shown` ≤ 400) — only under a reply with `hasMore` (`text_results` / `without_results`) | the next 12 of the same conditions, none of `shown`, appended to that row; a later page fills from the stores left (`fillPage`); nothing new → `page_end` (`hasMore: false`) | the candidates |
 
 **`understood`** = `{ filters: { text?, displayText?, dish?, maxPrice?, sort?: "price_asc", people?,
 group?: "same", exclude?: string[], attrs?: string[], store?, shownMin? }, chips: [{ key, label_ar, label_he,
