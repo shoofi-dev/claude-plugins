@@ -44,6 +44,7 @@
 | 13 | **"An order from the ad"** = an order at the promoted store within 24 hours after the same customer tapped its banner or story or opened its push; each order counted once. The terms say there is no guarantee of a number of orders. | 2026-12-14 |
 | 14 | **Push time per store:** 30 min before the store's own busiest hour, in the half where it gets most orders (lunch 10:00–15:00, evening 16:00–23:00), from its last 90 days, recalculated monthly. < 60 orders in that half → default **18:30**, or **11:30** for a lunch-first store. Never 22:00–09:00; ≤1 package push per customer a day. It is a **suggestion in the production timeline**, not a sale field: every deliverable's day and time is editable (one item, or all pushes at once); a time-only change keeps the approval. (Kafr Qasem 13.09–12.12: 64 of 104 stores get their own time, 40 the default.) | 2026-12-14 |
 | 15 | **Package rows have their own type «חבילת פרסום»** on the store contract, so the HYP invoice line (which shows `type` only) does not read like the coupon «קמפיינים» line. `contract-charges.js` maps it to `campaign`. `routes/hyp.js` is unchanged.  The paid-social add-on (extra Meta spend the store chooses) is a **separate «פרסום ממומן» row**; the package row alone covers everything the package promises. | 2026-12-15 |
+| 17 | **A package starts on any day** and runs whole 7-day weeks from that day (option A of three; the owner did not take "end on Saturday, pro-rated price" or "whole weeks + manual compensation"). A mid-week start holds its banner place one calendar week more. A start before today is refused. | 2026-12-15 |
 
 **Still open (the owner decides; do not pick for them):** current price list vs the suggested one
 (reference §3); the price of instalments; the no-banner «בוסט» package; a management fee on paid
@@ -62,6 +63,14 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
 2. **Every channel is checked, not only the banner.** A sale fits only if, for every week of it:
    the banner slot is free, paid stories < limit, IG story days < limit, feed posts < limit (in
    weeks that carry a post), and enough customer groups have package pushes < limit.
+   **Capacity is counted in calendar weeks (Sunday); a sale runs in package weeks** from its start
+   day (decision 17: `startWeek` + `startDay`, missing = Sunday). A mid-week sale books its banner
+   and paid story in every calendar week its days touch (`weeks.spanWeeks` = weeks + 1), and each
+   push / IG set / feed post in the calendar week it lands on (`schedule.js`, read by both the
+   bookings and the timeline — never compute those days in one place only). Those units carry
+   `k`, their package week. Phase, end, results and the billing month come from the real dates
+   (`startDateOf` / `endDateOf`), never from `startWeek` alone: a sale starting Friday 1.1 is
+   billed in January though its first calendar week is December's.
 3. **A sale copies its package.** Price, weeks and contents are snapshotted on the sale; a later
    price-list change never touches a sold package.
 4. **Charge rows: one per payment, dated in the month the service runs.** `isPaymentActiveInRange`
@@ -81,8 +90,9 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
 5. **Cancel and stop:** before the start = full refund, every slot freed, unbilled rows removed
    (built). A row a report already covers → cancel refused 409 `ROW_REPORTED` `{credit, months}`,
    or with `acceptCredit` cancelled with that row kept and `cancelCredit` («צריך זיכוי»).
-   After the start = «עצור» (decision 7): every live item taken down, future items cancelled,
-   future weeks freed; **the money is untouched** whoever asked — the rows stay, no credit is
+   After the start = «עצור» (decision 7): it runs to the end of the current **package** week
+   (`weeks` cut to the package weeks that started, `stopped.endDate`), later items cancelled,
+   later places freed (in the shared calendar week by `k`); **the money is untouched** whoever asked — the rows stay, no credit is
    computed, any refund is manual (decision 7). A credit (only a cancel after a report) is never
    a contract row: the accountant issues a manual single-line 330, then records its number
    (`POST …/sales/:id/credit-note`, `creditNote {number, amount, at, by}`). A closed store:
@@ -146,7 +156,7 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
   validation, `seedBuiltins` = the price sheet), `capacity.js` (`ad-capacity`, region doc + `all`),
   `region.js` (store → regions via `supportedCities` ∩ `city-areas.cityIds`, the creator's rule;
   sellable = an `isActive` route from a region zone), `bookings.js` (fit / earliest / book /
-  release), `sales.js` (create, approve, markPaid, cancel, stop, move, expireHeld,
+  release), `weeks.js` + `schedule.js` (decision 17: start day, package days), `sales.js` (create, approve, markPaid, cancel, stop, move, expireHeld,
   `listSales`, `capacityForWeeks`), `plan.js` (`planRows`, `buildPlan`, `editDeliverable`,
   `deliverablesDue`), `push-time.js` (decision 14). A store in two regions must name its
   `cityAreaId`. Tests: `test/integration/ad-packages.js`.
