@@ -1,6 +1,6 @@
 ---
 domain: menu-catalog
-last-verified: shoofi-server@fix/busy-ends-at-close / 2026-12-12 (invariant 30: a busy never outlasts the store's hours — capBusyAtClose on write, isBusyOutsideHours in the cron, isStoreOpenNow(openHours, at) returns closesAt); shoofi-app#194 (feat/search-results-while-typing, open) / 2026-12-10 (reference §7o: the full search results show while typing, not after Enter); shoofi-server@feat/search-dish-server-fields 4266bfe1 / 2026-12-06 (reference §7o: POST /api/menu/search per-dish price (category discount applied), originalPrice/discountPercent, img, soldByWeight, hasRequiredOptions, onMenu from services/search/dish-fields.js; platform flag isSearchDishPhotosEnabled gates the app's after-Enter dish carousel); shoofi-server@fix/HIGH-RISK-order-route-findings 4b62663e / 2026-11-28 (invariant 36: update/isInStore|quantity|isHidden answer 404 on no match, calendar enable/hour(/multi) 500 on error; partner menuStore wrappers reject); shoofi-server@feat/partner-action-trail (invariant 36 + reference §2: who changed a product or the store, product-update-history, the actor on store-update-history, the partner app in the admin audit log; uncommitted worktree on origin/main 2b31f1d2) / 2026-11-28; shoofi-server@fix/coupon-strip-benefit-promo-audit 6c1a7770 / 2026-11-19 (reference §2 writers: the auto store-page subtitle of a coupon draft is the title plus the condition, withBenefit); shoofi-server@feat/admin-menu-copy (invariant 35 + reference §7n — copy one store's whole menu into another: new ids + full remap, availability and discounts reset, replace + 7-day rollback, gated by PRICE_EDIT_ROLES (no accountant); scope adds menu-copy.js and clone-from-template.js) / 2026-11-17; shoofi-server@feat/kopa-qr-shared-menu / 2026-11-13 (invariant 34 + reference §7m: the QR menu SHARES the app menu - kopaQrProductRules / kopaQrCategoryRules, qrOnly needs isHidden, qrPrice on the base price with the category discount, 20 s public cache); shoofi-server@feat/kopa-phase8 (invariant 34 + reference §7m — Kopa phase 8 QR menu: its own catalog kopaQrCategories/kopaQrItems, copied once, public read; uncommitted worktree) / 2026-11-13; shoofi-server@feat/kopa-phase7 (invariant 33 + reference §7k — Kopa phase 7a product writes: /api/kopa/products/{insert,update,is-in-store,is-hidden,delete} mount routes/product.js handlers behind KOPA_OWNER + sameStoreAsGate; uncommitted worktree) / 2026-11-12; shoofi-server@feat/kopa-phase1 (invariant 33 — Kopa phase 2 category writes + phase 3 till-only meta, /api/kopa/{categories,meta,kitchens}; uncommitted worktree) / 2026-11-11; shoofi-server@feat/kopa-phase1 (invariant 32 — Kopa product and extras stats, /api/kopa/{products,extras}/stats; uncommitted worktree on origin/main cf25d5c2) / 2026-11-11; shoofi-app@design/round-2 67d4533 (invariant 29 — where the app draws option icons; the app files are committed) / 2026-11-08; shoofi-server@feat/store-closed-until (invariant 31 — special hours closedUntil / closedDays on isStoreClose, the same cron; invariant 28 partner fields; /api/store/holiday/* removed) / 2026-11-08; shoofi-server@feat/timed-busy-prep-extra (invariant 30 — timed busy busyUntil, extra prep time prepExtra, the expiry cron; invariant 28 partner fields) / 2026-11-07; shoofi-server@feat/prep-time-suggestion-field (invariant 28 — prepTimeSuggestion, a partner store field) / 2026-11-07; shoofi-server@feat/menu-admin-out-of-store-until (invariant 4 — outOfStoreUntil, the 07:00 restore, store-wide outOfStockExtras) / 2026-11-08; shoofi-server@fix/voice-sounds-alike + shoofi-app@feat/chat-sounds-like (invariant 14 — a misheard dish name found by its consonant skeleton, soundsLike) / 2026-11-02; shoofi-server@feat/chat-store-focus + shoofi-app@feat/chat-store-focus (invariant 14 — "do THEY have", store_no_match, otherThan) / 2026-11-01; shoofi-app@feat/chat-stay-in-chat (invariant 19 — the chat never leaves by itself: card tap + menu controls in the sheet) / 2026-11-01; shoofi-server@fix/onboarding-cuisines-closed-stores (invariant 19 — onboarding cuisines from ALL the area's stores, open + closed) / 2026-11-01; shoofi-server@feat/support-agent (invariant 16 — MODELS.support + converse(), the support assistant) / 2026-11-01; shoofi-server@9a07c2fb (feat/coupon-detail-link — invariant 18, the three public-coupon filters stay separate) / 2026-10-31; shoofi-server@feat/marketing-generate (MODELS.marketing + 5.5 price rows + artlist usage rows, invariant 16) / 2026-10-30; shoofi-server@feat/extras-icons-pipeline (extras icons catalog + map.json, invariant 29) / 2026-10-30; shoofi-server@fix/catalog-admin-auth (category/explore route auth, public store card, invariant 27) / 2026-10-30; shoofi-server@fix/store-update-auth (who may save a store document, invariant 28) / 2026-10-30; shoofi-server@fix/product-admin-auth (product route auth, invariant 26) / 2026-10-30; shoofi-server@feat/store-launch-date (store launchDate / isNew, invariant 25) / 2026-10-28; shoofi-server@64bfaf6c (fix/campaign-row-public-coupons — حملات coupons) / 2026-10-26; shoofi-server@514d1a4b (feat/store-card-deal-badge — store-card promotions) / 2026-10-26; shoofi-server@9cf91e62 + uncommitted feat/coupon-drafts worktree (translations, invariant 24) / 2026-10-26; rest shoofi-server@1870b2ff / 2026-10-19
+last-verified: shoofi-server@fix/for-you-chat-real-prompts + feat/for-you-chat-freestyle + feat/proactive-nudges + feat/saved-carts, shoofi-app@fix/for-you-chat-help-topics + feat/for-you-chat-freestyle (all open) / 2026-12-15 (invariant 11: bread named after a dish is a `side` (ungated), grocery stores indexed by name with storeKind grocery; invariant 37 free-style chat - help_topic, content-free opener, understood filters, budget, group, groceries, reorder; invariant 38 proactive nudges + saved carts - own flags, customer-app token only, push caps, delete cleanup; reference §7q-§7s); shoofi-server@fix/busy-ends-at-close / 2026-12-12 (invariant 30: a busy never outlasts the store's hours — capBusyAtClose on write, isBusyOutsideHours in the cron, isStoreOpenNow(openHours, at) returns closesAt); shoofi-app#194 (feat/search-results-while-typing, open) / 2026-12-10 (reference §7o: the full search results show while typing, not after Enter); shoofi-server@feat/search-dish-server-fields 4266bfe1 / 2026-12-06 (reference §7o: POST /api/menu/search per-dish price (category discount applied), originalPrice/discountPercent, img, soldByWeight, hasRequiredOptions, onMenu from services/search/dish-fields.js; platform flag isSearchDishPhotosEnabled gates the app's after-Enter dish carousel); shoofi-server@fix/HIGH-RISK-order-route-findings 4b62663e / 2026-11-28 (invariant 36: update/isInStore|quantity|isHidden answer 404 on no match, calendar enable/hour(/multi) 500 on error; partner menuStore wrappers reject); shoofi-server@feat/partner-action-trail (invariant 36 + reference §2: who changed a product or the store, product-update-history, the actor on store-update-history, the partner app in the admin audit log; uncommitted worktree on origin/main 2b31f1d2) / 2026-11-28; shoofi-server@fix/coupon-strip-benefit-promo-audit 6c1a7770 / 2026-11-19 (reference §2 writers: the auto store-page subtitle of a coupon draft is the title plus the condition, withBenefit); shoofi-server@feat/admin-menu-copy (invariant 35 + reference §7n — copy one store's whole menu into another: new ids + full remap, availability and discounts reset, replace + 7-day rollback, gated by PRICE_EDIT_ROLES (no accountant); scope adds menu-copy.js and clone-from-template.js) / 2026-11-17; shoofi-server@feat/kopa-qr-shared-menu / 2026-11-13 (invariant 34 + reference §7m: the QR menu SHARES the app menu - kopaQrProductRules / kopaQrCategoryRules, qrOnly needs isHidden, qrPrice on the base price with the category discount, 20 s public cache); shoofi-server@feat/kopa-phase8 (invariant 34 + reference §7m — Kopa phase 8 QR menu: its own catalog kopaQrCategories/kopaQrItems, copied once, public read; uncommitted worktree) / 2026-11-13; shoofi-server@feat/kopa-phase7 (invariant 33 + reference §7k — Kopa phase 7a product writes: /api/kopa/products/{insert,update,is-in-store,is-hidden,delete} mount routes/product.js handlers behind KOPA_OWNER + sameStoreAsGate; uncommitted worktree) / 2026-11-12; shoofi-server@feat/kopa-phase1 (invariant 33 — Kopa phase 2 category writes + phase 3 till-only meta, /api/kopa/{categories,meta,kitchens}; uncommitted worktree) / 2026-11-11; shoofi-server@feat/kopa-phase1 (invariant 32 — Kopa product and extras stats, /api/kopa/{products,extras}/stats; uncommitted worktree on origin/main cf25d5c2) / 2026-11-11; shoofi-app@design/round-2 67d4533 (invariant 29 — where the app draws option icons; the app files are committed) / 2026-11-08; shoofi-server@feat/store-closed-until (invariant 31 — special hours closedUntil / closedDays on isStoreClose, the same cron; invariant 28 partner fields; /api/store/holiday/* removed) / 2026-11-08; shoofi-server@feat/timed-busy-prep-extra (invariant 30 — timed busy busyUntil, extra prep time prepExtra, the expiry cron; invariant 28 partner fields) / 2026-11-07; shoofi-server@feat/prep-time-suggestion-field (invariant 28 — prepTimeSuggestion, a partner store field) / 2026-11-07; shoofi-server@feat/menu-admin-out-of-store-until (invariant 4 — outOfStoreUntil, the 07:00 restore, store-wide outOfStockExtras) / 2026-11-08; shoofi-server@fix/voice-sounds-alike + shoofi-app@feat/chat-sounds-like (invariant 14 — a misheard dish name found by its consonant skeleton, soundsLike) / 2026-11-02; shoofi-server@feat/chat-store-focus + shoofi-app@feat/chat-store-focus (invariant 14 — "do THEY have", store_no_match, otherThan) / 2026-11-01; shoofi-app@feat/chat-stay-in-chat (invariant 19 — the chat never leaves by itself: card tap + menu controls in the sheet) / 2026-11-01; shoofi-server@fix/onboarding-cuisines-closed-stores (invariant 19 — onboarding cuisines from ALL the area's stores, open + closed) / 2026-11-01; shoofi-server@feat/support-agent (invariant 16 — MODELS.support + converse(), the support assistant) / 2026-11-01; shoofi-server@9a07c2fb (feat/coupon-detail-link — invariant 18, the three public-coupon filters stay separate) / 2026-10-31; shoofi-server@feat/marketing-generate (MODELS.marketing + 5.5 price rows + artlist usage rows, invariant 16) / 2026-10-30; shoofi-server@feat/extras-icons-pipeline (extras icons catalog + map.json, invariant 29) / 2026-10-30; shoofi-server@fix/catalog-admin-auth (category/explore route auth, public store card, invariant 27) / 2026-10-30; shoofi-server@fix/store-update-auth (who may save a store document, invariant 28) / 2026-10-30; shoofi-server@fix/product-admin-auth (product route auth, invariant 26) / 2026-10-30; shoofi-server@feat/store-launch-date (store launchDate / isNew, invariant 25) / 2026-10-28; shoofi-server@64bfaf6c (fix/campaign-row-public-coupons — حملات coupons) / 2026-10-26; shoofi-server@514d1a4b (feat/store-card-deal-badge — store-card promotions) / 2026-10-26; shoofi-server@9cf91e62 + uncommitted feat/coupon-drafts worktree (translations, invariant 24) / 2026-10-26; rest shoofi-server@1870b2ff / 2026-10-19
 scope: server-first (shoofi-server; clients mostly render what the server assembles)
 reference: ./reference.md   # data model, endpoint tables, flows, options/extras detail
 ---
@@ -37,7 +37,13 @@ worklist writer + nightly run), `routes/admin/catalog-lint.js`, `utils/crons/cat
 the combo-deals trio `utils/combo-validation.js`, `services/menu/combo-snapshots.js`,
 `utils/client-features.js`, the store launch date / "new" badge `utils/store-launch.js`
 (store-list enrichment only; invariant 25), and the "For you" suggestions — `services/ordering-intelligence/`
-(incl. the server gate `access.js`, the Claude cap `chat-limits.js` and the served log `served-log.js`)
+(incl. the server gate `access.js`, the Claude cap `chat-limits.js` and the served log `served-log.js`;
+the chat's message reading `chat-intent.js` and the free-style turn `chat-turn.js`, `chat-filters.js`,
+`bundle.js`, `grocery.js`, `reorder.js`, `store-kind.js` — invariant 37), the proactive nudges
+`services/proactive/` + `routes/nudges.js` + `utils/crons/proactive-nudges-cron.js` and the saved
+carts `services/saved-carts/` + `routes/saved-carts.js` (invariant 38; app `stores/nudges/`,
+`hooks/useNudges.ts`, `components/for-you/NudgeCard.tsx`, `utils/open-nudge-from-push.ts`,
+`screens/saved-carts/`, `components/saved-carts/`, `hooks/useChatLines.ts`, `helpers/chat-lines.ts`)
 (the catalog-facing parts are `index-builder.js`, `dish-types.js` and the live re-check in
 `suggest-service.js`; ranking/taste/open-stores ride along), `routes/for-you.js`,
 `utils/crons/suggest-index-cron.js`, `bin/build-suggest-index.js`, and the dish labelling behind
@@ -64,6 +70,7 @@ checkout are the orders domain's.
 Docs: `docs/stock-management.md`, `docs/menu-search.md`, `docs/sold-by-weight.md`,
 `docs/menu-import-issues.md` (the worklist — now also documents the `lint` phase),
 `docs/combo-deals.md`, `docs/store-launch-date.md`, `docs/for-you.md`, `docs/menu-spellcheck.md`, `docs/ai-helper.md`,
+`docs/proactive-nudges.md`, `docs/saved-carts.md`,
 `docs/extras-icons.md`, `docs/menu-copy.md`.
 Mostly **server-first**: catalog data is server-owned and clients render it — but if a task
 needs a client change (partner product screens, customer menu display), do it full-stack,
@@ -224,7 +231,18 @@ boundary and say so in the PR.
    *failed* a run keeps its rows).
    - **Which stores:** `shoofi.stores` with `business_visible !== false` AND in a food-service
      general category (`FOOD_SERVICE_CATEGORY_NAMES`, exact normalised name match — restaurant
-     "דגים" counts, "חנות דגים" does not). Groceries, butchers, flowers, pharmacy never appear.
+     "דגים" counts, "חנות דגים" does not). Flowers, pharmacy never appear. **Grocery stores** (since
+     shoofi-server `feat/for-you-chat-freestyle`, open 2026-12-15; before it they were never indexed):
+     a store in «ماركت/מרקט», «دكان/סופר», «لحوم/בשר» or «مكسرات/פיצוחים» (`store-kind.js`
+     `isGroceryStore`, central `categories` via `categoryIds` or `general-categories` via
+     `supportedGeneralCategoryIds`) AND in no food-service category gets rows with
+     `storeKind: "grocery"` — names only: `dishType`, labels and Claude labelling are skipped
+     (`runProductLabeling` reads `listFoodStores().stores`, never `groceryStores`). Food rows carry
+     `storeKind: "food"`; a row without the field is food. **Every meal query MUST carry
+     `storeKind: {$ne: "grocery"}`** (`suggest-service.js` `candidateQuery`, the bundle's side
+     query): without it a supermarket's «حليب» reaches the opener, popular, a dish search. Only
+     the chat's grocery search (`grocery.js`) reads grocery rows. A store in both a grocery and a
+     food-service category (a bakery or steak house tagged «لحوم») is food.
    - **Which products:** not `isHidden`, not `productType: "combo"` (v1), in at least one existing
      **non-hidden** store category by `supportedCategoryIds` (the legacy single `categoryId` is not
      read — `/api/menu` never matches on it), and not school-project-only. Out-of-stock products
@@ -236,7 +254,13 @@ boundary and say so in the PR.
      with `status` `applied` or `admin` — invariant 12), else from the keyword rules
      (`dish-types.js` `classifyProduct`: product names first, category names only when the names
      say nothing; keywords go through `normalizeSearchText` from `services/search/text-search.js`,
-     so the search's spelling folds apply). `dishTypeSource` records `claude` / `admin` / `rules`.
+     so the search's spelling folds apply). **A name whose FIRST word is bread** — «خبز», «לחם»,
+     «לחמניה», «לחמניות» (`BREAD_FIRST_WORDS`, Arabic or Hebrew name) — is `side` before any keyword
+     («خبز همبرغر» is not a burger: «بدي برجر» listed a bakery's ₪6 buns). This rule is NOT behind
+     a flag: it changes the 3-hourly index build for every store, and `classifyProduct` is also the
+     `rulesDishType` that `product-labeler.js` `decideStatus` compares Claude's label with
+     (invariant 12) — bread Claude filed as `side` now agrees with the rules and auto-applies
+     (shoofi-server `fix/for-you-chat-real-prompts`, open 2026-12-15). `dishTypeSource` records `claude` / `admin` / `rules`.
      A trusted label also fills `course, sweet, spicy, vegetarian, light, protein` and
      `searchTermsNorm`; without one they are `null` / `[]` (unknown, not false). `meal: false`
      types (drink/side/dessert) are never offered on their own.
@@ -693,7 +717,9 @@ boundary and say so in the PR.
      it. "Employee" is `!!customer.isShoofiEmployee`, read the way `routes/customer.js` gives it to the
      app, so the two never disagree on who is in the pilot. `POST /api/for-you/suggest` checks it
      before any work and answers the usual `200 unavailable` when it says no — no index read, no
-     Claude call. A gate that cannot read its switches stays shut.
+     Claude call. A gate that cannot read its switches stays shut. The proactive nudges and saved
+     carts (invariant 38) have their OWN flags; the app puts them under this master switch, the
+     server does not.
    - **Every reply is served with a `suggestionId`** and leaves, without delaying the reply, one
      `[for-you] served` log line (path rules · ai · ai_fallback · off · error with the fallback
      reason, reply code, counts before/after avoid, cards dropped by the live and the last check,
@@ -755,7 +781,10 @@ boundary and say so in the PR.
      strings of ≤ 120 chars, deduplicated, the newest 40; anything else is ignored, never a 400.
    - **Who uses it:** `popular`, `surprise`, `new`, `drink`, `sweet`, `cross_sell` — never `usual`
      (repeats are its point), the opener (the first turn) or typed text (a dish matching what they
-     typed is relevant again; the Claude path is text-only, so it never sees `seen`).
+     typed is relevant again; the Claude path is text-only, so it never sees `seen`) — EXCEPT a
+     typed "more" follow-up («اشي ثاني», «עוד», "something else»; invariant 37): since shoofi-server
+     `feat/for-you-chat-freestyle` the same filters answer from the dishes not in `seen`, `more_none`
+     when none is left, and the served line counts `seen` for it (`appliesSeen(mode, text) || moreMode`).
    - **How:** the same mode, every rule of it, runs on the unseen candidates — after `avoid`, with the
      profile weights computed once over all of them — so evidence tags, caps and the cart's-store rule
      hold by construction. That can change the answer, not only the order: `popular` with every
@@ -770,7 +799,9 @@ boundary and say so in the PR.
      re-check", `test/integration/for-you-seen.js`). The `[for-you] served` line carries `seen` (ids
      applied, 0 when the mode ignores them) and `seenTopUp` (cards the top-up added).
    - **The app** (`stores/for-you` `SEEN_MODES`, `seenCardIds`) sends the ids of every card the
-     conversation showed, newest first, at most 40, for exactly these six modes; the list is the
+     conversation showed, newest first, at most 40, for these six modes — and, since shoofi-app
+     `feat/for-you-chat-freestyle`, with every typed message too (the server reads it only for a
+     "more" follow-up, never for a new ask); the list is the
      chat's own messages, so `reset()` (closing the chat, logout) starts it empty. The two
      `SEEN_MODES` lists — app and server — change together.
 
@@ -1416,6 +1447,95 @@ boundary and say so in the PR.
       error; they used to log and send nothing, so the tablet waited for its 60 s timeout.
     - Tests: `test/integration/partner-action-trail.js` (each map entry through `matchRoute`, the
       middleware audiences, both history collections, and a failing history write still 200).
+
+37. **THE CHAT READS WHAT A MESSAGE IS BEFORE IT SEARCHES; FREE-STYLE TURNS ARE RULES-ONLY AND SAY
+    WHAT THEY WERE CHOSEN BY** (`chat-intent.js`, `chat-turn.js`, `chat-filters.js`, `bundle.js`,
+    `grocery.js`, `reorder.js`; `docs/for-you.md` › "What a message is" + "Free-style messages";
+    reference §7q). shoofi-server `fix/for-you-chat-real-prompts` (open) + `feat/for-you-chat-freestyle`
+    (open, stacked), shoofi-app `fix/for-you-chat-help-topics` + `feat/for-you-chat-freestyle`
+    (open, stacked), 2026-12-15. All behind the For-you gate (invariant 21); no new flag.
+    - **A non-food question is answered as one, before any search:** `replyCode: "help_topic"`,
+      `replyParams: { topic: order_status | human | refund | delivery_fee | thanks }`, no cards, no
+      index read, no Claude call (`helpTopic`, narrow phrases; «وين طلبيتي؟» used to find «طبق كباب
+      البيت»). The app renders `for_you_reply_help_topic_<topic>` and a chip to the screen that
+      answers it. A food question never lands here. An older server never sends the code.
+    - **A message with nothing to search for gets the opener** (`isContentFree`): «مرحبا», «جوعان»,
+      «شو في اكل؟», «מה יש לאכול?». «מה יש לאכול?» is never an `extras_question` (`EAT_WORDS` in
+      `option-request.js`). Food emoji are words (`expandEmoji`). Generic words are fillers
+      (`FILLER_WORDS`); an adjective («عربي», «ביתי») never names a store on its own
+      (`GENERIC_WORDS`); a loose near-spelling of a DIFFERENT dish type is never a match («سوشي» ≠
+      «فريرو روشي»).
+    - **Order in `suggestForCustomer`:** help topic → reorder → (option split, extras question) →
+      groceries → the conversation's conditions → store scope → content-free → candidates →
+      group / budget / normal ranking. What a turn reads is taken OUT of the text («30», «شيكل»,
+      «اشخاص» are never searched as dish names). Claude (`isChatAiEnabled`) never sees a budget, a
+      group, a follow-up or a refine.
+    - **`understood` is the conversation's state, round-tripped by the app:** every text/refine reply
+      with a condition carries `understood: { filters, chips[{ key, label_ar, label_he,
+      filtersWithout }] }`; the app sends the newest `filters` back with every message (opaque to it)
+      and ✕ on a chip sends `{ refine: true, filters: chip.filtersWithout }` with no text. The route
+      only keeps known keys and shapes (`sanitizeFilters`) — never a 400. A help topic, greeting,
+      reorder or grocery reply hands the incoming filters back with `chips: []`.
+    - **Budget, group, more:** prices are the LIVE ones after `applyLiveMenu` (invariant 11), never
+      the index's; add-ons under 35 % of their type's median are not meals (`withoutAddOns`). A group
+      bundle is ONE store (the cart is single-store).
+    - **Groceries read only `storeKind: "grocery"` rows** (invariant 11): an errand, a list with no
+      meal in it, or a single word that matched no food. The avoid list is NOT applied (the customer
+      named each item). Spelling pairs are folded both ways (`VARIANT_PAIRS`: رز/أرز, بندورة/طماطم,
+      بطاطا/بطاطس). The match bar is set ACROSS the open grocery stores, per item (`matchByStore`):
+      when any store has a name that STARTS with the word (`headMatch`), names that only mention it
+      are not that item anywhere («ورق خبز» is not bread); else when any has it as a WHOLE word
+      (`wholeWord`), a substring is not it («بيضاء» is not «بيض», «חלבה» is not «חלב»).
+    - **Reorder sends the stored lines; the APP decides availability.** `reorder_last { kind }` +
+      `reorder: { kind: last|favorite|weekly, orders[{ id, appName, store, created, total, items }] }`,
+      no cards. `last` reads the newest 15 `customers.orders[]` snapshot entries and checks each in its
+      STORE db against `COMPLETED_STATUSES` (the snapshot has no status — orders CORE invariant 5);
+      `favorite`/`weekly` read `shoofi.savedCarts` (invariant 38). The app's `ChatLinesCard`
+      (`helpers/chat-lines.ts`, `hooks/useChatLines.ts`) resolves every line against today's menu
+      with the order-history reorder resolver and SHOWS each as ok / changed / choose / missing /
+      not_found before anything reaches the cart — a removed or disabled item is reported, never
+      dropped silently. Same cart rules as invariant 19 (fetch-only store/menu, never mixes or
+      empties another store's cart without asking). A guest gets `reorder_none { login: true }`.
+    - **The served log adds flags only** (`refine`, `filterKeys`, `budget`, `people`, `more`,
+      `grocery` counts, `reorder` kind, `helpTopic`, `contentFree`) — never the text, the items or
+      the order contents.
+
+38. **PROACTIVE NUDGES AND SAVED CARTS: CUSTOMER-APP TOKEN ONLY, OWN FLAGS (OFF), AND A PUSH PASSES
+    EVERY CAP OR IS NOT SENT** (`services/proactive/`, `routes/nudges.js`,
+    `utils/crons/proactive-nudges-cron.js`, `docs/proactive-nudges.md`; `services/saved-carts/`,
+    `routes/saved-carts.js`, `docs/saved-carts.md`; reference §7r, §7s). shoofi-server
+    `feat/proactive-nudges` + `feat/saved-carts` (open, 2026-12-15); app in `feat/for-you-chat-freestyle`.
+    - **Flags** on `shoofi.store {id:1}`, all public (`SHOOFI_CONFIG_PUBLIC_FIELDS`), all off:
+      `isProactiveEnabled`, `isProactiveForAll` (off = employees, `access.js isEmployee` — exported
+      for this), `isProactivePushEnabled` (needs `isProactiveEnabled`); `isSavedCartsEnabled`,
+      `isSavedCartsForAll`. Numbers in `proactiveNudgeConfig` (NOT public; each value bounded, a bad
+      value falls back to its default so a typo never lifts a cap). A gate that cannot read its
+      switches stays shut. **The server does not check the For-you master switch** for either; the
+      app does (`helpers/for-you-access.ts` `proactive` / `savedCarts` need `chat`). So pushes can go
+      out with For you off — turn the proactive flags off with it.
+    - **Routes are `auth.required` + customer `app-type` (absent or `shoofi-shopping`) only**; partner
+      / driver tokens get 403. The customer is always `req.auth.id`; another customer's nudge or
+      saved cart is a 404.
+    - **Push caps (defaults):** 1 per customer per Israel day, 3 per rolling 7 days, none 21:30–09:00,
+      none with an order in flight or any order in the last 6 h, none to `marketingPushOptOut` EXCEPT
+      `weekly_cart` (the customer asked for it; it obeys the cart's own `remind`), a kind whose last 2
+      pushes were unopened is paused 30 days, one push per nudge id ever (claimed first, a failed send
+      never retried). Every decision — sent or skipped with a reason — is a `shoofi.proactivePushes`
+      row (TTL 120 d). These pushes call `notificationService.sendNotification` directly, so the
+      campaign opt-out/cap of customers CORE invariant 12 does not apply — the proactive code
+      carries its own. `E2E_SANDBOX` decides and logs, never sends.
+    - **Crons** (`NODE_ENV=production` + `ENABLE_CRONS`, Redis-locked): habits 04:40 Israel (rebuilds
+      `shoofi.customerHabits` from COMPLETED store-db orders of 60 days — one query per store DB —
+      runs whatever the flags say), push tick every 10 min (records `proactiveStoreStates`; does
+      nothing while `isProactiveEnabled` is off).
+    - **Saved carts copy a COMPLETED order of THIS customer** from its store db, lines exactly as
+      stored; one weekly cart per store (unique partial index), ≤ 10 favourites; nothing here writes
+      an order. The weekly offer needs a grocery store (`store-kind.js`, same test as invariant 11).
+      `shoofi.savedCarts` is a contract: `reorder.js` (invariant 37) and the `weekly_cart` nudge read it.
+    - **Account delete** removes both features' data (customers CORE invariant 9): `customerHabits`,
+      `proactiveNudgeStates`, `proactiveNudgePrefs`, `proactivePushes` (`deleteCustomerNudgeData`)
+      and `savedCarts` + `savedCartOffers` (`deleteCustomerSavedCarts`). The app clears
+      `nudgesStore` on logout / delete / forced sign-out (`stores/auth`).
 
 ## Catalog text — what you are actually searching
 Before writing anything that matches on a name, know what the corpus looks like. Verified

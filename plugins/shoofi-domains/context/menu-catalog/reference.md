@@ -402,13 +402,15 @@ REPLACED target, written before anything is inserted. A TTL index on `expiresAt`
 declared in `DatabaseInitializationService.js` (`db.menuCopyRuns`, `db.menuCopyBackups`).
 
 ### central `shoofi.suggestProductIndex` — the "For you" candidate index (derived, disposable)
-One document per suggestible product of every food-service store (CORE invariant 11):
-`{ appName, productId (string), nameAR, nameHE, nameNorm, categoryNames[], dishType|null,
+One document per suggestible product of every food-service store (CORE invariant 11) — and, since
+shoofi-server `feat/for-you-chat-freestyle` (open 2026-12-15), of every grocery store by name only
+(`storeKind: "grocery"`, `dishType: null`, no labels):
+`{ appName, productId (string), storeKind ("food"|"grocery"; missing = food), nameAR, nameHE, nameNorm, categoryNames[], dishType|null,
 dishTypeSource (claude|admin|rules|null), course, sweet, spicy, vegetarian, light, protein,
 searchTermsNorm[], price, img|null, qty30d, orders30d, storeOrders30d, builtAt }`. Indexes
 (created by the builder, not by `DatabaseInitializationService`): `{ appName:1, productId:1 }`
 unique, `{ appName:1, dishType:1 }`, `{ appName:1, course:1 }` (the chat-ordering modes, §7f),
-`{ appName:1, searchTermsNorm:1 }`. Written ONLY by `buildSuggestIndex`
+`{ appName:1, searchTermsNorm:1 }`, `{ storeKind:1, appName:1 }` (the grocery search, §7q). Written ONLY by `buildSuggestIndex`
 (`services/ordering-intelligence/index-builder.js`): per store, `bulkWrite` of `replaceOne`
 upserts, then `deleteMany({ appName, builtAt: { $ne: builtAt } })`; at the end,
 `deleteMany({ appName: { $nin: kept } })`.
@@ -431,7 +433,9 @@ How each field is derived — read this before trusting one:
   `searchTermsNorm` copied from it. Without one: rules below, `dishTypeSource: "rules"` (or null
   when the rules find nothing), attributes `null`, `searchTermsNorm: []`. The build first
   force-reloads the active taxonomy (`loadActiveDishTypes`), so approved types' words classify.
-- rules `dishType` = `classifyProduct` (`dish-types.js`): earliest keyword hit in `nameAR`, then
+- rules `dishType` = `classifyProduct` (`dish-types.js`): first, a name (AR or HE) whose first
+  normalised word is «خبز» / «לחם» / «לחמניה» / «לחמניות» is `side` (`BREAD_FIRST_WORDS`,
+  `startsWithBread`; ungated, shoofi-server `fix/for-you-chat-real-prompts`); else the earliest keyword hit in `nameAR`, then
   `nameHE`, then category names. Single-word keywords match as word PREFIXES (plurals), also
   after stripping `ال`/`אל` and one glued Hebrew prefix letter (`הובלמשכ`); keywords shorter
   than 3 chars after normalisation are dropped (so `דג` alone never matches). Keys: burger,
@@ -879,7 +883,7 @@ the cache read.
 - `POST /api/global-search` — central store name search
 - `GET  /api/shoofiAdmin/store/all-stores[?search=][&isNew=true][&withDeals=true]` — the registry, every row with `isNew`. With `withDeals=true` (2026-12-11): only the stores with a deal that may be marketed — `isActive` and not ended, running or starting later (`services/promotions/promotion-service.js hasPromotableDeal`); the marketing «מבצע» picker's store list. With `isNew=true`: only the stores inside their "new" window now (`business_visible !== false`, not `isMockStore`), newest `launchDate` first, each with `newUntil` (CORE invariant 25). Admin token with any dashboard role, like the rest of `/api/shoofiAdmin/store/*` except `store/z-cr` (shoofi-server `utils/admin-token-routes.js`, 2026-10-29; they had no auth before).
 - `store.isNew` (boolean) rides on every store-list response: explore v1/v2 (`storesMap`), `POST /api/shoofiAdmin/available-stores`, `POST /api/menu/search` (CORE invariant 25).
-- `POST /api/for-you/suggest` — `{ mode?, text?, location:{lat,lng}, history?, lang?, cart?: { appName, productIds }, onboarded?, conversationId?, surface?, seen?: string[] }` → `{ replyCode, replyParams, cards[{ id: "<appName>:<productId>", appName, store, product:{ _id, nameAR, nameHE, img, price, originalPrice?, discountPercent?, hasRequiredOptions }, dishType, reason:{ code, params }, confidence }], personalized, suggestionId }` (`routes/for-you.js`, `auth.optional`; `suggestionId` on every reply, CORE invariant 21). Modes `opener` (default), `usual`, `new`, `surprise`, `popular`, and the chat-ordering `drink`, `sweet`, `cross_sell` (§7f); reason codes `usual`, `ordered_before`, `liked_type`, `you_like`, `popular`, `match`. Only a customer `app-type` (`shoofi-shopping` or none) personalises; without a customer, a visitor's taste profile is read by the `device-id` header (CORE invariant 18). `cart` goes through `sanitizeCart` (a string `appName` ≤ 100 chars, ≤ 50 `productIds`); `onboarded` counts only when `=== true`. With options in the message («… مع حمص وسلطة», `option-request.js`): the reply carries `optionRequest: { wanted, without }` and each card `optionMatch: { matched, ambiguous, missing, outOfStock, deselect, noteWithout }` (option refs `{ extraId, optionId, index, nameAR, nameHE, price, group }`), cards with fewer unmet words first; «شو الإضافات؟ / מה התוספות» answers `replyCode: "extras_question"` (cards of the dish it names, or none). `store` (an appName, else ignored) limits the reply to that OPEN store, and with one store in play text mode drops the 2-per-store cap (CORE invariant 19). `focusStore` / `otherThan` (appNames, same sanitising): the chat's store, used only when the text points back at it («في عندهم…؟», `store-focus.js` `resolveStoreScope`), and "look in other stores" (that store left out, its name not searched); a reply about one store carries `storeScope: { appName, name_ar, name_he }`, and nothing there is `replyCode: "store_no_match"`, `replyParams: { stores, dish, closed? }`, no cards (CORE invariant 14). The served line has `focusStore` (bool) and `otherThan`. `forPerson` — an id from the profile's `people` (`[A-Za-z0-9_-]{1,40}`, else ignored, never a 400) — answers for that person: their `avoid` replaces the customer's, the customer's taste is not used, their tagged dishes first (`personMode`, reason `for_person` `{ name, count }`), then popular; `replyCode` `for_person` / `for_person_new` (none of theirs open). An id not on the profile → the customer's own reply; the served log carries `forPerson` (CORE invariant 18). `seen` — the card `id`s this chat already showed, newest first — goes through `sanitizeSeen` (strings ≤ 120 chars, deduplicated, the newest 40; anything else ignored, never a 400): `popular`, `surprise`, `new`, `drink`, `sweet`, `cross_sell` then answer from the dishes not shown yet (the same mode on the unseen candidates) and are topped up with the normal reply's other cards only when fewer than 2 unseen cards survive `applyLiveMenu` + `dropAtServe`; `usual`, the opener and typed text ignore it (CORE invariant 23). Any failure is `200 { replyCode: "unavailable", cards: [] }`. Text mode may answer `craving_unavailable` with `replyParams.craving` (CORE invariant 13). When nothing matches as typed, text mode tries the consonant skeleton (`sounds-alike.js`, a misheard dish name) and answers `text_results` with `replyParams.soundsLike: { name_ar, name_he }`, the name it understood (CORE invariant 14). Reads `shoofi.suggestProductIndex` (§2), never the menu cache.
+- `POST /api/for-you/suggest` — `{ mode?, text?, location:{lat,lng}, history?, lang?, cart?: { appName, productIds }, onboarded?, conversationId?, surface?, seen?: string[] }` → `{ replyCode, replyParams, cards[{ id: "<appName>:<productId>", appName, store, product:{ _id, nameAR, nameHE, img, price, originalPrice?, discountPercent?, hasRequiredOptions }, dishType, reason:{ code, params }, confidence }], personalized, suggestionId }` (`routes/for-you.js`, `auth.optional`; `suggestionId` on every reply, CORE invariant 21). Modes `opener` (default), `usual`, `new`, `surprise`, `popular`, and the chat-ordering `drink`, `sweet`, `cross_sell` (§7f); reason codes `usual`, `ordered_before`, `liked_type`, `you_like`, `popular`, `match`. Only a customer `app-type` (`shoofi-shopping` or none) personalises; without a customer, a visitor's taste profile is read by the `device-id` header (CORE invariant 18). `cart` goes through `sanitizeCart` (a string `appName` ≤ 100 chars, ≤ 50 `productIds`); `onboarded` counts only when `=== true`. With options in the message («… مع حمص وسلطة», `option-request.js`): the reply carries `optionRequest: { wanted, without }` and each card `optionMatch: { matched, ambiguous, missing, outOfStock, deselect, noteWithout }` (option refs `{ extraId, optionId, index, nameAR, nameHE, price, group }`), cards with fewer unmet words first; «شو الإضافات؟ / מה התוספות» answers `replyCode: "extras_question"` (cards of the dish it names, or none). `store` (an appName, else ignored) limits the reply to that OPEN store, and with one store in play text mode drops the 2-per-store cap (CORE invariant 19). `focusStore` / `otherThan` (appNames, same sanitising): the chat's store, used only when the text points back at it («في عندهم…؟», `store-focus.js` `resolveStoreScope`), and "look in other stores" (that store left out, its name not searched); a reply about one store carries `storeScope: { appName, name_ar, name_he }`, and nothing there is `replyCode: "store_no_match"`, `replyParams: { stores, dish, closed? }`, no cards (CORE invariant 14). The served line has `focusStore` (bool) and `otherThan`. `forPerson` — an id from the profile's `people` (`[A-Za-z0-9_-]{1,40}`, else ignored, never a 400) — answers for that person: their `avoid` replaces the customer's, the customer's taste is not used, their tagged dishes first (`personMode`, reason `for_person` `{ name, count }`), then popular; `replyCode` `for_person` / `for_person_new` (none of theirs open). An id not on the profile → the customer's own reply; the served log carries `forPerson` (CORE invariant 18). `seen` — the card `id`s this chat already showed, newest first — goes through `sanitizeSeen` (strings ≤ 120 chars, deduplicated, the newest 40; anything else ignored, never a 400): `popular`, `surprise`, `new`, `drink`, `sweet`, `cross_sell` then answer from the dishes not shown yet (the same mode on the unseen candidates) and are topped up with the normal reply's other cards only when fewer than 2 unseen cards survive `applyLiveMenu` + `dropAtServe`; `usual`, the opener and typed text ignore it (CORE invariant 23). Any failure is `200 { replyCode: "unavailable", cards: [] }`. Text mode may answer `craving_unavailable` with `replyParams.craving` (CORE invariant 13). When nothing matches as typed, text mode tries the consonant skeleton (`sounds-alike.js`, a misheard dish name) and answers `text_results` with `replyParams.soundsLike: { name_ar, name_he }`, the name it understood (CORE invariant 14). Reads `shoofi.suggestProductIndex` (§2), never the menu cache. Since shoofi-server `fix/for-you-chat-real-prompts` + `feat/for-you-chat-freestyle` (open, 2026-12-15; CORE invariant 37, §7q): also `filters?` (the newest reply's `understood.filters`, through `sanitizeFilters`) and `refine?: true` (no text: a chip was removed); the reply may add `understood`, `bundle`, `grocery`, `reorder`; new reply codes `help_topic`, `budget_results`, `budget_none`, `group_bundle`, `group_none`, `grocery_list`, `grocery_none`, `grocery_ask`, `reorder_last`, `reorder_none`, `more_none`; `replyParams.unverifiable` on a «بدون ملح / سكر» that no name can tell.
 - `GET  /api/ai-helper/cuisines?lat=&lng=` — `{ cuisines: [{ key, label_ar, label_he, img, storeCount }] }` (`routes/ai-helper.js` → `ai-helper-service.js` `getCuisines`, `auth.optional`): the onboarding's cuisine tiles (§7f). `400` without a valid location; any other failure `200 { cuisines: [] }`. The other AI-helper routes — `GET`/`PUT /api/ai-helper/profile`, `POST /api/ai-helper/merge`, `GET /api/ai-helper/facts` — are the profile's side (`docs/ai-helper.md`; ownership and merge: customers domain).
 - Extras catalog admin (`routes/admin/extras-catalog.js`; every route `auth.required` + `checkAdminRole(["master","admin","manager"])`; writes audited; no admin screen calls them yet):
   `GET /api/admin/extras-catalog/queue[?status=review|pending|auto|resolved]` (most stores first, + counts),
@@ -1824,6 +1828,87 @@ needed (shoofi-app#194; Enter only adds the word to recents); the redesign arriv
 store's `GET /api/menu` is fetched (once per session, 4 at a time) only when one of its dishes has no
 `price` (older server) or `onMenu: false`, and then the menu dish wins — the orphan twin is swapped
 for the menu dish of the same `nameHE`, or dropped. Test: `__tests__/components/search-dish-results.test.tsx`.
+
+## 7q. The chat's free-style turns (CORE invariant 37)
+shoofi-server `fix/for-you-chat-real-prompts` (open) and `feat/for-you-chat-freestyle` (open, stacked on
+it); full contract in shoofi-server `docs/for-you.md` › "What a message is, before it is searched" and
+"Free-style messages". Tests `test/integration/for-you-real-prompts.js` (79 real customer messages of
+2026-12-14), `test/integration/for-you-freestyle.js`. Rules path only, behind the For-you gate.
+
+| Turn | Detected by | Reply | Reads |
+|---|---|---|---|
+| help topic | `chat-intent.js` `helpTopic` (narrow phrases) | `help_topic { topic }`, no cards | nothing |
+| content-free | `suggest.js` `isContentFree` (only fillers / small talk) | the opener | as the opener |
+| reorder | `reorder.js` `reorderIntent` («نفس الطلب الأخير», «وجبتي المفضلة», «سلتي الأسبوعية») | `reorder_last { kind, count }` + `reorder`, or `reorder_none { kind, login? }` | `customers.orders[]` (15 newest) → store `orders` (completed, 3 newest); `shoofi.savedCarts` (5 newest, `active != false`) |
+| groceries | `grocery.js` (`groceryIntent`, `looksLikeGroceryList`, a single word that matched no food) | `grocery_list { found, of, store }` + `grocery`, `grocery_none { items }`, `grocery_ask {}` | one `distinct` on `{storeKind, appName}`, one index query (≤ 12 items, ≤ 3000 rows), the top 3 stores live-checked |
+| budget | `chat-turn.js` `parseTurn` (an amount with a currency / after a price word, ₪5–2000) | `budget_results { maxPrice, sort, cheaper?, was? }` / `budget_none { maxPrice, sort, cheapest }` | the candidates, live prices |
+| group | `parseTurn` («ل 5 اشخاص», 1–30) | `group_bundle { people, perPerson, total, built, withSide, store }` + `bundle`, or `group_none { people }` | ≤ 4 stores; a side query on `course: side` / `dishType: side\|salad` ≤ ₪25 |
+| follow-up | `chat-filters.js` `mergeFilters` («ارخص», «بدون بصل», «اشي ثاني», «للعيلة») | the same codes; `more_none` when nothing unseen is left | the conversation's `filters` |
+
+**`understood`** = `{ filters: { text?, displayText?, dish?, maxPrice?, sort?: "price_asc", people?,
+exclude?: string[], attrs?: string[], store?, shownMin? }, chips: [{ key, label_ar, label_he,
+filtersWithout }] }`. `shownMin` is the cheapest card of the reply («ارخص» goes under it next). The app
+(`components/for-you/UnderstoodChips.tsx`) draws the chips above the newest reply's cards; only the newest
+are removable.
+
+**Lists in the app** (`components/for-you/ChatLinesCard.tsx` + `ChatLinesMessage.tsx`,
+`helpers/chat-lines.ts`, `hooks/useChatLines.ts`): a reorder, a group bundle or a grocery list is ONE card;
+every line is resolved against the store's menu today (`hooks/reorderHelpers`, the order history's
+"order again" resolver) and shown as `ok` / `changed` (a choice it had is gone) / `choose` (opens the dish
+sheet) / `missing` (not sold / out of stock) / `not_found` (a grocery word with no product); the ticked
+lines are added through `addProductToCartForStore`, then the cart opens and what was left out is said.
+
+**Index cost on prod** (read-only counts, 2026-12-15): 12 grocery stores ≈ +10,500 index rows (5,860 food
+rows today, ~620 B each).
+
+## 7r. Proactive nudges (CORE invariant 38)
+shoofi-server `feat/proactive-nudges` (open 2026-12-15), full contract `docs/proactive-nudges.md`. Tests
+`test/integration/proactive-*.js`.
+
+- `GET /api/nudges?lat=&lng=` → `{ nudges: [{ id, kind, priority, params }] }` (≤ 2, highest priority first,
+  one per store; 400 without a valid location; any failure `{ nudges: [] }`).
+  `POST /api/nudges/:id/event { event: seen|tapped|dismissed|never }` → 204 (400 bad id / event, 404 a
+  nudge never served or pushed to this customer). Both `auth.required` + customer app-type only.
+- Kinds (priority): `weekly_cart` (100, a `savedCarts` weekly cart on its day/hour; may carry `opensAt`),
+  `usual_time` (80, a habits slot ±90 min at a store with ≥ 3 completed orders), `deal` (60, a running
+  promotion or store-scoped promotable coupon at a store ordered from ≥ 2× in 60 d), `store_open` (40, a
+  favourite store became orderable). Ids are deterministic: `<kind>~<part>~<part>`.
+- In-app: a nudge shown ≤ 2 times; `dismissed` twice → the kind off 30 days; `never` → the kind off for
+  good, in-app and push.
+- Collections (central `shoofi`, keyed by the customer id string): `customerHabits` (rebuilt nightly),
+  `proactiveNudgeStates` (TTL 120 d on `updatedAt`), `proactiveNudgePrefs`, `proactivePushes` (every push
+  decision, TTL 120 d on `at`; skip reasons listed in the server doc), `proactiveStoreStates`.
+- Push payload `data: { type: "nudge", nudgeId, kind, appName, savedCartId? }`; copy in
+  `services/proactive/copy.js PUSH_COPY`, the customer's stored `language`.
+- **App** (`feat/for-you-chat-freestyle`): `stores/nudges` (+ app-only kinds `weekly_offer` — the saved-cart
+  offer — and `abandoned_cart`, a cart left 30+ min, once per cart), `hooks/useNudges.ts`,
+  `components/for-you/NudgeCard.tsx`, `NudgesLoader.tsx`. The cards live in the chat's «اقتراحات إلك» tab
+  (owner's call 2026-12-15: not on home); the Shoofi button on home (`components/ai-helper/AiHelperFab.tsx`)
+  and the minimized bubble carry a red count of unseen ones; a tap opens the chat on that tab. A push tap
+  routes through `utils/open-nudge-from-push.ts` (from `hooks/use-notifications.ts`) and posts `tapped`.
+
+## 7s. Saved carts — the weekly cart and favourite meals (CORE invariant 38)
+shoofi-server `feat/saved-carts` (open 2026-12-15), full contract `docs/saved-carts.md`. Tests
+`test/integration/saved-carts.js`.
+
+- Routes (`auth.required` + customer app-type only; off for the caller → GET `{ carts: [] }`, offer
+  `offer: false`, writes `403 SAVED_CARTS_OFF`): `GET/POST /api/saved-carts`, `PATCH/DELETE
+  /api/saved-carts/:id`, `POST /api/saved-carts/:id/used`, `GET /api/saved-carts/offer`,
+  `POST /api/saved-carts/offer/answer`.
+- `shoofi.savedCarts { customerId (string), kind: weekly|favorite_meal, appName, name, items (the order's
+  lines exactly), itemsPreview, day 0–6|null, hour 9–21|null, active, remind, sourceOrderId, source:
+  offer|repeat|manual, store {name_ar,name_he}, createdAt, updatedAt, lastUsedAt, lastRemindedAt }`;
+  unique partial `weekly_one_per_store` on `{customerId, appName}` for `kind: "weekly"`; ≤ 10 favourites
+  (`409 FAVORITES_LIMIT`). `shoofi.savedCartOffers` one row per (customer, store, order).
+- Only a completed order (`COMPLETED_STATUSES`) of the caller, read from the store db
+  (`409 ORDER_NOT_COMPLETED`, `400 ORDER_NOT_SAVABLE` for school / empty, `404 STORE_NOT_FOUND` for an
+  unknown `appName` — no db handle is created).
+- The weekly offer: a grocery store (`store-kind.js`), and > 3 distinct products or completed orders in 3
+  of the last 4 Israel weeks; no active weekly cart there, no offer there in 30 days, < 2 declines. With
+  no query it judges the latest completed order of the last 3 days (≤ 5 store reads).
+- **App**: `screens/saved-carts/` (Account › «سلتي الأسبوعية ووجباتي»: order again through the chat,
+  reminder day / switch, delete), `components/saved-carts/SaveFavoriteButton.tsx` on a received order
+  (not a school order). Re-ordering goes through the chat's lines card (§7q), never straight to the cart.
 
 ## 8. Cross-repo consumers (inferred from endpoint surface — not verified against client repos)
 - **Customer app** (`shoofi-app`/`shoofi-shopping`): `GET /api/menu`, `/api/menu/mock`, `/api/menu/search`, `/api/category/general/all`, `/api/getTranslations`, `/api/global-search`; listens for `menu_refresh`; sends `x-client-features: combo` from the bundle that renders combos (§6b). "For you":
