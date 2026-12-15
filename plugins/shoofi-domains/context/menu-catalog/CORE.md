@@ -283,6 +283,8 @@ boundary and say so in the PR.
      the dish and store names on screen as recognizer hints (`contextualStrings`). The final
      transcript is sent as ordinary `text` — the server cannot tell voice from typing, and no
      audio reaches our servers. Flag on + old binary = no mic; it needs a store build.
+     The session is continuous with our own 2 s silence timer, never the recognizer's own
+     end-of-speech (it drops everything after the first pause): reference §7f.
 12. **DISH LABELS: A MACHINE PROPOSES, ONLY TRUSTED LABELS REACH CUSTOMERS.** Three central
    collections, all derived and all owned by `services/ordering-intelligence/`:
    - **`shoofi.dishTaxonomy`** — the dish-type list as data (`taxonomy.js`, `_id` = key,
