@@ -1506,7 +1506,12 @@ boundary and say so in the PR.
       «لمين هاد؟» mid-walk; the end lists each person's line still in the cart with the total and
       «روح للسلة». With one store in play `popular` drops the 2-per-store cap (`popularMode`,
       `modeCaps`). Ordering verbs («اوصي», «اطلب», «תזמין», "order") are `FILLER_WORDS`: «اوصي ل 5»
-      searched «اوصي» as a dish.
+      searched «اوصي» as a dish. So are the "I feel like" words («جاي عبالي», «نفسي ب», «מתחשק»):
+      «جاي عبالي اشي حلو» said no sweets were open while 20 dessert stores were.
+      «غير هدول / محلات ثانية» (`OTHERS_WORDS`) is "more" even with a dish named (the stores already
+      shown leave too when a store word is in it); «مين عليه تقييم اعلى؟» (`BEST_WORDS`) is the most
+      ordered under the same conditions, `popular_near_you` — never a star rating, which customers
+      are not shown.
     - **Groceries read only `storeKind: "grocery"` rows** (invariant 11): an errand, a list with no
       meal in it, or a single word that matched no food. The avoid list is NOT applied (the customer
       named each item). Spelling pairs are folded both ways (`VARIANT_PAIRS`: رز/أرز, بندورة/طماطم,
