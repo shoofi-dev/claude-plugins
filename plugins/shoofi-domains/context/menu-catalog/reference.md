@@ -1836,6 +1836,17 @@ store's `GET /api/menu` is fetched (once per session, 4 at a time) only when one
 for the menu dish of the same `nameHE`, or dropped. Test: `__tests__/components/search-dish-results.test.tsx`.
 
 ## 7q. The chat's free-style turns (CORE invariant 37)
+
+**After an order** (shoofi-app `fix/for-you-group-and-options`, 2026-12-15): checkout's success
+(`hooks/checkout/use-checkout-submit.ts`, next to the family-dish bookkeeping) calls
+`forYouStore.orderPlaced()` — a used conversation ends with one line, `order_placed`, and the
+actions `order_track` («وين طلبي؟») / `order_new_chat` («محادثة جديدة»); the walk, `forPerson`
+and filters are cleared; the next open adds the opener under it (`consumeAfterOrder`). Adding
+from the chat while `ordersStore.activeOrders` is non-empty says `new_order_note` once per
+conversation. «وين طلبي؟» and browse leave the chat first (minimized, or closed without
+minimize) — `navigate("MainTabs")` from the chat used to push a second MainTabs over the open
+chat and hide the Shoofi button. The header's «محادثة جديدة» (`for-you-new-chat`) starts over
+with the cart kept.
 shoofi-server `fix/for-you-chat-real-prompts` (open) and `feat/for-you-chat-freestyle` (open, stacked on
 it); full contract in shoofi-server `docs/for-you.md` › "What a message is, before it is searched" and
 "Free-style messages". Tests `test/integration/for-you-real-prompts.js` (79 real customer messages of
