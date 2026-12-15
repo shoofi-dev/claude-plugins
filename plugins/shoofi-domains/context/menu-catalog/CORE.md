@@ -710,7 +710,8 @@ boundary and say so in the PR.
      until the app restarts (memory only, nothing persisted); a new onboarding starts fresh.
    - **Never over money, order or identity screens.** `overlayVisible` hides the bubble while the
      keyboard is open and on every route in `BUBBLE_HIDDEN_ROUTES`: `for-you`, `checkout-screen`,
-     `pick-time-screen`, `credit-cards`, `add-credit-card`, `order-submitted`, `login`,
+     `pick-time-screen`, `credit-cards`, `add-credit-card`, `order-submitted`, `active-orders`,
+     `order-tracking` (it covered the tracking sheet's WhatsApp / call buttons, 2026-12-15), `login`,
      `verify-code`, `insert-customer-name`, `ai-helper-onboarding`, `product-preview`. It matches
      ROUTE NAMES, so a new screen in those flows must be added to the list.
    - **Back minimizes only what is worth coming back to, and never blocks the app's own
