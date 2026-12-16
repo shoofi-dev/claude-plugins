@@ -1878,8 +1878,13 @@ Gate: `master, admin, manager, senior, operator, editor` (credits).
 - **Review** (`image-generate-review.js`): `renders.finish` calls `afterRender` for
   `what: "catalog-image"` (not awaited) — one vision call per take with the dish photos; counts
   dishes both ways (a wrong count is never a pass), fidelity, any letters, depth, balance, main
-  dish. `asset.review {verdict pass|fail|unreviewed, score, problems[{code, note_he}], dishCount}`.
-  No key / failure → `unreviewed`; > 3 min → unreviewed. No auto redraw. Tuned 2026-12-16 on 6 real
+  dish. `asset.review {verdict pass|fail|unreviewed, score, problems[{code, note_he}], dishCount, fixable, fix}`.
+  No key / failure → `unreviewed`; > 3 min → unreviewed. **Auto-fix** (2026-12-17): a fail the
+  reviewer marks `fixable` (only `FIXABLE` codes: an extra/doubled item, printed words, one dish unlike
+  its photo, a missing dish) gets ONE edit on the same row (`autoFix`, asset `fixOf`), reviewed again;
+  never a fix of a fix or of a staff edit; budget + bridge checked. The poll shows the fix in place
+  (`shownTakes`: `fixing`, `autoFixed`, `fixedProblems`); a failed fix never fails the job. Layout
+  problems get no auto-fix. Proven on 2 real takes (35→86, 62→88). Tuned 2026-12-16 on 6 real
   takes: all 3 known fails caught; a side dish cut by the edge is right.
 - **Product photo**: only from a real photo; packshot (solid white, own label kept) when the store's
   own DB has `store {id:1}.hasGeneralCategories` + a visible `general-categories` row, else a food
