@@ -1838,6 +1838,66 @@ store's `GET /api/menu` is fetched (once per session, 4 at a time) only when one
 `price` (older server) or `onMenu: false`, and then the menu dish wins — the orphan twin is swapped
 for the menu dish of the same `nameHE`, or dropped. Test: `__tests__/components/search-dish-results.test.tsx`.
 
+## 7p. Store cover, product photo + category icon «צור בעזרת AI» (admin)
+**Why:** support made store covers by hand in ChatGPT (operations, 2026-12-07). Owner 2026-12-16: the
+**creator's rules** own the cover, not the guide page. Rules proven in 4 test rounds on prod stores
+(24 renders). **Server:** `services/catalog/image-generate.js` + `image-generate-{photos,backgrounds,
+prompts,review}.js`, `routes/catalog-image-generate.js`, repo doc `docs/catalog-image-generate.md`.
+The rules text: `services/marketing/creative/knowledge.md` › "Store cover" / "Product photo"
+(left out of the director's `knowledge()`; `section()` reads them). **Admin:** `views/admin/catalog-image/`
+(`CoverDialog`, `ProductImageDialog`, `ImageTakes`, `previews`, `CatalogImageDialog` = icon only),
+opened from `stores/StoreForm.tsx`, `Products.tsx` (each card) and `AddCategory.tsx`.
+
+| Route (`/api/admin/catalog-image`) | Body | What it does |
+|---|---|---|
+| `GET /cover/options/:appName` | none | name, logo, `currentCover` (`cover_sliders[0]`), `readiness {ok, hasLogo, withPhoto, need:10}`, dishes, `backgrounds`, `suggestedBackgrounds` |
+| `POST /cover` | `{ appName, productIds?, background?, avoidBackgrounds? }` | 2 takes, 16:9, 2 different backgrounds; 409 `not_ready` + readiness |
+| `GET /product/options/:appName/:productId` | none | `{ product, hasRealPhoto, style: photo\|packshot }` |
+| `POST /product` | `{ appName, productId }` | 2 takes, 4:3, from the product's real photo; 409 `no_photo` |
+| `POST /:id/edit` | `{ assetId, change }` (≤ 300 chars) | a NEW job, one take: image-to-image of that take + the dish photos |
+| `POST /category-icon` | unchanged | the guide's icon prompt, 1:1 |
+| `GET /:id` | none | `status, waiting, reviewing, imageUrl, bestAssetId, takes[{assetId, status, imageUrl, background, review}]` |
+| `GET /:id/file?asset=` | none | the take's bytes (default: the best) |
+
+Gate: `master, admin, manager, senior, operator, editor` (credits).
+
+- **Cover gate** (`image-generate-photos.js`, `COVER_NEED = 10`): a logo AND ≥ 10 products the
+  customer menu would show with a REAL photo — `references.js offered()` + `img[0].uri` that is not
+  the store logo (the app's compare: timestamp prefix and " (1)" stripped) + a `supportedCategoryIds`
+  in a visible, non-school category (as `applyLiveMenu`). Prod 2026-12-16: 230 of 268 stores with a
+  logo pass.
+- **Cover rules** (knowledge.md): EXACTLY N dishes (3–4) one of each; full and balanced over the
+  whole frame, no forced empty corners (owner); depth, never one row; main dish whole near the
+  middle; no text incl. the real packaging's print (the model copies labels); logo = colour hint
+  only (the app draws it on top). Dishes: `references.candidates(..., { keepDesserts })` — a store
+  that `mostlyDesserts` keeps its desserts (the banner picker skips them).
+- **Backgrounds** (`image-generate-backgrounds.js`, 12): the 2 takes get 2 different ones; skips
+  those of the last 60 days' cover rows of stores sharing `supportedCities` or `categoryIds` (and
+  the store's own), then food fit, least used, a stable per-store hash. Owner: never the same
+  table across many stores.
+- **Review** (`image-generate-review.js`): `renders.finish` calls `afterRender` for
+  `what: "catalog-image"` (not awaited) — one vision call per take with the dish photos; counts
+  dishes both ways (a wrong count is never a pass), fidelity, any letters, depth, balance, main
+  dish. `asset.review {verdict pass|fail|unreviewed, score, problems[{code, note_he}], dishCount}`.
+  No key / failure → `unreviewed`; > 3 min → unreviewed. No auto redraw. Tuned 2026-12-16 on 6 real
+  takes: all 3 known fails caught; a side dish cut by the edge is right.
+- **Product photo**: only from a real photo; packshot (solid white, own label kept) when the store's
+  own DB has `store {id:1}.hasGeneralCategories` + a visible `general-categories` row, else a food
+  photo. The admin saves a take through `POST /api/admin/product/update` (`img` file only).
+- **Replacing a cover**: customers only ever see `cover_sliders[0]`. «השתמש» sends
+  `existing_cover_sliders` = every cover but the first + `new_covers_first=1`, so the store save
+  (`services/catalog/cover-order.js`) puts the upload FIRST. Without the flag new uploads go last;
+  an absent `existing_cover_sliders` still keeps every cover.
+- **The render is a marketing render**: `shoofi.marketingGenerations` `what: "catalog-image"`,
+  budget `images: <takes>`, credits in `aiUsage`, not kept in «יצירות», 30-day TTL, 503
+  `no_renderer` with no bridge. Nothing is written to the catalog by these routes.
+- **How the app shows them** (shoofi-app, read from code 2026-12-16): every cover use reads
+  `cover_sliders[0]` (the carousel is commented out); boxes ≈ 2:1 store page (info card over the
+  bottom 30%, back button top-right, 74 pt logo bottom-left), 1.8:1 store cards (badges top-right,
+  logo circle bottom-left), 3.6:1 order headers; all `cover`-cropped; the app never asks for more
+  than the 640 px variant. A product photo is `img[0]` only, cropped 1:1 in menu rows with "+",
+  count, `-X%` and «אין במלאי» on the four corners; general-category stores show it `contain` on white.
+
 ## 7q. The chat's free-style turns (CORE invariant 37)
 
 **After an order** (shoofi-app `fix/for-you-group-and-options`, 2026-12-15): checkout's success

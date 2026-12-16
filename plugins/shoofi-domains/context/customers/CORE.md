@@ -790,6 +790,8 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       to 4 dishes, but sends **product IDs only** (`references: {logo, productIds}`); the server
       rebuilds the URLs from the DB (sellable dishes only) — never accept a URL from the body.
       `GET /api/admin/marketing/generate/options` lists the models, the logo and the dishes.
+      A store COVER (menu-catalog reference §7p) calls `candidates(..., { keepDesserts })`: a store
+      that `mostlyDesserts` keeps its desserts, which the banner picks skip.
     - **The model is a choice, never a silent swap** (`image-models.js`): Nano Banana 2
       (default, 130 credits), GPT Image 2 (the ChatGPT model, resold by Artlist — no OpenAI key,
       150), Seedream 5 (100); all Artlist, all through the bridge. Claude draws nothing. The other
