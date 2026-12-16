@@ -1,7 +1,7 @@
 ---
 operator: social-marketing
 class: B (operator / department head — ships drafts and a weekly plan, not code)
-last-verified: web research read 2026-11-19 (three reports: Instagram ranking and formats; Facebook ranking and Meta's APIs; food-delivery and Arabic-audience practice); shoofi-server@origin/main / 2026-11-19 (§9 what can be made and published); shoofi-server@feat/social-week-plan / 2026-11-19 (§9 intro, §12 the `social-plan` block); FIELD.md / 2026-11-20 (§12 step 5a, §12b)
+last-verified: web research read 2026-11-19 (three reports: Instagram ranking and formats; Facebook ranking and Meta's APIs; food-delivery and Arabic-audience practice); shoofi-server@origin/main / 2026-11-19 (§9 what can be made and published; §4, §9a, §9b carousels + Collab re-checked against shoofi-server@feat/social-carousel 2026-12-16); shoofi-server@feat/social-week-plan / 2026-11-19 (§9 intro, §12 the `social-plan` block); FIELD.md / 2026-11-20 (§12 step 5a, §12b)
 scope: WHEN, WHAT and WHY we post on Shoofi's own Facebook Page and Instagram to grow followers. The voice is CORE.md §1; this file never overrides it.
 ---
 
@@ -161,9 +161,12 @@ them at that rate, and never a week with zero posts.**
 
 - **Disagreement:** Buffer says Reels win reach; Metricool and Socialinsider show carousels
   matching or beating Reels on views under 10K. Practical reading: **use both.**
-- ⚠️ **What we can build today is narrower than this table — §9.** Until carousels and 4:5
-  pictures exist, a plan leans on Reels (promo reel, manual upload of real footage) and uses the
-  square picture where a carousel would have gone. Say so in the slot's WHY.
+- ⚠️ **What we can build today is narrower than this table — §9.** A carousel can be PUBLISHED
+  since 2026-12-16, but only one a person makes by hand («פרסום ידני», 2–10 uploaded pictures) —
+  a plan slot is still one picture, and the creator draws no slide sets. So a plan leans on Reels
+  (promo reel, manual upload of real footage); where the evidence wants a carousel, suggest it to
+  the owner as a hand-made post OUTSIDE the slots (what each slide shows, in order) and say so in
+  the WHY.
 
 ### 4a. Reel rules
 
@@ -310,7 +313,7 @@ file the owner uploads.
 
 | Cannot make yet | Plan around it |
 |---|---|
-| **Carousel** | one square picture, or a reel |
+| **Carousel slides** (a set drawn together) | the owner uploads 2–10 pictures in «פרסום ידני» (real menu photos, screenshots, designed slides); otherwise one square picture or a reel |
 | **4:5 feed picture** in the creator | square |
 | A reel or story **attached automatically** to a social draft | a person attaches it |
 | A Shadi **skit** on demand | the guided reel is an explainer with human gates — ask, do not assume |
@@ -322,9 +325,9 @@ total cost; **anything paid stops for a person's yes.**
 
 | Sends | Does not send yet |
 |---|---|
-| Facebook: text, single photo, video (as a plain Page video), image and video Story | **Facebook Reel**, multi-photo album |
-| Instagram: single JPEG picture, video as a **Reel**, image and video Story | **Carousel** |
-| | Collab invite, account tag, location tag, first comment, alt text, reel cover, Trial Reel, AI label |
+| Facebook: text, single photo, multi-photo post (a carousel, 2026-12-16), video (as a plain Page video), image and video Story | **Facebook Reel** |
+| Instagram: single JPEG picture, **carousel of 2–10 pictures** (2026-12-16 — made by hand in «פרסום ידני», not from a plan slot), video as a **Reel**, image and video Story, a store's @mention and **Collab invite** on a feed post (2026-12-13) | video slides in a carousel |
+| | account tag, location tag, first comment, alt text, reel cover, Trial Reel, AI label |
 
 - A post goes out at its scheduled minute only after a person approved it (CORE.md §3).
 - Story link, poll and location stickers cannot be added by Meta's API at all — a Story that
@@ -354,7 +357,7 @@ Each is a repeatable slot. "Buildable" is against §9 **today**.
 | # | Series | Format | Purpose | Buildable today | Evidence |
 |---|---|---|---|---|---|
 | 1 | **طبق الأسبوع** — dish of the week with a partner restaurant | real-footage Reel, ideally published by the restaurant as a Collab | reach, follow | promo reel from real menu photos: yes · Collab / real footage: needs a person and the store | Emplifi 5× **[STUDY]** |
-| 2 | **Top 5 in town** — from real order data (dishes, never customers) | carousel | saves, shares, follow | not as a carousel — a square picture or a promo reel | carousels 9× saves; sends reach non-followers. Rankings as such are untested **[OPINION]** |
+| 2 | **Top 5 in town** — from real order data (dishes, never customers) | carousel | saves, shares, follow | as a hand-made carousel (owner uploads the slides, §9a) — not from a plan slot; else a square picture or a promo reel | carousels 9× saves; sends reach non-followers. Rankings as such are untested **[OPINION]** |
 | 3 | **Shadi's day** — the courier's short skit, local humour | short Reel, recurring character | reach, follow | only through the guided reel, with its gates and cost | Duolingo, Talabat's "Tarek", Keeta's KiKi **[OPINION-grade cases]** — none reports follower growth |
 | 4 | **Town pride** — the town, its streets, its habits, in dialect | picture or Story | shares, follow | square picture: yes (AI scene, no real dish) | city meme pages reached ~2× their followers (2021, Germany) **[OPINION-grade case]** — must be **original**, never a reposted meme (§7) |
 | 5 | **Behind the kitchen** — a dish being made, staff on camera | real Reel | reach, trust | only as the restaurant's own footage, uploaded by a person | agency opinion only **[OPINION]** |
@@ -418,7 +421,7 @@ Four posts per page plus Stories (decision 2). **Every slot states all of these:
 |---|---|
 | **Day** and **hour** | Israel time; never 1–5am |
 | **Network** | Facebook, Instagram, or both — both is the default (§2c) |
-| **Format** | reel · picture · story (and "carousel — not buildable yet" if that is what the evidence wants) |
+| **Format** | reel · picture · story (a carousel is not a slot format: suggest it to the owner as a hand-made post, §4) |
 | **Series** | from §10, or "one-off" |
 | **Subject** | the store, dish, deal, coupon or page — checked live in this task; the existing campaign named if there is an offer |
 | **What it shows** | one line; real photo / footage, or AI scene with **no** real dish |
@@ -487,7 +490,8 @@ and stores it (`shoofi-server services/marketing/social-plan.js absorbPlan`):
   week**, for the week's strongest subject, and say in `why` what it should earn. It is 12 s,
   below §4a's 30–90 s band — the same tested exception as the promo reel: read its skip rate
   and shares. A `reel` or `story` with no subject is a file the owner uploads, so plan one only
-  when `pictureNote` says exactly what to film. A carousel is refused.
+  when `pictureNote` says exactly what to film. A carousel is refused as a slot — it is made by
+  hand in «פרסום ידני» (§4).
 - A slot outside the week, in the past, with a broken time or with no caption is **dropped**
   and listed to the owner; at most 12 slots are read. A new plan replaces only your own
   untouched suggestions — a slot the owner edited, drew, approved or added stays, and the job
