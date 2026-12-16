@@ -211,5 +211,10 @@ estimated share today) are hard — past one, new agent runs wait for the next I
 over its own cap waits alone — and the **agents' night** (`nightOffOn`, `nightOffFrom`–
 `nightOffTo`, off by default) starts no agent run in its window. A ticket whose run sits
 `queued` behind either one is waiting, not stuck or failed: say which gate holds it.
+The weekly social plan (a run with `hq.socialPlanWeek`) is the exception to the daily caps
+(2026-12-16): it runs on its own budget, `socialPlanBudgetUsd` ($5 per 7 days by default; `null`
+puts it back under the daily caps). Past that budget its scheduled run is not asked for
+(`social-plan:over-budget`) and a queued one waits; the owner's «הצע תוכנית» always goes. The
+night and the kill switch hold it like any agent.
 You never change a switch. You may say "I would pause the agents" and why; the owner (or
 the Chief, on the owner's word) pulls it.
