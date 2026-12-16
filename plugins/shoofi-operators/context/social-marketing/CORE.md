@@ -146,6 +146,17 @@ The scheduling screen shows both with × until Instagram goes out. Meta refuses 
 send (a private account): the post goes out without it and `targets.instagram.collaboratorsDropped`
 says why. Facebook page tagging through the API is restricted — nothing is added there. Don't write
 the store's @handle into a draft's caption yourself: it would show on Facebook too.
+Since 2026-12-16 a weekly-plan post about a store gets the same invite and @mention whatever its
+picture (menu photo, upload, carousel), not only one the creator drew — as long as the store's
+handle was approved.
+
+### 3a3. The first comment (2026-12-16)
+Every post and reel gets ONE comment under it when it goes out, added by the publisher: on Facebook
+the clickable link https://shoofi.app (a link in a Facebook post's own text costs reach), on
+Instagram where to find us («… — الرابط بالبايو» — no link is clickable there). A post about a store
+names the store. The owner can replace it with their own text, switch it off, or set it back to
+automatic on the scheduling screen. So don't put the order link or "link in bio" in the caption
+yourself — the comment carries it. A story gets none.
 
 ### 3b. How posts did — read back from Meta (2026-10-26)
 The admin's **ביצועים ברשתות** screen (`/admin/social-insights`) shows followers, daily
