@@ -730,6 +730,16 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
   invariant 33). Before sending a NON-delivery row it re-reads the order (`stillEligibleAtSend`)
   and drops it when `isFeedbackEligible` says no; unreadable → sent. Skips a row already rated
   (by `orderObjectId`, or store + short number for old rows).
+  **Store name (`storeNamesForPush`):** the row's `storeName` is only the appName — an order has
+  no top-level `storeName` and the delivery booking's `company` is the courier company, so both
+  writers used to queue the slug and the rating sheet showed it ("super-abu-shaqra", 2026-12-15).
+  The cron reads `shoofi.stores` `name_ar`/`name_he` by `appName` at send time and puts in `data`:
+  `storeName` in the customer's `customers.language` (other language, then slug, as fallbacks),
+  plus `storeNameAr`/`storeNameHe` when set. The app sheet picks by its own language
+  (`shoofi-app helpers/feedback-store-name.ts`). A failed read still sends, with the slug.
+  The courier pushes in `routes/order.js` (ready-for-pickup, admin cancel, delay) likewise resolve
+  `storeName` from the store's `store{id:1}` by `order.app_language` (`storeNameForCourierPush`);
+  they used to read the missing `order.storeName` and always said «المطعم».
 
 ## 9. Where you may act freely vs. must stop
 **Safe zone — implement + PR normally (still inherit all gates):**

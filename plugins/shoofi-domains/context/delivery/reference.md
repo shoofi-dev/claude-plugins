@@ -587,7 +587,8 @@ separate `delivery_support` type, unchanged).
   ⚠️ Fields that are not what they look like (CORE invariant 11): `readyForPickupAt` exists
   only if a driver was already assigned when the store pressed ready — the full store-ready
   source is `shoofi.orderFlowEvents` `status_change` status `"3"`. `company.storeName` and
-  `driver.name` are never populated — use `company.nameHE`/`nameAR`, `driver.fullName`.
+  `driver.name` are never populated — use `company.nameHE`/`nameAR`, `driver.fullName`
+  (`company` is the courier company — never the store's name).
   There is **no GPS-derived arrival field**: the optional "waiting in store" tap writes
   `waitingInStoreAt` (since shoofi-server#485; absent on older status-`5` rows) and the
   `delivery_waiting_in_store` flow event; otherwise `driverLocationHistory` within 150 m of
