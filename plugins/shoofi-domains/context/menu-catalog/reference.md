@@ -1867,7 +1867,7 @@ Gate: `master, admin, manager, senior, operator, editor` (credits).
   in a visible, non-school category (as `applyLiveMenu`). Prod 2026-12-16: 230 of 268 stores with a
   logo pass.
 - **Cover rules** (knowledge.md): EXACTLY N dishes (3–4) one of each; full and balanced over the
-  whole frame, no forced empty corners (owner); depth, never one row; main dish whole near the
+  whole frame, no forced empty corners (owner); a cluster around the main dish, never on one line — not a row, not a diagonal (2026-12-17: the prompt's "loose diagonal" made the model slant a row); main dish whole near the
   middle; no text incl. the real packaging's print (the model copies labels); logo = colour hint
   only (the app draws it on top). Dishes: `references.candidates(..., { keepDesserts })` — a store
   that `mostlyDesserts` keeps its desserts (the banner picker skips them).
