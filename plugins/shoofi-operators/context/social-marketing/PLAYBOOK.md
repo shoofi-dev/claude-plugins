@@ -1,7 +1,7 @@
 ---
 operator: social-marketing
 class: B (operator / department head — ships drafts and a weekly plan, not code)
-last-verified: web research read 2026-11-19 (three reports: Instagram ranking and formats; Facebook ranking and Meta's APIs; food-delivery and Arabic-audience practice); shoofi-server@origin/main / 2026-11-19 (§9 what can be made and published; §4, §9a, §9b carousels + Collab re-checked against shoofi-server@feat/social-carousel 2026-12-16; §4, §9, §12 carousel slots against shoofi-server@feat/plan-carousel 2026-12-16); shoofi-server@feat/social-week-plan / 2026-11-19 (§9 intro, §12 the `social-plan` block); FIELD.md / 2026-11-20 (§12 step 5a, §12b)
+last-verified: web research read 2026-11-19 (three reports: Instagram ranking and formats; Facebook ranking and Meta's APIs; food-delivery and Arabic-audience practice); shoofi-server@origin/main / 2026-11-19 (§9 what can be made and published; §4, §9a, §9b carousels + Collab re-checked against shoofi-server@feat/social-carousel 2026-12-16; §4, §9, §12 carousel slots against shoofi-server@feat/plan-carousel 2026-12-16); shoofi-server@feat/social-week-plan / 2026-11-19 (§9 intro, §12 the `social-plan` block); FIELD.md / 2026-11-20 (§12 step 5a, §12b); shoofi-server@feat/social-learning-loop / 2026-12-16 (§9c the per-kind metrics and review72, §12 "Read first" 2 + the block's `learned` + "After the week", §13 the learned lines)
 scope: WHEN, WHAT and WHY we post on Shoofi's own Facebook Page and Instagram to grow followers. The voice is CORE.md §1; this file never overrides it.
 ---
 
@@ -340,11 +340,17 @@ total cost; **anything paid stops for a person's yes.**
 - per day, each account: reach, views, new followers, profile views, interactions, and the
   **follower total** (kept since syncing began);
 - per post (latest 25 per network, re-read for 30 days): reach, views, likes, comments,
-  **shares**, saves — so **shares ÷ reach is computable today**;
+  **shares**, saves — so **shares ÷ reach is computable today**; since 2026-12-16 also **follows**
+  and profile visits per Instagram feed post or carousel, and **average watch time** per Reel
+  (`avgWatchMs`; Meta gives Reels no follows);
+- per post, its **72-hour verdict** (`review72` on the media row, since 2026-12-16): judged once
+  against the median of our previous 20 posts — reach and shares / saves / follows per reach as
+  "× our usual", and `hit` / `usual` / `flop` / `new`. Your weekly job hands you the latest ten
+  with the slot's WHY (§12, "After the week");
 - per Story, only during its 24 hours.
 
-**Not read yet:** follows per post, non-follower reach, Reel watch time and skip rate, when our
-followers are online, follower demographics. Until they are, say "not measured" — never infer.
+**Not read yet:** non-follower reach per post (Meta gives it per account only), Reel skip rate,
+when our followers are online, follower demographics. Until they are, say "not measured" — never infer.
 Facebook insights need a Page with 100+ likes.
 
 ---
@@ -401,8 +407,10 @@ Each is a repeatable slot. "Buildable" is against §9 **today**.
 
 ### Read first, in this order
 1. **CORE.md** (voice, approval chain, coupons) and §0 above.
-2. **Last two weeks of results** — `shoofi.socialInsights`: per post shares ÷ reach, reach,
-   saves; per day the follower total for each page. Which format, series and hour travelled?
+2. **Our results** — the job's "How OUR recent posts did" lines (each post's 72-hour verdict
+   against our usual, with the slot's WHY) and "What you concluded in earlier weeks"; deeper in
+   `shoofi.socialInsights` (`review72` per media row) and the follower total per day. Which format,
+   series and hour travelled?
 3. **What is already live, scheduled or drafted** — `shoofi.socialPublications`,
    `shoofi.marketingItems`. Never plan on top of it; never repeat a store from the last 14 days.
 4. **What is true this week** — live stores, top dishes of the last 7 days with photos, new
@@ -448,6 +456,7 @@ and stores it (`shoofi-server services/marketing/social-plan.js absorbPlan`):
 ```social-plan
 {"week":"YYYY-MM-DD (the week's Sunday, as the job gave it)",
  "summary":"<Hebrew, two sentences: the idea of the week>",
+ "learned":["<Hebrew, at most 3: a rule OUR numbers confirmed or contradicted at least twice — dates and numbers; [] when nothing is that clear>"],
  "slots":[{"day":"YYYY-MM-DD","time":"HH:MM","format":"post|story|reel|carousel",
    "targets":["facebook","instagram"],"series":"<§10 series or one-off>",
    "subject":{"kind":"product|deal|coupon|store|store_new|page","id":"…","appName":"…"} or null,
@@ -499,9 +508,12 @@ and stores it (`shoofi-server services/marketing/social-plan.js absorbPlan`):
   where they matter; the block has no fields for them yet.
 
 ### After the week
-At 72 hours for each post, record shares ÷ reach, reach, saves and the page's follower change
-against the slot's WHY. A rule that our numbers confirm or contradict **twice** goes into §13,
-with the dates.
+At 72 hours each post is judged by the server (`review72`, since 2026-12-16) — shares, saves and
+follows per reach and the reach, against our usual — and the next weekly job hands you those
+results next to each slot's WHY. A rule that our numbers confirm or contradict **twice** goes into
+the block's `learned` (at most 3 lines, with the dates and the numbers): it is kept on the week,
+shown to the owner under «מה למדנו מהתוצאות», and handed back to you the weeks after. You cannot
+write this file; a lesson that keeps holding is copied into §13 by a person.
 
 ---
 
@@ -518,7 +530,9 @@ at most two of four posts are a dish or an offer), FIELD.md is the newer evidenc
 ## 13. Things learned (ours — newest first)
 
 Nothing yet: the playbook starts 2026-11-19 from research alone. Add a line per finding —
-date, what was tested, the numbers, which rule above it confirms or changes.
+date, what was tested, the numbers, which rule above it confirms or changes. The agent's weekly
+`learned` lines (`socialWeekPlans.learned`, the plan screen's «מה למדנו מהתוצאות») are where
+candidates come from; copy one here once it has held.
 
 ## 14. Known thin spots — do not present these as settled
 
