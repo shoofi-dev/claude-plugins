@@ -152,9 +152,10 @@ handle was approved.
 
 ### 3a3. The first comment (2026-12-16)
 Every post and reel gets ONE comment under it when it goes out, added by the publisher: on Facebook
-the clickable link https://shoofi.app (a link in a Facebook post's own text costs reach), on
-Instagram where to find us («… — الرابط بالبايو» — no link is clickable there). A post about a store
-names the store. The owner can replace it with their own text, switch it off, or set it back to
+the clickable store link (the one the app's store page shares — a tap opens that store's menu, after
+installing or in the app already, within 72 hours; a link in a Facebook post's own text costs reach),
+on Instagram where to find us («… — الرابط بالبايو» — no link is clickable there). A post about a
+store names the store and links to it. The owner can replace it with their own text, switch it off, or set it back to
 automatic on the scheduling screen. So don't put the order link or "link in bio" in the caption
 yourself — the comment carries it. A story gets none.
 
