@@ -860,9 +860,9 @@ Role: **places** the order and **tracks** it. The origin of the whole lifecycle.
     orange since 2026-12-04, orders CORE invariant 37; a pickup order the store delayed says the
     new time);
     a white sheet scrolls up with the courier's first name (role «الكابتن» / «השליח») or the
-    store, a WhatsApp button — to the courier while on the way when the booking carries
-    `driver.phone` (`driverWhatsAppPhone`, 05x → 9725x; Sari 2026-12-04), else Shoofi support
-    (`waSupportPhone`; twins and «مشكلة في الطلب؟» always support) — the twin note, rating once
+    store, a WhatsApp button — always Shoofi support (`waSupportPhone`), never the courier: the
+    courier link (`driverWhatsAppPhone`, Sari 2026-12-04) was taken back off on 2026-12-12 (Sari),
+    and twins and «مشكلة في الطلب؟» were always support; the server no longer sends the courier's phone to a customer either — the twin note, rating once
     delivered, the items (`order.order.items`),
     store → `order.order.address` (+ `notes`), and the price summary
     (`helpers/order-price-breakdown`, shared with the order screen). Shop vs restaurant for the
@@ -1017,7 +1017,7 @@ Role: **places** the order and **tracks** it. The origin of the whole lifecycle.
     or a `CrossSellPill` loads the store and its menu with the fetch-only
     `getStoreDataFromServer` / `getMenuFromServer` (2-min per-store cache), builds the line as the
     menu's product screen does (`helpers/chat-cart-line.ts` `buildCartLine`; choices in
-    `ChatProductSheet`, `single` / `multi` only) and calls `cartStore.addProductToCartForStore`.
+    `ChatProductSheet`, the store's `ExtrasSection` rows) and calls `cartStore.addProductToCartForStore`.
     Straight in only when there is nothing to choose and no default pre-chosen. A dish the store
     no longer sells (not `isInStore`, stock 0, a mandatory choice all out of stock) is said in
     the chat (`add_unavailable`) and nothing is added. Anything it cannot do exactly like the

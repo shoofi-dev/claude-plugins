@@ -1,6 +1,6 @@
 {
   "doc": "menu-catalog",
-  "lastVerified": "shoofi-server@feat/admin-image-generate + shoofi-delivery-web@feat/admin-image-generate / 2026-12-12 (reference §7p catalog-image); shoofi-server@feat/search-dish-server-fields 4266bfe1 / 2026-12-06 (reference §7o: POST /api/menu/search per-dish price (category discount applied), originalPrice/discountPercent, img, soldByWeight, hasRequiredOptions, onMenu from services/search/dish-fields.js; platform flag isSearchDishPhotosEnabled gates the app's after-Enter dish carousel); shoofi-server@feat/partner-action-trail / 2026-11-28 (invariant 36 + reference §2: product-update-history, the actor on store-update-history, the partner app in the admin audit log, the audit map gains quantity / isHidden / byCategory / calendar hours; uncommitted worktree); shoofi-delivery-web@feat/import-warnings / 2026-11-22 (reference §2: the Excel product import checks the file against the template, needs an explicit OK for rows without Arabic, a 90 s per-request limit and an on-screen summary; two new import-issue codes); shoofi-server@fix/product-update-image-error / 2026-11-21 (reference §7: a failed imageUrl on product/update answers 422/502, any other throw 500, nothing saved); shoofi-server@475b0cb5 (#633 merged) / 2026-11-17 (invariant 35 + reference 7n: menu copy between stores, new ids + full remap, resets, replace + rollback, PRICE_EDIT_ROLES gate (no accountant); menu-copy pins single-path since server#633 merged); shoofi-server@feat/kopa-qr-shared-menu / 2026-11-13 (invariant 34 + reference 7m: the QR menu shares the app menu, rule collections, qrOnly needs isHidden, 20 s cache); shoofi-server@feat/kopa-phase7 (invariant 33 + reference §7k — Kopa phase 7a product writes: /api/kopa/products/{insert,update,is-in-store,is-hidden,delete} mount routes/product.js handlers behind KOPA_OWNER + sameStoreAsGate; uncommitted worktree) / 2026-11-12; shoofi-server@fix/pizza-free-topping-count (#479) + shoofi-app@design/round-2 b581604 (reference §4 free pizza-topping slots) / 2026-11-07; shoofi-server@feat/menu-admin-out-of-store-until (invariant 4 outOfStoreUntil admin-only projection + 07:00 restore) / 2026-11-08; shoofi-server@fix/voice-sounds-alike + shoofi-app@feat/chat-sounds-like (invariant 14 misheard dish name, soundsLike) / 2026-11-02; shoofi-server@feat/chat-store-focus + shoofi-app@feat/chat-store-focus (invariant 14 \"do THEY have\", store_no_match) / 2026-11-01; shoofi-app@feat/chat-stay-in-chat (invariant 19 the chat never leaves by itself) / 2026-11-01; shoofi-server@fix/onboarding-cuisines-closed-stores (invariant 19 onboarding cuisines from all area stores) / 2026-11-01; shoofi-server@feat/support-agent (invariant 16 MODELS.support + converse()) / 2026-11-01; shoofi-server@9a07c2fb (feat/coupon-detail-link) / 2026-10-31 (CORE invariant 18 — the three public-coupon filters stay separate); shoofi-server@feat/marketing-generate (invariant 16 MODELS.marketing + 5.5 price rows) / 2026-10-30; shoofi-server@feat/extras-icons-pipeline (extras icons, invariant 29) / 2026-10-30; shoofi-server@fix/catalog-admin-auth (category/explore route auth, public store card, invariant 27) / 2026-10-30; shoofi-server@fix/store-update-auth (invariant 28) / 2026-10-30; shoofi-server@fix/product-admin-auth (invariant 26) / 2026-10-30; shoofi-server@feat/store-launch-date (invariant 25) / 2026-10-28; shoofi-server@9cf91e62 + uncommitted feat/coupon-drafts worktree (translations, invariant 24) / 2026-10-26; rest shoofi-server@1870b2ff / 2026-10-19",
+  "lastVerified": "shoofi-server@fix/for-you-chat-real-prompts 171ab21a + feat/for-you-chat-freestyle a81dd06e + feat/proactive-nudges fc5a272f + feat/saved-carts 949696bd (all open) / 2026-12-15 (invariant 11 bread-is-side + grocery storeKind; invariants 37-38; reference §7q-§7s); shoofi-server@feat/search-dish-server-fields 4266bfe1 / 2026-12-06 (reference §7o: POST /api/menu/search per-dish price (category discount applied), originalPrice/discountPercent, img, soldByWeight, hasRequiredOptions, onMenu from services/search/dish-fields.js; platform flag isSearchDishPhotosEnabled gates the app's after-Enter dish carousel); shoofi-server@feat/partner-action-trail / 2026-11-28 (invariant 36 + reference §2: product-update-history, the actor on store-update-history, the partner app in the admin audit log, the audit map gains quantity / isHidden / byCategory / calendar hours; uncommitted worktree); shoofi-delivery-web@feat/import-warnings / 2026-11-22 (reference §2: the Excel product import checks the file against the template, needs an explicit OK for rows without Arabic, a 90 s per-request limit and an on-screen summary; two new import-issue codes); shoofi-server@fix/product-update-image-error / 2026-11-21 (reference §7: a failed imageUrl on product/update answers 422/502, any other throw 500, nothing saved); shoofi-server@475b0cb5 (#633 merged) / 2026-11-17 (invariant 35 + reference 7n: menu copy between stores, new ids + full remap, resets, replace + rollback, PRICE_EDIT_ROLES gate (no accountant); menu-copy pins single-path since server#633 merged); shoofi-server@feat/kopa-qr-shared-menu / 2026-11-13 (invariant 34 + reference 7m: the QR menu shares the app menu, rule collections, qrOnly needs isHidden, 20 s cache); shoofi-server@feat/kopa-phase7 (invariant 33 + reference §7k — Kopa phase 7a product writes: /api/kopa/products/{insert,update,is-in-store,is-hidden,delete} mount routes/product.js handlers behind KOPA_OWNER + sameStoreAsGate; uncommitted worktree) / 2026-11-12; shoofi-server@fix/pizza-free-topping-count (#479) + shoofi-app@design/round-2 b581604 (reference §4 free pizza-topping slots) / 2026-11-07; shoofi-server@feat/menu-admin-out-of-store-until (invariant 4 outOfStoreUntil admin-only projection + 07:00 restore) / 2026-11-08; shoofi-server@fix/voice-sounds-alike + shoofi-app@feat/chat-sounds-like (invariant 14 misheard dish name, soundsLike) / 2026-11-02; shoofi-server@feat/chat-store-focus + shoofi-app@feat/chat-store-focus (invariant 14 \"do THEY have\", store_no_match) / 2026-11-01; shoofi-app@feat/chat-stay-in-chat (invariant 19 the chat never leaves by itself) / 2026-11-01; shoofi-server@fix/onboarding-cuisines-closed-stores (invariant 19 onboarding cuisines from all area stores) / 2026-11-01; shoofi-server@feat/support-agent (invariant 16 MODELS.support + converse()) / 2026-11-01; shoofi-server@9a07c2fb (feat/coupon-detail-link) / 2026-10-31 (CORE invariant 18 — the three public-coupon filters stay separate); shoofi-server@feat/marketing-generate (invariant 16 MODELS.marketing + 5.5 price rows) / 2026-10-30; shoofi-server@feat/extras-icons-pipeline (extras icons, invariant 29) / 2026-10-30; shoofi-server@fix/catalog-admin-auth (category/explore route auth, public store card, invariant 27) / 2026-10-30; shoofi-server@fix/store-update-auth (invariant 28) / 2026-10-30; shoofi-server@fix/product-admin-auth (invariant 26) / 2026-10-30; shoofi-server@feat/store-launch-date (invariant 25) / 2026-10-28; shoofi-server@9cf91e62 + uncommitted feat/coupon-drafts worktree (translations, invariant 24) / 2026-10-26; rest shoofi-server@1870b2ff / 2026-10-19",
   "repos": {
     "shoofi-server": {
       "files": [
@@ -526,6 +526,8 @@
         {"file": "services/marketing/generate/budget.js", "regex": "what: \\{ \\$in: \\[\"image\", \"catalog-image\"\\] \\}", "desc": "reference §7p: catalog-image renders count against the daily image limit"},
         {"file": "services/marketing/generate/image-models.js", "regex": "\"5:3\": \\[\"16:9\", \"3:2\"\\]", "desc": "reference §7p: a 5:3 cover is drawn 16:9 and cut"},
         {"file": "routes/catalog-image-generate.js", "regex": "const IMAGE_ROLES = \\[\"master\", \"admin\", \"manager\", \"senior\", \"operator\", \"editor\"\\];", "desc": "reference §7p: no viewer / accountant, drawing spends credits"},
+        {"file": "services/ordering-intelligence/dish-types.js", "regex": "(?:if \\(startsWithBread\\(nameAR\\) \\|\\| startsWithBread\\(nameHE\\)\\) return \"side\";|function classifyProduct\\(\\{ nameAR, nameHE, categoryNames = \\[\\] \\}\\) \\{\\n  return \\()", "desc": "CORE invariant 11 / reference §2: a name starting with bread (خبز / לחם / לחמניה / לחמניות) is dish type side, ungated - drop the valid-before leg (classifyProduct straight to return) once shoofi-server fix/for-you-chat-real-prompts has merged"},
+        {"file": "services/ordering-intelligence/suggest-service.js", "regex": "(?:const inStores = \\{ appName: \\{ \\$in: appNames \\}, storeKind: \\{ \\$ne: \"grocery\" \\} \\};|const inStores = \\{ appName: \\{ \\$in: appNames \\} \\};)", "desc": "CORE invariant 11: every meal candidate query leaves grocery rows out (storeKind != grocery) - drop the valid-before leg (no storeKind) once shoofi-server feat/for-you-chat-freestyle has merged"},
         {
           "file": "routes/menu.js",
           "regex": "\\.\\.\\.\\(isAdminApp \\? \\{ outOfStoreUntil: 1 \\} : \\{\\}\\)",
@@ -1008,7 +1010,7 @@
         },
         {
           "file": "services/ordering-intelligence/suggest-service.js",
-          "regex": "const taste = person \\? EMPTY_TASTE : ownTaste",
+          "regex": "(?:const )?taste = person \\? EMPTY_TASTE : ownTaste",
           "desc": "doc CORE invariant 18: forPerson drops the customer's own taste — 'for Mom' never shows the customer's usual"
         },
         {
@@ -1798,7 +1800,7 @@
         },
         {
           "file": "services/ordering-intelligence/suggest-service.js",
-          "regex": "const docs = filterByAvoid\\(found, profile\\?\\.stated\\?\\.avoid\\);",
+          "regex": "(?:const|let) docs = filterByAvoid\\(found, profile\\?\\.stated\\?\\.avoid\\);",
           "desc": "doc CORE invariant 18: avoid filters the candidates right after the index read — before the rules AND before Claude"
         },
         {
@@ -2143,7 +2145,7 @@
         },
         {
           "file": "services/ordering-intelligence/suggest-service.js",
-          "regex": "(?:const cards = dropAtServe\\(live, docsByKey, avoid, craving, trace\\)\\.slice\\(0, limit\\);|const cards = byOptionFit\\(dropAtServe\\(live, docsByKey, avoid, craving, trace\\), optionRequest\\)\\.slice\\(0, limit\\);)",
+          "regex": "(?:const cards = dropAtServe\\(live, docsByKey, avoid, craving, trace\\)\\.slice\\(0, limit\\);|const cards = byOptionFit\\(dropAtServe\\((?:live|liveCards), docsByKey, avoid, craving, trace\\), optionRequest\\)\\.slice\\(0, limit\\);)",
           "desc": "doc CORE invariant 18: the last check at serve time, on both paths"
         },
         {
@@ -2318,8 +2320,13 @@
         },
         {
           "file": "routes/for-you.js",
-          "regex": "if \\(ids\\.size >= MAX_SEEN\\) break;",
+          "regex": "function sanitizeSeen\\(seen, max = MAX_SEEN\\) \\{[\\s\\S]*?if \\(ids\\.size >= max\\) break;",
           "desc": "doc CORE invariant 23: a quick reply prefers what the chat has not shown — the first 40 sent are kept — the newest, as the list is newest first"
+        },
+        {
+          "file": "routes/for-you.js",
+          "regex": "shown: page === true \\? sanitizeSeen\\(shown, MAX_SHOWN\\) : \\[\\],",
+          "desc": "doc reference §7q show more: «عرض المزيد» sends every card id of the row as `shown`, up to MAX_SHOWN (400); `seen` stays 40"
         },
         {
           "file": "routes/for-you.js",
@@ -2363,7 +2370,7 @@
         },
         {
           "file": "services/ordering-intelligence/suggest-service.js",
-          "regex": "(?:const cards = dropAtServe\\(live, docsByKey, avoid, craving, trace\\)\\.slice\\(0, limit\\);\\n\\s*const served = await topUpSeen\\(ranked, cards, \\{ limit, dbFor, docsByKey, avoid, craving, trace \\}\\);|const cards = byOptionFit\\(dropAtServe\\(live, docsByKey, avoid, craving, trace\\), optionRequest\\)\\.slice\\(0, limit\\);\\n\\s*const served = await topUpSeen\\(ranked, cards, \\{ limit, dbFor, docsByKey, avoid, craving, trace \\}\\);)",
+          "regex": "(?:const cards = dropAtServe\\(live, docsByKey, avoid, craving, trace\\)\\.slice\\(0, limit\\);\\n\\s*const served = await topUpSeen\\(ranked, cards, \\{ limit, dbFor, docsByKey, avoid, craving, trace \\}\\);|const cards = byOptionFit\\(dropAtServe\\((?:live|liveCards), docsByKey, avoid, craving, trace\\), optionRequest\\)\\.slice\\(0, limit\\);\\n\\s*const served = await topUpSeen\\(ranked, cards, \\{ limit, dbFor, docsByKey, avoid, craving, trace \\}\\);)",
           "desc": "doc CORE invariant 23: a quick reply prefers what the chat has not shown — the top-up is decided on the cards that passed the live re-check and the last check"
         },
         {
@@ -2388,7 +2395,7 @@
         },
         {
           "file": "services/ordering-intelligence/suggest-service.js",
-          "regex": "trace\\.seen = appliesSeen\\(mode, text\\) \\? \\(seen \\|\\| \\[\\]\\)\\.length : 0;",
+          "regex": "trace\\.seen = appliesSeen\\(mode, text\\)(?: \\|\\| moreMode)? \\? \\(seen \\|\\| \\[\\]\\)\\.length : 0;",
           "desc": "doc CORE invariant 23: a quick reply prefers what the chat has not shown — the served line counts the ids applied, 0 when the mode ignores them"
         },
         {
@@ -2999,7 +3006,7 @@
         },
         {
           "file": "hooks/useChatAddToCart.ts",
-          "regex": "(?:return \\{ sheet, busyCardId, quickAdd, addFromSheet, closeSheet, clearSheet, onAction, decrement \\};|return \\{ sheet, busyCardId, quickAdd, addFromSheet, closeSheet, clearSheet, onAction, decrement, startFromReply \\};)",
+          "regex": "(?:return \\{ sheet, busyCardId, quickAdd, addFromSheet, closeSheet, clearSheet, onAction, decrement \\};|return \\{ sheet, busyCardId, quickAdd, addFromSheet, closeSheet, clearSheet, onAction, decrement, startFromReply \\};|return \\{ sheet, busyCardId, quickAdd, addFromSheet, closeSheet, clearSheet, onAction, decrement, startFromReply, askWhichLine \\};)",
           "desc": "doc CORE invariant 19 / reference §7f: the chat-add hook's own API — startFromReply is the one-message order entry point, alongside quickAdd and the sheet. TRANSITIONAL: the first alternative is the pre-#83 form of the same return — drop it once shoofi-app #83 is on main"
         },
         {
@@ -3104,8 +3111,8 @@
         },
         {
           "file": "components/for-you/bubble-math.ts",
-          "regex": "export const BUBBLE_HIDDEN_ROUTES = \\[\\n\\s*\"for-you\",\\n\\s*\"checkout-screen\",\\n\\s*\"pick-time-screen\",\\n\\s*\"credit-cards\",\\n\\s*\"add-credit-card\",\\n\\s*\"order-submitted\",\\n\\s*\"login\",\\n\\s*\"verify-code\",\\n\\s*\"insert-customer-name\",\\n\\s*\"ai-helper-onboarding\",\\n\\s*\"product-preview\",\\n\\];",
-          "desc": "doc CORE invariant 20 / reference §7g: the bubble never floats over the chat, checkout, payment, order-submitted, login or onboarding — matched by ROUTE NAME, so a new money / order / login screen must be added here"
+          "regex": "export const BUBBLE_HIDDEN_ROUTES = \\[\\n\\s*\"for-you\",\\n\\s*\"checkout-screen\",\\n\\s*\"pick-time-screen\",\\n\\s*\"credit-cards\",\\n\\s*\"add-credit-card\",\\n\\s*\"order-submitted\",\\n\\s*// Order tracking: the bubble sat on the sheet's WhatsApp / call buttons \\(bottom-left\\)\\.\\n\\s*\"active-orders\",\\n\\s*\"order-tracking\",\\n\\s*\"login\",\\n\\s*\"verify-code\",\\n\\s*\"insert-customer-name\",\\n\\s*\"ai-helper-onboarding\",\\n\\s*\"product-preview\",\\n\\];",
+          "desc": "doc CORE invariant 20 / reference §7g: the bubble never floats over the chat, checkout, payment, order-submitted, order tracking, login or onboarding — matched by ROUTE NAME, so a new money / order / login screen must be added here"
         },
         {
           "file": "components/for-you/bubble-math.ts",
@@ -3169,7 +3176,7 @@
         },
         {
           "file": "components/for-you/ChatBubbleOverlay.tsx",
-          "regex": "if \\(chatInStack\\) navigationRef\\.dispatch\\(StackActions\\.popTo\\(\"for-you\", \\{ restore: true \\}\\)\\);\\n\\s*else \\(navigationRef as any\\)\\.navigate\\(\"for-you\", \\{ mode: \"opener\", restore: true \\}\\);",
+          "regex": "if \\(chatInStack\\) navigationRef\\.dispatch\\(StackActions\\.popTo\\(\"for-you\", \\{ restore: true(?:, \\.\\.\\.tab)? \\}\\)\\);\\n\\s*else \\(navigationRef as any\\)\\.navigate\\(\"for-you\", \\{ mode: \"opener\", restore: true(?:, \\.\\.\\.tab)? \\}\\);",
           "desc": "doc CORE invariant 20 / reference §7g: expand pops back to a chat still in the stack (never a second copy), else navigates with restore"
         },
         {
@@ -3264,8 +3271,8 @@
         },
         {
           "file": "stores/for-you/index.ts",
-          "regex": "const seen = !input\\.text && input\\.mode && SEEN_MODES\\.includes\\(input\\.mode\\) \\? this\\.seenCardIds\\(\\) : \\[\\];",
-          "desc": "doc CORE invariant 23: never for typed text, only for the seen modes"
+          "regex": "(?:const seen = !input\\.text && input\\.mode && SEEN_MODES\\.includes\\(input\\.mode\\) \\? this\\.seenCardIds\\(\\) : \\[\\];|const seen = typed \\|\\| \\(input\\.mode && SEEN_MODES\\.includes\\(input\\.mode\\)\\) \\? this\\.seenCardIds\\(\\) : \\[\\];)",
+          "desc": "doc CORE invariant 23: the seen modes, and (shoofi-app feat/for-you-chat-freestyle) every typed message, which the server reads only for a more follow-up - drop the valid-before leg (!input.text) once that app branch has merged"
         },
         {
           "file": "screens/ai-helper/AiHelperOnboardingScreen.tsx",

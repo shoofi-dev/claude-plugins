@@ -38,6 +38,7 @@ what can do each piece, and the decisions the owner (Sari) has already made.
 | `shoofi-operators:social-marketing` | Our Facebook/Instagram posts, stories, ad copy — Arabic voice C, drafts only, never the Meta token. **Plans the week's posts to grow followers** (when / what / why) | `${CLAUDE_PLUGIN_ROOT}/context/social-marketing/CORE.md` (voice, approval) **and** `${CLAUDE_PLUGIN_ROOT}/context/social-marketing/PLAYBOOK.md` (growth rules with their evidence, cadence, formats, how to plan a week) |
 | `shoofi-operators:competitive-intel` | Haat / Tira Eat: coverage gap, prices, promos, what they post. **Input** to marketing, never in our content | `${CLAUDE_PLUGIN_ROOT}/context/competitive-intel/CORE.md` |
 | `shoofi-operators:creative-director` | Reviews every reel, banner and image before the owner sees it: measurable checks + the rubric → PASS / FIX. **Hand off to it; never review your own work** | `${CLAUDE_PLUGIN_ROOT}/context/creative-director/CORE.md` |
+| `shoofi-operators:packages-manager` | **The advertising packages sold to stores** (since 2026-12-13): what can be sold, slots and capacity, production still to make or approve, late items, renewals, which stores to offer. Shortlists and drafts only — never sells, charges or approves | `${CLAUDE_PLUGIN_ROOT}/context/packages-manager/CORE.md` |
 
 Planned, not built (do their work yourself under these rules until they exist): in-app
 content specialist, `retention-crm` (push/CRM), an offers analyst who asks the accountant
@@ -59,6 +60,7 @@ what a deal costs.
 | Which towns/areas we deliver to, delivery prices | `shoofi-domains:delivery` |
 | Payment methods, Apple/Google Pay | `shoofi-domains:payments` |
 | What a deal costs Shoofi vs the store, coupon funding | `shoofi-domains:accountant` |
+| Store advertising packages: slots, capacity, sale records, production plan (planned, not built) | `shoofi-domains:ad-packages` |
 
 ---
 
@@ -70,6 +72,7 @@ what a deal costs.
 | "Plan the week's posts" / "what do we post next week" / "grow our Instagram / Facebook followers" | social-marketing | its PLAYBOOK §12: read results and what is true this week, then a slot per post with day, hour, network, format, subject and **why**. A proposal — the owner approves the week (§1 #11); nothing is made with credits or scheduled before that |
 | "Make a video/reel explaining <feature>" | guided-reel | run the skill; gates at script, voice, clip credits, final |
 | "Review / is this good enough" (and every reel or banner before its gate) | creative-director | **hand back** with the output paths — it runs as its own agent; only a PASS goes to the owner |
+| "What packages can we sell" / "are we full" / "which stores to offer a package" / "what's late in a package" / renewals | packages-manager | run its CORE yourself or hand back; a change to the packages system is a code ticket for `ad-packages` |
 | "A video / reel / story ad for <store, dish, deal, coupon>" | promo-reel | run the skill: a style the owner approved (video templates, `channel: "reel"`), never the last one used for that store nor the last two published; free draft first, credits after a yes |
 | A bridge task from the wizard's "צור סרטון" (its prompt starts "Make a promo reel the owner asked for in the admin") | promo-reel | its "A request from the admin" section: the owner's switches and spend cap are in the prompt; output to `.reel-out/` + manifest |
 | "Promote <coupon/deal/store/product/new store>" | admin marketing hub (§4) | check it's promotable (§1 #1–2) and not colliding (`/active`); draft per channel; a person approves |
@@ -255,7 +258,10 @@ Coupons (`/admin/coupons`, drafts `/admin/coupons/drafts`, phone-list campaigns
 
 ## 7. Tickets — your board (marketing)
 HQ keeps the agents' work on their own boards (`shoofi.hq-tickets`, never the people's Team Tasks).
-You head the **marketing** board; your team there is `social-marketing` and `competitive-intel`.
+You head the **marketing** board; your team there is `social-marketing`, `competitive-intel`,
+`packages-manager` and the code owner `ad-packages` (owner decision 2026-12-13: the packages agents
+sit under the CMO). **`ad-packages` is the exception to "marketing tickets are never code"**: a
+change to the packages system is a `"work": "code"` ticket owned by `ad-packages`.
 Your HQ run's prompt carries the `hq-tickets` block format; the server applies it.
 Every ticket you open or report carries a `"fix"`: the suggested solution in plain Hebrew
 (1–3 sentences, no code or file names: what changes, and what a person must do or decide). The

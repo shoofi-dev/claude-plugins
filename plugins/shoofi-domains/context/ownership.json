@@ -22,6 +22,11 @@
         "services/menu/combo-snapshots.js",
         "services/ordering-intelligence/",
         "routes/for-you.js",
+        "services/proactive/",
+        "routes/nudges.js",
+        "utils/crons/proactive-nudges-cron.js",
+        "services/saved-carts/",
+        "routes/saved-carts.js",
         "utils/crons/suggest-index-cron.js",
         "bin/build-suggest-index.js",
         "bin/label-products.js",
@@ -57,7 +62,15 @@
         "stores/ai-helper/",
         "helpers/ai-helper-copy.ts",
         "hooks/useChatAddToCart.ts",
-        "helpers/chat-cart-line.ts"
+        "helpers/chat-cart-line.ts",
+        "helpers/chat-lines.ts",
+        "hooks/useChatLines.ts",
+        "stores/nudges/",
+        "hooks/useNudges.ts",
+        "helpers/nudge-copy.ts",
+        "utils/open-nudge-from-push.ts",
+        "screens/saved-carts",
+        "components/saved-carts/"
       ],
       "shoofi-delivery-web": [
         "src/views/admin/dish-types/",
