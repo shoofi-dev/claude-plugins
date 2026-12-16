@@ -122,7 +122,7 @@ What follows from it:
 2. **Carousels and one-line pictures out-earn Reels in likes for the two best accounts.**
    Swiggy: carousels 8,143 against Reels 549. Zomato: pictures 4,423 and carousels 3,453 against
    Reels 1,277. Reels still bring the views (reach to non-followers, PLAYBOOK §2a). The mix
-   wants both — a carousel can be published since 2026-12-16, made by hand (PLAYBOOK §9b).
+   wants both — a carousel is a plan slot since 2026-12-16, its pictures the owner's (PLAYBOOK §9b).
 3. **Captions are one short line.** 32–90 characters at the top accounts. The idea is in the
    picture or the video; the caption is the punchline. Hashtags: none (Talabat alone uses 2–3).
 4. **The posts that travel ask the viewer to do one small thing with a friend**: Swiggy's "tag
@@ -178,7 +178,7 @@ Each is a candidate until our own numbers confirm it (PLAYBOOK §13).
    [SCAN §1, §4.5]
 9. **Order data is a post.** On a world food day or at month end: "the most ordered … in
    <town>" from our own orders. A number, a real photo of the winning dish, no customer named.
-   As a hand-made carousel (PLAYBOOK §9a). [SCAN §1 May/June] · study rules 7, 8
+   As a `carousel` slot (PLAYBOOK §9a). [SCAN §1 May/June] · study rules 7, 8
 10. **The forward test.** Before a slot is handed in: would the owner forward this to the family
     group? If not, it is a notice — move it to a Story or drop it. · study rule 2
 11. **At most two of the four weekly posts are a dish or an offer.** · study rule 1 (Zomato ~8%
