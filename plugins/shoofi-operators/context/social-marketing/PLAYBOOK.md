@@ -225,8 +225,9 @@ them at that rate, and never a week with zero posts.**
   record**, and says "tag" or "Collab". Never guess a handle.
 - A Collab needs the restaurant to publish or accept. That is a person's conversation with the
   store — put it in the plan as a request, days ahead; do not assume a yes.
-- Our publisher cannot send a Collab invite or a tag yet (§9b). Until it can, the plan says who
-  must add it by hand.
+- Our publisher sends the Collab invite itself on a post about a store whose Instagram handle was
+  approved (CORE.md §3a2) — the creator's posts and, since 2026-12-16, every plan post about a store.
+  The store still has to accept in its app: plan a Collab as a request, days ahead.
 - Stores' own pages (Shoofi Studio) are not ours to post to (CORE.md §3).
 
 ---
@@ -326,7 +327,7 @@ total cost; **anything paid stops for a person's yes.**
 |---|---|
 | Facebook: text, single photo, multi-photo post (a carousel, 2026-12-16), video (as a plain Page video), image and video Story | **Facebook Reel** |
 | Instagram: single JPEG picture, **carousel of 2–10 pictures** (2026-12-16 — a `carousel` plan slot, or by hand in «פרסום ידני»; the owner uploads the pictures), video as a **Reel**, image and video Story, a store's @mention and **Collab invite** on a feed post (2026-12-13) | video slides in a carousel |
-| | account tag, location tag, first comment, alt text, reel cover, Trial Reel, AI label |
+| | account tag, location tag, alt text, reel cover, Trial Reel, AI label (the **first comment** is sent since 2026-12-16 — CORE.md §3a3) |
 
 - A post goes out at its scheduled minute only after a person approved it (CORE.md §3).
 - Story link, poll and location stickers cannot be added by Meta's API at all — a Story that
