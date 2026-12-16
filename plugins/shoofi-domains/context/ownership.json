@@ -176,7 +176,12 @@
         "services/promotions/",
         "routes/admin/coupon-drafts.js",
         "services/coupons/coupon-drafts.js",
-        "services/coupons/coupon-draft-assistant.js"
+        "services/coupons/coupon-draft-assistant.js",
+        "services/payments/store-debt.js",
+        "services/payments/masav-from-reports.js",
+        "services/payments/masav-banks.js",
+        "routes/admin/store-debt.js",
+        "scripts/seed-store-debt-openings.js"
       ],
       "shoofi-delivery-web": [
         "src/views/admin/DriverPayments.tsx",
@@ -185,7 +190,11 @@
         "src/views/admin/driver-reports/",
         "src/views/admin/generate-stores-summaries.tsx",
         "src/views/admin/coupon-drafts/",
-        "src/apis/admin/coupon-drafts.ts"
+        "src/apis/admin/coupon-drafts.ts",
+        "src/views/admin/store-debt/",
+        "src/views/admin/masav/",
+        "src/utils/store-debt.ts",
+        "src/apis/admin/store-debt.ts"
       ]
     },
     "delivery": {
