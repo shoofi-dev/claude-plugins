@@ -155,7 +155,9 @@ Every post and reel gets ONE comment under it when it goes out, added by the pub
 the clickable store link (the one the app's store page shares — a tap opens that store's menu, after
 installing or in the app already, within 72 hours; a link in a Facebook post's own text costs reach),
 on Instagram where to find us («… — الرابط بالبايو» — no link is clickable there). A post about a
-store names the store and links to it. The owner can replace it with their own text, switch it off, or set it back to
+store names the store and links to it. The link is shortened (TinyURL, the admin's own shortener).
+What a post will carry — this comment, the @mention and the collab invite — shows on the קידום card
+and in «צור» («מה יוצא עם הפוסט») before it goes out. The owner can replace it with their own text, switch it off, or set it back to
 automatic on the scheduling screen. So don't put the order link or "link in bio" in the caption
 yourself — the comment carries it. A story gets none.
 
