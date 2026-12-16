@@ -1634,6 +1634,9 @@ keeps them out of settlement by their `source`.)
       paid. Shoofi-funded compensations to CUSTOMERS are not summed (a coupon one is counted when
       redeemed, inside `couponsFromShoofi`; a cash one has no payout path) — never add them back.
       Coins are never Shoofi spend. No snapshot = `null`, never 0; an open month is an estimate.
+      Own cash is never guessed: acquirer money in transit counts only months covered by BOTH a
+      snapshot with card sales and bank rows; a gap or a negative result makes it — and own cash
+      and runway — null with a reason.
     - The cron and the backfill have no admin token, so the overview runs with `inProcess: true`:
       the store engine gets `inProcessReportSources` (`services/payments/store-report-reads.js`, the
       partner screen's readers, tied to the HTTP route by `partner-summary-report-tieout.js`) as
@@ -1649,7 +1652,9 @@ keeps them out of settlement by their `source`.)
       upload (409 `CHAIN_BROKEN`) unless forced. VAT only through `utils/vat.js` (invariant 4).
     - The payout-run check compares the "Partner & courier payouts" rows of month X's run days
       (≥ `payoutRunMinRows` rows on a day) with snapshot[X−1] `owedStores + owedCouriers`; the
-      delta is information for a person, it never moves a payout. Details: reference §13 and
+      delta is information for a person, it never moves a payout. Payroll and card-bill rows are
+      matched to the month's salary / card-charge GROUP (bank net vs gross is information, never a
+      required equality). Details: reference §13 and
       shoofi-server `docs/money-360.md`.
 
 ## Contract one-time rows — what the code does (facts, verified 2026-12-15)

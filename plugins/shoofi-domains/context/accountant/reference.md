@@ -1165,7 +1165,10 @@ money and `tax` items are cash, not result.
 **Cash** (`buildCash`): `ownCash = bankBalance + acquirerInTransit − partnerMoneyHeld`;
 `partnerMoneyHeld` = owed for the months after the last payout run seen × the paid/owed ratio of
 the last 3 runs; `acquirerInTransit` = Σ cardSales − Σ card settlements − acquirerFeeRate × Σ
-cardSales; runway = ownCash ÷ average loss of the last 3 full months.
+cardSales over the months from the first one with BOTH a snapshot with card sales and bank rows to
+the bank's last month — null with `acquirerInTransitReason` (`no-coverage` | `incomplete` |
+`negative`) otherwise, and then `ownCash` is null (`ownCashReason`); runway = ownCash ÷ average
+loss of the last 3 full months, null when own cash ≤ 0 or there was no loss.
 
 **Bank** (`bank-parse.js`, `bank.js`, `matching.js`): the owners' analytics Excel, sheet
 `Transactions` (Date, Month, Bank description, Details, Payee / payer, Income (₪), Expense (₪),
@@ -1173,21 +1176,33 @@ Amount (₪), Balance (₪), Flow, Category, Sub-category); money cells as numbe
 text. Preview → upload (409 `CHAIN_BROKEN` unless `force=1`) → auto-matching. **Payout-run
 check:** a day of month X with ≥ `payoutRunMinRows` (10) "Partner & courier payouts" rows is a run
 day; its rows pay X−1 and are compared with snapshot[X−1] `owedStores + owedCouriers`
-(`payoutRun {paid, owed, delta, ratio, days, rows}` on that snapshot); a supplier payee on a run day
-(`bankMatch.payeeContains`, e.g. פלורה) is the supplier's. Card settlements → `card-settlement`;
-loans / large deposits / savings / MEGA → `financing`; other rows → a ledger item by payee rule or
-amount (± tolerance) and day (± 3), and that month's entry becomes `paid`. Manual matches stay.
+(`payoutRun {paid, owed, delta, ratio, days, rows, extraRows, extraPaid}` on that snapshot);
+payouts on other days are `payout-extra` (beside the run, never in its delta); a supplier payee
+on a run day is the supplier's. Card settlements → `card-settlement`; loans / large deposits /
+savings / MEGA → `financing`; bank fees / interest → `bank-fee`. **Group matches:** salaries
+(≤ the 15th → previous month), national insurance, income tax withheld and pension → `payroll`
+(that month's salary lines paid; `checks.payroll[month]` = bank vs GROSS, information only); the
+Leumi Mastercard bill → `card-bill` for X−1 (that month's `direct_debit` lines paid; bill vs
+ledger). Checks live on `money-settings` `_id: "bank-checks"`. **Item matches:** a payee rule
+(every word, any order, `a|b`; an importer-derived rule needs the amount within 25%) or amount ±
+tolerance and day ± 3, in the row's month or the one before; a cheque row pays only cheque items
+(one cheque may pay two months of one item, or part of a series month); an imported "paid"
+month without a bank row is matchable. VAT / income-tax advances not matched to a `tax` item →
+`tax`. Manual matches stay.
 
-**Forecast** (`buildForecast`): next N months × low/base/high; orders = base × (1+growth)^k ×
-seasonality; revenue = orders × perOrderKept (net of Shoofi-funded; default = last 3 closed months);
+**Forecast** (`buildForecast`): next N months × low/base/high; orders = base ×
+(1 + growthPerYear)^(k/12) × seasonality (a YEARLY rate compounded monthly; defaults 0 / 0.10 /
+0.25, promo per order 1.68 / 1.00 / 1.00); revenue = orders × perOrderKept (net of Shoofi-funded; default = last 3 closed months);
 income with VAT; payments = recurring ledger lines + loan schedule payments; promo = orders ×
 promoPerOrder; VAT net = VAT on revenue − reclaimable VAT on the lines; closing own cash from
 `cash.ownCash` (or `settings.startingCash`).
 
 **Workbook import** (`workbook-import.js`, preview then import through the screen, idempotent by
 `importKey`, never over a month that has an entry): שכר «בפועל» → salary items + gross entries +
-employer-cost ratio; יומן הוצאות → items by קטגוריה + סעיף (≥ 3 months → monthly; payment method →
-kind); הלוואות → loan items; תזרים «בפועל» → equipment cheque series + investor money; מילוי חודשי /
+employer-cost ratio (open-ended unless the employee stopped before the sheet's last month);
+יומן הוצאות → items by קטגוריה + סעיף (a "base - …" name joins the base line; ≥ 3 months →
+monthly from the first entry month; payment method → kind; a multi-month note splits the row;
+derived `bankMatch`; back-dated rows listed in `warnings`); הלוואות → loan items; תזרים «בפועל» → equipment cheque series + investor money; מילוי חודשי /
 שורה תחתונה are shown beside the snapshots (`sideBySide`), never imported.
 
 **Endpoints** (all `/api/money-360`, master only): `GET overview?from&to`, `cash`,
