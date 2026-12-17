@@ -1913,17 +1913,20 @@ Gate: `master, admin, manager, senior, operator, editor` (credits).
   fixable). Prod read 2026-12-17: Burgerina 7/8 uniform (white studio), Beiruti and Qashtuta 3/8.
 - **Store logo** (owner 2026-12-17: "clean up the existing logo" — never a new one; «השתמש» replaces
   the store logo). Kind `logo`, from `references.logoUrl(stores.storeLogo)` only (no logo → 409
-  `no_logo`); reference id `original-logo` (`LOGO_REF`), carried by edits and auto-fixes. Prompt: every
-  letter in its own script letter for letter — the IMAGE's letters win over the store's name — the
-  same mark and colours; wall / sign / tilt / glare / blur removed; SOLID white (a filled badge keeps
+  `no_logo`); reference id `original-logo` (`LOGO_REF`), carried by edits and auto-fixes. Prompt: ONLY
+  the store's name and its symbol (owner 2026-12-18) — every letter of the name in its own script letter
+  for letter (the IMAGE's letters win over the store's name), the same mark and colours; phone numbers,
+  WhatsApp / Instagram / Facebook handles, addresses, hours, taglines and "what we sell" lines are
+  REMOVED (unreadable at 44–56 pt); wall / sign / tilt / glare / blur removed; SOLID white (a filled badge keeps
   its shape); centred inside a circle ~80% of the frame (the app: 44–56 pt circle on a white plate,
   `components/store-logo-style.ts`; a rounded square on the store page). Reviewer: the real logo
   FLATTENED ON WHITE at 1024 px (`logoReference` — the shared small-JPEG path turns a transparent PNG
   black, and dark letters with it), then the take; `logo_text` (any letter changed) and
-  `logo_changed` (mark / colours) fail and are NOT in `FIXABLE` (a new drawing); background and size
-  are fixable. The admin's logo field gets the file like a picked one (green ring, «בטל» restores);
+  `logo_changed` (mark / colours) fail and are NOT in `FIXABLE` (a new drawing); a leftover phone /
+  handle / tagline is `text`, and background and size, all fixable; removing those lines never fails. The admin's logo field gets the file like a picked one (green ring, «בטל» restores);
   the store form's save (`/api/shoofiAdmin/store/update/:id`, field `logo`) writes `storeLogo`.
-  Never rendered for real yet.
+  Test round 2026-12-18 (4 real prod logos, before the name-only rule): letters 8/8 kept, 2/8 passed,
+  5 of 6 fails auto-fixable. Not yet run through the admin.
 - **Replacing a cover**: customers only ever see `cover_sliders[0]`. «השתמש» sends
   `existing_cover_sliders` = every cover but the first + `new_covers_first=1`, so the store save
   (`services/catalog/cover-order.js`) puts the upload FIRST. Without the flag new uploads go last;
