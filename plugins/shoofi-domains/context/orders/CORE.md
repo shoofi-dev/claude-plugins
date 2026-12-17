@@ -690,6 +690,15 @@ Payments/invoicing files stay off-limits — describe the fix and hand off.
       trigger. Prod had 0 sweep-written `expire` rows on 2026-10-30. The `expire` rows that do
       exist carry an `orderId`: they are `refundCoins` clawing back coins earned on a cancelled
       order, not the sweep.
+      It was a deliberate choice (a sweep cron was written and removed): with expiry computed on
+      read, every wrong answer is recoverable by a deploy, as the double-subtraction bug that
+      `coin-buckets.js` documents was. Do not add a cron as a tidy-up. Two consequences: the
+      stored `customer-coins.balance` pool still includes coins that expired on read, and a
+      customer's transaction history has no expiry rows, so "earned − used" never reconciles with
+      the available balance. ⚠️ `GET /api/admin/coins/store/:storeAppName/stats` sums that raw
+      `balance` (`totalCoinsCirculating`), which overstates the outstanding liability (by ~39% when
+      measured) — known defect, not fixed as of 2026-12-10; nothing calls the route. Liability
+      figures must come from the bucket replay (`coin-buckets.js`), never a sweep.
     - Tests: `test/integration/coins-admin-auth.js` (static gate check on every route plus every
       `/api/admin/*` route in `routes/coins.js`, 401/403 matrix, every dashboard role on seven
       routes, master-only on expire, the audit entry, refused writes write nothing).
@@ -1885,6 +1894,24 @@ Traps that cost a day if you meet them cold:
   unique-user count.
 - **`POST /api/app-logs/insert` is unauthenticated and takes `userId` from the body.** A
   product metric, never an auditable one.
+- **Document shape** (`routes/app-logs.js`; a wrong field name returns 0 rows, no error):
+  `userId` (NOT `customerId`) is the customer `_id` as a **string**, or `null`; `event_type`
+  (NOT `eventType`); the screen is `properties.page_name`; `app_type`; `user_visit_id`;
+  `created` (Date). Customer-app events also carry `storeDBName` (the browsed store) and
+  `cartStoreDBName` (the cart's) in `properties` on add-to-cart; the two differing is normal
+  mid-switch. `Home` and `Explore` fire together from the one home tab (`screens/home/home.tsx`
+  renders `ExploreScreen`): one pair = one visit. `ProductAddToCart` comes from the product sheet
+  (`screens/meal/index2.tsx`), the big-store product card and the chat quick-add; reorder and the
+  menu's "order again" / best-sellers quick-add write to the cart and log NOTHING, so Menu →
+  Cart with no `ProductAddToCart` is a quick-add. Times are UTC (Israel is +2/+3).
+- **Client JS errors are in `client-error`, in the BROWSED store's DB.** The collection is
+  hyphenated (`db.clientError` is bound to `client-error`, `DatabaseInitializationService`), so a
+  hand query on `clientError` returns nothing. `POST /api/error-handler/insert-client-error`
+  writes to the DB named by the `app-name` header, and the customer app's interceptor sets it to
+  `@storage_storeDB` (the last browsed store), else `shoofi`: the `appName: "shoofi"` header in
+  `stores/error-handler` is not the header the server reads. Rows: `error`, `stackTrace`,
+  `createdDate` (an offset ISO **string**), `customerId` (often `null`), `allErrorBody`. A
+  request failure carries the method and bare URL (`utils/safe-client-error.ts`).
 - Logging is killable per store via `isAppLogsEnabled`, and the collection handle is bound to
   `db.driversBonuses` by `DatabaseInitializationService` — always use
   `db.collection('apps-logs')` explicitly.
