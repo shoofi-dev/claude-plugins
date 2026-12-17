@@ -634,7 +634,10 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
     `POST /api/admin/marketing/generate` (`routes/marketing-generate.js`, shoofi-server
     `feat/marketing-generate`, 2026-10-30) writes the AR + HE text for a banner / story / note /
     push, or draws a banner or story image, for the admin wizard's "תוכן" step. Shoofi-server
-    `docs/marketing-generate.md` has the detail.
+    `docs/marketing-generate.md` has the detail. With the creative engine on, an image goes
+    through the creator — a «צור» creation set of the form's one place (`createSet`), with the
+    same pins and people look — so a picture follows the same place rules wherever it is asked
+    from (2026-12-18, shoofi-server `feat/form-ai-through-creator`); the facts rule is the same.
     - **Gate:** `[auth.required, checkAdminRole(GENERATE_ROLES)]`, `GENERATE_ROLES =
       ["master", "admin", "manager"]`, on every route (the POST, `GET /:jobId`,
       `GET /:jobId/images/:imageId`, `POST /:jobId/revise`, `POST /:jobId/versions/:id/restore`).
