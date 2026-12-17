@@ -387,12 +387,23 @@ Each is a repeatable slot. "Buildable" is against §9 **today**.
 
 - Three large studies contradict each other — Thu 9am / Wed 12pm / Wed 6pm (Buffer, 9.6M
   posts), 3–6am (Later, 6M posts), 7–9pm any day (Metricool). **[STUDY]** Not transferable.
-- **No data** was found on posting hours for Arab citizens of Israel, on Friday/weekend
-  behaviour, or on the Sunday–Thursday week. Any schedule is a hypothesis.
+- **No published data** was found on posting hours for Arab citizens of Israel, on Friday/weekend
+  behaviour, or on the Sunday–Thursday week. **Our own orders are the data** (next rule).
+- **Rule (owner, 2026-12-18): aim every post at an ordering moment.** The weekly job carries
+  "When OUR customers order and what" — 8 weeks of completed orders per weekday × band (06–11,
+  11–15, 15–18, 18–21, 21–06; a day runs 06:00→06:00), each ×N against the same hours on the other
+  days, its top dishes ("N again" = people who ordered that dish at that moment in two different
+  weeks or more), its top stores and its supermarket share; the full table is `shoofi.orderMoments`.
+  Post about an hour before the moment, push what sells and is re-ordered then (repeating what works
+  beats a new idea), give a quiet moment the thing people still order in it (Friday morning: the
+  supermarket), and name the moment in `why`. The owner's moments: «سهرة الخميس» (Thursday from
+  19:00, friends together) and Friday until 17:30 (eating at home — supermarket orders).
+  First read (8 weeks to 2026-12-17): Thursday and Saturday ×1.2 over the average day; Thursday 21–06
+  ×1.3 over other nights; Saturday 15–18 ×1.5; Friday 11–15 ×0.5; Friday 06–11 54% supermarket.
 - What does hold: **recency matters** **[META]**; **never 1–5am** **[STUDY]** Buffer.
 - **Starting hypothesis (ours, unproven):** post ahead of a meal — late morning before lunch,
-  late afternoon before dinner — because that is when an order is possible. Our own hourly
-  order curve (`shoofi.growthSnapshots`) is the prior, not a blog table. Vary the hour on
+  late afternoon before dinner — because that is when an order is possible. Our own order
+  moments (above) are the prior, not a blog table. Vary the hour on
   purpose across weeks, keep the format constant, and read shares-per-reach at 72 hours.
 - **Ramadan:** engagement moves to the night — after Taraweeh and again before suhoor; posts
   before iftar underperform; simple, quickly filmed clips beat polished ones. **[OPINION]** three
@@ -544,7 +555,8 @@ candidates come from; copy one here once it has held.
 
 ## 14. Known thin spots — do not present these as settled
 
-- Posting hours, Friday/weekend and Sunday–Thursday behaviour for our audience: **no data**.
+- Posting hours for our audience: **no data** on when they scroll — only on when they order
+  (`orderMoments`, since 2026-12-18). The two are not the same; read shares-per-reach at 72 hours.
 - No Instagram usage figure for Arab citizens of Israel.
 - Dialect versus Standard Arabic in brand posts: small studies, none on Palestinian dialect —
   our own measurement (CORE.md §1) is better evidence than any of them.
