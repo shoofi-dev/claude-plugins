@@ -510,6 +510,31 @@ same two-step receipt upsert, same never-awaited index build — but its own fil
   A freed waiting-list seat (`waiting-list-offers.js` `makeOfferNotifier`) also posts to that one
   courier's inbox after its push (`notice "waiting_list_offer"`, autoKey
   `waiting_list_offer:<shiftId>:<driverId>:<offerExpiresAt>`, expires with the 10-minute offer).
+- **«اتصل الآن» without a shift — seats (owner, 2026-12-17; CORE invariant 29).** The app's
+  go-online button posts `{ isActive: true, courierMessageId }` to `update-active-status`; the
+  hub's switch never sends the id. After the block check (403, always first), `claimCallSeat`
+  (`go-online.js`) takes a seat in ONE conditional `findOneAndUpdate`: the stamp's live-call test
+  (`liveCallsQuery`) + not already holding one + `size(goOnline.claimedIds) < goOnline.neededCount`
+  (`$expr`; no `neededCount` = no limit, calls sent before 2026-12-17), `$push` his id. A seat
+  switches him on with **no shift check** through `setDriverActiveStatus` (source `driver_app`,
+  `reason "go-online call <id>"`, `extraSet.onlineViaCall = {messageId, at}`); a throw gives the
+  seat back (`releaseCallSeat`). The press taking the last seat archives the call
+  (`closeCallIfFilled`: `status "archived"`, `archivedReason "filled"`). No seat → the normal gate;
+  if the call is his but full, its refusal is **409 `GO_ONLINE_FULL`** «اكتمل العدد، شكراً» instead
+  of 400 `SHIFT_NOT_BOOKED` (a booked courier still switches on). A press by a booked courier
+  takes a seat too: every press that switches him on counts. `neededCount` defaults to **5** at
+  send (`DEFAULT_GO_ONLINE_NEEDED`), max **99** (`MAX_NEEDED`, the admin's `NEEDED_MAX`). An admin
+  archive writes `archivedReason "manual"`. `counts.seats`, rows / responders `tookSeat`; the
+  courier view's `goOnline` is only `{neededCount, until}` (never `claimedIds`).
+- **`customers.onlineViaCall`** lasts one online session: the hourly `driver-shift` sweep skips a
+  driver carrying it (never switched off automatically, not even after `until`), and
+  `setDriverActiveStatus` `$unset`s it on every real flip except the one setting it — so any
+  switch-off (his, support's, admin's, a block's) ends it and his next ON meets the shift gate.
+- **Admin quick call** (delivery-web `components/QuickActions/`): the top bar's lightning button →
+  «קריאה לשליחים» → N (default 5) + one region → reach (`areas` + `onlyOffline`) → create + send a
+  pinned go-online call with push. Tests: server `test/integration/driver-activation-guard.js`
+  (seats, filled, concurrent presses, full, sweep, mark cleared) and `courier-messages.js`
+  (region + onlyOffline on fake db and real Mongo).
 
 ## 6. Crons (prod-only, Redis-locked; `docs/distributed-cron-jobs.md`)
 `assignment-scheduler` (60s — assign due pendings) · `delivery-pickup-checker` (3m) ·
@@ -518,7 +543,8 @@ same two-step receipt upsert, same never-awaited index build — but its own fil
 **`delivery-coverage-alerts`**; `db.deliveryCoverageAlerts` is only the property binding,
 `DatabaseInitializationService.js`; per pickup zone with an open visible store, see the block
 below and CORE "The coverage alert counts PICKUP ZONES") · `store-delivery-availability` · `driver-shift` (hourly
-deactivate off-shift / remind) · `driver-daily-hours` (precompute hours) ·
+deactivate off-shift / remind; skips manager-dispatch sub-drivers and a session carrying
+`customers.onlineViaCall`, §5c) · `driver-daily-hours` (precompute hours) ·
 `driver-inactivate` (**currently disabled** — commented out in app.js) · `customer-eta`
 (every minute, lock `cron:customer-eta` — re-sets `customerEtaAt` ONCE when the courier collects
 (`startedAt` + travel, marker `customerEtaCollectResetAt`, since 2026-12-04), skips a booking once
