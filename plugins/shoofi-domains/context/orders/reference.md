@@ -1325,7 +1325,10 @@ Role: receives orders, **accepts**, prepares, prints, and drives status forward.
     order, gated on the approve promise); the row's print button
     (`screens/admin/order/list`: explicit order, then a bookkeeping
     `updateOrderPrinted(id, false)`); school-orders screens. An explicit order skips the
-    fetch, the debounce and every filter.
+    fetch, the debounce and every filter. The owner's own presses add `manual: true` (v3
+    board print / history reprint, v3 school print, «اطبع ما لم يُطبع», the failure bar);
+    on a tablet that resolves to no printer only those show a notice (CORE invariant 17,
+    `manualPrintNotice`). Accept and sweeps never carry it.
   - **The sweep**: after a batch with no failure, and on a non-explicit trigger, the tablet
     posts `admin/orders` with `isNotPrinted:true`, `ordersDate: moment().format()`,
     `statusList: autoPrintSweepStatuses()` = `1,2,3,6` (+ forced `14`/`15`). It drops orders
@@ -1595,6 +1598,16 @@ Role: receives orders, **accepts**, prepares, prints, and drives status forward.
   store alerts at all (`utils/persistent-alerts.js` passes an ObjectId `recipientId` to a
   string-keyed client map; the Redis fallback record loses `appType` after its 5-min TTL; the Redis
   subscriber never subscribes), so expect no `via: "socket"` rows until that is fixed.
+- **Which printer a tablet is on, from prod** (shoofi-partner `fix/print-no-printer-feedback`,
+  2026-12-13). `shoofi.apps-logs` `{ event_type: "partner_printer_choice", app_type:
+  "shoofi-partner" }` is one row per saved choice: `properties.from` / `to` (`none` | `printer` |
+  `store` = use the store's `printerTarget`), `source` (`auto-setup-sheet` | `settings` |
+  `manual-print-prompt`), `appName`, `hasStoreTarget`, `deviceId`. For tablets that chose before
+  this bundle, read the current state from `properties.tabletPrinter` on any partner event
+  (`partner_screen` is the most frequent) or `device.tabletPrinter` on `<store>.client-error`:
+  `{ kind: "none", reason: "no-printer" }` = this tablet saved «ما عندي طابعة». There is no
+  server-side periodic heartbeat from the partner app (`utils/session-heartbeat.ts` writes only
+  to the tablet's own storage), so screen events are the closest thing.
 - **Key files**: `stores/orders/index.tsx` (core + transition logic),
   `screens/admin/order/new-orders/list/index.v2.tsx` (ACCEPT + twin caps),
   `screens/admin/order/list/index.v2.tsx` (dashboard, transitions),
