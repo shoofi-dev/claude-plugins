@@ -1889,6 +1889,30 @@ Traps that cost a day if you meet them cold:
   `db.driversBonuses` by `DatabaseInitializationService` — always use
   `db.collection('apps-logs')` explicitly.
 
+**When the app put an error in front of the customer** ("it gave me a connection error, I
+opened the app again and ordered again"):
+- **`error_dialog_shown`** — one row per time a dialog opened: `dialog` ∈ {`server_error`
+  (general-server-error; **closing it restarts the app**, `RNRestart`), `offline`
+  («حدث خطأ في الاتصال», opens only when NetInfo still reports offline 4 s later)}, `reason`
+  (`timeout` | `401` | `network_error` | `netinfo_offline` | `login_request_failed` |
+  `order_update_failed`), `method` + bare `url` of the request that raised it, and
+  `shown_at`. The row's `created` is when the server got it, which can be the next launch:
+  these open exactly when requests fail, so the app saves the event on the phone first
+  (`appLogsStore.trackEventDurable`) and sends what is left on launch, reconnect and resume
+  (`sent_late: true`). Use `shown_at` for the timeline. Rows exist only from the release
+  that added them (shoofi-app `fix/log-error-dialogs`); before it, a dialog left no app-log trace.
+- **The failed request itself is a client-error row in the STORE's db, not `shoofi`.** The
+  customer app's report goes out with `app-name` = the store the customer was on (the
+  `appName: "shoofi"` header it also sets is never read), so `shoofi.client-error` misses it;
+  look in `<cartStore>.client-error` (`allErrorBody.type` `axios-response-error`, `url`,
+  `code` `ERR_NETWORK` | `ECONNABORTED`). HQ live health already reads every store's db.
+  Rows before shoofi-app#202 / shoofi-server#830 carry no `customerId` / `deviceId`.
+- **A fresh launch mid-session** (`ota_check_started` `trigger: "launch"` right after a
+  `server_error` dialog) is that dialog's restart, not the customer closing the app.
+  Worked case 2026-12-12 shawerma-alarz: a `customer-active-orders` timeout at 14:03:30, a
+  relaunch at 14:03:37, then the same 65 ₪ sandwich ordered and charged again (5868-8750
+  after 2575-0271).
+
 Worked example: `services/exec-dashboard/engagement-metrics.js`.
 
 ## Known status (human-confirmed — do NOT "fix")
