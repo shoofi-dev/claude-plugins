@@ -445,9 +445,9 @@ Payments/invoicing files stay off-limits — describe the fix and hand off.
       branches and twin `/pay` all `$set` named fields and never rebuild the document. A
       status-`"0"` row carries a touch too, so attribution reports filter on status like
       every revenue reader. The one whole-body writer, the legacy `POST /api/order/update/all`
-      (`$set: { ...parsedBodey }`), throws `ReferenceError: offsetHours is not defined` before
-      it writes (verified 2026-10-28), so today it cannot overwrite the touch. Whoever revives
-      it must `delete parsedBodey.marketingTouch` first.
+      (`$set: { ...parsedBodey }`), never wrote (`ReferenceError: offsetHours is not defined`
+      before `updateOne`, since the first commit) and is **retired since 2026-12-11**: dashboard
+      `admin` only, and even they get `410 ORDER_REWRITE_RETIRED` (reference §3). Do not revive it.
     - **Not** in the `customers.orders[]` snapshot (recipe step 2). **No index on it, on
       purpose:** nothing reports off `order.marketingTouch` directly. It is the FALLBACK input
       of the order facts (invariant 16), read once per checkout by `_id`. A report reads
@@ -654,7 +654,8 @@ Payments/invoicing files stay off-limits — describe the fix and hand off.
     - **Still `auth.required` only, outside this sweep:** the order MUTATIONS (`update`,
       `update/viewd`, `printed`, `update-delay`, `start-preparing`, `update-start-preparing`,
       `update-item-collected`, `book-delivery`, `book-custom-delivery`, `update-custom-delivery`,
-      `drive-in-arrival(-confirm)`, `update/all`). These are status transitions, so any change
+      `drive-in-arrival(-confirm)`). `update/all` is retired behind a dashboard-admin gate
+      (2026-12-11, reference §3). These are status transitions, so any change
       is high-risk. The ungated money path `updateCCPayment` belongs to payments
       (`addRefund` was removed on 2026-11-03, shoofi-server 29ed5252).
 
@@ -984,10 +985,10 @@ Payments/invoicing files stay off-limits — describe the fix and hand off.
       leg never carries the peer's note, and a side with no note has no key.
     - **Written only at insert; nothing rewrites it.** Amend, accept, `update-delay`, the Apple
       Pay finalize/repoint and twin `/pay` all `$set` named fields, and `/api/order/update` is
-      whitelisted. The one whole-`order` writer, the legacy `POST /api/order/update/all`, still
-      throws `ReferenceError: offsetHours is not defined` before it writes (re-verified
-      2026-11-10 against the real router). Whoever revives it must keep the stored note (it would
-      also lose `commentToCourier`). It is not in the `customers.orders[]` snapshot (recipe step 2).
+      whitelisted. The one whole-`order` writer, the legacy `POST /api/order/update/all`, never
+      wrote (`ReferenceError: offsetHours is not defined` before `updateOne`) and is retired since
+      2026-12-11 (dashboard `admin` only → `410`, reference §3). Do not revive it: it would also
+      lose the stored note and `commentToCourier`. It is not in the `customers.orders[]` snapshot (recipe step 2).
       The `bookDelivery.order` snapshot taken at store accept copies the whole order, so the note
       is there too. `POST /api/delivery/list` (`routes/delivery/orders.js`) whitelists
       `'order.order.commentToStore'` (server `feat/driver-notes-visible`, 2026-11-20; before it the
