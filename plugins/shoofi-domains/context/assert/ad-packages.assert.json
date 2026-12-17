@@ -183,6 +183,26 @@
           "file": "services/ad-packages/schedule.js",
           "regex": "function scheduleOf\\(product, startWeek, startDay = 0, weeks = product\\.weeks\\) \\{",
           "desc": "CORE invariant 2: bookings and the timeline read the same package days"
+        },
+        {
+          "file": "services/ad-packages/run.js",
+          "regex": "const CREATOR_WAIT_MS = 3 \\* 60 \\* 60 \\* 1000;",
+          "desc": "CORE §4 Running a package: a row waits 3 h for the creator's picture, then the cover, marked (feat/ad-packages-creator-run; fails against main until it merges)"
+        },
+        {
+          "file": "services/ad-packages/run.js",
+          "regex": "made = await sets\\.createSet\\(appDb, req, \\{ \\.\\.\\.body, pins: \\{ logo: \"store\" \\} \\}, \\{ now \\}\\);",
+          "desc": "CORE §4: a package's pictures come from the creator «צור» (createSet), the store's logo pinned (feat/ad-packages-creator-run)"
+        },
+        {
+          "file": "services/ad-packages/run.js",
+          "regex": "out\\.held\\.push\\(",
+          "desc": "Invariant 7: «אשר הכול» never bulk-approves a cover fallback; a person approves it (feat/ad-packages-creator-run)"
+        },
+        {
+          "file": "services/marketing/creation-sets.js",
+          "regex": "if \\(set\\.packageId\\) throw new SetError\\(409, \"package_set\"",
+          "desc": "CORE §3: a package's creation set is never saved from «צור» (feat/ad-packages-creator-run)"
         }
       ]
     }

@@ -148,9 +148,13 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
   (`services/customer-campaigns/marketing-push-policy.js`) counts pushes in a window, has no
   quiet hours, and is **off** in prod. No customer groups.
 - **Creator «צור»:** `services/marketing/creation-sets.js` makes one «קידום» with one draft per
-  place; a banner without an end date gets `BANNER_DEFAULT_DAYS` (14).
+  place; a banner without an end date gets `BANNER_DEFAULT_DAYS` (14). A package never saves its
+  set (it writes its own drafts): it reads a place with `placePicture(appDb, setId, place)` and
+  `saveSet` refuses a set with `packageId` (409 `package_set`).
 - **Cost:** HQ «עלויות יצירה» prices every creation from `aiUsage`; rows carry the store, not a
-  package.
+  package. A package's creation set carries `packageId` + `saleId` and each of its
+  `marketingGenerations` jobs `packageId` (shoofi-server PR on `feat/ad-packages-creator-run`, not
+  merged) — the join to a package goes through them; `aiUsage` rows still do not carry it.
 
 - **Built in slice A (shoofi-server#843, not merged):** `routes/ad-packages.js` (admin/manager +
   master, prefix `/api/admin/ad-packages`); `services/ad-packages/` — `catalog.js` (builder
@@ -188,8 +192,25 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
 
 - **Running a package (slice D, built, not merged):** «צור הכול» = `POST /sales/:id/create-all` —
   banner / story / push rows become DRAFTS through the hub's own writers (`channel-writers.js`,
-  `createCampaign`), one marketing item per row, from the store's cover (`stores.cover_sliders[0]`)
-  and names, never a price or an offer; no cover → row `error.code NO_MEDIA`. Docs carry
+  `createCampaign`), one marketing item per row. Pushes: the store's names, never a price or an
+  offer. **Pictures from the creator** (shoofi-server PR on `feat/ad-packages-creator-run`, not
+  merged; docs/ad-packages.md "Pictures from the creator"): the first press makes ONE creation set
+  for the store (`createSet`, places `banner`, `story`, + `social_story` when the package has
+  Instagram story sets — the `ig` rows stay manual), the store's logo pinned (`pins.logo:
+  "store"`, dropped for a store with no logo), the note "no price, no discount, no offer", under
+  the creator's daily budget; a swap gets its own set a week before it goes up. Rows are claimed
+  (`creative` absent → `starting`) so two presses make one set, then WAIT (`creative.state:
+  "waiting"`, still `plan`, no draft and no raw cover) until the place is ready; the next press or
+  the packages cron (`run.advance`) drafts them from it (`packageCreative.source: "creator"` on the
+  doc). **Fallback, never silent:** refused (budget / unavailable / the store), failed, or not ready
+  after `CREATOR_WAIT_MS` (3 h; 30 min once the row's time passed) → the store's cover
+  (`stores.cover_sliders[0]`) AND a mark: `creative {state: "fallback", code, note_he}` on the row,
+  `packageCreative {source: "cover"}` on the doc, the item's title «תמונת כיסוי, לא מהיוצר · …» +
+  `notice_he`; «אשר הכול» returns it in `held` instead of approving it (body `includeFallback:
+  true` after a person looked). No cover → row `error.code NO_MEDIA`. The creator's cover gate (logo
+  + 10 sellable products with a photo) is for a store COVER only, not a banner or story. The
+  package day counts `production.waitingCreator` / `coverFallback`. The «חבילות» tab does not draw
+  a row's `creative` yet (shoofi-delivery-web follow-up). Docs carry
   `packageId` + `deliverableId`; a banner `packageSlot` (routes/ads.js sorts it first, slot 1 then
   2, before `order`); a story `paidFirst` until its story weeks end. «אשר הכול» =
   `POST /sales/:id/approve-all` → the hub's `approveItemNow` per row; **late rule** < 2 days →
@@ -208,9 +229,10 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
    admin tab~~ (built, shoofi-delivery-web#541) + ~~the billing row in `markPaid`~~ (slice E,
    built, not merged). The tab's payment note (the store's last CLOSED month vs 2× the package)
    can now read `GET …/stores/:appName/balance`; the web does not call it yet.
-2. ~~`packageId` on channel docs~~ (slice D); still missing on creation sets and `aiUsage` rows —
-   the package's drafts come from the store's existing assets, not an AI «צור» run, so they cost
-   no AI today. An AI creative run for a package (and the swap re-run) is the next step.
+2. ~~`packageId` on channel docs~~ (slice D); ~~an AI «צור» run for a package and the swap
+   re-run~~ (built on `feat/ad-packages-creator-run`, not merged; the set and its jobs carry
+   `packageId`). Still missing: `packageId` on `aiUsage` rows (the cost joins through the set), and
+   the «חבילות» tab showing a row's waiting / cover-fallback state.
 3. ~~Several dated pushes from one package, each to a customer group~~ (slice D). The package
    push is not yet *reserved* ahead of Shoofi's own under the per-customer cap — both count the same.
 4. ~~Carousel order from the slot~~ (slice D).
