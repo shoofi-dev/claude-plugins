@@ -875,7 +875,10 @@ Role: **places** the order and **tracks** it. The origin of the whole lifecycle.
     and twins and «مشكلة في الطلب؟» were always support; the server no longer sends the courier's phone to a customer either — the twin note, rating once
     delivered, the items (`order.order.items`),
     store → `order.order.address` (+ `notes`), and the price summary
-    (`helpers/order-price-breakdown`, shared with the order screen). Shop vs restaurant for the
+    (`helpers/order-price-breakdown`, shared with the order screen; on a twin's **primary** leg it
+    adds `twinGroup.combinationFeeCustomerPays` — mirrored on both legs, outside both `total`s —
+    as `twinFee`, so summing the legs counts the fee once, as a «رسوم دمج الطلبات» row; fixed
+    2026-12-16 after 3272-5822 showed ₪145 for a ₪155 order). Shop vs restaurant for the
     animation = `hasGeneralCategories` on the home store list by appName
     (`helpers/tracking-scene-kind`); stores have no type field and an order's `storeData` does
     not carry the flag, so a store missing from the list → the cook. It reads the
