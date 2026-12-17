@@ -110,6 +110,20 @@ type and for store delivery deals only); the frozen `order.shippingPrice` at ame
 deal and a delivery coupon never both stay on one order (`resolveDeliveryConflict`: the larger
 wins, a tie goes to the deal). Settlement readers of the snapshot are the `accountant` domain.
 
+### 3c. The status an order is inserted at (server-decided)
+CORE "Who decides an order is paid" has the table. Code anchors in `POST /api/order/create`:
+- `orderStatus` starts at `isCreditCardPay ? "0" : "6"`.
+- The `APPLEPAY` branch sets `"0"`, keeps the `"0"` + `error_message` failure record, and
+  computes `applePayClaimToVerify` (posted `"6"` + a string `order.sessionId`).
+- The `HYP` branch sets `"6"` only when `isVerifiedHypPaySession` passes, and attaches
+  `ccPaymentRefData` only then.
+- After the insert and the intent-link self-heal: `if (applePayClaimToVerify)`. It checks the
+  saved session is not someone else's, then `processApplePayVerification` (one
+  `GetSessionStatus`), then `finalizeApplePayOrder`.
+- **Before this change** the `GetSessionStatus` call ran BEFORE the insert, and its
+  `CallBackJSON` was attached whatever it said: no `InvoiceRecieptNumber` check, no amount
+  check.
+
 ## 4. Card tokenization / PCI
 - Cards live in **central `shoofi.creditCards`** (schema `lib/schemas/creditCard.json`):
   `customerId, ccToken, last4Digits, ccType, holderName, cvv, provider(ZCREDIT|HYP),
