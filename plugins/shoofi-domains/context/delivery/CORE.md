@@ -466,7 +466,12 @@ logic `services/courier-messages/*`, collections **`delivery-company.courier-mes
       read `company.nameHE`/`nameAR` and `driver.fullName`. So the flow events'
       `metadata.companyInfo.name` (`book-delivery.js`, reads `company.storeName`) is always
       `undefined`, and `utils/crons/delivery-completion-delay-checker.js` reads
-      `order.driver?.name`, so its admin push always says "נהג: לא ידוע".
+      `order.driver?.name`, so its admin push always says "נהג: לא ידוע". The rating push
+      queued on "delivered" (`routes/delivery/orders.js`) read `company?.storeName` too, so
+      it always held the store's appName slug; since shoofi-server fix/feedback-push-store-name
+      it queues the appName and the cron resolves the name (orders reference §8). The other
+      `company?.storeName` reads in `routes/delivery/orders.js` (flow-event `name`) still give
+      `undefined`.
     - **Driver arrival at the store has no GPS-derived field.** Only the optional driver tap
       (`delivery_waiting_in_store` flow event, status `5`) or a reconstruction from
       `delivery-company.driverLocationHistory` (30-day TTL on `expiresAt`) — first fix within
