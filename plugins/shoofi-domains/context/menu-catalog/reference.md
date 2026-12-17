@@ -1838,14 +1838,14 @@ store's `GET /api/menu` is fetched (once per session, 4 at a time) only when one
 `price` (older server) or `onMenu: false`, and then the menu dish wins — the orphan twin is swapped
 for the menu dish of the same `nameHE`, or dropped. Test: `__tests__/components/search-dish-results.test.tsx`.
 
-## 7p. Store cover, product photo + category icon «צור בעזרת AI» (admin)
+## 7p. Store cover, product photo, store logo + category icon «צור בעזרת AI» (admin)
 **Why:** support made store covers by hand in ChatGPT (operations, 2026-12-07). Owner 2026-12-16: the
 **creator's rules** own the cover, not the guide page. Rules proven in 4 test rounds on prod stores
 (24 renders). **Server:** `services/catalog/image-generate.js` + `image-generate-{photos,backgrounds,
 prompts,review,look}.js`, `routes/catalog-image-generate.js`, repo doc `docs/catalog-image-generate.md`.
-The rules text: `services/marketing/creative/knowledge.md` › "Store cover" / "Product photo"
+The rules text: `services/marketing/creative/knowledge.md` › "Store cover" / "Product photo" / "Store logo"
 (left out of the director's `knowledge()`; `section()` reads them). **Admin:** `views/admin/catalog-image/`
-(`CoverDialog`, `ProductImageDialog`, `MenuLookPanel`, `ImageTakes`, `previews`, `CatalogImageDialog` = icon only),
+(`CoverDialog`, `ProductImageDialog`, `MenuLookPanel`, `LogoDialog`, `ImageTakes`, `previews`, `CatalogImageDialog` = icon only),
 opened from `stores/StoreForm.tsx`, `Products.tsx` (each card) and `AddCategory.tsx`.
 
 | Route (`/api/admin/catalog-image`) | Body | What it does |
@@ -1854,6 +1854,8 @@ opened from `stores/StoreForm.tsx`, `Products.tsx` (each card) and `AddCategory.
 | `POST /cover` | `{ appName, productIds?, background?, avoidBackgrounds? }` | 2 takes, 16:9, 2 different backgrounds; 409 `not_ready` + readiness |
 | `GET /product/options/:appName/:productId` | none | `{ product, hasRealPhoto, style: photo\|packshot, menuLook, needsLook, backgrounds }` |
 | `POST /product` | `{ appName, productId }` | 2 takes, 4:3, from the product's real photo, on the store's menu look; 409 `no_photo` / `no_menu_look` |
+| `GET /logo/options/:appName` | none | `{ store, logo: {url}\|null }` |
+| `POST /logo` | `{ appName }` | 2 takes, 1:1, of the SAME logo cleaned up; 409 `no_logo` |
 | `POST /menu-look/detect` | `{ appName }` | one vision call over ≤ 8 of the store's real photos → `{ uniform, share, sampled, description, example }`; saves nothing |
 | `PUT /menu-look` | `{ appName, source: store, description, exampleProductId }` or `{ appName, source: catalogue, background }` | saves `stores.menuLook` |
 | `DELETE /menu-look/:appName` | none | forgets it |
@@ -1909,6 +1911,19 @@ Gate: `master, admin, manager, senior, operator, editor` (credits).
   the example as a style reference (id `look`, after the product; not when it IS the product's
   photo); edits and fixes carry it. Reviewer check 5: another surface fails (`background`,
   fixable). Prod read 2026-12-17: Burgerina 7/8 uniform (white studio), Beiruti and Qashtuta 3/8.
+- **Store logo** (owner 2026-12-17: "clean up the existing logo" — never a new one; «השתמש» replaces
+  the store logo). Kind `logo`, from `references.logoUrl(stores.storeLogo)` only (no logo → 409
+  `no_logo`); reference id `original-logo` (`LOGO_REF`), carried by edits and auto-fixes. Prompt: every
+  letter in its own script letter for letter — the IMAGE's letters win over the store's name — the
+  same mark and colours; wall / sign / tilt / glare / blur removed; SOLID white (a filled badge keeps
+  its shape); centred inside a circle ~80% of the frame (the app: 44–56 pt circle on a white plate,
+  `components/store-logo-style.ts`; a rounded square on the store page). Reviewer: the real logo
+  FLATTENED ON WHITE at 1024 px (`logoReference` — the shared small-JPEG path turns a transparent PNG
+  black, and dark letters with it), then the take; `logo_text` (any letter changed) and
+  `logo_changed` (mark / colours) fail and are NOT in `FIXABLE` (a new drawing); background and size
+  are fixable. The admin's logo field gets the file like a picked one (green ring, «בטל» restores);
+  the store form's save (`/api/shoofiAdmin/store/update/:id`, field `logo`) writes `storeLogo`.
+  Never rendered for real yet.
 - **Replacing a cover**: customers only ever see `cover_sliders[0]`. «השתמש» sends
   `existing_cover_sliders` = every cover but the first + `new_covers_first=1`, so the store save
   (`services/catalog/cover-order.js`) puts the upload FIRST. Without the flag new uploads go last;
