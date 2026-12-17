@@ -566,7 +566,7 @@ Client: shoofir `utils/courier-api.ts` `getMyPayout` (type `MyPayout`). Rules: C
 `POST /api/admin/masav/generate`  — **decoupled from the reports**: consumes a
 **manually-built Excel** (payee `Name, ID(9), Bank, Branch, Account, Amount`), not the report docs
 directly. Emits the Israeli MASAV `.201` fixed-width (128-char) file: header(K)/transaction(1)/
-summary(5)/closing(9); amounts → agorot (`Math.round(amount*100)`); Hebrew names visual-reversed;
+summary(5)/closing(9); amounts → agorot (`Math.round(amount*100)`); Hebrew names visual-reversed, cut to the field width (name 16, sender 30) BEFORE reversing so a long name loses its end (`visualHebrewField`; until 2026-12-17 it lost its start);
 **CP862 (DOS-Hebrew) encoding** for Bank Leumi. Bank/branch/account originate from store/company
 `accounting.bankAccount` (via the Excel). **There is no automated report→MASAV linkage in code** —
 a human bridges it. Payout amount = store `balance` / driver `netTotal`.
