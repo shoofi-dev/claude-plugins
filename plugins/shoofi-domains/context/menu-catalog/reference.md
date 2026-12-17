@@ -1842,18 +1842,22 @@ for the menu dish of the same `nameHE`, or dropped. Test: `__tests__/components/
 **Why:** support made store covers by hand in ChatGPT (operations, 2026-12-07). Owner 2026-12-16: the
 **creator's rules** own the cover, not the guide page. Rules proven in 4 test rounds on prod stores
 (24 renders). **Server:** `services/catalog/image-generate.js` + `image-generate-{photos,backgrounds,
-prompts,review}.js`, `routes/catalog-image-generate.js`, repo doc `docs/catalog-image-generate.md`.
+prompts,review,look}.js`, `routes/catalog-image-generate.js`, repo doc `docs/catalog-image-generate.md`.
 The rules text: `services/marketing/creative/knowledge.md` › "Store cover" / "Product photo"
 (left out of the director's `knowledge()`; `section()` reads them). **Admin:** `views/admin/catalog-image/`
-(`CoverDialog`, `ProductImageDialog`, `ImageTakes`, `previews`, `CatalogImageDialog` = icon only),
+(`CoverDialog`, `ProductImageDialog`, `MenuLookPanel`, `ImageTakes`, `previews`, `CatalogImageDialog` = icon only),
 opened from `stores/StoreForm.tsx`, `Products.tsx` (each card) and `AddCategory.tsx`.
 
 | Route (`/api/admin/catalog-image`) | Body | What it does |
 |---|---|---|
 | `GET /cover/options/:appName` | none | name, logo, `currentCover` (`cover_sliders[0]`), `readiness {ok, hasLogo, withPhoto, need:10}`, dishes, `backgrounds`, `suggestedBackgrounds` |
 | `POST /cover` | `{ appName, productIds?, background?, avoidBackgrounds? }` | 2 takes, 16:9, 2 different backgrounds; 409 `not_ready` + readiness |
-| `GET /product/options/:appName/:productId` | none | `{ product, hasRealPhoto, style: photo\|packshot }` |
-| `POST /product` | `{ appName, productId }` | 2 takes, 4:3, from the product's real photo; 409 `no_photo` |
+| `GET /product/options/:appName/:productId` | none | `{ product, hasRealPhoto, style: photo\|packshot, menuLook, needsLook, backgrounds }` |
+| `POST /product` | `{ appName, productId }` | 2 takes, 4:3, from the product's real photo, on the store's menu look; 409 `no_photo` / `no_menu_look` |
+| `POST /menu-look/detect` | `{ appName }` | one vision call over ≤ 8 of the store's real photos → `{ uniform, share, sampled, description, example }`; saves nothing |
+| `PUT /menu-look` | `{ appName, source: store, description, exampleProductId }` or `{ appName, source: catalogue, background }` | saves `stores.menuLook` |
+| `DELETE /menu-look/:appName` | none | forgets it |
+| `POST /:id/use` | `{ assetId }` | staff used the take; a product take may become the look's example |
 | `POST /:id/edit` | `{ assetId, change }` (≤ 300 chars) | a NEW job, one take: image-to-image of that take + the dish photos |
 | `POST /category-icon` | unchanged | the guide's icon prompt, 1:1 |
 | `GET /:id` | none | `status, waiting, reviewing, imageUrl, bestAssetId, takes[{assetId, status, imageUrl, background, review}]` |
@@ -1885,10 +1889,26 @@ Gate: `master, admin, manager, senior, operator, editor` (credits).
   never a fix of a fix or of a staff edit; budget + bridge checked. The poll shows the fix in place
   (`shownTakes`: `fixing`, `autoFixed`, `fixedProblems`); a failed fix never fails the job. Layout
   problems get no auto-fix. Proven on 2 real takes (35→86, 62→88). Tuned 2026-12-16 on 6 real
-  takes: all 3 known fails caught; a side dish cut by the edge is right.
+  takes: all 3 known fails caught; a side dish cut by the edge is right. A PRODUCT take is checked
+  against its original + the store's look example: a changed vessel (`not_the_dish`) or an item cut
+  by the edge (`not_centred`) fails (2026-12-17: the reviewer had passed both).
 - **Product photo**: only from a real photo; packshot (solid white, own label kept) when the store's
   own DB has `store {id:1}.hasGeneralCategories` + a visible `general-categories` row, else a food
-  photo. The admin saves a take through `POST /api/admin/product/update` (`img` file only).
+  photo. The admin saves a take through `POST /api/admin/product/update` (`img` file only), then
+  `POST /:id/use`. Same vessel as the photo; never cut by the edge. **The store's own packaging print
+  stays** (owner 2026-12-17, "keep the cup print") — prompt, review, edit and auto-fix of a product;
+  a cover still has none.
+- **Menu look** (`image-generate-look.js`, owner 2026-12-17: products of one store must not each
+  get a different background). `shoofi.stores.menuLook = { source: store|catalogue, background,
+  description, exampleProductId, exampleUrl, exampleJobId, setAt, setBy }` — the ONLY store write
+  of this feature. `store`: ≥ 75% of a sample of 8 real photos share one look (detect; staff
+  confirm); the example is the store's own photo, its URL built from the product id. `catalogue`:
+  ONE background from the cover catalogue; the first used take becomes the example (`markUsed`,
+  only for the look it was drawn on — `job.input.lookSetAt`). A food photo without a look → 409
+  `no_menu_look`; a packshot needs none. Each take: the look's description as its setting line +
+  the example as a style reference (id `look`, after the product; not when it IS the product's
+  photo); edits and fixes carry it. Reviewer check 5: another surface fails (`background`,
+  fixable). Prod read 2026-12-17: Burgerina 7/8 uniform (white studio), Beiruti and Qashtuta 3/8.
 - **Replacing a cover**: customers only ever see `cover_sliders[0]`. «השתמש» sends
   `existing_cover_sliders` = every cover but the first + `new_covers_first=1`, so the store save
   (`services/catalog/cover-order.js`) puts the upload FIRST. Without the flag new uploads go last;
