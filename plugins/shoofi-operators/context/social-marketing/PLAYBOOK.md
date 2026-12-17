@@ -464,11 +464,18 @@ and stores it (`shoofi-server services/marketing/social-plan.js absorbPlan`):
    "title":"<Hebrew, one line: what the post is>",
    "caption":"<Arabic, voice C — ONE caption, the best of your options>",
    "pictureNote":"<Hebrew: what the picture or video shows>",
-   "why":"<Hebrew: the rule (§ + grade) or our result it rests on>"}]}
+   "why":"<Hebrew: the rule (§ + grade) or our result it rests on>",
+   "best":true|false}]}
 ```
 ````
 
-- **One caption per slot**, not options: the owner edits it on the screen.
+- **Options, not a plan (owner, 2026-12-17: "fill the day with 5-6 options, mark the best, and
+  I will choose").** Every day of the week gets 5–6 slots that really differ (subject, format,
+  angle, time); `"best": true` on the 1–2 a day you would post — the screen shows them green and
+  first. They are stored as options: nothing is drawn, counted or approved until the owner
+  presses «בחר». Around 4 posts a week (decision 2) is still the pace you aim `best` at; at most
+  one reel option and two carousel options a week. Captions ≤ 350 characters — there are many.
+- **One caption per slot**: the owner edits it on the screen.
 - **Subject ids are read from the database in this run**, never remembered: a product or
   deal `_id` with its store `appName`; a public coupon `_id`; a store's `appName` as `id`;
   a page is one of `invite-friends`, `my-coupons`, `coins`, `for-you`. `null` = no subject,
