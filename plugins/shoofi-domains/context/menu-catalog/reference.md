@@ -1923,7 +1923,8 @@ Gate: `master, admin, manager, senior, operator, editor` (credits).
   FLATTENED ON WHITE at 1024 px (`logoReference` — the shared small-JPEG path turns a transparent PNG
   black, and dark letters with it), then the take; `logo_text` (any letter changed) and
   `logo_changed` (mark / colours) fail and are NOT in `FIXABLE` (a new drawing); a leftover phone /
-  handle / tagline is `text`, and background and size, all fixable; removing those lines never fails. The admin's logo field gets the file like a picked one (green ring, «בטל» restores);
+  handle / tagline is `text`, and background and size, all fixable; removing those lines never fails.
+  The name and symbol must then fill the logo's own ring evenly: an empty half is `not_centred` (fixable). The admin's logo field gets the file like a picked one (green ring, «בטל» restores);
   the store form's save (`/api/shoofiAdmin/store/update/:id`, field `logo`) writes `storeLogo`.
   Test round 2026-12-18 (4 real prod logos, before the name-only rule): letters 8/8 kept, 2/8 passed,
   5 of 6 fails auto-fixable. Not yet run through the admin.
