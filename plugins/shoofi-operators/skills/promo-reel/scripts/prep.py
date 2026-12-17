@@ -1,10 +1,12 @@
 """
-Prepare a promo-reel work folder: the brand font and icon (from the shoofi-app checkout) and
-Shadi's poses with a transparent background (from the guided-reel skill's blue-screen PNGs).
+Prepare a promo-reel work folder: the Shoofi icon (from the shoofi-app checkout) and Shadi's
+poses with a transparent background (from the guided-reel skill's blue-screen PNGs). The fonts
+are not copied: the stage loads the marketing fonts itself (Baloo Bhaijaan 2 + IBM Plex Sans
+Arabic, Hebrew Rubik + Heebo — engine/stage.html), not the app's MiddleEast.
 
     python3 -I prep.py <work>
 
-Writes <work>/assets/{me.ttf, shoofi-icon.png, shadi-stand.png, shadi-point.png} and creates
+Writes <work>/assets/{shoofi-icon.png, shadi-stand.png, shadi-point.png} and creates
 <work>/{img,clips,specs,out}. Specs in <work>/specs refer to them as ../assets/…, ../img/….
 SHOOFI_APP=<path> if the app is not at ~/Documents/project/shoofi/shoofi-app.
 """
@@ -27,7 +29,6 @@ def main():
     for d in ("assets", "img", "clips", "specs", "out"):
         (work / d).mkdir(parents=True, exist_ok=True)
     a = work / "assets"
-    shutil.copy(APP / "assets/fonts/middleeast/MiddleEast-Regular.ttf", a / "me.ttf")
     shutil.copy(APP / "assets/icon.png", a / "shoofi-icon.png")
     for pose in ("stand", "point"):
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(POSES / f"{pose}.png"), "-vf", KEY, str(a / f"shadi-{pose}.png")], check=True)

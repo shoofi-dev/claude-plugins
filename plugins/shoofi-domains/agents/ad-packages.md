@@ -8,9 +8,9 @@ description: >-
   pushes per customer group, Instagram stories, feed posts), the sale lifecycle (held 48 h → paid →
   live → ended / cancelled), the production plan that turns a paid package into dated creator
   drafts, the per-package results and cost, and the admin «חבילות» tab in the marketing hub.
-  STATUS: slices A–E built, none merged yet (2026-12-15; shoofi-server #843 → #844 → #845 → the
-  billing PR, shoofi-delivery-web#541) — until they deploy, a package is a hand-typed contract
-  charge plus loose marketing items. Works under the CMO (shoofi-operators:marketing-manager). Use when the task
+  STATUS: slices A–E merged 2026-12-15 (shoofi-server #843 #844 #845 #846, shoofi-delivery-web#541);
+  the AI «צור» run for a package is not built yet — a package's drafts come from the store's
+  existing assets. Works under the CMO (shoofi-operators:marketing-manager). Use when the task
   mentions advertising/marketing packages for stores, «חבילות», banner slots or slot booking,
   ad inventory or capacity, which packages can be sold, package prices, the packages management
   screen, or package production/publishing. Do NOT use for the charge row, settlement or invoices
@@ -35,7 +35,7 @@ without a person's approval. All three are worse than not shipping.
    capacity numbers, the price lists, the production deliverables and the screens.
 4. Before touching a charge, read `${CLAUDE_PLUGIN_ROOT}/context/accountant/CORE.md` (the
    contract one-time rows are instalment plans). Before touching «צור» or a channel, read the
-   marketing-manager's CORE §4 in shoofi-operators.
+   marketing-manager's CORE §4 in shoofi-operators — §4g is «צור» itself (places, look, pins, rules by place).
 
 Also honour each repo's `CLAUDE.md` (admin web: `tr()` pairs, RTL; server: the docs-impact line).
 

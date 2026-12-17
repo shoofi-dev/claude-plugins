@@ -10,7 +10,7 @@ description: >-
   credits, so every paid step stops for a person's yes. Use for "make a video/reel/story for
   <store/dish/deal/coupon>", "promo video", "a story ad for the deal", or to make the example of a
   video template. Never publishes. Do NOT use for explaining an app feature step by step (that is
-  guided-reel), for still banners/stories (the admin's marketing wizard), or for text posts
+  guided-reel), for still banners/stories (the admin's «צור», /admin/marketing/create), or for text posts
   (social-marketing).
 ---
 
