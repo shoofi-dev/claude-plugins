@@ -864,9 +864,13 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
     - **«העיצוב של שופי» — Shoofi's own brand** (2026-12-11, `creative/shoofi-design.js`). A second option
       of the exclusive `design` chip, always offered and the one chip the people look keeps: the words in
       Shoofi's brand (lime / neon / dark green, the SHOOFI wordmark, rounded diamonds, the app's chips),
-      rules stay on, the post carries words. Five layouts, one per picture and stable per job
-      (`job.shoofiLayout`): diamond, full photo, cut-out and pop-out (the dish's menu photo cut by
-      `logo-cut.cutOf`, only when it cut cleanly), people (the presenters' photo).
+      rules stay on, the post carries words. Eleven layouts, one per picture and stable per job
+      (`job.shoofiLayout`, kept on a redraw while still open): diamond, full photo, cut-out and pop-out
+      (the dish's menu photo cut by `logo-cut.cutOf`, only when it cut cleanly), people (the presenters'
+      photo); and, since 2026-12-17 (owner: "mix our design and real photos"), corners, tint, frame and
+      card — which show the store's REAL menu photo when it is a real scene (it did not cut out), else
+      the drawn picture; card needs a store logo — menu (3–4 dish photos in a diamond grid) and pick
+      (people look + a dish photo). The people look picks among people, diamond, full and pick.
     - **The logo stands on the picture without its box** (2026-12-10, `creative/logo-cut.js`): a store
       logo on a plain square is cut out ONCE per URL (our CDN only) to a transparent PNG
       (`marketing-generate/logos/<sha1>.png`, `creativeLogoCuts`) and set bare with a shadow
