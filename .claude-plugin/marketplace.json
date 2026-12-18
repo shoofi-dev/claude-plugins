@@ -11,7 +11,7 @@
     {
       "name": "shoofi-testing",
       "source": "./plugins/shoofi-testing",
-      "description": "Testing across the 5 Shoofi repos. cover-changes generates the tests covering a finished feature/bug in whichever repo(s) it touched, bootstrapping test infra on first use. local-app-e2e stands up the local stack and drives the customer/partner/driver apps through their real UI on an iOS simulator with Maestro. pr-emulator-flows writes the CI flows that put a pull request on the Emulator workflow (Maestro on Android for the apps, Playwright for the admin web), in the file contract the AI Tasks bridge reads."
+      "description": "Testing across the 5 Shoofi repos. cover-changes generates the tests covering a finished feature/bug in whichever repo(s) it touched, bootstrapping test infra on first use. local-app-e2e stands up the local stack and drives the customer/partner/driver apps through their real UI on an iOS simulator with Maestro. pr-emulator-flows writes the CI flows that put a pull request on the Emulator workflow (Maestro on Android for the apps, Playwright for the admin web), in the file contract the AI Tasks bridge reads. deploy-verified checks, read-only, that a merged PR is really live: the commit api/admin, the phones' EAS production update, the AI bridge and its plugins run."
     },
     {
       "name": "shoofi-domains",

@@ -9,7 +9,7 @@ copy-pasting into each repo.
 
 | Plugin | Provides | What it does |
 |--------|----------|--------------|
-| `shoofi-testing` | `/shoofi-testing:cover-changes`, `/shoofi-testing:local-app-e2e`, `/shoofi-testing:pr-emulator-flows` | **cover-changes**: after finishing a feature/bug, generates the tests covering the changed flow across the repo(s) it touched; bootstraps each repo's test infra (best-fit runner) on first use. **local-app-e2e**: stands up the local stack (Mongo + server on :1111) and drives the customer/partner/driver app through its real UI on an iOS simulator with Maestro. **pr-emulator-flows**: writes the CI flows for one pull request — Maestro under `.maestro/ci/pr/` for the apps, Playwright under `tests/ci/pr/` for the admin web — that the Emulator workflow runs and the AI Tasks board's "Prepare tests" button asks for. |
+| `shoofi-testing` | `/shoofi-testing:cover-changes`, `/shoofi-testing:local-app-e2e`, `/shoofi-testing:pr-emulator-flows`, `/shoofi-testing:deploy-verified` | **cover-changes**: after finishing a feature/bug, generates the tests covering the changed flow across the repo(s) it touched; bootstraps each repo's test infra (best-fit runner) on first use. **local-app-e2e**: stands up the local stack (Mongo + server on :1111) and drives the customer/partner/driver app through its real UI on an iOS simulator with Maestro. **pr-emulator-flows**: writes the CI flows for one pull request — Maestro under `.maestro/ci/pr/` for the apps, Playwright under `tests/ci/pr/` for the admin web — that the Emulator workflow runs and the AI Tasks board's "Prepare tests" button asks for. **deploy-verified**: read-only check that a merged PR is really live: the commit api/admin (DigitalOcean), phones (EAS production), the AI bridge and its plugins run, compared on GitHub; with no arguments, every merged PR not live yet. |
 | `shoofi-domains` | `menu-catalog`, `orders`, `payments`, `accountant`, `delivery`, `customers`, `store-growth`, `ad-packages` subagents | **Class A — code owners.** Domain "employees" — one per territory, **full-stack across all 5 repos** by default. Each loads the shared constitution + its human-reviewed context doc and ships work as PRs you review. Ships `docs-check`, a drift checker.|
 | `shoofi-operators` | `marketing-manager`, `social-marketing`, `competitive-intel` subagents; `/shoofi-operators:guided-reel` | **Class B — operators ("department heads").** Own a *business function* rather than a slice of code: they feed on data and the outside world and ship decisions, alerts, briefs and drafts — **never product code**. Gate is **human approval**, not tests. |
 
@@ -67,6 +67,7 @@ plugins/
   shoofi-testing/
     skills/cover-changes/                # test-generation skill
     skills/local-app-e2e/                # local stack + simulator + Maestro
+    skills/deploy-verified/              # is a merge live? scripts/is-live.js (read-only)
       references/app-matrix.md           #   per-app: identity, first-run gates, dev-client
       references/local-stack.md          #   server, Mongo seeding, order/accept scripts
       references/maestro-cookbook.md     #   install, selectors, worked example
