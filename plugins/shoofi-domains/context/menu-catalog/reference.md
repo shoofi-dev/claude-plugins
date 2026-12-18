@@ -1892,7 +1892,7 @@ Gate: `master, admin, manager, senior, operator, editor` (credits).
   logo pass.
 - **Cover rules** (knowledge.md): EXACTLY N dishes (3–4) one of each — a dish includes the small side bowls in its photo, once each (reviewer: dropped → missing_dish, doubled → duplicate, both fixable); full and balanced over the
   whole frame, no forced empty corners (owner); each dish in its own fixed place by image number (`prompts.COVER_LAYOUTS`: triangle for 3, diamond for 4, one layout per take, no three on one line, said only positively — 2026-12-18: "one behind, one in front of the middle" plus "not a diagonal" gave 2 of 4 covers in a row); main dish whole near the
-  middle; no text incl. the real packaging's print (the model copies labels); the logo is NEVER
+  middle; no text incl. the real packaging's print (the model copies labels) — the prompt says it as its own line, "the one thing that changes from the photos": paper liners / wrappers / boxes redrawn as plain white paper, a flag pick as a bare wooden pick (2026-12-18: as a tail on "keeps exactly its serving dish" it lost, printed paper copied 2 of 2); the logo is NEVER
   attached to the image model (2026-12-18; it was a "colour hint, never draw it" style image) — the
   app draws it on top; `image-generate-colours.js logoColours` reads the logo from the CDN (5 s) and
   names its 2–3 main colours in WORDS (white ignored, never hex) → "Colour mood: the restaurant's own
