@@ -1838,7 +1838,7 @@ store's `GET /api/menu` is fetched (once per session, 4 at a time) only when one
 `price` (older server) or `onMenu: false`, and then the menu dish wins — the orphan twin is swapped
 for the menu dish of the same `nameHE`, or dropped. Test: `__tests__/components/search-dish-results.test.tsx`.
 
-## 7p. Store cover, product photo + category icon «צור בעזרת AI» (admin)
+## 7p. Store cover, product photo, store logo + category icon «צור בעזרת AI» (admin)
 **Why:** support made store covers by hand in ChatGPT (operations, 2026-12-07). Owner 2026-12-16: the
 **creator's rules** own the cover, not the guide page. Rules proven in 4 test rounds on prod stores
 (24 renders). **Server:** `services/catalog/image-generate.js` + `image-generate-{photos,backgrounds,
@@ -1846,9 +1846,9 @@ prompts,review,look}.js`, `routes/catalog-image-generate.js`, repo doc `docs/cat
 The rules text: the cover's in `services/catalog/cover-rules.js` (2026-12-18 — ONE source: the
 drawing prompt, the reviewer's checks and knowledge.md's "Store cover", which `section()` renders from
 it; prompts pinned byte for byte by `test/fixtures/catalog-cover-prompts.json`); `services/marketing/
-creative/knowledge.md` › "Product photo" / "Category icon" (all three left out of the director's
-`knowledge()`). **Admin:** `views/admin/catalog-image/`
-(`CoverDialog`, `ProductImageDialog`, `MenuLookPanel`, `ImageTakes`, `previews`, `CatalogImageDialog` = icon only),
+creative/knowledge.md` › "Product photo" / "Category icon" / "Store logo" (all left out of the
+director's `knowledge()`). **Admin:** `views/admin/catalog-image/`
+(`CoverDialog`, `ProductImageDialog`, `MenuLookPanel`, `LogoDialog`, `ImageTakes`, `previews`, `CatalogImageDialog` = icon only),
 opened from `stores/StoreForm.tsx`, `Products.tsx` (each card) and `AddCategory.tsx`.
 
 | Route (`/api/admin/catalog-image`) | Body | What it does |
@@ -1857,6 +1857,8 @@ opened from `stores/StoreForm.tsx`, `Products.tsx` (each card) and `AddCategory.
 | `POST /cover` | `{ appName, productIds?, background?, avoidBackgrounds? }` | 2 takes, 16:9, 2 different backgrounds; 409 `not_ready` + readiness |
 | `GET /product/options/:appName/:productId` | none | `{ product, hasRealPhoto, style: photo\|packshot, menuLook, needsLook, backgrounds }` |
 | `POST /product` | `{ appName, productId }` | 2 takes, 4:3, from the product's real photo, on the store's menu look; 409 `no_photo` / `no_menu_look` |
+| `GET /logo/options/:appName` | none | `{ store, logo: {url}\|null }` |
+| `POST /logo` | `{ appName }` | 2 takes, 1:1, of the SAME logo cleaned up; 409 `no_logo` |
 | `POST /menu-look/detect` | `{ appName }` | one vision call over ≤ 8 of the store's real photos → `{ uniform, share, sampled, description, example }`; saves nothing |
 | `PUT /menu-look` | `{ appName, source: store, description, exampleProductId }` or `{ appName, source: catalogue, background }` | saves `stores.menuLook` |
 | `DELETE /menu-look/:appName` | none | forgets it |
@@ -1913,6 +1915,25 @@ Gate: `master, admin, manager, senior, operator, editor` (credits).
   the example as a style reference (id `look`, after the product; not when it IS the product's
   photo); edits and fixes carry it. Reviewer check 5: another surface fails (`background`,
   fixable). Prod read 2026-12-17: Burgerina 7/8 uniform (white studio), Beiruti and Qashtuta 3/8.
+- **Store logo** (owner 2026-12-17: "clean up the existing logo" — never a new one; «השתמש» replaces
+  the store logo). Kind `logo`, from `references.logoUrl(stores.storeLogo)` only (no logo → 409
+  `no_logo`); reference id `original-logo` (`LOGO_REF`), carried by edits and auto-fixes. Prompt: ONLY
+  the store's name and its symbol (owner 2026-12-18), the name's letters copied as drawn shapes from
+  the image; phone numbers, WhatsApp / Instagram / Facebook handles, addresses, hours, taglines and
+  "what we sell" lines REMOVED (unreadable at 44–56 pt). **No store name in the prompt** (the model
+  copied the DB spelling into the logo). **Size and centring in code** — `services/catalog/logo-layout.js`
+  `fitToCircle`, called from `renders.finish` for kind `logo` before upload and review: white 2048
+  square, every logo pixel inside the centred 80% circle (the app: 44–56 pt circle on a white plate,
+  `components/store-logo-style.ts`; a rounded square on the store page). Reviewer: the real logo
+  FLATTENED ON WHITE at 1024 px (`logoReference` — the shared small-JPEG path turns a transparent PNG
+  black), then the take; `logo_text`, `logo_changed` and `logo_empty` (an empty half inside the ring)
+  are NOT in `FIXABLE` (a new drawing); a leftover phone / handle / tagline `text` and `background`
+  are fixable; removing those lines and the size in the frame never fail. Edits and fixes say "apart
+  from what the change names, keep everything else" — never "same positions / frame", which made a
+  paid move/resize edit come back unchanged. The admin's logo field gets the file like a picked one (green ring, «בטל» restores);
+  the store form's save (`/api/shoofiAdmin/store/update/:id`, field `logo`) writes `storeLogo`.
+  Test round 2026-12-18 (4 real prod logos, before the name-only rule): letters 8/8 kept, 2/8 passed,
+  5 of 6 fails auto-fixable. Not yet run through the admin.
 - **Replacing a cover**: customers only ever see `cover_sliders[0]`. «השתמש» sends
   `existing_cover_sliders` = every cover but the first + `new_covers_first=1`, so the store save
   (`services/catalog/cover-order.js`) puts the upload FIRST. Without the flag new uploads go last;
