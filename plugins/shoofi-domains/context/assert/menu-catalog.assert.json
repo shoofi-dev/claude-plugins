@@ -128,7 +128,7 @@
         "services/audit/product-update-history.js",
         "test/integration/partner-action-trail.js",
         "services/search/dish-fields.js",
-        "services/catalog/image-generate.js", "services/catalog/image-generate-photos.js", "services/catalog/image-generate-backgrounds.js", "services/catalog/image-generate-prompts.js", "services/catalog/image-generate-review.js", "services/catalog/image-generate-look.js", "services/catalog/cover-order.js",
+        "services/catalog/image-generate.js", "services/catalog/image-generate-photos.js", "services/catalog/image-generate-backgrounds.js", "services/catalog/image-generate-prompts.js", "services/catalog/image-generate-review.js", "services/catalog/image-generate-look.js", "services/catalog/cover-order.js", "services/catalog/cover-rules.js",
         "routes/catalog-image-generate.js",
         "docs/catalog-image-generate.md",
         "test/integration/catalog-image-generate.js"
@@ -523,6 +523,8 @@
       "patterns": [
         {"file": "services/catalog/image-generate.js", "regex": "const WHAT = \"catalog-image\";", "desc": "reference §7p: the cover / icon job is a marketingGenerations row what: catalog-image"},
         {"file": "services/catalog/image-generate.js", "regex": "const FRAME = \\{ cover: \"16:9\", product: \"4:3\", \"category-icon\": \"1:1\" \\};", "desc": "reference §7p: a cover is 16:9, a product photo 4:3, an icon 1:1"},
+        {"file": "services/catalog/image-generate-review.js", "regex": "const AUTO_FIX_KINDS = \\[\"cover\", \"product\"\\];", "desc": "reference §7p: a category icon is reviewed but never auto-fixed"},
+        {"file": "services/catalog/image-generate-prompts.js", "regex": "require\\(\"\\./cover-rules\"\\)", "desc": "reference §7p: the cover's drawing prompt is built from the one source of the cover rules"},
         {"file": "services/marketing/generate/renders.js", "regex": "if \\(job\\.what !== \"catalog-image\"\\) await \\(deps\\.archive", "desc": "reference §7p: a catalog-image render is not kept in «יצירות»"},
         {"file": "services/marketing/generate/budget.js", "regex": "what: \\{ \\$in: \\[\"image\", \"catalog-image\"\\] \\}", "desc": "reference §7p: catalog-image renders count against the daily image limit"},
         {"file": "services/catalog/image-generate.js", "regex": "\\{ _id: jobId, \\\"assets\\.fixOf\\\": \\{ \\$ne: assetId \\} \\}", "desc": "reference §7p: auto-fix — one edit per failed take, on the same row"},
