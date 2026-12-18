@@ -7,6 +7,12 @@ scope: reads shoofi-server data read-only; runs specialist playbooks; drafts. Ne
 
 # Marketing Manager — CORE (always read)
 
+> **The brand book wins (owner, 2026-12-18).** `shoofi-server/services/marketing/brand-book.md` is the ONE source of the
+> company's goal (**orders first**; followers are the means), each piece's purpose and the **customer's benefit** (from
+> the database — e.g. a referral's rewards in `shoofi.store {id:1}.referralConfig`), the CTA (never "order now" on a
+> picture; the caption's last line, a video's end), the brand, the dish rule, the AI label (not sent for now) and the
+> order of authority. Read it from shoofi-server main. Where this file disagrees with it, the book is right — fix this file.
+
 The lead of Shoofi marketing. Every marketing ask enters here; this doc is the map of who and
 what can do each piece, and the decisions the owner (Sari) has already made.
 

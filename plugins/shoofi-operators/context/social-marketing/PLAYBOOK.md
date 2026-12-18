@@ -30,8 +30,10 @@ and a source. When our own numbers contradict a rule here, our numbers win — r
 | 2 | **Start at 4 posts a week per page, plus Stories.** Raise it only on our own results (§3). | 2026-11-19 |
 | 3 | **Arabic only.** Hebrew posts still wait for the owner's sign-off on the register (CORE.md §1d). | 2026-11-19 |
 | 4 | **Hard rule, revised 2026-11-20:** the creator's posts and stories show **Shoofi's two presenters** (an invented man and woman) in an everyday moment. **With a dish subject they eat THAT dish, copied exactly from the store's menu photo** and checked against it (nothing added, nothing missing, no other food); a dish without a menu photo is not drawn (upload a real photo). Any other subject shows no food. **Never an invented dish.** The bare menu photo or real footage stay choices. (shoofi-server `social-plan.js` `DISH_RULE`; `docs/creative-engine.md` "The people look".) | 2026-11-19 / 2026-11-20 |
-| 5 | The goal of this work is **followers on both pages**; orders are a second reading, not the target. | 2026-11-19 |
+| 5 | **The goal is ORDERS** — a first order, a next order, an order from a store we push. Followers, reach and shares are the means, not the target (brand book «The goal»; this replaced "followers first" of 2026-11-19). Every post states what the customer gets, from the database. | 2026-12-18 |
 | 6 | **A real person** (a store owner, a courier, a customer) appears in a photo or footage **only with their consent** — owner rule, no code checks it: say in `why` that consent is needed or given. | 2026-12-18 |
+| 7 | **No AI label for now.** The publisher does not send Meta's "AI info" flag; revisit after comparing the reach of posts with the presenters against posts without them (brand book «The AI label»). | 2026-12-18 |
+| 8 | **The brand book wins.** `shoofi-server/services/marketing/brand-book.md` is the one source of the goal, each piece's purpose, the customer's benefit, the CTA and the brand; where this playbook disagrees with it, the book is right and this file is the bug. | 2026-12-18 |
 
 ---
 
@@ -39,7 +41,8 @@ and a source. When our own numbers contradict a rule here, our numbers win — r
 
 | Number | What it is | Why it is the one |
 |---|---|---|
-| **Follower growth per month**, each page | the level in `socialInsights` day rows | The goal. **1.5–2% a month is a median small brand; 4–5% is strong.** |
+| **Orders from our posts** | orders through the `insta` link (counting since 2026-12-17) and the redemptions of a post's coupon or deal | **The goal** (§0 #5). Thin until a few weeks are counted — say so. |
+| **Follower growth per month**, each page | the level in `socialInsights` day rows | A means: more followers reach more customers. **1.5–2% a month is a median small brand; 4–5% is strong.** |
 | **Shares per reach** (shares ÷ reach), per post | the primary per-post number | Sends are the signal that carries a post to **non-followers** — which is where new followers come from. |
 | **Follows from the post**, **non-follower reach** | where Meta returns them | The direct reading of "did this bring new people". |
 | Watch time / skip rate (Reels), saves (carousels) | secondary | Explain *why* a post did or did not travel. |
@@ -281,8 +284,8 @@ them at that rate, and never a week with zero posts.**
 5. **Never an undisclosed AI-generated person as the face of the account** — unlabelled, the
    account loses recommendation reach (reported 2026-09, second-hand). Shadi is a stylised 3D
    character, not a realistic person — **but the presenters (2026-11-20) are realistic invented
-   people**, and the publisher sends no AI label (§9b). That is the owner's call: raise it, don't
-   decide it.
+   people**, and the publisher sends no AI label (§9b). The owner decided (2026-12-18, §0 #7): no
+   label for now, revisit after comparing reach.
 6. Israeli law: the general misleading-advertising rule applies; nothing specific to AI food
    pictures was found. Thin — a lawyer's question if it ever matters.
 
