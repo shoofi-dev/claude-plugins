@@ -132,6 +132,29 @@ t('hooks readme: no reminder', !!other && !/evals-reminder/.test(other.context))
 const code = check({ tool_name: 'Edit', tool_input: { file_path: path.join(app, 'context/x.md'), old_string: 'a', new_string: 'b' }, session_id: 'e5' });
 t('a context/ folder in another repo: no reminder', !code || !/evals-reminder/.test(code.context || ''));
 
+// ---- memory-index
+const memDir = path.join(tmp, 'home/.claude/projects/p/memory');
+const idx = path.join(memDir, 'MEMORY.md');
+const line = (i) => `- [Note ${i}](note-${i}.md) — what the note is about\n`;
+mk(idx, '# Memory index\n' + Array.from({ length: 400 }, (_, i) => line(i)).join('')); // ~20.8 KB
+const mi = (tool, extra) => check({ tool_name: tool, tool_input: { file_path: idx, ...extra }, session_id: 'm1' });
+const big = '- [Big](big.md) — ' + 'x'.repeat(150) + '\n';
+t('memory index: small append allowed', !denied(mi('Edit', { old_string: line(399), new_string: line(399) + line(400) }), 'memory-index'));
+t('memory index: append past 22 KB blocked', denied(mi('Edit', { old_string: line(399), new_string: line(399) + big.repeat(10) }), 'memory-index'));
+t('memory index: Write past 22 KB blocked', denied(mi('Write', { content: 'x'.repeat(23000) }), 'memory-index'));
+fs.writeFileSync(idx, 'x'.repeat(26000));
+t('memory index: already over, shrinking edit allowed', !denied(mi('Write', { content: 'x'.repeat(25000) }), 'memory-index'));
+t('memory index: already over, growing edit blocked', denied(mi('Write', { content: 'x'.repeat(26001) }), 'memory-index'));
+fs.writeFileSync(idx, '# Memory index\n' + line(1));
+const longLine = '- [Long](long.md) — ' + 'status '.repeat(40);
+const warn = mi('Edit', { old_string: line(1), new_string: line(1) + longLine + '\n' });
+t('memory index: long new line warns, not blocks', !!(warn && !warn.deny && /\[memory-index\]/.test(warn.context)));
+const linky = '- iOS: ' + Array.from({ length: 5 }, (_, i) => `[t${i}](a-very-long-note-file-name-number-${i}.md)`).join(' · ');
+t('memory index: link targets do not count', !/memory-index/.test((mi('Edit', { old_string: line(1), new_string: line(1) + linky + '\n' }) || {}).context || ''));
+const docsIdx = path.join(tmp, 'docs/MEMORY.md');
+mk(docsIdx, '');
+t('MEMORY.md outside a memory/ folder: ignored', !denied(check({ tool_name: 'Write', tool_input: { file_path: docsIdx, content: 'x'.repeat(30000) }, session_id: 'm2' }), 'memory-index'));
+
 const runSh = path.join(__dirname, 'run.sh');
 const run = (mode, input, env) => spawnSync('sh', [runSh, mode], { input: JSON.stringify(input), encoding: 'utf8', env: { ...process.env, ...env } });
 const viaSh = run('bash', { tool_name: 'Bash', tool_input: { command: 'npm ci' }, cwd: wt });

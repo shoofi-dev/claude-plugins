@@ -16,6 +16,11 @@
  *   branch-switched   the branch of a repo changed between two edits of one
  *                     session (someone switched it; edits landed on the wrong
  *                     branch twice, 2026-08)
+ *   memory-index      an edit that grows a Claude memory index (memory/MEMORY.md)
+ *                     past 22 KB: past ~24.4 KB the end of it silently stops
+ *                     loading (hit 26 KB on 2026-12-18 as status piled onto
+ *                     index lines). Also warns, never blocks, on a changed line
+ *                     over 200 characters.
  *   evals-reminder    never blocks: the first edit in a session to an agent file,
  *                     a domain doc or an eval case says to run the compliance
  *                     tests (evals/run.sh), which are paid and not in CI
@@ -30,6 +35,8 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const BASELINE = 'typecheck-baseline.txt';
+const MEMORY_INDEX_MAX_BYTES = 22000; // the loader cuts at ~24.4 KB; keep room for a few lines
+const MEMORY_LINE_MAX = 200;          // characters, link targets not counted
 const MAX_LISTED = 8;
 
 // ---------------------------------------------------------------- shell parsing
@@ -306,24 +313,62 @@ function checkBash(command, startCwd, procEnv, depth = 0) {
 
 // ---------------------------------------------------------------- Edit / Write rules
 
+/** The file's text before and after this Edit/Write/MultiEdit, or null when it cannot be worked out. */
+function textAfterEdit(input) {
+  const ti = input.tool_input || {};
+  let cur = '';
+  try { cur = fs.readFileSync(ti.file_path, 'utf8'); } catch { if (input.tool_name !== 'Write') return null; }
+  if (input.tool_name === 'Write') return { before: cur, after: String(ti.content == null ? '' : ti.content) };
+  const edits = input.tool_name === 'MultiEdit' ? ti.edits || [] : [ti];
+  let text = cur;
+  for (const e of edits) {
+    if (typeof e.old_string !== 'string' || typeof e.new_string !== 'string') return null;
+    text = e.replace_all ? text.split(e.old_string).join(e.new_string) : text.replace(e.old_string, () => e.new_string);
+  }
+  return { before: cur, after: text };
+}
+
 function editedBaseline(input) {
   const ti = input.tool_input || {};
   const file = ti.file_path;
   if (!file || path.basename(file) !== BASELINE) return null;
-  let text;
-  if (input.tool_name === 'Write') text = ti.content;
-  else {
-    let cur;
-    try { cur = fs.readFileSync(file, 'utf8'); } catch { return null; }
-    const edits = input.tool_name === 'MultiEdit' ? ti.edits || [] : [ti];
-    text = cur;
-    for (const e of edits) {
-      if (typeof e.old_string !== 'string') return null;
-      text = e.replace_all ? text.split(e.old_string).join(e.new_string) : text.replace(e.old_string, () => e.new_string);
-    }
-  }
-  const t = String(text == null ? '' : text).trim();
+  const r = textAfterEdit(input);
+  if (!r) return null;
+  const t = r.after.trim();
   return baselineUp(file, /^\d+$/.test(t) ? Number(t) : null);
+}
+
+const isMemoryIndex = (file) =>
+  !!file && path.basename(file) === 'MEMORY.md' && path.basename(path.dirname(path.resolve(file))) === 'memory';
+
+/** Visible length of an index line: `[title](file.md)` counts as `[title]`. */
+const indexLineLength = (line) => line.replace(/\]\([^)]*\)/g, ']').length;
+
+/** Claude memory index: block growth past MEMORY_INDEX_MAX_BYTES, flag long changed lines. */
+function memoryIndex(input) {
+  const file = (input.tool_input || {}).file_path;
+  if (!isMemoryIndex(file)) return null;
+  const r = textAfterEdit(input);
+  if (!r) return null;
+  const size = Buffer.byteLength(r.after, 'utf8');
+  const was = Buffer.byteLength(r.before, 'utf8');
+  if (size > MEMORY_INDEX_MAX_BYTES && size > was) {
+    return {
+      deny: `[memory-index] Blocked: this edit takes ${file} to ${(size / 1000).toFixed(1)} KB ` +
+        `(limit ${MEMORY_INDEX_MAX_BYTES / 1000} KB). Past ~24.4 KB the end of the index silently stops loading, ` +
+        `so new sessions lose the newest notes. The index lists notes; it is not a status board. First shorten ` +
+        `lines to what each note is (PR numbers, dates and MERGED/LIVE belong inside the note), and move finished ` +
+        `topics to ARCHIVE.md next to it. Then make this edit. Edits that shrink the file are always allowed.`,
+    };
+  }
+  const old = new Set(r.before.split('\n'));
+  const long = r.after.split('\n').filter((l) => !old.has(l) && indexLineLength(l) > MEMORY_LINE_MAX);
+  if (!long.length) return null;
+  return {
+    context: `[memory-index] ${long.length} changed line(s) in ${file} run over ${MEMORY_LINE_MAX} characters, e.g. ` +
+      `"${long[0].slice(0, 80)}…". Keep an index line to what the note is (under ~150 characters); put status, ` +
+      `PR numbers and dates in the note itself.`,
+  };
 }
 
 function repoRoot(file) {
@@ -431,10 +476,13 @@ function check(input, procEnv = process.env) {
   if (tool === 'Edit' || tool === 'Write' || tool === 'MultiEdit' || tool === 'NotebookEdit') {
     const deny = editedBaseline(input);
     if (deny) return { deny };
+    const memory = memoryIndex(input);
+    if (memory && memory.deny) return memory;
     const branch = branchCheck(input);
     if (branch && branch.deny) return branch;
     const evals = evalsReminder(input);
-    const context = [branch && branch.context, evals && evals.context].filter(Boolean).join('\n');
+    const context = [memory && memory.context, branch && branch.context, evals && evals.context]
+      .filter(Boolean).join('\n');
     return context ? { context } : null;
   }
   return null;
