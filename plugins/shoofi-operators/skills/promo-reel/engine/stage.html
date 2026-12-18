@@ -10,7 +10,11 @@
 <style>
   html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; }
   * { box-sizing: border-box; }
-  body { font-family: ME, 'Geeza Pro', 'Arial Hebrew', sans-serif; }
+  /* The marketing fonts (owner, 2026-12-16; shoofi-server creative/shoofi-design.js): Arabic headlines
+     Baloo Bhaijaan 2 + text IBM Plex Sans Arabic, Hebrew Rubik + Heebo. --head / --body are set per
+     language in mount(). MiddleEast is the APP's font: it appears only inside an app screenshot. */
+  body { font-family: var(--body), 'Geeza Pro', 'Arial Hebrew', sans-serif; }
+  .txt { font-family: var(--head), var(--body), 'Geeza Pro', 'Arial Hebrew', sans-serif; }
   #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
   .layer { position: absolute; will-change: transform, opacity; }
   .full { inset: 0; }
@@ -44,14 +48,24 @@
   };
   let layers = [];
   let duration = 0;
+  let fonts = null;
 
   /** One layer: {id, html, start, end, x, y, w, h, z, in: {kind, dur}, out: {kind, dur}, kb: {from, to, ox, oy}} */
   function mount(spec) {
     stage.innerHTML = '';
-    // The brand font (MiddleEast, from shoofi-app) — Arabic and Hebrew in one face.
-    const font = document.createElement('style');
-    font.textContent = `@font-face { font-family: ME; src: url('${spec.assets.font}'); }`;
-    document.head.appendChild(font);
+    // The marketing fonts, loaded like the creator's pages (Google Fonts, display=block). The
+    // language is `spec.lang`, else Hebrew when the words have Hebrew letters (one spec per language).
+    const he = spec.lang ? spec.lang === 'he' : /[\u0590-\u05FF]/.test(JSON.stringify(spec.text || {}));
+    fonts = he
+      ? { css: 'family=Rubik:wght@700;800&family=Heebo:wght@500;700', head: 'Rubik', body: 'Heebo' }
+      : { css: 'family=Baloo+Bhaijaan+2:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@500;600;700', head: 'Baloo Bhaijaan 2', body: 'IBM Plex Sans Arabic' };
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = `https://fonts.googleapis.com/css2?${fonts.css}&display=block`;
+    fonts.loaded = new Promise((r) => { link.onload = link.onerror = r; });
+    document.head.appendChild(link);
+    document.documentElement.style.setProperty('--head', `'${fonts.head}'`);
+    document.documentElement.style.setProperty('--body', `'${fonts.body}'`);
     document.documentElement.style.setProperty('--lime', spec.theme.lime);
     document.documentElement.style.setProperty('--ink', spec.theme.ink);
     // A banner is 16:9; a reel 9:16 (the default).
@@ -132,6 +146,9 @@
 
   window.prepare = async (spec) => {
     const d = mount(spec);
+    // The stylesheet first, then each face by name (a face no layer uses yet would not load by itself).
+    await fonts.loaded;
+    await Promise.all([`700 64px '${fonts.head}'`, `500 44px '${fonts.body}'`, `700 44px '${fonts.body}'`].map((f) => document.fonts.load(f).catch(() => null)));
     await document.fonts.ready;
     await Promise.all([...document.querySelectorAll('video')].map((v) => (v.readyState >= 1 ? 0 : new Promise((r) => { v.onloadedmetadata = v.onerror = r; }))));
     await Promise.all([...document.images].map((im) => (im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; }))));

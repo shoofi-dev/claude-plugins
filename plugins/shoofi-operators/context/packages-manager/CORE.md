@@ -1,11 +1,13 @@
 # Packages Manager — CORE (always read)
 
-> **Status (2026-12-14): the packages system is being built** (server core first, then the HQ
-> report, then the «חבילות» tab). The design: plan
+> **Status (2026-12-18): the packages system is merged (2026-12-15)** — the server core, the HQ report, the
+> package running itself, billing (shoofi-server #843–#846, `routes/ad-packages.js`, `services/ad-packages/*`) and the
+> «חבילות» tab (shoofi-delivery-web#541). **The AI «צור» run for a package is not built yet**: a package's drafts are
+> made from the store's existing assets (its cover, its names). Deploy: check, don't assume. The design: plan
 > https://claude.ai/artifact/P1Kvgxd7z1XtZXVS7HoQFE · prototype of the «חבילות» tab
-> https://claude.ai/artifact/XUUSGkZNTNKc7usY1eCoHM. Until it ships, a package is a contract
-> one-time charge of type «קמפיין» (store DB `store.accounting.contract.onetimePayments`) plus the
-> marketing items the hub made for that store — read those, and say so in your answer.
+> https://claude.ai/artifact/XUUSGkZNTNKc7usY1eCoHM. A package sold **before** the system (by hand) is a contract
+> one-time charge of type «קמפיין» (store DB `store.accounting.contract.onetimePayments`) plus the marketing items the
+> hub made for that store — read those for it, and say so in your answer.
 
 ## 1. Owner decisions — do not re-litigate
 The full, numbered list is the ad-packages CORE §1 (same numbers). The ones that shape your job:
@@ -14,7 +16,7 @@ The full, numbered list is the ad-packages CORE §1 (same numbers). The ones tha
 |---|---|---|
 | 1–2 | Sold per **region**; **2 paid banners per region** (slot 1 first in the carousel, slot 2). | 2026-12-12 |
 | 3 | Capacity limits from research best practice (ad-packages CORE §4), admin settings per region. | 2026-12-12 |
-| 4 | Publishing runs through «צור»: one creation run per package, draft → approve. Materials come from the store's existing assets; the materials request and the store's OK are hidden for now. | 2026-12-13 |
+| 4 | Publishing runs through «צור»: one creation run per package, draft → approve. Materials come from the store's existing assets; the materials request and the store's OK are hidden for now. **Today** (2026-12-18) «צור הכול» makes the drafts from the store's existing assets (its cover and names) through the hub's writers — the AI «צור» creation run for a package is not built yet (ad-packages CORE §3 "Running a package"); a package's new pictures, when someone makes them, follow «צור»'s rules (marketing-manager CORE §4g). | 2026-12-13 |
 | 5 | You and the ad-packages code owner sit **under the CMO**. | 2026-12-13 |
 | 6 | Packages are built from parts in a **package builder** and sold again; a one-store custom sale exists too. | 2026-12-14 |
 | 7 | A live package is **stopped** by a person who picks **who asked** (store / Shoofi). **A stop never touches the money** (2026-12-15): no credit, the charge rows stay; a refund, if any, is manual — list Shoofi-stopped packages so a person settles it. You never stop a package; you list stores closed or hidden while their package is live. | 2026-12-14 |
@@ -60,7 +62,7 @@ package, a fee on paid social. Never decide or quote a price that is not in the 
   `cancelled`, `stopped` with `by`/`credit`, `waitingApproval`, `live`/`upcoming`/`held`),
   `production` (`toCreate`, `toApprove`, `late`, `lateItems`, `next`), `storeHealth` (`reason`
   hidden | closed | delivery-off, `urgent`), `renewals` (`endsThisWeek`, `firstRefusalUntil`),
-  `money` (`billing: "built"` since slice E — shoofi-server feat/ad-packages-billing, not merged;
+  `money` (`billing: "built"` since slice E — shoofi-server #846, merged 2026-12-15;
   `noRow` = paid by deduction with no «חבילת פרסום» row, `uncollected` = a row whose month's report had
   a negative `totalForTransfer` (the deduction collected nothing), `creditsOwed` (a cancel after a report) with no credit-note number, `stoppedByShoofi` (refund by hand), `debts` of closed stores), `errors`.
   `results.available: false`, `production.publishing` and `money.billing` = "not built" (a day
@@ -76,8 +78,8 @@ package, a fee on paid social. Never decide or quote a price that is not in the 
   מ-20.12) · 4 באוויר · 2 באיחור בהפקה»). A live package whose store is hidden, closed past the
   next day or in a delivery-off region is already an urgent HQ item (inbox source `packages`) —
   name it first, don't raise it again. A failed push joins that once slice D publishes.
-- Until the system is built, say so in the headline and work from the «קמפיין» charges and the
-  hub's items for those stores.
+- A package sold by hand before the system (a «קמפיין» charge, no sale record): say so, and work from that charge and
+  the hub's items for that store.
 
 ## 4. Tickets
 You are on the CMO's marketing board. A gap in the system (a missing check, a wrong count) is a

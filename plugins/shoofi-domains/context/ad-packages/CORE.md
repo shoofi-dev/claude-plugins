@@ -1,23 +1,17 @@
 # Ad Packages — CORE (always read)
 
-> **Status (2026-12-14): slice A built, not merged** — shoofi-server#843 (`routes/ad-packages.js`,
-> `services/ad-packages/`, docs/ad-packages.md): catalog + builder, capacity, fit/booking, sales
-> (held → paid → cancelled; stop; move), the production timeline with per-store push times, the
-> expire-held cron. Until it merges, `main` has none of it. **Slice B built, not merged** —
-> shoofi-server#844 (stacked on #843 and #837): the HQ packages morning report. **Slice D built,
-> not merged** — shoofi-server PR on `feat/ad-packages-run` (stacked on #844): the package runs
-> itself (`services/ad-packages/run.js`, `results.js`, `groups.js`; §3 "Running a package").
-> **Slice E built, not merged** — shoofi-server PR on `feat/ad-packages-billing` (stacked on
-> `feat/ad-packages-run`, accountant domain): the «קמפיין» contract rows, cancel/move/lock, the
-> credit-note number, the balance note, the package day's money (§3 "Billing").
-> Still planned: the AI creative run of «צור» for a package
-> (drafts come from the store's existing assets today), the partner page, read-only package rows
-> on the admin contract screen. **Slice C built, not merged** — shoofi-delivery-web#541: the marketing hub's «חבילות» tab
-> (`/admin/marketing?tab=packages`, `src/views/admin/marketing/hub/packages/`, API
-> `src/apis/admin/ad-packages.ts`) and the HQ brief's «חבילות» block (`views/admin/hq/HqPackages.tsx`);
-> it needs #843 + #844 deployed. Until slice E deploys, a package is still a
-> contract one-time charge typed by hand (type «קמפיין»). Everything marked *exists* is verified in
-> code (see `assert/ad-packages.assert.json`).
+> **Status (2026-12-18): merged 2026-12-15** — shoofi-server #843 (slice A: catalog + builder, capacity,
+> fit/booking, sales held → paid → cancelled, stop, move, the production timeline with per-store push times, the
+> expire-held cron), #844 (slice B: the HQ packages morning report), #845 (slice D: the package runs itself —
+> `services/ad-packages/run.js`, `results.js`, `groups.js`; §3 "Running a package"), #846 (slice E, accountant domain:
+> the «חבילת פרסום» contract rows, cancel/move/lock, the credit-note number, the balance note, the package day's money —
+> §3 "Billing"), #853 (start any day); shoofi-delivery-web#541 (slice C: the marketing hub's «חבילות» tab,
+> `/admin/marketing?tab=packages`, `src/views/admin/marketing/hub/packages/`, API `src/apis/admin/ad-packages.ts`, and the
+> HQ brief's «חבילות» block `views/admin/hq/HqPackages.tsx`). Code: `routes/ad-packages.js`, `services/ad-packages/*`,
+> `docs/ad-packages.md`. **Not built yet:** the AI «צור» run for a package — a package's drafts come from the store's
+> existing assets today (`docs/ad-packages.md`; another PR is building it) — the partner page, and read-only package rows
+> on the admin contract screen. Deploy: check, don't assume. Everything marked *exists* is verified in code (see
+> `assert/ad-packages.assert.json`).
 >
 > Design pages (owner-private claude.ai artifacts): plan
 > https://claude.ai/artifact/P1Kvgxd7z1XtZXVS7HoQFE · interactive prototype of the «חבילות» tab
@@ -127,8 +121,8 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
   rows** (`keepPackageRows`); the screen still shows them editable (follow-up: read-only). A
   closed store's future rows are silently not billed (`settlement-stores.js` skips a store with no
   activity) — `billing.storeClosed` handles it when called.
-- **Billing (slice E, built, not merged — shoofi-server `services/ad-packages/billing.js`):**
-  rows `{ id: "pkg-<saleId>-<YYYY-MM>", type: "קמפיין", name: "<package> · dd.mm–dd.mm"[ · תשלום n
+- **Billing (slice E, merged 2026-12-15 — shoofi-server `services/ad-packages/billing.js`):**
+  rows `{ id: "pkg-<saleId>-<YYYY-MM>", type: "חבילת פרסום", name: "<package> · dd.mm–dd.mm"[ · תשלום n
   מתוך m], amount, startDate = untilDate, packageId, saleId }` on `<appName>.store`
   (`findOne({})`, the doc the report reads). Sale fields: `billing { rows, total, writtenAt,
   debt? }`, `cancelCredit`, `creditNote`. Routes: `GET …/stores/:appName/balance` (the last
@@ -136,9 +130,9 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
   …/sales/:id/billing` (write missing rows, idempotent), `POST …/sales/:id/credit-note` (admin,
   manager, accountant). Move re-dates the rows (refused if one is locked). The package day's
   `money`: `noRow`, `uncollected` (a row whose month's report has a negative `totalForTransfer`),
-  `creditsOwed` (no `creditNote.number`), `debts`. **Open (owner):** rename the row type on the
-  invoice so a store does not confuse «קמפיין» with the coupon line «קמפיינים» — that is
-  `routes/hyp.js` (HIGH-RISK), not done.
+  `creditsOwed` (no `creditNote.number`), `debts`. The rows' own type «חבילת פרסום» (and «פרסום ממומן»
+  for paid social) is decision 15 — it keeps them apart from the coupon line «קמפיינים»;
+  `contract-charges.js` maps both to `campaign` (verified 2026-12-18).
 - **Stories:** `paidFirst` puts a store's story group first (`routes/stories.js`,
   `services/marketing/story-bar-order.js`); the creator writes `false`.
 - **Pushes:** `customer-campaigns`, one `cityAreaId` per campaign, scheduled one-offs at the time a
@@ -152,7 +146,7 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
 - **Cost:** HQ «עלויות יצירה» prices every creation from `aiUsage`; rows carry the store, not a
   package.
 
-- **Built in slice A (shoofi-server#843, not merged):** `routes/ad-packages.js` (admin/manager +
+- **Built in slice A (shoofi-server#843, merged 2026-12-15):** `routes/ad-packages.js` (admin/manager +
   master, prefix `/api/admin/ad-packages`); `services/ad-packages/` — `catalog.js` (builder
   validation, `seedBuiltins` = the price sheet), `capacity.js` (`ad-capacity`, region doc + `all`),
   `region.js` (store → regions via `supportedCities` ∩ `city-areas.cityIds`, the creator's rule;
@@ -161,7 +155,7 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
   `listSales`, `capacityForWeeks`), `plan.js` (`planRows`, `buildPlan`, `editDeliverable`,
   `deliverablesDue`), `push-time.js` (decision 14). A store in two regions must name its
   `cityAreaId`. Tests: `test/integration/ad-packages.js`.
-- **Built in slice B (shoofi-server#844, stacked, not merged):** `services/hq/package-day.js`
+- **Built in slice B (shoofi-server#844, merged 2026-12-15):** `services/hq/package-day.js`
   builds `hq-package-days` (`_id` = the Israel day) at 07:40 from `listSales`,
   `capacityForWeeks`, `earliest`, `deliverablesDue` and `regionSellable` — canSell, holdsExpiring,
   sales since yesterday, production, storeHealth, renewals, money (since slice E the money part is
@@ -186,7 +180,7 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
   a week (1 Shoofi + 2 packages), ≤1 a day; region split into 3 customer groups; ≤3 paid in-app
   stories at once; ≤4 paid feed posts a week (whole account); ≤3 paid IG stories a day.
 
-- **Running a package (slice D, built, not merged):** «צור הכול» = `POST /sales/:id/create-all` —
+- **Running a package (slice D, merged 2026-12-15):** «צור הכול» = `POST /sales/:id/create-all` —
   banner / story / push rows become DRAFTS through the hub's own writers (`channel-writers.js`,
   `createCampaign`), one marketing item per row, from the store's cover (`stores.cover_sliders[0]`)
   and names, never a price or an offer; no cover → row `error.code NO_MEDIA`. Docs carry
@@ -206,7 +200,7 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
 ## 5. Known gaps (planned work, in order)
 1. ~~Catalog, sale, booking and capacity records~~ (built, shoofi-server#843) + ~~the «חבילות»
    admin tab~~ (built, shoofi-delivery-web#541) + ~~the billing row in `markPaid`~~ (slice E,
-   built, not merged). The tab's payment note (the store's last CLOSED month vs 2× the package)
+   merged 2026-12-15). The tab's payment note (the store's last CLOSED month vs 2× the package)
    can now read `GET …/stores/:appName/balance`; the web does not call it yet.
 2. ~~`packageId` on channel docs~~ (slice D); still missing on creation sets and `aiUsage` rows —
    the package's drafts come from the store's existing assets, not an AI «צור» run, so they cost
