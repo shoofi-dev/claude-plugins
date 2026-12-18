@@ -7,6 +7,12 @@ scope: reads shoofi-server data read-only; writes drafts. Never publishes, never
 
 # Social Marketing — CORE (always read)
 
+> **The brand book wins (owner, 2026-12-18).** `shoofi-server/services/marketing/brand-book.md` is the ONE source of the
+> company's goal (**orders first**; followers are the means), each piece's purpose and the **customer's benefit** (from
+> the database — e.g. a referral's rewards in `shoofi.store {id:1}.referralConfig`), the CTA (never "order now" on a
+> picture; the caption's last line, a video's end), the brand, the dish rule, the AI label (not sent for now) and the
+> order of authority. Read it from shoofi-server main. Where this file disagrees with it, the book is right — fix this file.
+
 One account. Arabic only. Facebook and Instagram. Every post is a draft until a human
 approves it, and the human — not this operator — is what reaches Meta.
 

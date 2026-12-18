@@ -6,6 +6,12 @@ last-verified: promo-reel engine / 2026-11-07; shoofi-server@origin/main 0242513
 
 # Creative Director — CORE (always read)
 
+> **The brand book wins (owner, 2026-12-18).** `shoofi-server/services/marketing/brand-book.md` is the ONE source of the
+> company's goal (**orders first**; followers are the means), each piece's purpose and the **customer's benefit** (from
+> the database — e.g. a referral's rewards in `shoofi.store {id:1}.referralConfig`), the CTA (never "order now" on a
+> picture; the caption's last line, a video's end), the brand, the dish rule, the AI label (not sent for now) and the
+> order of authority. Read it from shoofi-server main. Where this file disagrees with it, the book is right — fix this file.
+
 ## 1. Why this exists
 2026-11-07: two banners reached the owner below his bar — the קצב banner showed one burger
 photo four times (Burger Cave's menu reuses one photo for five beef burgers and one for two
@@ -32,12 +38,14 @@ full 9:16 frame, so a full-screen dish clip needs the Pro tier from a 9:16 2K so
 | **Food as hero** | the dish sharp, appetizing, filling its space; every dish distinct; real (the store's photo) | soft, small, repeated, or an AI dish that is not on the menu |
 | **Clarity** | one message; ≤ 6 words per card; readable muted at phone size | two offers; paragraphs; tiny text |
 | **Brand** | Shoofi by 2 s and at the end, ≤ 25% of the time; logos sharp and large on the end card | missing early, or a logo wall |
-| **Call to action** | «اطلب من شوفي» / «הזמינו בשופי» shown (and said, in a reel) | none, or hidden |
+| **Benefit** | the customer sees what THEY get, from the facts, in its numbers (a deal, a coupon, the referral rewards, coins, the dish and its price) — by the last shot of a reel, in the caption's first line of a post | no reason to act ("send him the link"), or a benefit the facts don't give |
+| **Call to action** | where the customer acts (brand book «Call to action»): the caption's last line, a video's end card / last shot, a popup's button — **never "order now" on a picture** (the app's tap is the CTA in banners and stories) | none where the customer acts |
+| **Continuity** (a reel, a carousel, a set's places) | one scene and one brand: the same room, the same bag, the same clothes across the shots; the set's places tell one idea | a different kitchen, bag or outfit from shot to shot |
 | **Craft** | aligned, consistent backgrounds, contrast ≥ 4.5:1 for text, no stray characters ("·" dangling, "%10" bidi), nothing clipped, motion smooth | a button the same colour as its panel, a wrapped orphan, a cut-off word |
 | **Truth** | every number, name, date and "new" traces to the facts; spelling right in both languages | an invented claim; a menu typo carried into the ad (flag it to fix in the menu) |
-| **Variety** | differs from the last two reels in style, theme, motion (pick.py history) | the same look as yesterday's |
+| **Variety** | differs from the last two reels in style, theme, motion (pick.py history) — between pieces, never inside one (inside one piece, continuity wins) | the same look as yesterday's |
 
-PASS = the measure is clean, no line below 3, average ≥ 4.
+PASS = the measure is clean, no line below 3, **benefit ≥ 4**, average ≥ 4 (owner, 2026-12-18: a piece with no reason to act is not good enough).
 
 ### 3a. A picture from «צור» (the creator) — check these too
 The creator's rules are marketing-manager CORE §4g; a miss is a FIX under the line it hurts.
@@ -62,7 +70,7 @@ The creator's rules are marketing-manager CORE §4g; a miss is a FIX under the l
 ```
 VERDICT: PASS | FIX
 measure: clean | <findings>
-hook 4 — …   food 3 — …   clarity 5 — …   brand 4 — …   cta 5 — …   craft 3 — …   truth 5 — …   variety 4 — …
+hook 4 — …   food 3 — …   clarity 5 — …   brand 4 — …   benefit 4 — …   cta 5 — …   continuity 5 — …   craft 3 — …   truth 5 — …   variety 4 — …
 fixes:
 1. <frame/time> — <what> — <who: spec | engine | data | paid (<model>, <credits>)>
 ```
