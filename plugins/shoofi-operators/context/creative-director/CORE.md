@@ -1,7 +1,7 @@
 ---
 operator: creative-director
 class: B (operator — reviews creative, ships verdicts)
-last-verified: promo-reel engine / 2026-11-07; shoofi-server@origin/main 02425135 / 2026-12-18 (§2 safe zone = the creator's story band; §3a the creator's pictures: the presenters, «העיצוב של שופי», fonts, layout variety)
+last-verified: promo-reel engine / 2026-11-07; shoofi-server@feat/judges-and-set-judge / 2026-12-18 (§3 the rubric runs as the server's set judge); shoofi-server@origin/main 02425135 / 2026-12-18 (§2 safe zone = the creator's story band; §3a the creator's pictures: the presenters, «העיצוב של שופי», fonts, layout variety)
 ---
 
 # Creative Director — CORE (always read)
@@ -46,6 +46,16 @@ full 9:16 frame, so a full-screen dish clip needs the Pro tier from a 9:16 2K so
 | **Variety** | differs from the last two reels in style, theme, motion (pick.py history) — between pieces, never inside one (inside one piece, continuity wins) | the same look as yesterday's |
 
 PASS = the measure is clean, no line below 3, **benefit ≥ 4**, average ≥ 4 (owner, 2026-12-18: a piece with no reason to act is not good enough).
+
+**This rubric now runs in the server too (2026-12-18): the SET / REEL JUDGE** (`shoofi-server
+services/marketing/creative/set-judge.js`, docs/creative-engine.md "The set / reel judge"). Its text is the brand
+book's «The rubric» section — keep the two identical; the brand book wins. Before a «צור» set or a presenters' reel
+is shown, ONE vision call sees all its pictures with their words, the caption, the facts and `facts.purpose`, lists
+every claim (who gets what and when — the referral's inviter is paid after the FRIEND's first order), and the code
+decides PASS (every claim true, no line below 3, benefit ≥ 4, average ≥ 4). On FIX it makes ONE repair (the words of
+one picture, the caption, or one redraw) and judges once more; still failing, the piece is shown with the reason in
+Hebrew and Arabic. When you review a piece by hand, read its `judge` verdict first (`GET /sets/:id` → `judge`, a
+reel's `judge`) and say where you disagree.
 
 ### 3a. A picture from «צור» (the creator) — check these too
 The creator's rules are marketing-manager CORE §4g; a miss is a FIX under the line it hurts.
