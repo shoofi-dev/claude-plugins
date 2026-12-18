@@ -174,7 +174,13 @@ async function liveBridgePlugins() {
   return { sha: shas.sort()[0], shas, at: p.at, detail: `refreshed ${p.at}${shas.length > 1 ? `, versions differ: ${shas.join(' ')}` : ''}${failed}` };
 }
 
-const READERS = { do: liveDo, eas: liveEas, bridge: liveBridge, 'bridge-plugins': liveBridgePlugins };
+const READ = { do: liveDo, eas: liveEas, bridge: liveBridge, 'bridge-plugins': liveBridgePlugins };
+// One read per target per run: checking many PRs must not re-run eas/doctl for each.
+const liveCache = new Map();
+const READERS = Object.fromEntries(Object.keys(READ).map((k) => [k, (t) => {
+  if (!liveCache.has(t)) liveCache.set(t, READ[k](t));
+  return liveCache.get(t);
+}]));
 
 // ---------------------------------------------------------------- verdicts
 
@@ -243,17 +249,25 @@ async function main() {
     return;
   }
 
-  const out = [];
-  for (const arg of wantedArgs) {
+  // Several at a time: each is a few GitHub calls, and the live reads are shared.
+  const out = new Array(wantedArgs.length);
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(6, wantedArgs.length) }, async () => {
+    while (next < wantedArgs.length) {
+      const i = next++;
+      out[i] = await check(wantedArgs[i]);
+    }
+  }));
+  async function check(arg) {
     const w = await resolveWanted(arg);
     const targets = TARGETS.filter((t) => t.repo === w.repo);
     if (!w.error && !targets.length) w.error = `no live target known for ${w.repo} (it ships nowhere this script reads)`;
-    if (w.error) { out.push({ ...w, targets: [] }); continue; }
+    if (w.error) return { ...w, targets: [] };
     const rows = await Promise.all(targets.map(async (t) => {
       const live = await READERS[t.kind](t);
       return { target: t.name, minor: !!t.minor, live: live.sha || null, liveAt: live.at || null, detail: live.detail, ...(await verdictFor(t, live, w.sha)) };
     }));
-    out.push({ ...w, targets: rows });
+    return { ...w, targets: rows };
   }
   if (asJson) { console.log(JSON.stringify(out, null, 2)); return; }
   for (const w of out) {
