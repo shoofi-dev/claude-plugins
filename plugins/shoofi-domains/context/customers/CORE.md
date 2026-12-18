@@ -863,7 +863,7 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       again). A rescan that FAILS keeps a store's finished style (`ready`, the error kept) instead of
       switching it off. The drawing leaves the design's word band empty (`own-design.designLayout`,
       one layout instead of the catalogue's), and a composed picture that fails in a FIXED design
-      (own or Shoofi's) draws the background again within the reviewer's 2 redraws — the free fixes
+      (own or Shoofi's) draws the background again within the job's one budget (3 draws) — the free fixes
       (shade / move words) change nothing there. The chip keeps two rules on (`calmArea`, `safeZones`:
       the band must stay empty); the banner band is 42%; both reviewers judge THAT band, never a calm
       side, and the composed check expects only the words the design shows (no kicker).
@@ -912,11 +912,15 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       `pin_unavailable`). Every chip is kept by CODE, not only told to the director: dishes cut to one
       in the plan, `logoMark` on every job, «no bag» drops Shoofi's logo reference, `text` → `postWords`;
       the director gets MUST lines and the plan's criteria get one per chip, which the reviewer checks.
-    - **A failed review redraws by itself** (2026-12-10, `creative/review.js` `MAX_REVIEW_REDRAWS` = 2,
-      `review.redraws`): redraw / reject draws again with the reviewer's fix up to 2 times — its own
-      budget, each a counted paid render, on top of placement's retries (which no longer count the
-      reviewer's). Still failing → kept and shown with its score, but the create workspace shows NO
-      problems list and no «תקן» for a picture that did not pass.
+    - **A failed review redraws by itself, within ONE budget per job** (2026-12-18, `creative/picture-facts.js`
+      `MAX_DRAWS` = 3, `drawsLeft(job)`; it replaced the reviewer's own 2 + placement's 2): every draw — the
+      first, the people check's retry, the reviewer's fix, a fixed design's redraw, the set judge's repair —
+      counts. A reviewer fix is pre-checked first (`guardFix`: against the cast, the job's geometry and a
+      decided choice — `geometry.js`, `authority.js`). When the last draw is refused by the check, the best
+      earlier draw that passed is kept (`engine.keepBestDraw`, `job.keptDraw`) instead of failing the job.
+      Still failing review → kept and shown with its score, but the create workspace shows NO problems list
+      and no «תקן» for a picture that did not pass. Then the whole set / reel is judged once
+      (`creative/set-judge.js`, the creative-director rubric; shoofi-server docs/creative-engine.md).
     - **How long a picture took** (2026-12-13, `creative/timing.js`): `job.timing` keeps `startedAt`
       (runBrief's claim; a revision starts a new clock), one `draws[]` entry per background drawn
       (`renders.finish` — a redraw overwrites the asset's own stamps) and `endedAt` (`renders.settle`).
