@@ -528,6 +528,28 @@ claimed, applied or recorded, and checkout applies coupons exactly as before.
   semantics are a reconstruction, not recovered intent. **Do not wire it up; deletion or a
   corrected signature is a human decision.**
 
+## A server death between charge and status write (found 2026-12-18)
+Not yet human-confirmed. Read in code on shoofi-server `02425135`.
+- **The gap.** `/api/order/create` inserts the order at `"0"`, charges, then writes `status` +
+  `ccPaymentRefData` in one update: ZCredit `routes/order.js` ~4372→4390, HYP token
+  ~4667→4688, HYP wallet ~4841→4855.
+- **What a death in that gap leaves.** A **charged customer with a `"0"` order and no
+  `ccPaymentRefData`**. On disk it looks the same as a declined checkout.
+  - The only proof is at HYP/ZCredit, plus the `[HYP] charge_started` log line. ZCredit has none.
+  - The money audit's `charged-not-placed` check (`services/hq/money-audit/checks-money-in.js`)
+    needs `ccPaymentRefData.status === "success"`, so it misses this.
+  - `hypPaySessions` has no sweep at all.
+- **A second press charges again.**
+  - The idempotency guard's `chargeLanded` (order.js ~3106) treats the orphan as "allow the
+    retry".
+  - Only the wallet path sends a key.
+- **Causes.** Any crash or OOM. Before shoofi-server#888, every deploy SIGTERM too, since that
+  handler exited without draining; #888 now drains up to 90 s (`docs/graceful-shutdown.md`).
+- **Charge timeouts.** HYP has a 30 s budget. The ZCredit `axios.post` (order.js ~730) has **no
+  timeout**.
+- **Open follow-up.** Write an "attempting charge" marker before the provider call so the audit
+  can see these orders. This is a charge-path change: draft, flagged.
+
 ## Recipe — touching a charge path
 1. Identify which of the three paths you're in (CC / HYP token / digital-wallet) and say so in
    the PR. Prefer HYP (migration direction).

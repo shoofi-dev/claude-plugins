@@ -1915,6 +1915,31 @@ opened the app again and ordered again"):
 
 Worked example: `services/exec-dashboard/engagement-metrics.js`.
 
+## What a server death mid-create leaves (found 2026-12-18)
+Not yet human-confirmed. Read in code on shoofi-server `02425135`. Causes: a crash, an OOM kill,
+and, before shoofi-server#888, every deploy's SIGTERM (#888 drains requests up to 90 s,
+`docs/graceful-shutdown.md`).
+- **Single store** (`routes/order.js`). The order is inserted (~4051) **before** everything
+  else, so no state ever has stock, coupons or coins consumed with no order. The reverse can
+  happen:
+  - **A paid order stuck at `"0"`.** The charge went through, but the status was not written
+    (payments CORE, "A server death between charge and status write"). Nothing recovers it.
+    `checkOrderStatusZeroCC` is commented out (`app.js` ~1224).
+  - **A saved order whose store was never alerted.** Cash: between ~4051 and
+    `fireStoreOwnerNotifications` ~4293. Card: between the status write and the alert. The
+    `persistentAlerts` row is written only after three awaited reads. The only recovery is the
+    partner tablet's 30 s unviewed poll, and only while the app is in the foreground.
+    `order-overdue-checker` only looks at `isViewd:true`.
+  - **A paid order without its follow-ups.** Stock not decremented, no `couponUsages` row (so the
+    coupon can be used again), coins not redeemed.
+- **Twin** (`routes/twin-order.js`, `services/twin-orders/twin-payment-service.js`):
+  - A death between the primary insert (~741) and `attachOrders` (~786) leaves a cash primary
+    live at `6` with no peer. `cascadeCancel` skips it.
+  - A death between the two `applyCaptureSuccess` flips (~540/~550) leaves one leg paid and
+    one at `"0"`.
+- **Timing** (prod, 7 days, about 2,900 orders, measured from `order_created` to the success
+  response): p99 is under 11 s on every payment type. 2 orders took over 15 s.
+
 ## Known status (human-confirmed — do NOT "fix")
 - **BY DESIGN:** `verifiedAppName` in `routes/order.js` is a pass-through; the multi-tenant
   cross-check is intentionally disabled. Leave it.
