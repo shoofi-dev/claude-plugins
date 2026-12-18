@@ -16,6 +16,9 @@
  *   branch-switched   the branch of a repo changed between two edits of one
  *                     session (someone switched it; edits landed on the wrong
  *                     branch twice, 2026-08)
+ *   evals-reminder    never blocks: the first edit in a session to an agent file,
+ *                     a domain doc or an eval case says to run the compliance
+ *                     tests (evals/run.sh), which are paid and not in CI
  *
  * Reads the hook input on stdin, prints a PreToolUse JSON answer or nothing.
  * Any error inside the guard allows the call: a broken guard must never stop work.
@@ -390,6 +393,31 @@ function branchCheck(input) {
   };
 }
 
+const EVAL_INPUT = /(^|\/)plugins\/shoofi-domains\/(agents|context|evals)\/[^]*\.md$/;
+
+/** First edit this session to what the compliance tests depend on: say how to run them. Never blocks. */
+function evalsReminder(input) {
+  const ti = input.tool_input || {};
+  const file = ti.file_path || ti.notebook_path;
+  const sid = String(input.session_id || '').replace(/[^\w-]/g, '');
+  if (!file || !sid || !EVAL_INPUT.test(path.resolve(file).split(path.sep).join('/'))) return null;
+  const stateFile = path.join(stateDir(), `${sid}.json`);
+  const state = readJson(stateFile) || {};
+  if (state.__evalsReminded) return null;
+  state.__evalsReminded = true;
+  try {
+    fs.mkdirSync(stateDir(), { recursive: true });
+    fs.writeFileSync(stateFile, JSON.stringify(state));
+  } catch { /* no state: the reminder may repeat, which only adds context */ }
+  return {
+    context: '[evals-reminder] This edit changes an agent description, a domain doc or an eval case, which the ' +
+      'agent compliance tests depend on (they check that a question reaches the right agent and that the answer ' +
+      'carries the doc fact). They are not in CI. Before the PR is merged, tell the user and offer to run them: ' +
+      '`sh plugins/shoofi-domains/evals/run.sh` (every case, ~$15) or `--case \'<name>\' --runs 1` for the cases ' +
+      'this touches (~$0.30-0.70 each). See plugins/shoofi-domains/evals/README.md.',
+  };
+}
+
 // ---------------------------------------------------------------- entry
 
 function check(input, procEnv = process.env) {
@@ -403,7 +431,11 @@ function check(input, procEnv = process.env) {
   if (tool === 'Edit' || tool === 'Write' || tool === 'MultiEdit' || tool === 'NotebookEdit') {
     const deny = editedBaseline(input);
     if (deny) return { deny };
-    return branchCheck(input);
+    const branch = branchCheck(input);
+    if (branch && branch.deny) return branch;
+    const evals = evalsReminder(input);
+    const context = [branch && branch.context, evals && evals.context].filter(Boolean).join('\n');
+    return context ? { context } : null;
   }
   return null;
 }

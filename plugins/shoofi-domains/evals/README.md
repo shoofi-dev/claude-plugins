@@ -21,7 +21,9 @@ sh plugins/shoofi-domains/evals/run.sh --case 'twin-*'
 ```
 
 Needs `claude` 2.1.325 or newer, logged in. It is **not** in CI: every run is a paid session.
-Run it after you change an agent's description or prompt, or a doc fact a case relies on.
+Run it after you change an agent's description or prompt, or a doc fact a case relies on. The
+guard hook reminds the agent of this (`evals-reminder` in `hooks/README.md`): the first edit in a
+session to `agents/`, `context/` or `evals/` adds a line asking it to offer a run before the merge.
 
 ## Cases
 

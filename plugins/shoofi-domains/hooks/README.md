@@ -16,6 +16,12 @@ remembers it. A hook stops the call and tells the agent what to do instead.
 The first edit in each repo of a session also adds a line of context naming the branch (and, in a
 main app checkout, the eas warning). This never blocks.
 
+**`evals-reminder`** never blocks either. The first edit in a session to an agent file, a domain
+doc or an eval case (`plugins/shoofi-domains/{agents,context,evals}/**/*.md`) adds a line telling the
+agent to offer the compliance tests (`evals/run.sh`) before the PR is merged. They are paid and not in
+CI, so this is how they get run when it matters. Edits made through Bash (`sed -i`, a script) are not
+seen.
+
 **Escape hatch:** only `server-sandbox` has one. Put `SHOOFI_LIVE_SIDE_EFFECTS=1` before the
 command when the user asked in this conversation for real pushes or SMS. The other rules have
 none: commit, remove the link, or fix the errors.
