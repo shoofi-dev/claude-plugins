@@ -81,6 +81,8 @@ plugins/
     hooks/                               # PreToolUse guard: eas from a dirty folder, installs
                                          #   through a node_modules link, server without
                                          #   E2E_SANDBOX, baseline raised, branch switched
+    evals/                               # agent compliance tests (claude plugin eval):
+                                         #   routing + doc facts; paid, run by hand (run.sh)
   shoofi-operators/
     agents/marketing-manager.md          # Class B lead: routes every marketing ask
     agents/social-marketing.md
@@ -188,3 +190,7 @@ JSON parses; every agent has `name` + `description`, unique per plugin; every
 entry has its folder and `plugin.json`) and `claude plugin validate` on the
 marketplace and each plugin, and `node plugins/shoofi-domains/hooks/guard.test.js`
 (the guard hooks). Run the first and the last locally before pushing.
+
+The agent compliance tests (`plugins/shoofi-domains/evals/`) are not in CI: each run is a paid
+Claude session. Run `sh plugins/shoofi-domains/evals/run.sh` by hand after changing an agent's
+description or prompt, or a doc fact a case relies on (see its README).

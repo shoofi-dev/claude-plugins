@@ -118,6 +118,20 @@ const out = JSON.parse(answer({ deny: 'no' }));
 t('deny answer shape', out.hookSpecificOutput.permissionDecision === 'deny' && out.hookSpecificOutput.hookEventName === 'PreToolUse');
 t('nothing to say: empty output', answer(null) === '');
 
+// ---- evals-reminder
+const plug = repo('plugins', 'claude-plugins');
+const pe = (rel, sid) => check({ tool_name: 'Edit', tool_input: { file_path: path.join(plug, rel), old_string: 'a', new_string: 'b' }, session_id: sid });
+const firstPlug = pe('plugins/shoofi-domains/context/payments/CORE.md', 'e1');
+t('doc edit: reminds to run the evals', !!(firstPlug && /\[evals-reminder\]/.test(firstPlug.context)));
+t('doc edit: branch context still there', /on branch `main`/.test(firstPlug.context));
+t('second doc edit, same session: silent', pe('plugins/shoofi-domains/agents/payments.md', 'e1') === null);
+t('agent file, new session: reminds', /\[evals-reminder\]/.test((pe('plugins/shoofi-domains/agents/payments.md', 'e2') || {}).context || ''));
+t('eval case, new session: reminds', /\[evals-reminder\]/.test((pe('plugins/shoofi-domains/evals/x/prompt.md', 'e3') || {}).context || ''));
+const other = pe('plugins/shoofi-domains/hooks/README.md', 'e4');
+t('hooks readme: no reminder', !!other && !/evals-reminder/.test(other.context));
+const code = check({ tool_name: 'Edit', tool_input: { file_path: path.join(app, 'context/x.md'), old_string: 'a', new_string: 'b' }, session_id: 'e5' });
+t('a context/ folder in another repo: no reminder', !code || !/evals-reminder/.test(code.context || ''));
+
 const runSh = path.join(__dirname, 'run.sh');
 const run = (mode, input, env) => spawnSync('sh', [runSh, mode], { input: JSON.stringify(input), encoding: 'utf8', env: { ...process.env, ...env } });
 const viaSh = run('bash', { tool_name: 'Bash', tool_input: { command: 'npm ci' }, cwd: wt });
