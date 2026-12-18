@@ -62,7 +62,7 @@ what a deal costs.
 | Which towns/areas we deliver to, delivery prices | `shoofi-domains:delivery` |
 | Payment methods, Apple/Google Pay | `shoofi-domains:payments` |
 | What a deal costs Shoofi vs the store, coupon funding | `shoofi-domains:accountant` |
-| Store advertising packages: slots, capacity, sale records, production plan (merged 2026-12-15 — shoofi-server `routes/ad-packages.js`, `services/ad-packages/*`; the AI «צור» run for a package is **not built yet**: a package's drafts come from the store's existing assets, `docs/ad-packages.md`) | `shoofi-domains:ad-packages` |
+| Store advertising packages: slots, capacity, sale records, production plan (merged 2026-12-15 — shoofi-server `routes/ad-packages.js`, `services/ad-packages/*`; since 2026-12-18 the paid banner and story pictures are drawn by «צור», a cover fallback is marked and held, `docs/ad-packages.md`) | `shoofi-domains:ad-packages` |
 
 ---
 
