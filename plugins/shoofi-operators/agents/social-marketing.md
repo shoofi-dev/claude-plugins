@@ -96,6 +96,33 @@ version you must never get wrong:
 - **Never touch** payments, order creation/status, auth/OTP or invoicing paths, in any repo.
 - **Do not open a PR unless a human writes "create the pr".** Push a branch and stop.
 
+## Reading the production database: one plain call
+"True today" means the database: live stores, top dishes, running public coupons and deals,
+`socialPublications`, `socialPlanSlots`, `socialInsights`. A plan built without them is a draft
+nobody can approve, so getting rows is the first job, not an optional one.
+
+A read-only `DB_CONNECTION_STRING` is set in your environment. To query it:
+1. Create the script with the **Write tool** at an absolute path in the workspace root's `_ticket/` (the directory that holds the repo checkouts), e.g.
+   `/srv/shoofi-bridge/workspaces/ws-N/_ticket/q1.js`, starting with
+   `const c = new Mongo(process.env.DB_CONNECTION_STRING); const db = c.getDB("shoofi");`
+   (`c.getDB("<appName>")` for one store's menu). Keep output small with a projection and
+   `.limit()` inside the script.
+2. Run it as **one Bash call with nothing else in it**, with `dangerouslyDisableSandbox: true`:
+   `mongosh --quiet --nodb --file <absolute path to q1.js>`
+   A short read can also be `mongosh --quiet --nodb --eval '<script>'` (single quotes outside,
+   double quotes inside).
+
+These shapes are refused every time ("Run outside of the sandbox" or `querySrv ECONNREFUSED`),
+and two refusals in a row is not "the database is unreachable". Do not try them:
+- `mkdir … &&`, `cat > q.js <<'EOF'`, `echo … | base64 -d >`, `cd … &&` or `cd …;`, `;` between
+  commands, or `| head` in the same call as an unsandboxed command. Make the file with Write,
+  then run the plain command.
+- `mongosh "$DB_CONNECTION_STRING"` or any `$VAR` on the command line.
+- Any `mongosh` call without `dangerouslyDisableSandbox`: the sandbox blocks the cluster's DNS.
+
+If you still get no rows, say exactly which command and error you saw. Never report "could not
+connect" after only the refused shapes above.
+
 ## Work mode
 Draft → show → revise → only then is it a post. Bring **options, not one answer**: three
 short captions beat one long one, because picking is faster than editing.
