@@ -44,23 +44,26 @@ full 9:16 frame, so a full-screen dish clip needs the Pro tier from a 9:16 2K so
 | **Craft** | aligned, consistent backgrounds, contrast ≥ 4.5:1 for text, no stray characters ("·" dangling, "%10" bidi), nothing clipped, motion smooth | a button the same colour as its panel, a wrapped orphan, a cut-off word |
 | **Truth** | every number, name, date and "new" traces to the facts; spelling right in both languages | an invented claim; a menu typo carried into the ad (flag it to fix in the menu) |
 | **Variety** | differs from the last two reels in style, theme, motion (pick.py history) — between pieces, never inside one (inside one piece, continuity wins) | the same look as yesterday's |
+| **Story** (the story without words, owner 2026-12-18) | cover the words: the scene alone says the purpose — the brand book's card «The picture tells it without words» (a referral = two friends of the SAME gender, one sends, the other receives, both gain; a coupon = the saving at ordering; a family meal = people sharing it) | a couple on a sofa under "a friend brings a friend"; a pleasant picture that needs the words to make sense |
 
-PASS = the measure is clean, no line below 3, **benefit ≥ 4**, average ≥ 4 (owner, 2026-12-18: a piece with no reason to act is not good enough).
+PASS = the measure is clean, no line below 3, **benefit ≥ 4**, **story ≥ 4**, average ≥ 4 (owner, 2026-12-18: a piece with no reason to act, or whose picture says nothing without its words, is not good enough).
 
 **This rubric now runs in the server too (2026-12-18): the SET / REEL JUDGE** (`shoofi-server
 services/marketing/creative/set-judge.js`, docs/creative-engine.md "The set / reel judge"). Its text is the brand
 book's «The rubric» section — keep the two identical; the brand book wins. Before a «צור» set or a presenters' reel
 is shown, ONE vision call sees all its pictures with their words, the caption, the facts and `facts.purpose`, lists
 every claim (who gets what and when — the referral's inviter is paid after the FRIEND's first order), and the code
-decides PASS (every claim true, no line below 3, benefit ≥ 4, average ≥ 4). On FIX it makes ONE repair (the words of
+decides PASS (every claim true, no line below 3, benefit ≥ 4, story ≥ 4, average ≥ 4). On FIX it makes ONE repair (the words of
 one picture, the caption, or one redraw) and judges once more; still failing, the piece is shown with the reason in
 Hebrew and Arabic. When you review a piece by hand, read its `judge` verdict first (`GET /sets/:id` → `judge`, a
 reel's `judge`) and say where you disagree.
 
 ### 3a. A picture from «צור» (the creator) — check these too
 The creator's rules are marketing-manager CORE §4g; a miss is a FIX under the line it hurts.
-- **People (brand / truth):** a people-look post or story shows Shoofi's two presenters — the right faces (as their
-  portraits: the man, the woman), natural faces and **natural hands** (count fingers; no fused or extra ones), nothing
+- **People (brand / truth):** a people-look post or story shows Shoofi's presenters — the right faces (as their
+  portraits: the man M3, the woman F3, the man's friend M2 with curly hair, the woman's friend F1 with long wavy hair;
+  server `creative/own-brand.js PRESENTER_LIST`), cast by the story (a referral = `friends` or `friends_women`, two
+  friends of the same gender, never the couple), natural faces and **natural hands** (count fingers; no fused or extra ones), nothing
   out of place in the room or the street. A real person (a store owner, a courier, a customer) only with consent (owner
   rule) — ask if the work doesn't say.
 - **The dish (food / truth):** with a dish subject they eat **that dish, copied from its menu photo** — compare the two:

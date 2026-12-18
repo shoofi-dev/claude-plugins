@@ -265,7 +265,11 @@ plan, packages-manager, promo ideas, a store-growth suggestion) points here; nob
   social_story; a popup reuses the story's; note and push are words only. Each place has its own frame and text bands
   (`creative/channels.js`): banner 16:9 with the words in the picture; in-app story 9:16 with the app's covered bands
   (top 14%, bottom 20% of the height); a post is **4:5** (1080×1350), its words set on it by code unless «רק תמונה».
-- **The people look («עם אנשים»)** — Shoofi's two presenters (§1 #11) — is for the post and story places only
+- **The people look («עם אנשים»)** — Shoofi's presenters (§1 #11): a list since 2026-12-18 — the man (M3), the woman
+  (F3), the man's friend (M2), the woman's friend (F1); casts: one alone, the couple `both`, or two friends of one gender
+  `friends` / `friends_women` (a referral uses a friends' pair, rotating — the story casts, a pinned «who» wins; a
+  family meal rotates the pairs); the picture must tell the purpose with the words covered (brand book «The picture
+  tells it without words») — is for the post and story places only
   (`LOOK_PLACES` = `social`, `story`, `social_story`); a banner or popup in the same set is made without people.
   A post or story with no store is fine in this look.
 - **«מה יהיה בתמונה» — the pins** (`creative/pins.js`; `GET …/creative/sets/pins` gives what the subject can have):
