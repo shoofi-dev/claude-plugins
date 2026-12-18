@@ -547,6 +547,21 @@ Not yet human-confirmed. Read in code on shoofi-server `02425135`.
   handler exited without draining; #888 now drains up to 90 s (`docs/graceful-shutdown.md`).
 - **Charge timeouts.** HYP has a 30 s budget. The ZCredit `axios.post` (order.js ~730) has **no
   timeout**.
+- **Prod scan, 2026-12-18** (read-only, 365 days, all 270 store DBs).
+  - **The in-request gap above has never fired.** The only match is test-store-a 4550-1270, ₪1.
+  - **The real leak is ZCredit Apple Pay sessions.** 6 likely cases (Feb–Jul 2026, none near a
+    deploy): the ZCredit callback in `apple-pay-sessions` carries an ApprovalNumber, but the
+    order is missing or stuck at `"0"`. 3 of the 6 then paid again under a different reference,
+    so they are double charges: shawerma-alarz 05-10, cremerie-de-leclair 2796-6167, burger-hmod
+    07-25. #891's marker does not cover this path, because the provider charges before our code
+    runs.
+  - **86 HYP orders got no usable answer from HYP.** 72 hit the 30 s timeout (42 of them on
+    11-29), 16 are J5 502s, and 8 never connected. In 20 of the timeouts the customer paid by card
+    again within 15 min.
+  - **1 twin group to check at HYP:** `tg_1796414246333_fzcirj`.
+  - **The provider side was not checked.** Code has no read-only HYP lookup.
+  - **Re-runnable:** results and scripts are on Sari's Mac in
+    `worktrees/runs/2026-12-18-charged-no-order/`.
 - **Open follow-up.** Write an "attempting charge" marker before the provider call so the audit
   can see these orders. This is a charge-path change: draft, flagged.
 
