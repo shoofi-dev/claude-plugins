@@ -45,6 +45,13 @@ invariant 20; orders CORE invariant 23). A delivery-side request (`delivery/admi
 It takes `deliveryId` (the row `_id`), else `originalBookId` + `bookId`, else legacy `bookId`
 (+ `appName`). Several matches resolve to the single live row (status `1/2/3/5` or pending), or the
 request is refused with a 409 and no write.
+**The embedded `order` is a snapshot, and its `storeData` is the allowlist.** `order` is copied
+whole at booking time, but `order.storeData` is cut to `ORDER_STORE_DATA_FIELDS`
+(`utils/order-store-data.js`) on the way in (`withBookingStoreData` in `bookDelivery` /
+`createPendingDelivery`) and again on the way out (`redactSecrets`). So it holds store names,
+logo, cover, phone, location, address and ready range, never store settings or the store's
+`accounting`/`hyp`. A feature that needs a store setting reads the store's own
+`<appName>.store {id:1}`, not the booking's copy (CORE invariant 19, "A booking's store copy").
 **Status constants are authoritative in `consts/consts.js`** (`DELIVERY_STATUS`):
 `1` WAITING_FOR_APPROVE → `2` APPROVED → `3` COLLECTED_FROM_RESTAURANT (pickup) →
 `4` DELIVERED; `5` WAITING_IN_STORE; cancels `-1` by-driver, `-2` by-store, `-3` by-admin.
