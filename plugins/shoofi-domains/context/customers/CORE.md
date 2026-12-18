@@ -919,11 +919,22 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       decided choice — `geometry.js`, `authority.js`). When the last draw is refused by the check, the best
       earlier draw that passed is kept (`engine.keepBestDraw`, `job.keptDraw`) instead of failing the job.
       Still failing review → kept and shown with its score, but the create workspace shows NO problems list
-      and no «תקן» for a picture that did not pass. Then the whole set / reel is judged once
+      and no «תקן» for a picture that did not pass. **Redraw or keep** (2026-12-18, `review.keepAsNote`, brand
+      book «Redraw or keep»): a `redraw` whose every problem is cosmetic (the reviewer's `minor`, or its score ≥
+      the code's `KEEP_AT`) is KEPT as `pass` with `kept: "cosmetic"`, its problems as notes; never for the
+      `REDRAW_CODES` (wrong dish, invented food, fake text, wrong mark, bad hands…). A group's head count is
+      said first and last in the prompt, and a head-count refusal on a redraw keeps a good earlier draw
+      (reviewer score ≥ 70, `engine.goodEarlierDraw`). The bag is put where the geometry allows
+      (`geometry.bagLine`: held at the chest / on the table edge, inside its band). Then the whole set / reel is judged once
       (`creative/set-judge.js`, the creative-director rubric; shoofi-server docs/creative-engine.md).
     - **How long a picture took** (2026-12-13, `creative/timing.js`): `job.timing` keeps `startedAt`
       (runBrief's claim; a revision starts a new clock), one `draws[]` entry per background drawn
-      (`renders.finish` — a redraw overwrites the asset's own stamps) and `endedAt` (`renders.settle`).
+      (`renders.finish` — a redraw overwrites the asset's own stamps) and `endedAt` (`renders.settle`; since
+      2026-12-18 also a run that fails after its draws). Every job since 12-15 has one `draws[]` entry per draw.
+      **The picture early** (2026-12-18): a working place's set view carries `preview` (the drawing as it is,
+      then the composed picture while the judge runs), `redraw: {draw, of}` and `eta` (`timing.etaOf`, the
+      measured stage medians) — «צור» shows «מוכן כמעט — בודקים את התמונה». The coins page always carries the
+      code-drawn coin graphic (`graphics.js` `coins`); a dark cut logo on a dark text area goes back on its tile.
       `timingOf(job)` → stages plan / write / wait / draw / check / compose / final + each draw and why it
       was drawn again; it is `timing` on the job the admin reads (inspector «כמה זמן לקח») and ONE log line
       per finished picture, `creative: picture timing`. Measured 30 days: ~3 min median, one drawing ~1 min,
