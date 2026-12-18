@@ -1,6 +1,6 @@
 {
   "name": "shoofi-testing",
-  "description": "Testing for the Shoofi platform: generate the tests covering a finished change across the repo(s) it touched, stand up the local stack + simulator to drive any of the three React-Native apps through their real UI, and write the CI flows that put a pull request on the Emulator workflow.",
+  "description": "Testing for the Shoofi platform: generate the tests covering a finished change across the repo(s) it touched, stand up the local stack + simulator to drive any of the three React-Native apps through their real UI, and write the CI flows that put a pull request on the Emulator workflow, and check that a merged change is actually live (api, admin, phones, AI bridge).",
   "author": {
     "name": "shoofi-dev"
   },
@@ -9,7 +9,9 @@
     "android",
     "ava",
     "ci",
+    "deploy",
     "e2e",
+    "eas-update",
     "emulator",
     "github-actions",
     "ios",
