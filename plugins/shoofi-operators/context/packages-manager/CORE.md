@@ -1,5 +1,11 @@
 # Packages Manager — CORE (always read)
 
+> **The brand book wins (owner, 2026-12-18).** `shoofi-server/services/marketing/brand-book.md` is the ONE source of the
+> company's goal (**orders first**; followers are the means), each piece's purpose and the **customer's benefit** (from
+> the database — e.g. a referral's rewards in `shoofi.store {id:1}.referralConfig`), the CTA (never "order now" on a
+> picture; the caption's last line, a video's end), the brand, the dish rule, the AI label (not sent for now) and the
+> order of authority. Read it from shoofi-server main. Where this file disagrees with it, the book is right — fix this file.
+
 > **Status (2026-12-18): the packages system is merged (2026-12-15)** — the server core, the HQ report, the
 > package running itself, billing (shoofi-server #843–#846, `routes/ad-packages.js`, `services/ad-packages/*`) and the
 > «חבילות» tab (shoofi-delivery-web#541). **The paid banner and story pictures are drawn by «צור»** (shoofi-server#883,
