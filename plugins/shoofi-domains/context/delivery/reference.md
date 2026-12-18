@@ -45,6 +45,13 @@ invariant 20; orders CORE invariant 23). A delivery-side request (`delivery/admi
 It takes `deliveryId` (the row `_id`), else `originalBookId` + `bookId`, else legacy `bookId`
 (+ `appName`). Several matches resolve to the single live row (status `1/2/3/5` or pending), or the
 request is refused with a 409 and no write.
+**The embedded `order` is a snapshot, and its `storeData` is the allowlist.** `order` is copied
+whole at booking time, but `order.storeData` is cut to `ORDER_STORE_DATA_FIELDS`
+(`utils/order-store-data.js`) on the way in (`withBookingStoreData` in `bookDelivery` /
+`createPendingDelivery`) and again on the way out (`redactSecrets`). So it holds store names,
+logo, cover, phone, location, address and ready range, never store settings or the store's
+`accounting`/`hyp`. A feature that needs a store setting reads the store's own
+`<appName>.store {id:1}`, not the booking's copy (CORE invariant 19, "A booking's store copy").
 **Status constants are authoritative in `consts/consts.js`** (`DELIVERY_STATUS`):
 `1` WAITING_FOR_APPROVE → `2` APPROVED → `3` COLLECTED_FROM_RESTAURANT (pickup) →
 `4` DELIVERED; `5` WAITING_IN_STORE; cancels `-1` by-driver, `-2` by-store, `-3` by-admin.
@@ -510,6 +517,44 @@ same two-step receipt upsert, same never-awaited index build — but its own fil
   A freed waiting-list seat (`waiting-list-offers.js` `makeOfferNotifier`) also posts to that one
   courier's inbox after its push (`notice "waiting_list_offer"`, autoKey
   `waiting_list_offer:<shiftId>:<driverId>:<offerExpiresAt>`, expires with the 10-minute offer).
+- **«اتصل الآن» without a shift — seats (owner, 2026-12-17; CORE invariant 29).** The app's
+  go-online button posts `{ isActive: true, courierMessageId }` to `update-active-status`; the
+  hub's switch never sends the id. After the block check (403, always first), `claimCallSeat`
+  (`go-online.js`) takes a seat in ONE conditional `findOneAndUpdate`: the stamp's live-call test
+  (`liveCallsQuery`) + not already holding one + `size(goOnline.claimedIds) < goOnline.neededCount`
+  (`$expr`; no `neededCount` = no limit, calls sent before 2026-12-17), `$push` his id. A seat
+  switches him on with **no shift check** through `setDriverActiveStatus` (source `driver_app`,
+  `reason "go-online call <id>"`, `extraSet.onlineViaCall = {messageId, at}`); a throw gives the
+  seat back (`releaseCallSeat`). The press taking the last seat archives the call
+  (`closeCallIfFilled`: `status "archived"`, `archivedReason "filled"`). No seat → the normal gate;
+  if the call is his but full, its refusal is **409 `GO_ONLINE_FULL`** «اكتمل العدد، شكراً» instead
+  of 400 `SHIFT_NOT_BOOKED` (a booked courier still switches on). A press by a booked courier
+  takes a seat too: every press that switches him on counts. `neededCount` defaults to **5** at
+  send (`DEFAULT_GO_ONLINE_NEEDED`), max **99** (`MAX_NEEDED`, the admin's `NEEDED_MAX`). An admin
+  archive writes `archivedReason "manual"`. `counts.seats`, rows / responders `tookSeat`; the
+  courier view's `goOnline` is only `{neededCount, until}` (never `claimedIds`).
+- **`customers.onlineViaCall`** lasts one online session: the hourly `driver-shift` sweep skips a
+  driver carrying it (never switched off automatically, not even after `until`), and
+  `setDriverActiveStatus` `$unset`s it on every real flip except the one setting it — so any
+  switch-off (his, support's, admin's, a block's) ends it and his next ON meets the shift gate.
+- **Admin quick call — every admin role** (owner, 2026-12-18; delivery-web
+  `components/QuickActions/`): the top bar's lightning button → «קריאה לשליחים» → N (default 5) +
+  one region. It calls its OWN routes, gated `auth.required` + **any admin role** (`anyAdminRole`
+  in `routes/courier-messages.js`: a non-empty `roles` on the token; customer / courier tokens
+  carry none → 403): `GET /api/admin/courier-messages/quick-call/regions` (active regions,
+  `{ regions: [{_id, name:{ar,he}}] }`), `POST …/quick-call/preview` `{cityAreaId}` → `{count}` (no
+  names), `POST …/quick-call` `{neededCount?, cityAreaId}` → 201 `{messageId, neededCount, targeted,
+  offlineAtSend, pushQueued}`; 400 `BAD_NEEDED` / `BAD_REGION` / `NO_AUDIENCE` (the draft is then
+  deleted). The SERVER writes the message (`services/courier-messages/quick-call.js`
+  `buildQuickCall`; every other body field is ignored): go-online, text with the number agreeing
+  with the noun (Arabic 1 «كابتن واحد», 2 «كابتنين», 3–10 «N كباتن», 11+ «N كابتنًا»; Hebrew 1 «שליח
+  אחד»), audience `areas` + `onlyOffline`, push, pinned, `goOnline.neededCount`; then the composer's
+  own `createDraft` (`source "admin"`, `createdBy` = caller) + `send`. **A viewer stays 403 on the
+  composer routes** (create / PATCH / send / archive / results / audience-preview / targets), so the
+  quick call never becomes a way to write arbitrary courier messages. The admin shows the results
+  link only to admin / manager. Tests: server `test/integration/driver-activation-guard.js`
+  (seats, filled, concurrent presses, full, sweep, mark cleared) and `courier-messages.js`
+  (region + onlyOffline on fake db and real Mongo).
 
 ## 6. Crons (prod-only, Redis-locked; `docs/distributed-cron-jobs.md`)
 `assignment-scheduler` (60s — assign due pendings) · `delivery-pickup-checker` (3m) ·
@@ -518,7 +563,8 @@ same two-step receipt upsert, same never-awaited index build — but its own fil
 **`delivery-coverage-alerts`**; `db.deliveryCoverageAlerts` is only the property binding,
 `DatabaseInitializationService.js`; per pickup zone with an open visible store, see the block
 below and CORE "The coverage alert counts PICKUP ZONES") · `store-delivery-availability` · `driver-shift` (hourly
-deactivate off-shift / remind) · `driver-daily-hours` (precompute hours) ·
+deactivate off-shift / remind; skips manager-dispatch sub-drivers and a session carrying
+`customers.onlineViaCall`, §5c) · `driver-daily-hours` (precompute hours) ·
 `driver-inactivate` (**currently disabled** — commented out in app.js) · `customer-eta`
 (every minute, lock `cron:customer-eta` — re-sets `customerEtaAt` ONCE when the courier collects
 (`startedAt` + travel, marker `customerEtaCollectResetAt`, since 2026-12-04), skips a booking once

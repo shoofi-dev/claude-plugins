@@ -982,7 +982,9 @@ boundary and say so in the PR.
       `accounting.bankAccount` (bank, branch, account number, company id) and
       `accounting.contract` (commission tiers). `toPublicStore` drops `PRIVATE_STORE_FIELDS`
       (`accounting`, `hyp`, `credentials`, `fraudConfig`, the secret half of `routes/store.js`
-      `SENSITIVE_STORE_FIELDS`) at the route response, on explore v1/v2 (cache hits and fresh
+      `SENSITIVE_STORE_FIELDS`, which since 2026-11-28 is `NON_PUBLIC_STORE_FIELDS` exported from
+      the same file, so an order's store copy is checked against it — orders invariant 40) at the
+      route response, on explore v1/v2 (cache hits and fresh
       builds), `POST /api/shoofiAdmin/available-stores`, `POST /api/menu/search`,
       `POST /api/twin-order/eligible-stores` and every `POST /api/for-you/suggest` card's `store`.
       `available-stores` also strips each `deliveryCompanies[].company`: on prod 138

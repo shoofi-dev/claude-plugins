@@ -37,9 +37,12 @@ Everything here is **planned** (2026-12-13) unless it says *exists*. CORE §3 li
 
 ## 4. Production (decision #4)
 Paid → the server builds the deliverables with dates → «צור הכול» runs the creator once for the
-package from the store's existing assets (Arabic + Hebrew; each draft carries its date, slot and
-customer group) → «אשר הכול» or per item → each item publishes on its date → a week before each
-swap «צור» runs for the banner only → at the end the banner and story come down and a report
+package from the store's existing assets (one creation set: banner, story, Instagram story;
+Arabic + Hebrew; the rows wait for the pictures, then each draft carries its date, slot and
+customer group; a refusal / failure / timeout → the store's cover, marked for the approver —
+*built on shoofi-server `feat/ad-packages-creator-run`, not merged*) → «אשר הכול» (it holds a
+cover fallback for a person) or per item → each item publishes on its date → a week before each
+swap «צור» runs for the banner only (*built, same PR*) → at the end the banner and story come down and a report
 (this store's orders only) goes to the partner inbox with a renewal offer. A daily check lists
 items not created / not approved by the end of next week, late items, failed sends and packages
 ending within 7 days. Hidden for now: the materials request, the store's OK, store-made designs.

@@ -1,6 +1,6 @@
 ---
 operator: social-marketing (also read by competitive-intel and marketing-manager)
-last-verified: Instagram read through Meta's Business Discovery on 2026-11-20 (the two competitors, our own account, twelve big delivery brands — last 66–150 posts each); web study of the big brands read 2026-11-20 (research/2026-11-20-global-delivery-brands.md); shoofi-server@main after #660 / 2026-11-20 (§6 the daily watch)
+last-verified: Instagram read through Meta's Business Discovery on 2026-11-20 (the two competitors, our own account, twelve big delivery brands — last 66–150 posts each); web study of the big brands read 2026-11-20 (research/2026-11-20-global-delivery-brands.md); shoofi-server@main after #660 / 2026-11-20 (§6 the daily watch); owner rule 2026-12-18 (§5 rule 1 consent)
 scope: what OTHER delivery brands post — the two competitors in our towns and the big brands we learn from — and what we do about it. PLAYBOOK.md stays the rulebook; this file is the evidence from the field and the rules that follow from it.
 ---
 
@@ -152,7 +152,9 @@ Each is a candidate until our own numbers confirm it (PLAYBOOK §13).
 1. **People before offers.** One slot a week is a real person of ours: a store owner's story, a
    courier, a customer's town. Their own words in the caption's first line, the town named.
    It needs real footage or a real photo, so the plan says exactly what to film and the owner
-   uploads it. [SCAN §1–2] · study rules 5, 21
+   uploads it. **Only with that person's consent** (owner rule, 2026-12-18; nothing in the code checks
+   it): the slot says whose consent is needed, and nothing goes out until a person has it.
+   [SCAN §1–2] · study rules 5, 21
 2. **Never copy, never name.** A competitor's post is a signal about the *occasion*, not a
    template. We answer the occasion in our voice, with our stores, and never mention another
    app — not as a joke, not in a hashtag. A campaign of theirs is not a reason for a discount

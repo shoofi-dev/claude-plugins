@@ -8,7 +8,7 @@ description: >-
   <flow> in a video", or to redo/update an existing guided reel. The output is a 1080x1920 MP4 per
   language for a human to approve and post — it never publishes. Spends Artlist credits, so every
   paid step stops for a person's yes. Do NOT use for still images or banner/story artwork (the
-  admin's marketing wizard generates those) or for text-only social posts (social-marketing).
+  admin's «צור», /admin/marketing/create, makes those) or for text-only social posts (social-marketing).
 ---
 
 # Guided reel — Shadi explains a feature

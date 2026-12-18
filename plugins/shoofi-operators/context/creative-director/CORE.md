@@ -1,7 +1,7 @@
 ---
 operator: creative-director
 class: B (operator — reviews creative, ships verdicts)
-last-verified: promo-reel engine / 2026-11-07
+last-verified: promo-reel engine / 2026-11-07; shoofi-server@origin/main 02425135 / 2026-12-18 (§2 safe zone = the creator's story band; §3a the creator's pictures: the presenters, «העיצוב של שופי», fonts, layout variety)
 ---
 
 # Creative Director — CORE (always read)
@@ -19,7 +19,7 @@ every piece of creative before he sees it.**
 |---|---|---|
 | Resolution | a photo or clip is shown above **1.15×** its real pixels (with its zoom) | a larger photo of the dish; a layout that shows it at its own size (banner: photo panel at its proportions, blurred fill); a paid 2K re-render of the photo (Nano Banana 2 I2I 2K, 130 credits, 9:16 for a reel) then the motion at 1080p (Kling v3 Pro, 500 / 5 s) |
 | Duplicates | two pictures within 6 bits of a 9x8 difference hash | pick distinct photos — group the menu's photos by hash first; never trust distinct names |
-| Text | a text block outside the canvas, outside the safe zone (9:16: y 250–1450, x ≤ 880), or overlapping another | spec wording shorter, layout positions |
+| Text | a text block outside the canvas, outside the safe zone, or overlapping another. 9:16: **the creator's story band** — the app covers the top 14% and the bottom 20% of the height (shoofi-server `creative/channels.js` `safe: { top: 14, bottom: 20, side: 5 }`; `docs/creative-engine.md`), so text sits at y ≥ 269 of 1920; a reel keeps y ≤ 1450 and x ≤ 880 (Instagram's caption and right rail cover more than the app's 20%) | spec wording shorter, layout positions |
 
 Measured on the first round: Kling v3 **Standard** returns 856x1072 for a 4:5 photo — 1.8× on a
 full 9:16 frame, so a full-screen dish clip needs the Pro tier from a 9:16 2K source.
@@ -38,6 +38,25 @@ full 9:16 frame, so a full-screen dish clip needs the Pro tier from a 9:16 2K so
 | **Variety** | differs from the last two reels in style, theme, motion (pick.py history) | the same look as yesterday's |
 
 PASS = the measure is clean, no line below 3, average ≥ 4.
+
+### 3a. A picture from «צור» (the creator) — check these too
+The creator's rules are marketing-manager CORE §4g; a miss is a FIX under the line it hurts.
+- **People (brand / truth):** a people-look post or story shows Shoofi's two presenters — the right faces (as their
+  portraits: the man, the woman), natural faces and **natural hands** (count fingers; no fused or extra ones), nothing
+  out of place in the room or the street. A real person (a store owner, a courier, a customer) only with consent (owner
+  rule) — ask if the work doesn't say.
+- **The dish (food / truth):** with a dish subject they eat **that dish, copied from its menu photo** — compare the two:
+  the same dish, nothing added, nothing missing, no other food. Any other subject shows no food. An invented dish is a FIX.
+- **«העיצוב של שופי» (brand):** its colours only — lime **#87EA5C**, neon **#E1FF01**, dark green **#15330D**, white — the
+  SHOOFI wordmark, rounded diamonds; words on the tint, the card or a lime corner do not cover the food.
+- **Fonts (craft):** Shoofi's own pieces — «העיצוב של שופי», promo and guided reels — use Arabic headlines **Baloo Bhaijaan 2**,
+  text **IBM Plex Sans Arabic** (Hebrew Rubik + Heebo). The app's MiddleEast only inside a phone / app screenshot — on a
+  caption, banner or reel words it is a FIX. (On main the people look still sets Tajawal and a store's own picture its
+  style's fonts — note it, don't fail the piece for it.)
+- **Variety:** the layout (`diamond`, `full`, `cutout`, `popout`, `people`, `corners`, `tint`, `frame`, `card`, `menu`,
+  `pick`) differs from the recent posts — the creator picks the one the last 12 Shoofi-design pictures and the store's last
+  6 used least; the same layout on two recent posts of one store is a variety FIX.
+- **Frame:** a post with words is 4:5 (1080×1350), a story 9:16 with its words inside the band above.
 
 ## 4. What you return
 ```

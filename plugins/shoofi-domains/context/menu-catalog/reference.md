@@ -1842,9 +1842,12 @@ for the menu dish of the same `nameHE`, or dropped. Test: `__tests__/components/
 **Why:** support made store covers by hand in ChatGPT (operations, 2026-12-07). Owner 2026-12-16: the
 **creator's rules** own the cover, not the guide page. Rules proven in 4 test rounds on prod stores
 (24 renders). **Server:** `services/catalog/image-generate.js` + `image-generate-{photos,backgrounds,
-prompts,review,look,colours,english}.js`, `routes/catalog-image-generate.js`, repo doc `docs/catalog-image-generate.md`.
-The rules text: `services/marketing/creative/knowledge.md` › "Store cover" / "Product photo" / "Store logo"
-(left out of the director's `knowledge()`; `section()` reads them). **Admin:** `views/admin/catalog-image/`
+prompts,review,look,colours,english}.js` + `services/catalog/cover-rules.js`, `routes/catalog-image-generate.js`, repo doc `docs/catalog-image-generate.md`.
+The rules text: the cover's in `services/catalog/cover-rules.js` (2026-12-18 — ONE source: the
+drawing prompt, the reviewer's checks and knowledge.md's "Store cover", which `section()` renders from
+it; prompts pinned byte for byte by `test/fixtures/catalog-cover-prompts.json`; a rule's `draw` may
+give several lines or none); `services/marketing/creative/knowledge.md` › "Product photo" /
+"Category icon" / "Store logo" (all left out of the director's `knowledge()`). **Admin:** `views/admin/catalog-image/`
 (`CoverDialog`, `ProductImageDialog`, `MenuLookPanel`, `LogoDialog`, `ImageTakes`, `previews`, `CatalogImageDialog` = icon only),
 opened from `stores/StoreForm.tsx`, `Products.tsx` (each card) and `AddCategory.tsx`.
 
@@ -1861,7 +1864,7 @@ opened from `stores/StoreForm.tsx`, `Products.tsx` (each card) and `AddCategory.
 | `DELETE /menu-look/:appName` | none | forgets it |
 | `POST /:id/use` | `{ assetId }` | staff used the take; a product take may become the look's example |
 | `POST /:id/edit` | `{ assetId, change }` (≤ 300 chars) | a NEW job, one take: image-to-image of that take + the dish photos; the change translated to English first |
-| `POST /category-icon` | `{ series, category, description, referenceUrl, categoryId? }` | the guide's icon prompt, the name and description in English, 1:1 |
+| `POST /category-icon` | `{ series, category, description, referenceUrl, categoryId? }` | the guide's icon prompt, the name and description in English, 1:1; reviewed against knowledge.md "Category icon" (2026-12-18), never auto-fixed |
 | `GET /:id` | none | `status, waiting, reviewing, imageUrl, bestAssetId, takes[{assetId, status, imageUrl, background, review}]` |
 | `GET /:id/file?asset=` | none | the take's bytes (default: the best) |
 
@@ -1890,8 +1893,8 @@ Gate: `master, admin, manager, senior, operator, editor` (credits).
   the store logo (the app's compare: timestamp prefix and " (1)" stripped) + a `supportedCategoryIds`
   in a visible, non-school category (as `applyLiveMenu`). Prod 2026-12-16: 230 of 268 stores with a
   logo pass.
-- **Cover rules** (knowledge.md): EXACTLY N dishes (3–4) one of each — a dish includes the small side bowls in its photo, once each (reviewer: dropped → missing_dish, doubled → duplicate, both fixable); full and balanced over the
-  whole frame, no forced empty corners (owner); each dish in its own fixed place by image number (`prompts.COVER_LAYOUTS`: triangle for 3, diamond for 4, one layout per take, no three on one line, said only positively — 2026-12-18: "one behind, one in front of the middle" plus "not a diagonal" gave 2 of 4 covers in a row); main dish whole near the
+- **Cover rules** (`cover-rules.js`, the one source): EXACTLY N dishes (3–4) one of each — a dish includes the small side bowls in its photo, once each (reviewer: dropped → missing_dish, doubled → duplicate, both fixable); full and balanced over the
+  whole frame, no forced empty corners (owner); each dish in its own fixed place by image number (`cover-rules.js COVER_LAYOUTS`: triangle for 3, diamond for 4, one layout per take, no three on one line, said only positively — 2026-12-18: "one behind, one in front of the middle" plus "not a diagonal" gave 2 of 4 covers in a row); main dish whole near the
   middle; no text incl. the real packaging's print (the model copies labels) — the prompt says it as its own line, "the one thing that changes from the photos": paper liners / wrappers / boxes redrawn as plain white paper, a flag pick as a bare wooden pick (2026-12-18: as a tail on "keeps exactly its serving dish" it lost, printed paper copied 2 of 2); the logo is NEVER
   attached to the image model (2026-12-18; it was a "colour hint, never draw it" style image) — the
   app draws it on top; `image-generate-colours.js logoColours` reads the logo from the CDN (5 s) and
@@ -1903,7 +1906,8 @@ Gate: `master, admin, manager, senior, operator, editor` (credits).
   those of the last 60 days' cover rows of stores sharing `supportedCities` or `categoryIds` (and
   the store's own), then food fit, least used, a stable per-store hash. Owner: never the same
   table across many stores.
-- **Review** (`image-generate-review.js`): `renders.finish` calls `afterRender` for
+- **Review** (`image-generate-review.js`; a category icon too since 2026-12-18 — codes `icon_subject` /
+  `icon_style`, `AUTO_FIX_KINDS` = cover, product): `renders.finish` calls `afterRender` for
   `what: "catalog-image"` (not awaited) — one vision call per take with the dish photos; counts
   dishes both ways (a wrong count is never a pass), fidelity, any letters, depth, balance, main
   dish. `asset.review {verdict pass|fail|unreviewed, score, problems[{code, note_he}], dishCount, fixable, fix}`.

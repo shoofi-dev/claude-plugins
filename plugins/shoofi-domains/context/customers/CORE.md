@@ -634,7 +634,10 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
     `POST /api/admin/marketing/generate` (`routes/marketing-generate.js`, shoofi-server
     `feat/marketing-generate`, 2026-10-30) writes the AR + HE text for a banner / story / note /
     push, or draws a banner or story image, for the admin wizard's "תוכן" step. Shoofi-server
-    `docs/marketing-generate.md` has the detail.
+    `docs/marketing-generate.md` has the detail. With the creative engine on, an image goes
+    through the creator — a «צור» creation set of the form's one place (`createSet`), with the
+    same pins and people look — so a picture follows the same place rules wherever it is asked
+    from (2026-12-18, shoofi-server `feat/form-ai-through-creator`); the facts rule is the same.
     - **Gate:** `[auth.required, checkAdminRole(GENERATE_ROLES)]`, `GENERATE_ROLES =
       ["master", "admin", "manager"]`, on every route (the POST, `GET /:jobId`,
       `GET /:jobId/images/:imageId`, `POST /:jobId/revise`, `POST /:jobId/versions/:id/restore`).
@@ -674,7 +677,13 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
     - **The creative engine** (2026-11-12, shoofi-server `services/marketing/creative/`,
       `docs/creative-engine.md`) draws banner / story / social pictures whenever a bridge
       heartbeats `compose` and `shoofi.store {id:1}.marketingCreativeEngine !== false` — else the
-      one-shot path above. Its rules:
+      one-shot path above, never silently (2026-12-18): such a job carries `fallback: "no_engine"`
+      (job, set place and set answer `fallback {code, message_he}`), and a creation set whose places
+      need the compositor (people look, a design chip, words on the post, a logo chip, `paidStory`)
+      is refused 503 `no_engine` «המעצב לא זמין כרגע — נסו שוב בעוד כמה דקות». **Variant places**
+      (`channels.js VARIANTS`): `reel` (the people reel's stills, bands 14% / 20% / 6%) and
+      `paid_story` (a Meta story ad, bottom 35%; a set's `paidStory: true`) are drawn on the
+      `social_story` canvas (`job.channel`) by their own rules (`job.seenAs`). Its rules:
       - The background is TEXT-FREE and drawn from the **dishes only** — a store's logo is NOT sent
         to the model; the compositor places the real file. Default model GPT Image 2.6 (group 669).
       - **Shoofi's own logo is the exception** (`creative/own-brand.js`, 2026-11-18): a קידום with NO

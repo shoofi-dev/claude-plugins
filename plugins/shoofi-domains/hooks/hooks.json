@@ -1,0 +1,27 @@
+{
+  "description": "Shoofi guard: blocks mistakes that already happened once (eas update from a dirty folder, installs through a node_modules symlink, a local server without E2E_SANDBOX, raising the typecheck baseline, editing after someone switched the branch). See hooks/README.md.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" bash",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" edit",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
