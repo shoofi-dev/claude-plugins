@@ -537,9 +537,22 @@ same two-step receipt upsert, same never-awaited index build — but its own fil
   driver carrying it (never switched off automatically, not even after `until`), and
   `setDriverActiveStatus` `$unset`s it on every real flip except the one setting it — so any
   switch-off (his, support's, admin's, a block's) ends it and his next ON meets the shift gate.
-- **Admin quick call** (delivery-web `components/QuickActions/`): the top bar's lightning button →
-  «קריאה לשליחים» → N (default 5) + one region → reach (`areas` + `onlyOffline`) → create + send a
-  pinned go-online call with push. Tests: server `test/integration/driver-activation-guard.js`
+- **Admin quick call — every admin role** (owner, 2026-12-18; delivery-web
+  `components/QuickActions/`): the top bar's lightning button → «קריאה לשליחים» → N (default 5) +
+  one region. It calls its OWN routes, gated `auth.required` + **any admin role** (`anyAdminRole`
+  in `routes/courier-messages.js`: a non-empty `roles` on the token; customer / courier tokens
+  carry none → 403): `GET /api/admin/courier-messages/quick-call/regions` (active regions,
+  `{ regions: [{_id, name:{ar,he}}] }`), `POST …/quick-call/preview` `{cityAreaId}` → `{count}` (no
+  names), `POST …/quick-call` `{neededCount?, cityAreaId}` → 201 `{messageId, neededCount, targeted,
+  offlineAtSend, pushQueued}`; 400 `BAD_NEEDED` / `BAD_REGION` / `NO_AUDIENCE` (the draft is then
+  deleted). The SERVER writes the message (`services/courier-messages/quick-call.js`
+  `buildQuickCall`; every other body field is ignored): go-online, text with the number agreeing
+  with the noun (Arabic 1 «كابتن واحد», 2 «كابتنين», 3–10 «N كباتن», 11+ «N كابتنًا»; Hebrew 1 «שליח
+  אחד»), audience `areas` + `onlyOffline`, push, pinned, `goOnline.neededCount`; then the composer's
+  own `createDraft` (`source "admin"`, `createdBy` = caller) + `send`. **A viewer stays 403 on the
+  composer routes** (create / PATCH / send / archive / results / audience-preview / targets), so the
+  quick call never becomes a way to write arbitrary courier messages. The admin shows the results
+  link only to admin / manager. Tests: server `test/integration/driver-activation-guard.js`
   (seats, filled, concurrent presses, full, sweep, mark cleared) and `courier-messages.js`
   (region + onlyOffline on fake db and real Mongo).
 
