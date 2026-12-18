@@ -266,9 +266,10 @@ plan, packages-manager, promo ideas, a store-growth suggestion) points here; nob
   (`creative/channels.js`): banner 16:9 with the words in the picture; in-app story 9:16 with the app's covered bands
   (top 14%, bottom 20% of the height); a post is **4:5** (1080×1350), its words set on it by code unless «רק תמונה».
 - **The people look («עם אנשים»)** — Shoofi's presenters (§1 #11): a list since 2026-12-18 — the man (M3), the woman
-  (F3), the man's friend (M2), the woman's friend (F1); casts: one alone, the couple `both`, or two friends of one gender
-  `friends` / `friends_women` (a referral uses a friends' pair, rotating — the story casts, a pinned «who» wins; a
-  family meal rotates the pairs); the picture must tell the purpose with the words covered (brand book «The picture
+  (F3), the man's friend (M2), the woman's friend (F1), and M3 + F3's four children (B1, B2, G1, G2 — never alone);
+  casts: one grown-up alone, the couple `both`, two friends of one gender `friends` / `friends_women`, or the family
+  `family` («משפחה»: the parents + 2–3 of the children, the children rotating) — a referral uses a friends' pair,
+  rotating; a family meal ALWAYS casts the family; the story casts, a pinned «who» wins; the picture must tell the purpose with the words covered (brand book «The picture
   tells it without words») — is for the post and story places only
   (`LOOK_PLACES` = `social`, `story`, `social_story`); a banner or popup in the same set is made without people.
   A post or story with no store is fine in this look.
