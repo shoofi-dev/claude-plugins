@@ -1914,17 +1914,19 @@ Gate: `master, admin, manager, senior, operator, editor` (credits).
 - **Store logo** (owner 2026-12-17: "clean up the existing logo" — never a new one; «השתמש» replaces
   the store logo). Kind `logo`, from `references.logoUrl(stores.storeLogo)` only (no logo → 409
   `no_logo`); reference id `original-logo` (`LOGO_REF`), carried by edits and auto-fixes. Prompt: ONLY
-  the store's name and its symbol (owner 2026-12-18) — every letter of the name in its own script letter
-  for letter (the IMAGE's letters win over the store's name), the same mark and colours; phone numbers,
-  WhatsApp / Instagram / Facebook handles, addresses, hours, taglines and "what we sell" lines are
-  REMOVED (unreadable at 44–56 pt); wall / sign / tilt / glare / blur removed; SOLID white (a filled badge keeps
-  its shape); centred inside a circle ~80% of the frame (the app: 44–56 pt circle on a white plate,
+  the store's name and its symbol (owner 2026-12-18), the name's letters copied as drawn shapes from
+  the image; phone numbers, WhatsApp / Instagram / Facebook handles, addresses, hours, taglines and
+  "what we sell" lines REMOVED (unreadable at 44–56 pt). **No store name in the prompt** (the model
+  copied the DB spelling into the logo). **Size and centring in code** — `services/catalog/logo-layout.js`
+  `fitToCircle`, called from `renders.finish` for kind `logo` before upload and review: white 2048
+  square, every logo pixel inside the centred 80% circle (the app: 44–56 pt circle on a white plate,
   `components/store-logo-style.ts`; a rounded square on the store page). Reviewer: the real logo
   FLATTENED ON WHITE at 1024 px (`logoReference` — the shared small-JPEG path turns a transparent PNG
-  black, and dark letters with it), then the take; `logo_text` (any letter changed) and
-  `logo_changed` (mark / colours) fail and are NOT in `FIXABLE` (a new drawing); a leftover phone /
-  handle / tagline is `text`, and background and size, all fixable; removing those lines never fails.
-  The name and symbol must then fill the logo's own ring evenly: an empty half is `not_centred` (fixable). The admin's logo field gets the file like a picked one (green ring, «בטל» restores);
+  black), then the take; `logo_text`, `logo_changed` and `logo_empty` (an empty half inside the ring)
+  are NOT in `FIXABLE` (a new drawing); a leftover phone / handle / tagline `text` and `background`
+  are fixable; removing those lines and the size in the frame never fail. Edits and fixes say "apart
+  from what the change names, keep everything else" — never "same positions / frame", which made a
+  paid move/resize edit come back unchanged. The admin's logo field gets the file like a picked one (green ring, «בטל» restores);
   the store form's save (`/api/shoofiAdmin/store/update/:id`, field `logo`) writes `storeLogo`.
   Test round 2026-12-18 (4 real prod logos, before the name-only rule): letters 8/8 kept, 2/8 passed,
   5 of 6 fails auto-fixable. Not yet run through the admin.
