@@ -61,9 +61,11 @@ reel's `judge`) and say where you disagree.
 ### 3a. A picture from «צור» (the creator) — check these too
 The creator's rules are marketing-manager CORE §4g; a miss is a FIX under the line it hurts.
 - **People (brand / truth):** a people-look post or story shows Shoofi's presenters — the right faces (as their
-  portraits: the man M3, the woman F3, the man's friend M2 with curly hair, the woman's friend F1 with long wavy hair;
+  portraits: the man M3, the woman F3, the man's friend M2 with curly hair, the woman's friend F1 with long wavy hair,
+  and M3 + F3's children B1 boy ~10, B2 curly boy ~7, G1 girl ~10 with a ponytail, G2 girl ~7 with a clip;
   server `creative/own-brand.js PRESENTER_LIST`), cast by the story (a referral = `friends` or `friends_women`, two
-  friends of the same gender, never the couple), natural faces and **natural hands** (count fingers; no fused or extra ones), nothing
+  friends of the same gender, never the couple; a family meal = `family`, the parents + 2–3 of their children at home
+  sharing it — they read as ONE family, the children at their ages, nobody else, never two friends), natural faces and **natural hands** (count fingers; no fused or extra ones), nothing
   out of place in the room or the street. A real person (a store owner, a courier, a customer) only with consent (owner
   rule) — ask if the work doesn't say.
 - **The dish (food / truth):** with a dish subject they eat **that dish, copied from its menu photo** — compare the two:
