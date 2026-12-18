@@ -1891,7 +1891,7 @@ Gate: `master, admin, manager, senior, operator, editor` (credits).
   in a visible, non-school category (as `applyLiveMenu`). Prod 2026-12-16: 230 of 268 stores with a
   logo pass.
 - **Cover rules** (knowledge.md): EXACTLY N dishes (3–4) one of each; full and balanced over the
-  whole frame, no forced empty corners (owner); a cluster around the main dish, never on one line — not a row, not a diagonal (2026-12-17: the prompt's "loose diagonal" made the model slant a row); main dish whole near the
+  whole frame, no forced empty corners (owner); each dish in its own fixed place by image number (`prompts.COVER_LAYOUTS`: triangle for 3, diamond for 4, one layout per take, no three on one line, said only positively — 2026-12-18: "one behind, one in front of the middle" plus "not a diagonal" gave 2 of 4 covers in a row); main dish whole near the
   middle; no text incl. the real packaging's print (the model copies labels); the logo is NEVER
   attached to the image model (2026-12-18; it was a "colour hint, never draw it" style image) — the
   app draws it on top; `image-generate-colours.js logoColours` reads the logo from the CDN (5 s) and
