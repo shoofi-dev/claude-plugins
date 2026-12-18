@@ -27,6 +27,7 @@ context/
   assert/<domain>.assert.json # machine-checkable claims (see docs:check)
 scripts/docs-check.js         # drift checker
 hooks/hooks.json              # PreToolUse guard for every session (see hooks/README.md)
+evals/                        # agent compliance tests, run by hand (see evals/README.md)
 ```
 
 **Progressive disclosure:** agents always load `CORE.md` (short) and pull `reference.md`
