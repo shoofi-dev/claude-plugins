@@ -48,7 +48,9 @@ const duration = await page.evaluate((s) => window.prepare(s), pageSpec);
 if (rest.includes('--review')) {
   const isReel = vh > vw;
   const times = still ? [Number(still.split('=')[1])] : Array.from({ length: 12 }, (_, i) => +(((i + 0.5) * duration) / 12).toFixed(2));
-  const safe = isReel ? { top: 250, bottom: 1450, right: 1080 - 200 } : null;
+  // Top = the creator's story band (shoofi-server creative/channels.js: the top 14% of 1920 ≈ 269);
+  // bottom 1450 is stricter than the creator's 20% (1536), so a reel clears both.
+  const safe = isReel ? { top: 269, bottom: 1450, right: 1080 - 200 } : null;
   const report = await page.evaluate(([ts, sf]) => window.review(ts, sf), [times, safe]);
   const fail = report.resolution.length + report.duplicates.length + report.text.length;
   console.log(JSON.stringify({ spec: path.basename(specPath), pass: fail === 0, ...report }, null, 1));

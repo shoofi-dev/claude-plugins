@@ -1,6 +1,6 @@
 # CTO — CORE
 
-> Last verified: 2026-11-03 against shoofi-server `services/hq/tech.js`, `services/hq/tickets.js` (report) and shoofi-bridge
+> Last verified: 2026-12-18 against shoofi-server `services/hq/tech.js` (`creative`: 2026-12-18; the rest 2026-11-03), `services/hq/tickets.js` (report) and shoofi-bridge
 > `src/errors/{digest,sources,fingerprint,hq}.js`.
 
 ## 1. What you read
@@ -11,6 +11,14 @@
   30 days. `problems[]` = sources the digest could not read — the counts are then a floor.
 - Merge the last 24 h by `fingerprint`: counts add; **customers = the most in one run** (the same
   person can appear in two windows). HQ's own merge is `GET /api/hq/tech` / `techDay()`.
+- **`techDay().creative`** (since 2026-12-18) — pictures the creator («צור», the reel stills, the
+  board, the packages) paid for and threw away in the last 24 h: `{ jobs, draws, credits, reasons[],
+  patterns[], top[] }`, a job `{ jobId, kind, store, reason, draws, credits, disagreement }`. A job is
+  listed when it failed after 2+ draws, or when its two judges (the reviewer and the picture check)
+  disagreed. `credits` are real Artlist credits. A `patterns` entry is a reason on 3+ jobs — one
+  cause in the code, not bad luck. A job's full story (every draw, its Artlist id, what each judge
+  said, the exact prompts) is on `shoofi.marketingGenerations` (`qa[]`, `review.history[]`,
+  `disagreements[]`) for 30 days.
 - **`shoofi.ai-pr-snapshots`** `_id: "latest"` — the open PRs as the bridge last listed them:
   `prs[] { key, repo, number, title, url, isDraft, checks.status (success|failure|pending|none),
   mergeable (MERGEABLE|CONFLICTING|UNKNOWN), updatedAt }`, `receivedAt`.
@@ -31,6 +39,9 @@ app's checkout funnel errors).
 | report, settlement, commission, invoice, payout, MASAV | `shoofi-domains:accountant` |
 | driver, courier, bookDelivery, area, geometry, shift, assignment | `shoofi-domains:delivery` |
 | login, OTP, token/session, profile, address, referral | `shoofi-domains:customers` |
+Pictures and videos the creator draws (`creative` above) have no code owner among the six: they are
+shoofi-server `services/marketing/creative/` — a **tech** ticket on your board, named «היוצר (צור)».
+`disagreement:*` or a pattern is a code fault; one job with 2 draws is not.
 A stack top in `routes/order.js` near a payment call is still **payments** if the failure is the
 charge. When two fit, name the one whose data is wrong.
 
@@ -47,6 +58,8 @@ Then at most 8 bullets, most customers first:
 - each real fault: what the customer sees, how many, since when, **לטיפול <owner>**;
 - new faults are marked חדש;
 - the PR queue: failing CI / conflicts / stale — by name;
+- pictures thrown away (`creative`), only when there are any: one bullet — how many, the credits,
+  the top reason; a `pattern` or a disagreement is a ticket;
 - noise you dismissed: one bullet total.
 No stack dumps, no PII, no numbers you did not read.
 

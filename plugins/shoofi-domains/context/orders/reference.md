@@ -172,6 +172,8 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
 - **Place** (`twin-order.js`) validates BOTH sides' coins before inserting
   either; inserts a skeleton order into each store with
   `twinGroup:{groupId, role, peerAppName, peerOrderId, ...}`; pushes both snapshots.
+  Each leg's `storeData` is its store's doc through `toOrderStoreData` (the public allowlist,
+  CORE invariant 40) — never the whole store document (it holds `accounting` and `hyp`).
 - **Pay** (`781`) = **one combined ZCredit capture** for both totals + fee → both
   sides `6`. No partial-refund coordination (single capture).
 - **Fee**: customer always pays the full base delivery fee; coupons never reduce
@@ -278,6 +280,14 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
   server-side; `surcharge`, `extrasPrice` and the names are ticket snapshots. `comboIssues`
   is never persisted on an item (amend strips it); creation keeps them under
   `serverPricing.comboIssues`. CORE invariants 11–12.
+- **`orders.storeData`** = the store copy readers display (names, logo, cover, phone, location,
+  address, ready range, `appName`/`_id`). Single orders: the app's ten-field snapshot. Twin legs:
+  `toOrderStoreData(store)`. Customer and partner reads (and the amend response) strip it again
+  on the way out. Never put a private store field here; the allowlist is
+  `ORDER_STORE_DATA_FIELDS` (`utils/order-store-data.js`). `book-delivery.order.storeData`,
+  `compensations.order.storeData` / `compensations.store` and the compensation lists a store
+  report saves are copies of it, trimmed on write and on read by their own domains.
+  CORE invariant 40.
 - **`orders.serverPricing`** = the create-time shadow (`utils/order-pricing-shadow.js`):
   `{ computedAt, serverOrderPrice, serverOriginalOrderPrice, serverTotal, serverCouponDiscount,
   clientOrderPrice, clientTotal, clientCouponDiscount, orderPriceDrift, totalDrift,
@@ -1259,7 +1269,9 @@ Role: receives orders, **accepts**, prepares, prints, and drives status forward.
   `ORDERS_DASHBOARD_OR_STORE_MEMBER`, so the phone must own the `app-name` store:
   - the live feed `admin/all/not-viewd` (and `admin/not-viewd`);
   - `admin/orders` (the list and the print sweep);
-  - `admin/school-project-orders-for-print`, `future-orders-ready`, `get-custom-delivery`;
+  - `admin/school-project-orders-for-print`, `future-orders-ready`, `get-custom-delivery`, and
+    its writes `book-custom-delivery` / `update-custom-delivery` (screens reachable only through
+    commented-out entries on main);
   - `admin/not-printed` (defined in `stores/orders`, never called);
   - the `calander` writes (`stores/calander`, behind the dashboard's commented-out calendar
     item).

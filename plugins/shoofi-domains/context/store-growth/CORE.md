@@ -1,6 +1,6 @@
 ---
 domain: store-growth
-last-verified: shoofi-server@main 57f9403a (#722 merged) + shoofi-partner@main 46bf4755 (#129 merged) + shoofi-delivery-web@main c0848284 (#470 merged) / 2026-11-29 (the partner inbox «رسائل شوفي», invariants 1-13, the owner's decisions of 2026-11-29 incl. the reminder / envelope / read-per-owner answers; all three code PRs merged 2026-11-29)
+last-verified: shoofi-server@origin/main 02425135 / 2026-12-18 (Planned: a cover / logo suggestion points to the creator's gate); shoofi-server@main 57f9403a (#722 merged) + shoofi-partner@main 46bf4755 (#129 merged) + shoofi-delivery-web@main c0848284 (#470 merged) / 2026-11-29 (the partner inbox «رسائل شوفي», invariants 1-13, the owner's decisions of 2026-11-29 incl. the reminder / envelope / read-per-owner answers; all three code PRs merged 2026-11-29)
 scope: full-stack (shoofi-server + shoofi-partner + shoofi-delivery-web)
 reference: ./reference.md   # route shapes, files per repo, admin roles, partner entry points
 ---
@@ -262,6 +262,12 @@ built and do not invent its details.
 - **The Shoofi team approves** each suggestion, and it is sent to the store **through this
   inbox**. Such messages will carry `source: "growth-agent"` (invariant 10).
 - **Free for now, sold to stores as a service later.** `source` exists for that split.
+- **A suggestion about a store's cover, product photos or logo points to the creator** (verified on shoofi-server
+  main 2026-12-18): a new cover is «צור בעזרת AI» on the admin's store screen, which needs a logo AND ≥ 10 sellable
+  products with a real photo (`services/catalog/image-generate.js`, 409 `not_ready`; menu-catalog reference §7p) — a
+  store below that gate is told to add its logo / dish photos first. The logo itself is never drawn (an AI clean-up of
+  the real logo is an open server PR, not on main). Any marketing picture is «צור»'s — shoofi-operators
+  marketing-manager CORE §4g.
 
 ## Definition of done
 Follow `_shared-guardrails.md` §7.

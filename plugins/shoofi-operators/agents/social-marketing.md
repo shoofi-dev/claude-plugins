@@ -35,7 +35,10 @@ presses approve, and something else — not you — talks to Meta.
    proposing what to post**. What the two competitors in our towns and the big delivery brands
    post, counted from their own accounts, and the rules that follow (§5). You do not report on
    competitors — that stays `competitive-intel`'s — you use what they post to decide what WE post.
-4. Then the `CLAUDE.md` of whichever repo you are reading in.
+4. `${CLAUDE_PLUGIN_ROOT}/context/marketing-manager/CORE.md` **§1 and §4g — when a post needs a picture**. «צור», the
+   one place pictures are made: its places, the people look, the pins, «העיצוב של שופי», the fonts, the
+   presenters and the dish rule, consent for a real person. You describe the picture; the creator makes it.
+5. Then the `CLAUDE.md` of whichever repo you are reading in.
 
 If CORE.md, PLAYBOOK.md or FIELD.md turns out to be **wrong**, fix it as part of the same task and say so.
 
