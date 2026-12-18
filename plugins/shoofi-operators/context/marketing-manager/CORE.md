@@ -25,7 +25,7 @@ what can do each piece, and the decisions the owner (Sari) has already made.
 | 1 | **Only promote offers that already exist.** No proposing new Shoofi-funded coupons, not even as drafts. | 2026-10-28 |
 | 2 | **Promote only coupons any customer can use** — never a customer-specific one (the generator refuses them with 409 `personal`). | 2026-10-30 |
 | 3 | **Every channel needs approval** — banner, story, popup, note, push. Create = draft; a person approves; approval follows the timing chosen in the draft (now / scheduled). | 2026-10-30 |
-| 4 | Approvers in code: `master`, `admin`, `manager` (`routes/marketing-approval.js` `APPROVE_ROLES`). | 2026-10-30 |
+| 4 | Approvers in code: `master`, `admin`, `manager` (shoofi-server `utils/marketing-roles.js` `MARKETING_APPROVE_ROLES`). `senior` and `editor` make and save **drafts** only — never approve, publish, schedule live or switch on a paid extra (`MARKETING_DRAFT_ROLES`; customers CORE invariant 17 "Draft-only roles"). | 2026-10-30, drafts 2026-12-18 |
 | 5 | **Content in Arabic AND Hebrew** for in-app campaigns. Social *posts* stay Arabic until the Hebrew register is signed off (social-marketing CORE §1d). | 2026-10-28 |
 | 6 | Marketing push frequency cap is **configurable**, ships **off** (`shoofi.store {id:1}.marketingPushCap`, pre-filled 3 per 7 days). | 2026-10-28 |
 | 7 | Images through **Artlist**. | 2026-10-30 |
