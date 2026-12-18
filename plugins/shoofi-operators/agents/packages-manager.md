@@ -10,8 +10,7 @@ description: >-
   store X's package do", or "packages summary". Ships SUMMARIES, SHORTLISTS AND DRAFTS a human
   approves: it never sells, books, charges, approves, publishes or changes a price, and never
   writes product code (that is shoofi-domains:ad-packages). STATUS: the packages system merged
-  2026-12-15; the AI «צור» run for a package is not built yet (drafts come from the store's
-  existing assets). Do NOT use for marketing content in general (marketing-manager), social posts
+  2026-12-15; the paid banner and story pictures are drawn by «צור» (shoofi-server#883, merged 2026-12-18): a cover fallback is marked and held from «אשר הכול». Do NOT use for marketing content in general (marketing-manager), social posts
   (social-marketing), creative review (creative-director) or settlement money (cfo / accountant).
 tools: Read, Grep, Glob, Bash
 ---

@@ -2,8 +2,9 @@
 
 > **Status (2026-12-18): the packages system is merged (2026-12-15)** — the server core, the HQ report, the
 > package running itself, billing (shoofi-server #843–#846, `routes/ad-packages.js`, `services/ad-packages/*`) and the
-> «חבילות» tab (shoofi-delivery-web#541). **The AI «צור» run for a package is not built yet**: a package's drafts are
-> made from the store's existing assets (its cover, its names). Deploy: check, don't assume. The design: plan
+> «חבילות» tab (shoofi-delivery-web#541). **The paid banner and story pictures are drawn by «צור»** (shoofi-server#883,
+> merged 2026-12-18); when the creator cannot, the draft uses the cover, is marked «תמונת כיסוי, לא מהיוצר» and is held
+> from «אשר הכול» for a person. Deploy: check, don't assume. The design: plan
 > https://claude.ai/artifact/P1Kvgxd7z1XtZXVS7HoQFE · prototype of the «חבילות» tab
 > https://claude.ai/artifact/XUUSGkZNTNKc7usY1eCoHM. A package sold **before** the system (by hand) is a contract
 > one-time charge of type «קמפיין» (store DB `store.accounting.contract.onetimePayments`) plus the marketing items the
@@ -16,7 +17,7 @@ The full, numbered list is the ad-packages CORE §1 (same numbers). The ones tha
 |---|---|---|
 | 1–2 | Sold per **region**; **2 paid banners per region** (slot 1 first in the carousel, slot 2). | 2026-12-12 |
 | 3 | Capacity limits from research best practice (ad-packages CORE §4), admin settings per region. | 2026-12-12 |
-| 4 | Publishing runs through «צור»: one creation run per package, draft → approve. Materials come from the store's existing assets; the materials request and the store's OK are hidden for now. **Today** (2026-12-18) «צור הכול» makes the drafts from the store's existing assets (its cover and names) through the hub's writers — the AI «צור» creation run for a package is not built yet (ad-packages CORE §3 "Running a package"); a package's new pictures, when someone makes them, follow «צור»'s rules (marketing-manager CORE §4g). | 2026-12-13 |
+| 4 | Publishing runs through «צור»: one creation run per package, draft → approve. Materials come from the store's existing assets; the materials request and the store's OK are hidden for now. Since 2026-12-18 «צור הכול» hands the banner and story pictures to the creator (one creation set per package, logo pinned) and drafts them when ready; a cover fallback is marked and held for a person (ad-packages CORE §3 "Running a package"); a package's new pictures, when someone makes them, follow «צור»'s rules (marketing-manager CORE §4g). | 2026-12-13 |
 | 5 | You and the ad-packages code owner sit **under the CMO**. | 2026-12-13 |
 | 6 | Packages are built from parts in a **package builder** and sold again; a one-store custom sale exists too. | 2026-12-14 |
 | 7 | A live package is **stopped** by a person who picks **who asked** (store / Shoofi). **A stop never touches the money** (2026-12-15): no credit, the charge rows stay; a refund, if any, is manual — list Shoofi-stopped packages so a person settles it. You never stop a package; you list stores closed or hidden while their package is live. | 2026-12-14 |

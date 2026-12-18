@@ -8,9 +8,9 @@
 > §3 "Billing"), #853 (start any day); shoofi-delivery-web#541 (slice C: the marketing hub's «חבילות» tab,
 > `/admin/marketing?tab=packages`, `src/views/admin/marketing/hub/packages/`, API `src/apis/admin/ad-packages.ts`, and the
 > HQ brief's «חבילות» block `views/admin/hq/HqPackages.tsx`). Code: `routes/ad-packages.js`, `services/ad-packages/*`,
-> `docs/ad-packages.md`. **Not built yet:** the AI «צור» run for a package — a package's drafts come from the store's
-> existing assets today (`docs/ad-packages.md`; another PR is building it) — the partner page, and read-only package rows
-> on the admin contract screen. Deploy: check, don't assume. Everything marked *exists* is verified in code (see
+> `docs/ad-packages.md`. **«צור» run (2026-12-18, shoofi-server#883):** the paid banner
+> and story pictures are drawn by the creator (a cover fallback is marked and held from «אשר הכול»; `docs/ad-packages.md`
+> "Pictures from the creator"). **Not built yet:** the partner page, and read-only package rows on the admin contract screen. Deploy: check, don't assume. Everything marked *exists* is verified in code (see
 > `assert/ad-packages.assert.json`).
 >
 > Design pages (owner-private claude.ai artifacts): plan
