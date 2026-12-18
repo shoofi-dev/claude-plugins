@@ -77,6 +77,9 @@ plugins/
     context/<domain>/reference.md        #   read on demand
     context/assert/<domain>.assert.json  #   machine-checkable claims
     scripts/docs-check.js                # drift checker (zero deps)
+    hooks/                               # PreToolUse guard: eas from a dirty folder, installs
+                                         #   through a node_modules link, server without
+                                         #   E2E_SANDBOX, baseline raised, branch switched
   shoofi-operators/
     agents/marketing-manager.md          # Class B lead: routes every marketing ask
     agents/social-marketing.md
@@ -182,4 +185,5 @@ Every PR runs `.github/workflows/validate.yml`: `node scripts/ci-check.js` (ever
 JSON parses; every agent has `name` + `description`, unique per plugin; every
 `context/….md` an agent or skill reads exists in its plugin; every marketplace
 entry has its folder and `plugin.json`) and `claude plugin validate` on the
-marketplace and each plugin. Run the first locally before pushing.
+marketplace and each plugin, and `node plugins/shoofi-domains/hooks/guard.test.js`
+(the guard hooks). Run the first and the last locally before pushing.
