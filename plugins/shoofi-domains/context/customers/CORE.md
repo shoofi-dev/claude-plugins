@@ -634,7 +634,10 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
     `POST /api/admin/marketing/generate` (`routes/marketing-generate.js`, shoofi-server
     `feat/marketing-generate`, 2026-10-30) writes the AR + HE text for a banner / story / note /
     push, or draws a banner or story image, for the admin wizard's "תוכן" step. Shoofi-server
-    `docs/marketing-generate.md` has the detail.
+    `docs/marketing-generate.md` has the detail. With the creative engine on, an image goes
+    through the creator — a «צור» creation set of the form's one place (`createSet`), with the
+    same pins and people look — so a picture follows the same place rules wherever it is asked
+    from (2026-12-18, shoofi-server `feat/form-ai-through-creator`); the facts rule is the same.
     - **Gate:** `[auth.required, checkAdminRole(GENERATE_ROLES)]`, `GENERATE_ROLES =
       ["master", "admin", "manager"]`, on every route (the POST, `GET /:jobId`,
       `GET /:jobId/images/:imageId`, `POST /:jobId/revise`, `POST /:jobId/versions/:id/restore`).
@@ -674,7 +677,13 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
     - **The creative engine** (2026-11-12, shoofi-server `services/marketing/creative/`,
       `docs/creative-engine.md`) draws banner / story / social pictures whenever a bridge
       heartbeats `compose` and `shoofi.store {id:1}.marketingCreativeEngine !== false` — else the
-      one-shot path above. Its rules:
+      one-shot path above, never silently (2026-12-18): such a job carries `fallback: "no_engine"`
+      (job, set place and set answer `fallback {code, message_he}`), and a creation set whose places
+      need the compositor (people look, a design chip, words on the post, a logo chip, `paidStory`)
+      is refused 503 `no_engine` «המעצב לא זמין כרגע — נסו שוב בעוד כמה דקות». **Variant places**
+      (`channels.js VARIANTS`): `reel` (the people reel's stills, bands 14% / 20% / 6%) and
+      `paid_story` (a Meta story ad, bottom 35%; a set's `paidStory: true`) are drawn on the
+      `social_story` canvas (`job.channel`) by their own rules (`job.seenAs`). Its rules:
       - The background is TEXT-FREE and drawn from the **dishes only** — a store's logo is NOT sent
         to the model; the compositor places the real file. Default model GPT Image 2.6 (group 669).
       - **Shoofi's own logo is the exception** (`creative/own-brand.js`, 2026-11-18): a קידום with NO
@@ -790,6 +799,8 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       to 4 dishes, but sends **product IDs only** (`references: {logo, productIds}`); the server
       rebuilds the URLs from the DB (sellable dishes only) — never accept a URL from the body.
       `GET /api/admin/marketing/generate/options` lists the models, the logo and the dishes.
+      A store COVER (menu-catalog reference §7p) calls `candidates(..., { keepDesserts })`: a store
+      that `mostlyDesserts` keeps its desserts, which the banner picks skip.
     - **The model is a choice, never a silent swap** (`image-models.js`): Nano Banana 2
       (default, 130 credits), GPT Image 2 (the ChatGPT model, resold by Artlist — no OpenAI key,
       150), Seedream 5 (100); all Artlist, all through the bridge. Claude draws nothing. The other
@@ -862,9 +873,15 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
     - **«העיצוב של שופי» — Shoofi's own brand** (2026-12-11, `creative/shoofi-design.js`). A second option
       of the exclusive `design` chip, always offered and the one chip the people look keeps: the words in
       Shoofi's brand (lime / neon / dark green, the SHOOFI wordmark, rounded diamonds, the app's chips),
-      rules stay on, the post carries words. Five layouts, one per picture and stable per job
-      (`job.shoofiLayout`): diamond, full photo, cut-out and pop-out (the dish's menu photo cut by
-      `logo-cut.cutOf`, only when it cut cleanly), people (the presenters' photo).
+      rules stay on, the post carries words. Eleven layouts, one per picture and stable per job
+      (`job.shoofiLayout`, kept on a redraw while still open): diamond, full photo, cut-out and pop-out
+      (the dish's menu photo cut by `logo-cut.cutOf`, only when it cut cleanly), people (the presenters'
+      photo); and, since 2026-12-17 (owner: "mix our design and real photos"), corners, tint, frame and
+      card — which show the store's REAL menu photo when it is a real scene (it did not cut out), else
+      the drawn picture; card needs a store logo — menu (3–4 dish photos in a diamond grid) and pick
+      (people look + a dish photo). The people look picks among people, diamond, full and pick. A new
+      picture takes the open layout the past creations used least (`engine.pastLayouts`: the last 12
+      in Shoofi's design + the store's last 6, counting double, newer heavier; a tie by the job's id).
     - **The logo stands on the picture without its box** (2026-12-10, `creative/logo-cut.js`): a store
       logo on a plain square is cut out ONCE per URL (our CDN only) to a transparent PNG
       (`marketing-generate/logos/<sha1>.png`, `creativeLogoCuts`) and set bare with a shadow

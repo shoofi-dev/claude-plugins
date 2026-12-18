@@ -1,7 +1,7 @@
 ---
 operator: competitive-intel
 class: B (operator / department head — ships decisions, not code)
-last-verified: shoofi-delivery-web@main + shoofi-server@main / 2026-09-24
+last-verified: shoofi-delivery-web@main + shoofi-server@main / 2026-09-24; shoofi-server@origin/main 02425135 / 2026-12-18 (§9 where the watch goes, the creator's field styles)
 scope: reads Haat + Tira Eat public/internal endpoints; reads shoofi-server data; writes briefs
 ---
 
@@ -557,6 +557,13 @@ Business Discovery: `shoofi.socialWatchAccounts` / `socialWatchPosts`, service
   and the one-line gist are a model's reading of the caption only.
 - Tira Eat is not watched: no business Instagram account was found under the obvious names.
 - Deciding what WE post in answer is `social-marketing`'s (FIELD.md §5), not this function's.
+- **Where it goes** (verified shoofi-server main 2026-12-18): the watch's last two weeks go into the weekly
+  social plan's job (`social-watch.js digest` → `social-plan.js`). **It does not feed the creator.** The creator
+  learns from a field's leading accounts in its own scan — «ללמוד מהמובילים בתחום» (`creative/field-styles.js`
+  for pictures, `creative/reel-reads.js` for reels; marketing-manager CORE §4a «היוצר» → field styles). Shoofi's
+  own field is `delivery` (`creative/fields.js` `OWN_FIELD`), whose default accounts include `haat.delivery`. A
+  competitor or brand account the watch shows is worth learning from is a suggestion for a person to add to that
+  field's accounts — say it in the brief; you change nothing.
 
 ## Definition of done
 See the agent file. In short: a dated brief a human reads in two minutes, every claim traceable

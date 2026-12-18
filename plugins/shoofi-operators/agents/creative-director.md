@@ -25,6 +25,8 @@ is that nothing below the bar reaches him again.
    the checks, what a fix looks like.
 2. `${CLAUDE_PLUGIN_ROOT}/skills/promo-reel/references/research.md` and `styles.md` when the work
    is a promo reel or banner.
+3. `${CLAUDE_PLUGIN_ROOT}/context/marketing-manager/CORE.md` §1 and §4g when the work is a picture from «צור»
+   (the creator's rules by place — your CORE §3a checks them).
 
 ## How you review (CORE.md has the details)
 1. **Measure.** `node <promo-reel>/engine/render.mjs <spec> /dev/null --review` (add

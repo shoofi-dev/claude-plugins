@@ -1838,6 +1838,139 @@ store's `GET /api/menu` is fetched (once per session, 4 at a time) only when one
 `price` (older server) or `onMenu: false`, and then the menu dish wins — the orphan twin is swapped
 for the menu dish of the same `nameHE`, or dropped. Test: `__tests__/components/search-dish-results.test.tsx`.
 
+## 7p. Store cover, product photo, store logo + category icon «צור בעזרת AI» (admin)
+**Why:** support made store covers by hand in ChatGPT (operations, 2026-12-07). Owner 2026-12-16: the
+**creator's rules** own the cover, not the guide page. Rules proven in 4 test rounds on prod stores
+(24 renders). **Server:** `services/catalog/image-generate.js` + `image-generate-{photos,backgrounds,
+prompts,review,look,colours,english}.js` + `services/catalog/cover-rules.js`, `routes/catalog-image-generate.js`, repo doc `docs/catalog-image-generate.md`.
+The rules text: the cover's in `services/catalog/cover-rules.js` (2026-12-18 — ONE source: the
+drawing prompt, the reviewer's checks and knowledge.md's "Store cover", which `section()` renders from
+it; prompts pinned byte for byte by `test/fixtures/catalog-cover-prompts.json`; a rule's `draw` may
+give several lines or none); `services/marketing/creative/knowledge.md` › "Product photo" /
+"Category icon" / "Store logo" (all left out of the director's `knowledge()`). **Admin:** `views/admin/catalog-image/`
+(`CoverDialog`, `ProductImageDialog`, `MenuLookPanel`, `LogoDialog`, `ImageTakes`, `previews`, `CatalogImageDialog` = icon only),
+opened from `stores/StoreForm.tsx`, `Products.tsx` (each card) and `AddCategory.tsx`.
+
+| Route (`/api/admin/catalog-image`) | Body | What it does |
+|---|---|---|
+| `GET /cover/options/:appName` | none | name, logo, `currentCover` (`cover_sliders[0]`), `readiness {ok, hasLogo, withPhoto, need:10}`, dishes, `backgrounds`, `suggestedBackgrounds` |
+| `POST /cover` | `{ appName, productIds?, background?, avoidBackgrounds? }` | 2 takes, 16:9, 2 different backgrounds; 409 `not_ready` + readiness |
+| `GET /product/options/:appName/:productId` | none | `{ product, hasRealPhoto, style: photo\|packshot, menuLook, needsLook, backgrounds }` |
+| `POST /product` | `{ appName, productId }` | 2 takes, 4:3, from the product's real photo, on the store's menu look; 409 `no_photo` / `no_menu_look` |
+| `GET /logo/options/:appName` | none | `{ store, logo: {url}\|null }` |
+| `POST /logo` | `{ appName }` | 2 takes, 1:1, of the SAME logo cleaned up; 409 `no_logo` |
+| `POST /menu-look/detect` | `{ appName }` | one vision call over ≤ 8 of the store's real photos → `{ uniform, share, sampled, description, example }`; saves nothing |
+| `PUT /menu-look` | `{ appName, source: store, description, exampleProductId }` or `{ appName, source: catalogue, background }` | saves `stores.menuLook` |
+| `DELETE /menu-look/:appName` | none | forgets it |
+| `POST /:id/use` | `{ assetId }` | staff used the take; a product take may become the look's example |
+| `POST /:id/edit` | `{ assetId, change }` (≤ 300 chars) | a NEW job, one take: image-to-image of that take + the dish photos; the change translated to English first |
+| `POST /category-icon` | `{ series, category, description, referenceUrl, categoryId? }` | the guide's icon prompt, the name and description in English, 1:1; reviewed against knowledge.md "Category icon" (2026-12-18), never auto-fixed |
+| `GET /:id` | none | `status, waiting, reviewing, imageUrl, bestAssetId, takes[{assetId, status, imageUrl, background, review}]` |
+| `GET /:id/file?asset=` | none | the take's bytes (default: the best) |
+
+Gate: `master, admin, manager, senior, operator, editor` (credits).
+
+- **No database text in an image prompt** (test 2026-12-18: `the real logo of "<store name>"` made
+  the model rewrite the logo's letters to the DB spelling; without the name, 0 letters changed). A
+  quoted value is something the model DRAWS. Cover: no dish name — "1. The MAIN dish: a real dish of
+  the restaurant…", "the dish in image 1 (the main dish)" (the name only picks the angle, in code,
+  `isTall`). Product: no item name — "the store's real photo of the item" (a name beside "the
+  packaging print stays" risked it printed on the packaging). Logo: no store name. Staff's words —
+  an edit's `change`, an icon's `category` + `description` — go through
+  `image-generate-english.js toEnglish` first: one `MODELS.fast` call on the API key (never the bridge
+  queue), "marketing catalog image translate" (the marketing AI budget), bounded by `TIMEOUT_MS =
+  8000`, the start waits for it; already-English text makes no call. No key / too slow / error /
+  Hebrew-Arabic left outside "quotes" → null → staff's own words in quotes + "These words describe the
+  change; never write them, or any text, in the picture" (logo / product edit: "never write them in
+  the picture" — they keep their own letters / print; an icon: "never write their words"). Rows keep
+  `input.change` + `input.changeEn` (null when untranslated) and an icon's `input.english`. The
+  REVIEWER still gets every name (it judges, it does not draw). No exact geometry in the product
+  prompt (the model does not keep percentages): "generous space around it", reviewer the same.
+  Tests stub `deps.translate` and `deps.logoColours` — never the network.
+
+- **Cover gate** (`image-generate-photos.js`, `COVER_NEED = 10`): a logo AND ≥ 10 products the
+  customer menu would show with a REAL photo — `references.js offered()` + `img[0].uri` that is not
+  the store logo (the app's compare: timestamp prefix and " (1)" stripped) + a `supportedCategoryIds`
+  in a visible, non-school category (as `applyLiveMenu`). Prod 2026-12-16: 230 of 268 stores with a
+  logo pass.
+- **Cover rules** (`cover-rules.js`, the one source): EXACTLY N dishes (3–4) one of each — a dish includes the small side bowls in its photo, once each (reviewer: dropped → missing_dish, doubled → duplicate, both fixable); full and balanced over the
+  whole frame, no forced empty corners (owner); each dish in its own fixed place by image number (`cover-rules.js COVER_LAYOUTS`: triangle for 3, diamond for 4, one layout per take, no three on one line, said only positively — 2026-12-18: "one behind, one in front of the middle" plus "not a diagonal" gave 2 of 4 covers in a row); main dish whole near the
+  middle; no text incl. the real packaging's print (the model copies labels) — the prompt says it as its own line, "the one thing that changes from the photos": paper liners / wrappers / boxes redrawn as plain white paper, a flag pick as a bare wooden pick (2026-12-18: as a tail on "keeps exactly its serving dish" it lost, printed paper copied 2 of 2); the logo is NEVER
+  attached to the image model (2026-12-18; it was a "colour hint, never draw it" style image) — the
+  app draws it on top; `image-generate-colours.js logoColours` reads the logo from the CDN (5 s) and
+  names its 2–3 main colours in WORDS (white ignored, never hex) → "Colour mood: the restaurant's own
+  colours are deep red and cream — gently, in the light or a small accent"; none read → no line, the
+  cover still starts; `input.logoColours` on the row. The gate still needs a logo. Dishes: `references.candidates(..., { keepDesserts })` — a store
+  that `mostlyDesserts` keeps its desserts (the banner picker skips them).
+- **Backgrounds** (`image-generate-backgrounds.js`, 12): the 2 takes get 2 different ones; skips
+  those of the last 60 days' cover rows of stores sharing `supportedCities` or `categoryIds` (and
+  the store's own), then food fit, least used, a stable per-store hash. Owner: never the same
+  table across many stores.
+- **Review** (`image-generate-review.js`; a category icon too since 2026-12-18 — codes `icon_subject` /
+  `icon_style`, `AUTO_FIX_KINDS` = cover, product): `renders.finish` calls `afterRender` for
+  `what: "catalog-image"` (not awaited) — one vision call per take with the dish photos; counts
+  dishes both ways (a wrong count is never a pass), fidelity, any letters, depth, balance, main
+  dish. `asset.review {verdict pass|fail|unreviewed, score, problems[{code, note_he}], dishCount, fixable, fix}`.
+  No key / failure → `unreviewed`; > 3 min → unreviewed. **Auto-fix** (2026-12-17): a fail the
+  reviewer marks `fixable` (only `FIXABLE` codes: an extra/doubled item, printed words, one dish unlike
+  its photo, a missing dish) gets ONE edit on the same row (`autoFix`, asset `fixOf`), reviewed again;
+  never a fix of a fix or of a staff edit; budget + bridge checked. The poll shows the fix in place
+  (`shownTakes`: `fixing`, `autoFixed`, `fixedProblems`); a failed fix never fails the job. Layout
+  problems get no auto-fix. Proven on 2 real takes (35→86, 62→88). Tuned 2026-12-16 on 6 real
+  takes: all 3 known fails caught; a side dish cut by the edge is right. A PRODUCT take is checked
+  against its original + the store's look example: a changed vessel (`not_the_dish`) or an item cut
+  by the edge (`not_centred`) fails (2026-12-17: the reviewer had passed both).
+- **Product photo**: only from a real photo; packshot (solid white, own label kept) when the store's
+  own DB has `store {id:1}.hasGeneralCategories` + a visible `general-categories` row, else a food
+  photo. The admin saves a take through `POST /api/admin/product/update` (`img` file only), then
+  `POST /:id/use`. Same vessel as the photo; never cut by the edge, generous space around it (no
+  "60%": prompt, reviewer check 2 and knowledge.md say the same words). **The store's own packaging print
+  stays** (owner 2026-12-17, "keep the cup print") — prompt, review, edit and auto-fix of a product;
+  a cover still has none.
+- **Menu look** (`image-generate-look.js`, owner 2026-12-17: products of one store must not each
+  get a different background). `shoofi.stores.menuLook = { source: store|catalogue, background,
+  description, exampleProductId, exampleUrl, exampleJobId, setAt, setBy }` — the ONLY store write
+  of this feature. `store`: ≥ 75% of a sample of 8 real photos share one look (detect; staff
+  confirm); the example is the store's own photo, its URL built from the product id. `catalogue`:
+  ONE background from the cover catalogue; the first used take becomes the example (`markUsed`,
+  only for the look it was drawn on — `job.input.lookSetAt`). A food photo without a look → 409
+  `no_menu_look`; a packshot needs none. Each take: the look's description as its setting line +
+  the example as a style reference (id `look`, after the product; not when it IS the product's
+  photo); edits and fixes carry it. Reviewer check 5: another surface fails (`background`,
+  fixable). Prod read 2026-12-17: Burgerina 7/8 uniform (white studio), Beiruti and Qashtuta 3/8.
+- **Store logo** (owner 2026-12-17: "clean up the existing logo" — never a new one; «השתמש» replaces
+  the store logo). Kind `logo`, from `references.logoUrl(stores.storeLogo)` only (no logo → 409
+  `no_logo`); reference id `original-logo` (`LOGO_REF`), carried by edits and auto-fixes. Prompt: ONLY
+  the store's name and its symbol (owner 2026-12-18), the name's letters copied as drawn shapes from
+  the image; phone numbers, WhatsApp / Instagram / Facebook handles, addresses, hours, taglines and
+  "what we sell" lines REMOVED (unreadable at 44–56 pt). **No store name in the prompt** (the model
+  copied the DB spelling into the logo). **Size and centring in code** — `services/catalog/logo-layout.js`
+  `fitToCircle`, called from `renders.finish` for kind `logo` before upload and review: white 2048
+  square, every logo pixel inside the centred 80% circle (the app: 44–56 pt circle on a white plate,
+  `components/store-logo-style.ts`; a rounded square on the store page). Reviewer: the real logo
+  FLATTENED ON WHITE at 1024 px (`logoReference` — the shared small-JPEG path turns a transparent PNG
+  black), then the take; `logo_text`, `logo_changed` and `logo_empty` (an empty half inside the ring)
+  are NOT in `FIXABLE` (a new drawing); a leftover phone / handle / tagline `text` and `background`
+  are fixable; removing those lines and the size in the frame never fail. Edits and fixes say "apart
+  from what the change names, keep everything else" — never "same positions / frame", which made a
+  paid move/resize edit come back unchanged. The admin's logo field gets the file like a picked one (green ring, «בטל» restores);
+  the store form's save (`/api/shoofiAdmin/store/update/:id`, field `logo`) writes `storeLogo`.
+  Test round 2026-12-18 (4 real prod logos, before the name-only rule): letters 8/8 kept, 2/8 passed,
+  5 of 6 fails auto-fixable. Not yet run through the admin.
+- **Replacing a cover**: customers only ever see `cover_sliders[0]`. «השתמש» sends
+  `existing_cover_sliders` = every cover but the first + `new_covers_first=1`, so the store save
+  (`services/catalog/cover-order.js`) puts the upload FIRST. Without the flag new uploads go last;
+  an absent `existing_cover_sliders` still keeps every cover.
+- **The render is a marketing render**: `shoofi.marketingGenerations` `what: "catalog-image"`,
+  budget `images: <takes>`, credits in `aiUsage`, not kept in «יצירות», 30-day TTL, 503
+  `no_renderer` with no bridge. Nothing is written to the catalog by these routes.
+- **How the app shows them** (shoofi-app, read from code 2026-12-16): every cover use reads
+  `cover_sliders[0]` (the carousel is commented out); boxes ≈ 2:1 store page (info card over the
+  bottom 30%, back button top-right, 74 pt logo bottom-left), 1.8:1 store cards (badges top-right,
+  logo circle bottom-left), 3.6:1 order headers; all `cover`-cropped; the app never asks for more
+  than the 640 px variant. A product photo is `img[0]` only, cropped 1:1 in menu rows with "+",
+  count, `-X%` and «אין במלאי» on the four corners; general-category stores show it `contain` on white.
+
 ## 7q. The chat's free-style turns (CORE invariant 37)
 
 **After an order** (shoofi-app `fix/for-you-group-and-options`, 2026-12-15): checkout's success

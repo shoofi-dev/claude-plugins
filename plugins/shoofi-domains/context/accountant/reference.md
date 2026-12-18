@@ -1,6 +1,7 @@
 # Accountant / Settlement / Payouts — Domain Context
 
 > last-verified §13 Money 360 «כסף 360» (snapshots, ledger, private bank statement, payout-run check, forecast, workbook import; financial-overview inProcess): shoofi-server@feat/money-360 / 2026-12-16; §5 HYP create-account company number checked before HYP (9 digits + check digit, codes + Hebrew messages, companyIdCheck, redacted HYP logs): shoofi-server@fix/hyp-create-account-crn + shoofi-delivery-web@fix/hyp-create-account-crn / 2026-12-09; §5/§8 one-time charge installments "(N מ- M)" (services/payments/installments.js; PDF, HYP line text, partner oneTimeChargesList; start date required): shoofi-server@fix/installment-number + shoofi-partner@fix/installment-number + shoofi-delivery-web@fix/installment-number / 2026-12-04; §6b (the courier app's next payout, CORE invariant 22): shoofi-server@feat/courier-next-payout / 2026-11-16; §7a server invoice bank line (utils/bank-codes.js, the same 12-bank list and exact matching; utils/hyp.js + utils/greeninvoice.js import getBankNumber from it): shoofi-server@fix/HIGH-RISK-invoice-bank-list / 2026-11-15; §7a (the one bank list, stored NAME or CODE, exact match after normalising, unknown values flagged in the MASAV Excel): shoofi-delivery-web@fix/bank-codes-export + shoofi-shoofir@fix/bank-codes / 2026-11-14; §3 CASH coupon rule from the cutoff (CORE invariant 7): shoofi-server@fix/HIGH-RISK-cash-coupon-settlement / 2026-11-22; §4 Kopa QR table orders (CORE invariant 20: split off the sales row, `tableOrders*` only, every reader listed): shoofi-server@fix/HIGH-RISK-table-orders-no-commission / 2026-11-13; §4 (partner/summary + daily-orders validate their period first, 400 INVALID_PERIOD; reportPeriod guards its day loop): shoofi-server@fix/partner-summary-date-validation / 2026-11-12; §12 (Kopa till sessions, Z/X, drawer, till reports, receipts built-but-off; till money separate from settlement): shoofi-server@feat/kopa-phase1 / 2026-11-12; §12 "No money without a shift" (session gate, money leases, window end): shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12; §1/§4 (partner/summary + daily-orders = the store report's figures from generateStoreReportData in-process, opt-in via `figures: "report"`, else the legacy answer unchanged; stores-export-new's body in services/payments/store-sales.js): shoofi-server@fix/partner-summary-figures / 2026-11-09; §3/§4 (flat-15% routes deleted: partner/details, admin/partners, admin/analytics): shoofi-server@chore/remove-flat-15-commission-routes / 2026-11-08; §5 (send-invoice when Shoofi owes the store): shoofi-server@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK + shoofi-delivery-web@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK / 2026-11-08; §5 (send-invoice for an all-cash store): shoofi-server@fix/send-invoice-no-store-doc + shoofi-delivery-web@fix/send-invoice-no-store-doc / 2026-11-08; §5/§8/§9 (the owner's EZcount consent): shoofi-server@feat/tax-consent-renewal + shoofi-delivery-web@feat/tax-consent-renewal / 2026-11-07; §6/§8/§9/§10: shoofi-server@fix/report-problems-from-facts + shoofi-delivery-web@fix/report-problems-from-facts / 2026-11-06 (report state derived from the facts); §5/§8/§9/§10: shoofi-server@feat/invoice-allocation-guard + shoofi-delivery-web@feat/invoice-allocation-guard / 2026-11-05
+> last-verified §7/§8 MASAV upload-ready workbook + manual upload with ReportId recorded as a batch (source, 409 / allowRepeat) + «חיבור להייפ» chip: shoofi-server@fix/masav-nits + shoofi-delivery-web@fix/masav-nits / 2026-12-17; §7/§8 MASAV couriers from the driver reports + the masav-batches double-payment guard + exclusions + the list Excel (CORE invariant 28): shoofi-server@feat/masav-payout-lists + shoofi-delivery-web@feat/masav-payout-lists / 2026-12-17; §2/§7/§8/§9 the store debt carried between monthly reports (CORE invariant 27: store-debt-openings, reportData.debtCarry derived at generate from the opening + earlier reports' balances, stale on read, owners-only GET /api/admin/store-debt + PUT …/opening, POST /api/admin/masav/from-reports with the net and the store's bank details, the reports list / detail / Excel / PDF readers, «יתרות חוב חנויות» screen): shoofi-server@feat/store-debt-ledger + shoofi-delivery-web@feat/store-debt-ledger / 2026-12-16; §5 HYP create-account company number checked before HYP (9 digits + check digit, codes + Hebrew messages, companyIdCheck, redacted HYP logs): shoofi-server@fix/hyp-create-account-crn + shoofi-delivery-web@fix/hyp-create-account-crn / 2026-12-09; §5/§8 one-time charge installments "(N מ- M)" (services/payments/installments.js; PDF, HYP line text, partner oneTimeChargesList; start date required): shoofi-server@fix/installment-number + shoofi-partner@fix/installment-number + shoofi-delivery-web@fix/installment-number / 2026-12-04; §6b (the courier app's next payout, CORE invariant 22): shoofi-server@feat/courier-next-payout / 2026-11-16; §7a server invoice bank line (utils/bank-codes.js, the same 12-bank list and exact matching; utils/hyp.js + utils/greeninvoice.js import getBankNumber from it): shoofi-server@fix/HIGH-RISK-invoice-bank-list / 2026-11-15; §7a (the one bank list, stored NAME or CODE, exact match after normalising, unknown values flagged in the MASAV Excel): shoofi-delivery-web@fix/bank-codes-export + shoofi-shoofir@fix/bank-codes / 2026-11-14; §3 CASH coupon rule from the cutoff (CORE invariant 7): shoofi-server@fix/HIGH-RISK-cash-coupon-settlement / 2026-11-22; §4 Kopa QR table orders (CORE invariant 20: split off the sales row, `tableOrders*` only, every reader listed): shoofi-server@fix/HIGH-RISK-table-orders-no-commission / 2026-11-13; §4 (partner/summary + daily-orders validate their period first, 400 INVALID_PERIOD; reportPeriod guards its day loop): shoofi-server@fix/partner-summary-date-validation / 2026-11-12; §12 (Kopa till sessions, Z/X, drawer, till reports, receipts built-but-off; till money separate from settlement): shoofi-server@feat/kopa-phase1 / 2026-11-12; §12 "No money without a shift" (session gate, money leases, window end): shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12; §1/§4 (partner/summary + daily-orders = the store report's figures from generateStoreReportData in-process, opt-in via `figures: "report"`, else the legacy answer unchanged; stores-export-new's body in services/payments/store-sales.js): shoofi-server@fix/partner-summary-figures / 2026-11-09; §3/§4 (flat-15% routes deleted: partner/details, admin/partners, admin/analytics): shoofi-server@chore/remove-flat-15-commission-routes / 2026-11-08; §5 (send-invoice when Shoofi owes the store): shoofi-server@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK + shoofi-delivery-web@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK / 2026-11-08; §5 (send-invoice for an all-cash store): shoofi-server@fix/send-invoice-no-store-doc + shoofi-delivery-web@fix/send-invoice-no-store-doc / 2026-11-08; §5/§8/§9 (the owner's EZcount consent): shoofi-server@feat/tax-consent-renewal + shoofi-delivery-web@feat/tax-consent-renewal / 2026-11-07; §6/§8/§9/§10: shoofi-server@fix/report-problems-from-facts + shoofi-delivery-web@fix/report-problems-from-facts / 2026-11-06 (report state derived from the facts); §5/§8/§9/§10: shoofi-server@feat/invoice-allocation-guard + shoofi-delivery-web@feat/invoice-allocation-guard / 2026-11-05
 
 > **Who you are:** the agent that owns **money OUT + the books** — computing what stores
 > and delivery companies/drivers are owed, issuing tax invoices, and generating bank
@@ -66,6 +67,13 @@ totalForTransfer = creditCardRevenue + driveInCreditCard - totalOutcomes   ← t
 totalForInvoice  = creditCardRevenue + driveInCreditCard                    ← tax-invoice gross
 balance          = totalForTransfer   (no VAT adjustment for any businessType — CORE invariant 1)
 ```
+**From the 2026-12 report, what is PAID is the net after the store's carried debt** (CORE invariant 27,
+`services/payments/store-debt.js`): the generate route adds `reportData.debtCarry = {debtBefore,
+monthBalance, offsetApplied, netForTransfer, debtAfter}` when debt is in play (`netForTransfer = max(0,
+balance + debtBefore)`); none of the figures above moves. `GET /reports` and `GET /reports/:id` add
+`debtCarryStale` / `debtCarryLive` (the stored block vs the live ledger; display only, a failure is
+logged and ignored). Readers of the net: the PDF box (`debtCarryBalanceHTML`), the admin list / detail /
+Excel, the MASAV file from the reports (§7).
 Revenue comes from an internal self-call to **`stores-export-new`** (§4, the real engine; its
 per-store body is `services/payments/store-sales.js` since 2026-11). The engine's optional
 `sources` argument replaces its reads with in-process readers — only the partner screen passes
@@ -560,10 +568,60 @@ Client: shoofir `utils/courier-api.ts` `getMyPayout` (type `MyPayout`). Rules: C
 `POST /api/admin/masav/generate`  — **decoupled from the reports**: consumes a
 **manually-built Excel** (payee `Name, ID(9), Bank, Branch, Account, Amount`), not the report docs
 directly. Emits the Israeli MASAV `.201` fixed-width (128-char) file: header(K)/transaction(1)/
-summary(5)/closing(9); amounts → agorot (`Math.round(amount*100)`); Hebrew names visual-reversed;
+summary(5)/closing(9); amounts → agorot (`Math.round(amount*100)`); Hebrew names visual-reversed, cut to the field width (name 16, sender 30) BEFORE reversing so a long name loses its end (`visualHebrewField`; until 2026-12-17 it lost its start);
 **CP862 (DOS-Hebrew) encoding** for Bank Leumi. Bank/branch/account originate from store/company
-`accounting.bankAccount` (via the Excel). **There is no automated report→MASAV linkage in code** —
-a human bridges it. Payout amount = store `balance` / driver `netTotal`.
+`accounting.bankAccount` (via the Excel). **A hand-made Excel has no report→MASAV linkage** — a human
+bridges it; since 2026-12 the from-reports paths and the upload-ready workbook's `ReportId` column do. Payout amount = store `balance` / driver `netTotal`.
+
+**From the reports (2026-12, stores only):** `POST /api/admin/masav/from-reports` `{month: "YYYY-MM",
+format: "preview" | "file", institutionCode, payerInstitution, senderName, paymentDate, serialNumber}`
+(`checkAdminRole(["master"])` in the route line; audit `masav_from_reports`;
+`services/payments/masav-from-reports.js` → `selectMasavPayouts`, the file by `buildMasavFileFromRows`
+with the same record generators). One row per report whose period starts in the month (Israel
+calendar); amount = the net for transfer (`debtCarry.netForTransfer`, else `balance`), only > 0, in
+agorot `Math.round(net × 100)`; ID = `accounting.bankAccount.companyId` (exactly 9 digits), bank code by
+`masav-banks.js` (exact match on the 12-bank list, §7a), branch / account digits; name = the report's
+`storeName`. `skipped[]` (with `reason` + Hebrew `reasonHe` + `details`): `draft`, `transfer_performed`,
+`debt_stale`, `missing_bank_details`, `no_store_db`; `notPaid[]`: net ≤ 0. Preview answers JSON; file
+answers CP862 `.201` (`masav_reports_<month>.201`, headers `X-Masav-Rows`, `X-Masav-Total-Agorot`) and
+400 when no row is payable. The Excel upload (`/masav/generate`) is unchanged for a hand-made Excel (see
+"Manual upload with ReportId" below). Admin: the «קובץ מס״ב
+מהדוחות» block on `/admin/masav` (`views/admin/masav/MasavFromReports.tsx`).
+
+**Couriers from the reports + the double-payment guard (2026-12-17, CORE invariant 28; server
+`docs/masav-from-reports.md`):** `POST /api/admin/masav/couriers-from-reports` — the same body and answer
+as `from-reports` (both now also take `exclude: [{reportId, reason}]` and `allowRepeat: [reportId]`, and
+answer `kind`, `batches`, `totals.alreadyInBatch`, rows' `alreadyInBatch`; file headers add
+`X-Masav-Excluded`, `X-Masav-Held`, `X-Masav-Batch-Id`, exposed for CORS). Source
+`services/payments/masav-courier-reports.js` → `selectCourierMasavPayouts`: `shoofi.driver-reports`
+touching the month, one row per company report (`companyId`, `companyName`, `netTotal`, bank from
+`delivery-company.store` → `accounting.bankAccount` via `bankDetailsOf`), amount = stored
+`reportData.netTotal`, file `masav_couriers_<month>.201`. Skip reasons `duplicate_month`,
+`not_full_month`, `draft`, `no_net_total`, `no_company`, `missing_bank_details`; `notPaid[]`: netTotal ≤ 0.
+Guard `services/payments/masav-batches.js` (`flagRows`, `splitForFile`, `recordBatch`, `cancelBatch`,
+`listBatches`) on `shoofi.masav-batches` (§8). `GET /api/admin/masav/batches?kind=&month=` and
+`POST /api/admin/masav/batches/:batchId/cancel {reason?}` — master in the route line; audit
+`masav_couriers_from_reports`, `cancel_masav_batch`. Admin: `/admin/masav/couriers` («מס״ב לשליחים
+מהדוחות», the same `MasavFromReports` with `kind="couriers"`, plus the same manual Excel upload since 2026-12-17); both screens tick every
+payable row (a row already in a live batch starts unticked), ask an optional reason when unticked (chips
+«חסרה חשבונית» / «הקצאה» / «חיבור להייפ» / «אחר»), list the month's batches with «בטל קובץ», and «הורד
+לאקסל» downloads an upload-ready workbook (`buildMasavWorkbook` in `src/utils/masav-list.ts`): sheet 1
+`MASAV` = only the ticked rows, `Name, ID (9 digits, text), Bank, Branch, Account, Amount (agorot/100),
+ReportId, Kind, Month` (`buildMasavUploadRows`); sheet 2 «רשימה מלאה» = every report of the month with
+its status (בקובץ / הוצא ידנית + reason / לא נכלל + reason, `buildMasavExcelRows`).
+
+**Manual upload with ReportId (2026-12-17, CORE invariant 28; server `docs/masav-from-reports.md`):**
+`/masav/generate` parses optional `ReportId` / `Kind` / `Month` columns. Rows with a `ReportId` go
+through `masavBatches.planManualUpload` after the row validation: valid Kind + Month per row, one kind
+and one month per file, no `ReportId` twice, each must exist in `shoofi.storeReports` /
+`shoofi.driverReports` — else 400 (Hebrew `message`). A `ReportId` in a live batch of that kind → 409
+`{code: "already_in_batch", kind, month, repeats: [{row, reportId, name, month, amountAgorot,
+earlierBatchId, earlierCreatedAt, earlierCreatedByName, earlierFilename, earlierAmountAgorot}]}` unless
+the multipart field `allowRepeat` (comma-separated ids or `all`, `parseAllowRepeatField`) names it.
+Then `recordBatch` with `source: "manual-upload"`, `originalFilename`, `unlinkedRows`, rows at the
+UPLOADED amounts, before the file is sent (`X-Masav-Batch-Id`). No `ReportId` in the file → no batch,
+no DB read, bytes unchanged. Admin: the manual upload (`MasavGenerator.tsx`) shows on `/admin/masav`
+and `/admin/masav/couriers`, counts «מקושרות לדוחות», and on a 409 lists the rows with «כלול בכל זאת».
 
 ### 7a. Bank codes — one list, exact match (shoofi-delivery-web#382, shoofi-shoofir#35, shoofi-server#615)
 *Pending merge of those three PRs; until then main still has the substring copies below.*
@@ -756,6 +814,10 @@ documents **we issued** through HYP/EZcount, answered as JSON (`contentBase64` +
   before, uncapped. Admin entry points: the order card's «פיצוי הזמנה» (reason step first, manual table
   as fallback), and «בטל משלוח» on a card order, which after the cancel offers «פתח פיצוי» — the same
   window opened on `delivery_cancellation` (shoofi-delivery-web follow-up to #426).
+  `order.storeData` and the optional top-level `store` (written by edit) are store COPIES limited to
+  `ORDER_STORE_DATA_FIELDS` on write and on every response (CORE invariant 16,
+  `services/compensations/store-data.js`); the store's bank and invoicing data are read from its own
+  `store` document only.
 - **Store `accounting`** (store's own DB): `accountantFileNumber` (the accountant's מספר תיק = the
   Hashavshevet customer account the movein export debits; also on `delivery-company.store`),
   `bankAccount{bank,branch,accountNumber,companyId,
@@ -808,6 +870,29 @@ documents **we issued** through HYP/EZcount, answered as JSON (`contentBase64` +
   `POST /api/admin/coupon/create`, and settlement never reads the draft. Schema and lifecycle:
   shoofi-server `docs/coupon-drafts.md`; money rules: CORE invariant 13.
 
+- **`shoofi.store-debt-openings`** (CORE invariant 27) — one doc per `appName`: `{appName, storeId, amount
+  (≤ 0, the debt after the November 2026 reports), asOfPeriodEnd: "2026-11-30", note, setBy, setByName,
+  setAt, history[{amount, note, setBy, setByName, setAt}], createdAt}`. Written by
+  `PUT /api/admin/store-debt/:appName/opening` (master) and `scripts/seed-store-debt-openings.js`
+  (dry run by default; `--apply --env <abs path>`; 13 stores, ₪−5,731.40, matched by ח.פ on
+  `accounting.bankAccount.companyId` — three ח.פ are shared by two stores and the name decided:
+  kiosk-joker not joker, cremerie-de-leclair not torta, begel-toast not supermarket-alosra). Read by
+  `GET /api/admin/store-debt` (master: per store opening, current debt, one ledger row per report from
+  2026-12, `stale`). No index (tens of docs).
+
+- **`shoofi.masav-batches`** (CORE invariant 28) — one doc per `.201` built from the reports (stores or
+  couriers): `{kind: "stores" | "couriers", month: "YYYY-MM", createdAt, createdBy, createdByName,
+  rows: [{reportId (string), appName | companyId, name, amountAgorot}], excluded: [{reportId, appName |
+  companyId, name, amountAgorot, reason}], repeated: [reportId], totalAmountAgorot, filename,
+  serialNumber, paymentDate, cancelledAt?, cancelledBy?, cancelledByName?, cancelReason?, source:
+  "from-reports" | "manual-upload" (absent before 2026-12-17 = from-reports), originalFilename?,
+  unlinkedRows?}` — manual-upload batches come from `/masav/generate` rows carrying `ReportId` (§7),
+  at the uploaded amounts. Inserted by the file build BEFORE the file is sent; `cancelledAt` etc. set by `POST /api/admin/masav/batches/:id/cancel`
+  (only clears the flag). Read by the previews (`kind` + `cancelledAt: null` + `rows.reportId $in`) and
+  `GET /api/admin/masav/batches`. Reached via `dbAdmin.collection("masav-batches")` (no
+  DatabaseInitializationService alias); no index (a few docs a month). `transferPerformed` on store /
+  driver reports is a separate hand-set flag this never reads or writes.
+
 ## 9. Client — shoofi-delivery-web (admin) is the accountant's cockpit
 The reports/settlement/payout UI lives in the **admin** app: `views/admin/DriverPayments.tsx`,
 `DriverBonuses.tsx`, `CompensationManagement.tsx`, `driver-reports/` (list bulk bar: report אשר/שלח/Excel/מחק
@@ -845,6 +930,13 @@ through the logged route). It fetches `GET …/tax-consent` itself; the approval
 documents list. `hyp/HypManagement.tsx` shows each
 store's approval expiry and expired / expiring / locked counts. This is where a human generates,
 approves, sends reports, and exports the MASAV Excel. (Full-stack: server computes, admin drives.)
+**Carried store debt (2026-12, CORE invariant 27):** `src/utils/store-debt.ts` reads the server's
+`debtCarry` (never re-derives): the list's «העברה» is the net, plus «חוב» (carried to next month) and
+«⚠️ חוב לא מעודכן» when stale; `ReportDetail.tsx` shows יתרה מחודשים קודמים / יתרה חודש נוכחי / קיזוז /
+יתרה להעברה; the reports Excel appends those three columns only when a selected report has a block
+(«יתרה להעברה בנקאית» stays the balance). «יתרות חוב חנויות» (`/admin/store-debt`,
+`views/admin/store-debt/StoreDebts.tsx`, master only, `RESTRICTED_SCREEN_ROLES` + `ADDED_TO_SIDEBAR`) lists
+openings, current debt and the per-report ledger and sets / corrects an opening.
 
 ## 10. ⚠️ Known risks / flagged for verdict (money-critical — do NOT silently "fix")
 1. ~~**Overlap guard ignores `sent` reports**~~ — FIXED: `checkOverlappingReports` checks every

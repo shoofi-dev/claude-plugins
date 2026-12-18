@@ -6,9 +6,12 @@ A promo reel has two separate choices (owner, 2026-11-06):
 - **the style** — how it looks. Posts about the same kind of subject must not look alike.
 
 All styles: 1080x1920, 30 fps, 10–12.5 s, Arabic and Hebrew (one render per language), every word
-inside the safe zone (y 260–1440, x 80–860: clear of Instagram's top bar, caption area and right
-rail), the Shoofi pill in the first seconds, the end card last (CTA + Shoofi + the store's logo).
-Brand on screen ≤ 25% of the video.
+inside the safe zone (y 270–1440, x 80–860: clear of Instagram's top bar, caption area and right
+rail; the top matches the creator's story band, 14% of 1920), the Shoofi pill in the first seconds,
+the end card last (CTA + Shoofi + the store's logo). Brand on screen ≤ 25% of the video.
+Fonts are the marketing fonts the creator uses (shoofi-server `creative/shoofi-design.js`): Arabic
+headlines **Baloo Bhaijaan 2**, text **IBM Plex Sans Arabic**; Hebrew Rubik + Heebo. The stage loads
+them by `lang` (or the words' script). MiddleEast is the app's font — only inside an app screenshot.
 
 | id | Name | What you see | Fits | Needs |
 |---|---|---|---|---|
@@ -96,7 +99,8 @@ for one store, never the style of the last two reels published. The owner can al
     "dishes": [{ "name": "…", "img": "../img/….jpg", "clip": "../clips/….mp4" }]
   },
   "text": { "pill": "شوفي", "hook": "جوعان؟", "cta": "اطلب من **شوفي**" },
-  "assets": { "font": "../assets/me.ttf", "icon": "../assets/shoofi-icon.png", "shadiStand": "../assets/shadi-stand.png", "shadiPoint": "../assets/shadi-point.png" },
+  "lang": "ar",
+  "assets": { "icon": "../assets/shoofi-icon.png", "shadiStand": "../assets/shadi-stand.png", "shadiPoint": "../assets/shadi-point.png" },
   "audio": "../out/mix-ar.m4a"
 }
 ```

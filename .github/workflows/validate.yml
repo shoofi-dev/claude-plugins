@@ -19,6 +19,8 @@ jobs:
           node-version: 22
       - name: Agents, context paths, JSON
         run: node scripts/ci-check.js
+      - name: Guard hooks
+        run: node plugins/shoofi-domains/hooks/guard.test.js
       # Claude Code's own validator: the marketplace, then each plugin. Warnings
       # (no semver, no install line) are allowed; errors fail.
       - name: claude plugin validate

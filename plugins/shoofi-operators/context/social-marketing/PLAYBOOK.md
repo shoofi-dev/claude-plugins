@@ -1,7 +1,7 @@
 ---
 operator: social-marketing
 class: B (operator / department head — ships drafts and a weekly plan, not code)
-last-verified: web research read 2026-11-19 (three reports: Instagram ranking and formats; Facebook ranking and Meta's APIs; food-delivery and Arabic-audience practice); shoofi-server@origin/main / 2026-11-19 (§9 what can be made and published); shoofi-server@feat/social-week-plan / 2026-11-19 (§9 intro, §12 the `social-plan` block); FIELD.md / 2026-11-20 (§12 step 5a, §12b)
+last-verified: web research read 2026-11-19 (three reports: Instagram ranking and formats; Facebook ranking and Meta's APIs; food-delivery and Arabic-audience practice); shoofi-server@origin/main / 2026-11-19 (§9 what can be made and published; §4, §9a, §9b carousels + Collab re-checked against shoofi-server@feat/social-carousel 2026-12-16; §4, §9, §12 carousel slots against shoofi-server@feat/plan-carousel 2026-12-16); shoofi-server@feat/social-week-plan / 2026-11-19 (§9 intro, §12 the `social-plan` block); FIELD.md / 2026-11-20 (§12 step 5a, §12b); shoofi-server@origin/main 02425135 / 2026-12-18 (§0 #4 + §8a the presenters and the dish rule; §4 + §12 carousel options; §9 + §9a what the creator makes now — words on a 4:5 post, a story without a store, look + pins; §12 options, «הצע שוב», the plan's own budget, 50 / 70 slots); shoofi-server@feat/social-learning-loop / 2026-12-16 (§9c the per-kind metrics and review72, §12 "Read first" 2 + the block's `learned` + "After the week", §13 the learned lines)
 scope: WHEN, WHAT and WHY we post on Shoofi's own Facebook Page and Instagram to grow followers. The voice is CORE.md §1; this file never overrides it.
 ---
 
@@ -29,8 +29,9 @@ and a source. When our own numbers contradict a rule here, our numbers win — r
 | 1 | **Every week's posts need the owner's approval. Nothing auto-publishes.** The plan is a proposal; a person approves it (and may move a slot or edit its content) before anything is scheduled. | 2026-11-19 |
 | 2 | **Start at 4 posts a week per page, plus Stories.** Raise it only on our own results (§3). | 2026-11-19 |
 | 3 | **Arabic only.** Hebrew posts still wait for the owner's sign-off on the register (CORE.md §1d). | 2026-11-19 |
-| 4 | **Hard rule: a dish is shown with the store's real menu photo or real restaurant footage. AI is only for Shadi, scenes and backgrounds.** Never an AI picture of a real restaurant's dish (§8). | 2026-11-19 |
+| 4 | **Hard rule, revised 2026-11-20:** the creator's posts and stories show **Shoofi's two presenters** (an invented man and woman) in an everyday moment. **With a dish subject they eat THAT dish, copied exactly from the store's menu photo** and checked against it (nothing added, nothing missing, no other food); a dish without a menu photo is not drawn (upload a real photo). Any other subject shows no food. **Never an invented dish.** The bare menu photo or real footage stay choices. (shoofi-server `social-plan.js` `DISH_RULE`; `docs/creative-engine.md` "The people look".) | 2026-11-19 / 2026-11-20 |
 | 5 | The goal of this work is **followers on both pages**; orders are a second reading, not the target. | 2026-11-19 |
+| 6 | **A real person** (a store owner, a courier, a customer) appears in a photo or footage **only with their consent** — owner rule, no code checks it: say in `why` that consent is needed or given. | 2026-12-18 |
 
 ---
 
@@ -161,9 +162,11 @@ them at that rate, and never a week with zero posts.**
 
 - **Disagreement:** Buffer says Reels win reach; Metricool and Socialinsider show carousels
   matching or beating Reels on views under 10K. Practical reading: **use both.**
-- ⚠️ **What we can build today is narrower than this table — §9.** Until carousels and 4:5
-  pictures exist, a plan leans on Reels (promo reel, manual upload of real footage) and uses the
-  square picture where a carousel would have gone. Say so in the slot's WHY.
+- ⚠️ **What we can build today is narrower than this table — §9.** A carousel is a plan slot
+  since 2026-12-16 (`"format":"carousel"`), but its 2–10 pictures are the OWNER's uploads — real
+  menu photos, app screenshots in a phone frame, designed slides; the creator draws no slide sets.
+  So offer **at most two carousel options a week** (the job's rule; the owner chooses), list every slide in `pictureNote` in order ("1: …",
+  "2: …", the first the cover that earns the swipe), and lean the rest on Reels and pictures.
 
 ### 4a. Reel rules
 
@@ -223,8 +226,9 @@ them at that rate, and never a week with zero posts.**
   record**, and says "tag" or "Collab". Never guess a handle.
 - A Collab needs the restaurant to publish or accept. That is a person's conversation with the
   store — put it in the plan as a request, days ahead; do not assume a yes.
-- Our publisher cannot send a Collab invite or a tag yet (§9b). Until it can, the plan says who
-  must add it by hand.
+- Our publisher sends the Collab invite itself on a post about a store whose Instagram handle was
+  approved (CORE.md §3a2) — the creator's posts and, since 2026-12-16, every plan post about a store.
+  The store still has to accept in its app: plan a Collab as a request, days ahead.
 - Stores' own pages (Shoofi Studio) are not ours to post to (CORE.md §3).
 
 ---
@@ -255,7 +259,9 @@ them at that rate, and never a week with zero posts.**
 ## 8. AI content, and giveaways
 
 ### 8a. AI
-1. **No AI picture of a real restaurant's dish** (owner decision 4). Zomato removed AI dish
+1. **No invented AI picture of a real restaurant's dish** (owner decision 4): the only dish the creator
+   draws is the store's own, copied from its menu photo and checked against it, in the presenters'
+   hands or on their table — that is why it must match exactly. Zomato removed AI dish
    images and told its own marketing to stop, citing breach of trust, more refunds and lower
    ratings (2024); Just Eat apologised and paused its rollout in October 2026 although its images
    were labelled and human-checked. **[OPINION-grade cases]**
@@ -263,7 +269,8 @@ them at that rate, and never a week with zero posts.**
    https://www.dexerto.com/food/just-eat-apologizes-after-ai-turns-food-into-literal-potato-jackets-tiger-cubs-bacon-soda-3421330/
    Unlabelled AI food images are rated *more* appetising — until they are labelled, then
    preference flips to real. **[STUDY]** Califano & Spence, Food Quality and Preference, 2024.
-2. **AI is for Shadi, scenes and backgrounds.** A text-free background behind real words is fine.
+2. **AI is for Shoofi's presenters (2026-11-20), Shadi (explainers and reels), scenes and backgrounds.** A post
+   or story the creator makes is a candid, real-looking photo of the two presenters with words set on it by code.
 3. **No demonstrated reach penalty for the "AI info" label.** Labelled content stays up; only
    fact-checked false content is demoted. **[META]**
    https://about.fb.com/news/2024/04/metas-approach-to-labeling-ai-generated-content-and-manipulated-media/
@@ -273,7 +280,9 @@ them at that rate, and never a week with zero posts.**
    label" in the slot.
 5. **Never an undisclosed AI-generated person as the face of the account** — unlabelled, the
    account loses recommendation reach (reported 2026-09, second-hand). Shadi is a stylised 3D
-   character, not a realistic person; if that ever changes, raise it with the owner.
+   character, not a realistic person — **but the presenters (2026-11-20) are realistic invented
+   people**, and the publisher sends no AI label (§9b). That is the owner's call: raise it, don't
+   decide it.
 6. Israeli law: the general misleading-advertising rule applies; nothing specific to AI food
    pictures was found. Thin — a lawyer's question if it ever matters.
 
@@ -291,18 +300,19 @@ them at that rate, and never a week with zero posts.**
 
 ## 9. What can be made, published and read today — keep plans buildable
 
-Verified against shoofi-server `origin/main`, 2026-11-19. **The weekly plan screen and the plan → creator hand-off exist from shoofi-server
-`feat/social-week-plan`** (`docs/social-week-plan.md` there; the admin's מרכז שיווק →
-«תוכנית לרשתות»): you hand the week in as a `social-plan` block (§12), the owner moves, edits
-and approves each slot, and a slot's picture is the creator's, the dish's menu photo, or a
-file the owner uploads.
+Verified against shoofi-server `origin/main`, 2026-12-18. **The weekly plan screen and the plan → creator hand-off
+are merged (2026-11-20)** (`docs/social-week-plan.md`; the admin's מרכז שיווק → «תוכנית לרשתות»): you hand the
+week in as a `social-plan` block of options (§12), the owner chooses, moves, edits and approves each slot, and a
+slot's picture is the creator's («צור» — marketing-manager CORE §4g), the dish's menu photo, or a file the owner
+uploads.
 
 ### 9a. What the creator («היוצר») and the skills make
 
 | Can make | Detail |
 |---|---|
-| **Square (1:1) text-free picture + Arabic caption** | the marketing item's social place; ~130 Artlist credits a picture |
-| **Story, 9:16** | Arabic and Hebrew files; needs a **store** subject |
+| **Post picture, 4:5, with words + Arabic caption** | the creator's `social` place: the people look (the presenters; a dish copied from its menu photo) or its regular picture, with Shoofi's logo, a short headline and the offer's number set on it by code (`postWords`; `creative/channels.js`). «רק תמונה» (the `text` pin) keeps it text-free. ~130 Artlist credits a picture |
+| **Story, 9:16** | the tall picture with its words drawn on it; the slot's caption is those words. **No store subject needed** — a coupon, a deal or a page works (the people look, the creator's `social_story` place). The weekly job asks for a story about a subject that is not a dish: put a dish in a post |
+| **The look and the pins** | a slot asks the same questions as «צור»: `look` (`people` or the regular picture) and the «מה יהיה בתמונה» chips — «העיצוב של שופי» (its 11 layouts, not repeating recent ones), the store's Instagram design, dishes, logo, Shoofi's bag, words on the post (`creative/pins.js`) |
 | **Story video** | 6 s, from a finished story |
 | **Promo reel** | 1080×1920, 10–12 s, real dish photos, six rotating styles; subjects: store, dish, deal, coupon |
 | **Guided reel (Shadi)** | an explainer over real app screens; 800–2,000 credits; four human gates |
@@ -310,8 +320,7 @@ file the owner uploads.
 
 | Cannot make yet | Plan around it |
 |---|---|
-| **Carousel** | one square picture, or a reel |
-| **4:5 feed picture** in the creator | square |
+| **Carousel slides** (a set drawn together) | a `carousel` slot: the owner uploads its 2–10 pictures (real menu photos, screenshots, designed slides) — your `pictureNote` says what each one shows |
 | A reel or story **attached automatically** to a social draft | a person attaches it |
 | A Shadi **skit** on demand | the guided reel is an explainer with human gates — ask, do not assume |
 
@@ -322,9 +331,9 @@ total cost; **anything paid stops for a person's yes.**
 
 | Sends | Does not send yet |
 |---|---|
-| Facebook: text, single photo, video (as a plain Page video), image and video Story | **Facebook Reel**, multi-photo album |
-| Instagram: single JPEG picture, video as a **Reel**, image and video Story | **Carousel** |
-| | Collab invite, account tag, location tag, first comment, alt text, reel cover, Trial Reel, AI label |
+| Facebook: text, single photo, multi-photo post (a carousel, 2026-12-16), video (as a plain Page video), image and video Story | **Facebook Reel** |
+| Instagram: single JPEG picture, **carousel of 2–10 pictures** (2026-12-16 — a `carousel` plan slot, or by hand in «פרסום ידני»; the owner uploads the pictures), video as a **Reel**, image and video Story, a store's @mention and **Collab invite** on a feed post (2026-12-13) | video slides in a carousel |
+| | account tag, location tag, alt text, reel cover, Trial Reel, AI label (the **first comment** is sent since 2026-12-16 — CORE.md §3a3) |
 
 - A post goes out at its scheduled minute only after a person approved it (CORE.md §3).
 - Story link, poll and location stickers cannot be added by Meta's API at all — a Story that
@@ -338,11 +347,17 @@ total cost; **anything paid stops for a person's yes.**
 - per day, each account: reach, views, new followers, profile views, interactions, and the
   **follower total** (kept since syncing began);
 - per post (latest 25 per network, re-read for 30 days): reach, views, likes, comments,
-  **shares**, saves — so **shares ÷ reach is computable today**;
+  **shares**, saves — so **shares ÷ reach is computable today**; since 2026-12-16 also **follows**
+  and profile visits per Instagram feed post or carousel, and **average watch time** per Reel
+  (`avgWatchMs`; Meta gives Reels no follows);
+- per post, its **72-hour verdict** (`review72` on the media row, since 2026-12-16): judged once
+  against the median of our previous 20 posts — reach and shares / saves / follows per reach as
+  "× our usual", and `hit` / `usual` / `flop` / `new`. Your weekly job hands you the latest ten
+  with the slot's WHY (§12, "After the week");
 - per Story, only during its 24 hours.
 
-**Not read yet:** follows per post, non-follower reach, Reel watch time and skip rate, when our
-followers are online, follower demographics. Until they are, say "not measured" — never infer.
+**Not read yet:** non-follower reach per post (Meta gives it per account only), Reel skip rate,
+when our followers are online, follower demographics. Until they are, say "not measured" — never infer.
 Facebook insights need a Page with 100+ likes.
 
 ---
@@ -354,9 +369,9 @@ Each is a repeatable slot. "Buildable" is against §9 **today**.
 | # | Series | Format | Purpose | Buildable today | Evidence |
 |---|---|---|---|---|---|
 | 1 | **طبق الأسبوع** — dish of the week with a partner restaurant | real-footage Reel, ideally published by the restaurant as a Collab | reach, follow | promo reel from real menu photos: yes · Collab / real footage: needs a person and the store | Emplifi 5× **[STUDY]** |
-| 2 | **Top 5 in town** — from real order data (dishes, never customers) | carousel | saves, shares, follow | not as a carousel — a square picture or a promo reel | carousels 9× saves; sends reach non-followers. Rankings as such are untested **[OPINION]** |
+| 2 | **Top 5 in town** — from real order data (dishes, never customers) | carousel | saves, shares, follow | a `carousel` slot, its slides listed in `pictureNote` (the owner uploads them, §9a) | carousels 9× saves; sends reach non-followers. Rankings as such are untested **[OPINION]** |
 | 3 | **Shadi's day** — the courier's short skit, local humour | short Reel, recurring character | reach, follow | only through the guided reel, with its gates and cost | Duolingo, Talabat's "Tarek", Keeta's KiKi **[OPINION-grade cases]** — none reports follower growth |
-| 4 | **Town pride** — the town, its streets, its habits, in dialect | picture or Story | shares, follow | square picture: yes (AI scene, no real dish) | city meme pages reached ~2× their followers (2021, Germany) **[OPINION-grade case]** — must be **original**, never a reposted meme (§7) |
+| 4 | **Town pride** — the town, its streets, its habits, in dialect | picture or Story | shares, follow | 4:5 post / story: yes (the presenters in the town, no food) | city meme pages reached ~2× their followers (2021, Germany) **[OPINION-grade case]** — must be **original**, never a reposted meme (§7) |
 | 5 | **Behind the kitchen** — a dish being made, staff on camera | real Reel | reach, trust | only as the restaurant's own footage, uploaded by a person | agency opinion only **[OPINION]** |
 | 6 | **Deal of the week** — an offer that already exists | Story, plus a post | order | yes; the order link sticker is a person's job | attribution guidance **[OPINION]**; CORE.md §4: select, never create |
 | 7 | **Open question / this-or-that** | Story or post | comments, keeping followers | post: yes · Story poll sticker: no | questions +36.7% comments **[STUDY]**; open-ended prompts allowed **[META]** |
@@ -378,12 +393,23 @@ Each is a repeatable slot. "Buildable" is against §9 **today**.
 
 - Three large studies contradict each other — Thu 9am / Wed 12pm / Wed 6pm (Buffer, 9.6M
   posts), 3–6am (Later, 6M posts), 7–9pm any day (Metricool). **[STUDY]** Not transferable.
-- **No data** was found on posting hours for Arab citizens of Israel, on Friday/weekend
-  behaviour, or on the Sunday–Thursday week. Any schedule is a hypothesis.
+- **No published data** was found on posting hours for Arab citizens of Israel, on Friday/weekend
+  behaviour, or on the Sunday–Thursday week. **Our own orders are the data** (next rule).
+- **Rule (owner, 2026-12-18): aim every post at an ordering moment.** The weekly job carries
+  "When OUR customers order and what" — 8 weeks of completed orders per weekday × band (06–11,
+  11–15, 15–18, 18–21, 21–06; a day runs 06:00→06:00), each ×N against the same hours on the other
+  days, its top dishes ("N again" = people who ordered that dish at that moment in two different
+  weeks or more), its top stores and its supermarket share; the full table is `shoofi.orderMoments`.
+  Post about an hour before the moment, push what sells and is re-ordered then (repeating what works
+  beats a new idea), give a quiet moment the thing people still order in it (Friday morning: the
+  supermarket), and name the moment in `why`. The owner's moments: «سهرة الخميس» (Thursday from
+  19:00, friends together) and Friday until 17:30 (eating at home — supermarket orders).
+  First read (8 weeks to 2026-12-17): Thursday and Saturday ×1.2 over the average day; Thursday 21–06
+  ×1.3 over other nights; Saturday 15–18 ×1.5; Friday 11–15 ×0.5; Friday 06–11 54% supermarket.
 - What does hold: **recency matters** **[META]**; **never 1–5am** **[STUDY]** Buffer.
 - **Starting hypothesis (ours, unproven):** post ahead of a meal — late morning before lunch,
-  late afternoon before dinner — because that is when an order is possible. Our own hourly
-  order curve (`shoofi.growthSnapshots`) is the prior, not a blog table. Vary the hour on
+  late afternoon before dinner — because that is when an order is possible. Our own order
+  moments (above) are the prior, not a blog table. Vary the hour on
   purpose across weeks, keep the format constant, and read shares-per-reach at 72 hours.
 - **Ramadan:** engagement moves to the night — after Taraweeh and again before suhoor; posts
   before iftar underperform; simple, quickly filmed clips beat polished ones. **[OPINION]** three
@@ -399,8 +425,10 @@ Each is a repeatable slot. "Buildable" is against §9 **today**.
 
 ### Read first, in this order
 1. **CORE.md** (voice, approval chain, coupons) and §0 above.
-2. **Last two weeks of results** — `shoofi.socialInsights`: per post shares ÷ reach, reach,
-   saves; per day the follower total for each page. Which format, series and hour travelled?
+2. **Our results** — the job's "How OUR recent posts did" lines (each post's 72-hour verdict
+   against our usual, with the slot's WHY) and "What you concluded in earlier weeks"; deeper in
+   `shoofi.socialInsights` (`review72` per media row) and the follower total per day. Which format,
+   series and hour travelled?
 3. **What is already live, scheduled or drafted** — `shoofi.socialPublications`,
    `shoofi.marketingItems`. Never plan on top of it; never repeat a store from the last 14 days.
 4. **What is true this week** — live stores, top dishes of the last 7 days with photos, new
@@ -418,11 +446,11 @@ Four posts per page plus Stories (decision 2). **Every slot states all of these:
 |---|---|
 | **Day** and **hour** | Israel time; never 1–5am |
 | **Network** | Facebook, Instagram, or both — both is the default (§2c) |
-| **Format** | reel · picture · story (and "carousel — not buildable yet" if that is what the evidence wants) |
+| **Format** | reel (at most one option a week) · picture · story · carousel (at most two options a week; every slide listed in `pictureNote`, §4) |
 | **Series** | from §10, or "one-off" |
 | **Subject** | the store, dish, deal, coupon or page — checked live in this task; the existing campaign named if there is an offer |
-| **What it shows** | one line; real photo / footage, or AI scene with **no** real dish |
-| **Caption** | Arabic, voice C, two or three options |
+| **What it shows** | one line; the presenters' moment (with a dish subject they eat that dish, copied from its menu photo), a real photo / footage, or the owner's upload |
+| **Caption** | Arabic, voice C — **one** caption per slot in the block (the owner edits it, or asks «הצע שוב»); two or three options only when you draft by hand outside the plan |
 | **Tags** | store handle if on record, location, 0–3 hashtags |
 | **WHY** | the rule or the result it rests on — a § of this file with its grade, or "ours: <post> got <shares ÷ reach>" |
 | **Needs a person** | Collab ask, a tag or sticker to add by hand, footage to upload, comments to answer |
@@ -446,17 +474,25 @@ and stores it (`shoofi-server services/marketing/social-plan.js absorbPlan`):
 ```social-plan
 {"week":"YYYY-MM-DD (the week's Sunday, as the job gave it)",
  "summary":"<Hebrew, two sentences: the idea of the week>",
- "slots":[{"day":"YYYY-MM-DD","time":"HH:MM","format":"post|story|reel",
+ "learned":["<Hebrew, at most 3: a rule OUR numbers confirmed or contradicted at least twice — dates and numbers; [] when nothing is that clear>"],
+ "slots":[{"day":"YYYY-MM-DD","time":"HH:MM","format":"post|story|reel|carousel",
    "targets":["facebook","instagram"],"series":"<§10 series or one-off>",
    "subject":{"kind":"product|deal|coupon|store|store_new|page","id":"…","appName":"…"} or null,
    "title":"<Hebrew, one line: what the post is>",
    "caption":"<Arabic, voice C — ONE caption, the best of your options>",
    "pictureNote":"<Hebrew: what the picture or video shows>",
-   "why":"<Hebrew: the rule (§ + grade) or our result it rests on>"}]}
+   "why":"<Hebrew: the rule (§ + grade) or our result it rests on>",
+   "best":true|false}]}
 ```
 ````
 
-- **One caption per slot**, not options: the owner edits it on the screen.
+- **Options, not a plan (owner, 2026-12-17: "fill the day with 5-6 options, mark the best, and
+  I will choose").** Every day of the week gets 5–6 slots that really differ (subject, format,
+  angle, time); `"best": true` on the 1–2 a day you would post — the screen shows them green and
+  first. They are stored as options: nothing is drawn, counted or approved until the owner
+  presses «בחר». Around 4 posts a week (decision 2) is still the pace you aim `best` at; at most
+  one reel option and two carousel options a week. Captions ≤ 350 characters — there are many.
+- **One caption per slot**: the owner edits it on the screen.
 - **Subject ids are read from the database in this run**, never remembered: a product or
   deal `_id` with its store `appName`; a public coupon `_id`; a store's `appName` as `id`;
   a page is one of `invite-friends`, `my-coupons`, `coins`, `for-you`. `null` = no subject,
@@ -487,18 +523,28 @@ and stores it (`shoofi-server services/marketing/social-plan.js absorbPlan`):
   week**, for the week's strongest subject, and say in `why` what it should earn. It is 12 s,
   below §4a's 30–90 s band — the same tested exception as the promo reel: read its skip rate
   and shares. A `reel` or `story` with no subject is a file the owner uploads, so plan one only
-  when `pictureNote` says exactly what to film. A carousel is refused.
+  when `pictureNote` says exactly what to film. A `carousel` is 2–10 pictures the owner uploads:
+  `pictureNote` lists each slide in order, one line each (§4).
 - A slot outside the week, in the past, with a broken time or with no caption is **dropped**
-  and listed to the owner; at most 12 slots are read. A new plan replaces only your own
-  untouched suggestions — a slot the owner edited, drew, approved or added stays, and the job
-  lists those so you plan around them.
+  and listed to the owner; at most **50** of your slots are read (`MAX_AGENT_SLOTS`) and a week holds at most **70**
+  (`MAX_WEEK_SLOTS`). A new plan replaces only your own untouched options — a slot the owner chose, edited, drew,
+  approved or added stays, and the job lists those so you plan around them.
+- **What the owner can do with a slot after you** (`docs/social-week-plan.md`): choose it, move it, edit it, pick the
+  look and the pins, and press **«הצע שוב»** on its caption or its picture brief — 3 new versions from the marketing
+  model in your voice (a caption ≤ 350, a story's ≤ 120; a brief ≤ 160, a reel's beats or a carousel's slides ≤ 400),
+  nothing saved until «שמור». So write the caption and the brief so a rewrite can keep their point.
+- **The run has its own budget**: the Thursday 10:00 plan is paid from `socialPlanBudgetUsd` ($5 per 7 days by default),
+  not from the daily HQ caps that once left it unasked (shoofi-server `docs/hq.md`).
 - "Tags", "Needs a person" and "Cost" from the table above go into `pictureNote` / `why`
   where they matter; the block has no fields for them yet.
 
 ### After the week
-At 72 hours for each post, record shares ÷ reach, reach, saves and the page's follower change
-against the slot's WHY. A rule that our numbers confirm or contradict **twice** goes into §13,
-with the dates.
+At 72 hours each post is judged by the server (`review72`, since 2026-12-16) — shares, saves and
+follows per reach and the reach, against our usual — and the next weekly job hands you those
+results next to each slot's WHY. A rule that our numbers confirm or contradict **twice** goes into
+the block's `learned` (at most 3 lines, with the dates and the numbers): it is kept on the week,
+shown to the owner under «מה למדנו מהתוצאות», and handed back to you the weeks after. You cannot
+write this file; a lesson that keeps holding is copied into §13 by a person.
 
 ---
 
@@ -515,11 +561,14 @@ at most two of four posts are a dish or an offer), FIELD.md is the newer evidenc
 ## 13. Things learned (ours — newest first)
 
 Nothing yet: the playbook starts 2026-11-19 from research alone. Add a line per finding —
-date, what was tested, the numbers, which rule above it confirms or changes.
+date, what was tested, the numbers, which rule above it confirms or changes. The agent's weekly
+`learned` lines (`socialWeekPlans.learned`, the plan screen's «מה למדנו מהתוצאות») are where
+candidates come from; copy one here once it has held.
 
 ## 14. Known thin spots — do not present these as settled
 
-- Posting hours, Friday/weekend and Sunday–Thursday behaviour for our audience: **no data**.
+- Posting hours for our audience: **no data** on when they scroll — only on when they order
+  (`orderMoments`, since 2026-12-18). The two are not the same; read shares-per-reach at 72 hours.
 - No Instagram usage figure for Arab citizens of Israel.
 - Dialect versus Standard Arabic in brand posts: small studies, none on Palestinian dialect —
   our own measurement (CORE.md §1) is better evidence than any of them.

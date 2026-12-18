@@ -172,6 +172,8 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
 - **Place** (`twin-order.js`) validates BOTH sides' coins before inserting
   either; inserts a skeleton order into each store with
   `twinGroup:{groupId, role, peerAppName, peerOrderId, ...}`; pushes both snapshots.
+  Each leg's `storeData` is its store's doc through `toOrderStoreData` (the public allowlist,
+  CORE invariant 40) — never the whole store document (it holds `accounting` and `hyp`).
 - **Pay** (`781`) = **one combined ZCredit capture** for both totals + fee → both
   sides `6`. No partial-refund coordination (single capture).
 - **Fee**: customer always pays the full base delivery fee; coupons never reduce
@@ -278,6 +280,14 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
   server-side; `surcharge`, `extrasPrice` and the names are ticket snapshots. `comboIssues`
   is never persisted on an item (amend strips it); creation keeps them under
   `serverPricing.comboIssues`. CORE invariants 11–12.
+- **`orders.storeData`** = the store copy readers display (names, logo, cover, phone, location,
+  address, ready range, `appName`/`_id`). Single orders: the app's ten-field snapshot. Twin legs:
+  `toOrderStoreData(store)`. Customer and partner reads (and the amend response) strip it again
+  on the way out. Never put a private store field here; the allowlist is
+  `ORDER_STORE_DATA_FIELDS` (`utils/order-store-data.js`). `book-delivery.order.storeData`,
+  `compensations.order.storeData` / `compensations.store` and the compensation lists a store
+  report saves are copies of it, trimmed on write and on read by their own domains.
+  CORE invariant 40.
 - **`orders.serverPricing`** = the create-time shadow (`utils/order-pricing-shadow.js`):
   `{ computedAt, serverOrderPrice, serverOriginalOrderPrice, serverTotal, serverCouponDiscount,
   clientOrderPrice, clientTotal, clientCouponDiscount, orderPriceDrift, totalDrift,
@@ -730,6 +740,16 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
   invariant 33). Before sending a NON-delivery row it re-reads the order (`stillEligibleAtSend`)
   and drops it when `isFeedbackEligible` says no; unreadable → sent. Skips a row already rated
   (by `orderObjectId`, or store + short number for old rows).
+  **Store name (`storeNamesForPush`):** the row's `storeName` is only the appName — an order has
+  no top-level `storeName` and the delivery booking's `company` is the courier company, so both
+  writers used to queue the slug and the rating sheet showed it ("super-abu-shaqra", 2026-12-15).
+  The cron reads `shoofi.stores` `name_ar`/`name_he` by `appName` at send time and puts in `data`:
+  `storeName` in the customer's `customers.language` (other language, then slug, as fallbacks),
+  plus `storeNameAr`/`storeNameHe` when set. The app sheet picks by its own language
+  (`shoofi-app helpers/feedback-store-name.ts`). A failed read still sends, with the slug.
+  The courier pushes in `routes/order.js` (ready-for-pickup, admin cancel, delay) likewise resolve
+  `storeName` from the store's `store{id:1}` by `order.app_language` (`storeNameForCourierPush`);
+  they used to read the missing `order.storeName` and always said «المطعم».
 
 ## 9. Where you may act freely vs. must stop
 **Safe zone — implement + PR normally (still inherit all gates):**
@@ -865,7 +885,10 @@ Role: **places** the order and **tracks** it. The origin of the whole lifecycle.
     and twins and «مشكلة في الطلب؟» were always support; the server no longer sends the courier's phone to a customer either — the twin note, rating once
     delivered, the items (`order.order.items`),
     store → `order.order.address` (+ `notes`), and the price summary
-    (`helpers/order-price-breakdown`, shared with the order screen). Shop vs restaurant for the
+    (`helpers/order-price-breakdown`, shared with the order screen; on a twin's **primary** leg it
+    adds `twinGroup.combinationFeeCustomerPays` — mirrored on both legs, outside both `total`s —
+    as `twinFee`, so summing the legs counts the fee once, as a «رسوم دمج الطلبات» row; fixed
+    2026-12-16 after 3272-5822 showed ₪145 for a ₪155 order). Shop vs restaurant for the
     animation = `hasGeneralCategories` on the home store list by appName
     (`helpers/tracking-scene-kind`); stores have no type field and an order's `storeData` does
     not carry the flag, so a store missing from the list → the cook. It reads the
@@ -1246,7 +1269,9 @@ Role: receives orders, **accepts**, prepares, prints, and drives status forward.
   `ORDERS_DASHBOARD_OR_STORE_MEMBER`, so the phone must own the `app-name` store:
   - the live feed `admin/all/not-viewd` (and `admin/not-viewd`);
   - `admin/orders` (the list and the print sweep);
-  - `admin/school-project-orders-for-print`, `future-orders-ready`, `get-custom-delivery`;
+  - `admin/school-project-orders-for-print`, `future-orders-ready`, `get-custom-delivery`, and
+    its writes `book-custom-delivery` / `update-custom-delivery` (screens reachable only through
+    commented-out entries on main);
   - `admin/not-printed` (defined in `stores/orders`, never called);
   - the `calander` writes (`stores/calander`, behind the dashboard's commented-out calendar
     item).
