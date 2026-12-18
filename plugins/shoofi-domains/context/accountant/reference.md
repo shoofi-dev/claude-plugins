@@ -1,5 +1,6 @@
 # Accountant / Settlement / Payouts — Domain Context
 
+> last-verified §13 Money 360 «כסף 360» (snapshots, ledger, private bank statement, payout-run check, forecast, workbook import; financial-overview inProcess): shoofi-server@feat/money-360 / 2026-12-16; §5 HYP create-account company number checked before HYP (9 digits + check digit, codes + Hebrew messages, companyIdCheck, redacted HYP logs): shoofi-server@fix/hyp-create-account-crn + shoofi-delivery-web@fix/hyp-create-account-crn / 2026-12-09; §5/§8 one-time charge installments "(N מ- M)" (services/payments/installments.js; PDF, HYP line text, partner oneTimeChargesList; start date required): shoofi-server@fix/installment-number + shoofi-partner@fix/installment-number + shoofi-delivery-web@fix/installment-number / 2026-12-04; §6b (the courier app's next payout, CORE invariant 22): shoofi-server@feat/courier-next-payout / 2026-11-16; §7a server invoice bank line (utils/bank-codes.js, the same 12-bank list and exact matching; utils/hyp.js + utils/greeninvoice.js import getBankNumber from it): shoofi-server@fix/HIGH-RISK-invoice-bank-list / 2026-11-15; §7a (the one bank list, stored NAME or CODE, exact match after normalising, unknown values flagged in the MASAV Excel): shoofi-delivery-web@fix/bank-codes-export + shoofi-shoofir@fix/bank-codes / 2026-11-14; §3 CASH coupon rule from the cutoff (CORE invariant 7): shoofi-server@fix/HIGH-RISK-cash-coupon-settlement / 2026-11-22; §4 Kopa QR table orders (CORE invariant 20: split off the sales row, `tableOrders*` only, every reader listed): shoofi-server@fix/HIGH-RISK-table-orders-no-commission / 2026-11-13; §4 (partner/summary + daily-orders validate their period first, 400 INVALID_PERIOD; reportPeriod guards its day loop): shoofi-server@fix/partner-summary-date-validation / 2026-11-12; §12 (Kopa till sessions, Z/X, drawer, till reports, receipts built-but-off; till money separate from settlement): shoofi-server@feat/kopa-phase1 / 2026-11-12; §12 "No money without a shift" (session gate, money leases, window end): shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12; §1/§4 (partner/summary + daily-orders = the store report's figures from generateStoreReportData in-process, opt-in via `figures: "report"`, else the legacy answer unchanged; stores-export-new's body in services/payments/store-sales.js): shoofi-server@fix/partner-summary-figures / 2026-11-09; §3/§4 (flat-15% routes deleted: partner/details, admin/partners, admin/analytics): shoofi-server@chore/remove-flat-15-commission-routes / 2026-11-08; §5 (send-invoice when Shoofi owes the store): shoofi-server@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK + shoofi-delivery-web@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK / 2026-11-08; §5 (send-invoice for an all-cash store): shoofi-server@fix/send-invoice-no-store-doc + shoofi-delivery-web@fix/send-invoice-no-store-doc / 2026-11-08; §5/§8/§9 (the owner's EZcount consent): shoofi-server@feat/tax-consent-renewal + shoofi-delivery-web@feat/tax-consent-renewal / 2026-11-07; §6/§8/§9/§10: shoofi-server@fix/report-problems-from-facts + shoofi-delivery-web@fix/report-problems-from-facts / 2026-11-06 (report state derived from the facts); §5/§8/§9/§10: shoofi-server@feat/invoice-allocation-guard + shoofi-delivery-web@feat/invoice-allocation-guard / 2026-11-05
 > last-verified §7/§8 MASAV upload-ready workbook + manual upload with ReportId recorded as a batch (source, 409 / allowRepeat) + «חיבור להייפ» chip: shoofi-server@fix/masav-nits + shoofi-delivery-web@fix/masav-nits / 2026-12-17; §7/§8 MASAV couriers from the driver reports + the masav-batches double-payment guard + exclusions + the list Excel (CORE invariant 28): shoofi-server@feat/masav-payout-lists + shoofi-delivery-web@feat/masav-payout-lists / 2026-12-17; §2/§7/§8/§9 the store debt carried between monthly reports (CORE invariant 27: store-debt-openings, reportData.debtCarry derived at generate from the opening + earlier reports' balances, stale on read, owners-only GET /api/admin/store-debt + PUT …/opening, POST /api/admin/masav/from-reports with the net and the store's bank details, the reports list / detail / Excel / PDF readers, «יתרות חוב חנויות» screen): shoofi-server@feat/store-debt-ledger + shoofi-delivery-web@feat/store-debt-ledger / 2026-12-16; §5 HYP create-account company number checked before HYP (9 digits + check digit, codes + Hebrew messages, companyIdCheck, redacted HYP logs): shoofi-server@fix/hyp-create-account-crn + shoofi-delivery-web@fix/hyp-create-account-crn / 2026-12-09; §5/§8 one-time charge installments "(N מ- M)" (services/payments/installments.js; PDF, HYP line text, partner oneTimeChargesList; start date required): shoofi-server@fix/installment-number + shoofi-partner@fix/installment-number + shoofi-delivery-web@fix/installment-number / 2026-12-04; §6b (the courier app's next payout, CORE invariant 22): shoofi-server@feat/courier-next-payout / 2026-11-16; §7a server invoice bank line (utils/bank-codes.js, the same 12-bank list and exact matching; utils/hyp.js + utils/greeninvoice.js import getBankNumber from it): shoofi-server@fix/HIGH-RISK-invoice-bank-list / 2026-11-15; §7a (the one bank list, stored NAME or CODE, exact match after normalising, unknown values flagged in the MASAV Excel): shoofi-delivery-web@fix/bank-codes-export + shoofi-shoofir@fix/bank-codes / 2026-11-14; §3 CASH coupon rule from the cutoff (CORE invariant 7): shoofi-server@fix/HIGH-RISK-cash-coupon-settlement / 2026-11-22; §4 Kopa QR table orders (CORE invariant 20: split off the sales row, `tableOrders*` only, every reader listed): shoofi-server@fix/HIGH-RISK-table-orders-no-commission / 2026-11-13; §4 (partner/summary + daily-orders validate their period first, 400 INVALID_PERIOD; reportPeriod guards its day loop): shoofi-server@fix/partner-summary-date-validation / 2026-11-12; §12 (Kopa till sessions, Z/X, drawer, till reports, receipts built-but-off; till money separate from settlement): shoofi-server@feat/kopa-phase1 / 2026-11-12; §12 "No money without a shift" (session gate, money leases, window end): shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12; §1/§4 (partner/summary + daily-orders = the store report's figures from generateStoreReportData in-process, opt-in via `figures: "report"`, else the legacy answer unchanged; stores-export-new's body in services/payments/store-sales.js): shoofi-server@fix/partner-summary-figures / 2026-11-09; §3/§4 (flat-15% routes deleted: partner/details, admin/partners, admin/analytics): shoofi-server@chore/remove-flat-15-commission-routes / 2026-11-08; §5 (send-invoice when Shoofi owes the store): shoofi-server@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK + shoofi-delivery-web@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK / 2026-11-08; §5 (send-invoice for an all-cash store): shoofi-server@fix/send-invoice-no-store-doc + shoofi-delivery-web@fix/send-invoice-no-store-doc / 2026-11-08; §5/§8/§9 (the owner's EZcount consent): shoofi-server@feat/tax-consent-renewal + shoofi-delivery-web@feat/tax-consent-renewal / 2026-11-07; §6/§8/§9/§10: shoofi-server@fix/report-problems-from-facts + shoofi-delivery-web@fix/report-problems-from-facts / 2026-11-06 (report state derived from the facts); §5/§8/§9/§10: shoofi-server@feat/invoice-allocation-guard + shoofi-delivery-web@feat/invoice-allocation-guard / 2026-11-05
 
 > **Who you are:** the agent that owns **money OUT + the books** — computing what stores
@@ -274,7 +275,8 @@ PAYER×recipient (the report fields are recipient-filtered), F1–F3 per company
 `effectiveDeliveryFee`/`couponDeliverySplit` on `book-delivery` `status:'4'`, and equipment/setup from
 the contract dropdown label. Each figure carries the stored report's value for the SAME range with a
 delta (`compareWithStoredReport`; no report = null, never 0). Cached 5 min per range, Redis-locked,
-202 while another process computes. See shoofi-server `docs/financial-overview.md`.
+202 while another process computes. `inProcess: true` (Money 360's cron/backfill, §13) passes the store engine
+`inProcessReportSources` as its 6th argument instead of the HTTP self-calls; the screen's path is unchanged. See shoofi-server `docs/financial-overview.md`.
 *Courier cash/card rows.* D1 "מזומן נטו" = `feesByCash − earningsByCash` (company level: gross cash
 fees minus what Shoofi pays on cash orders = what the courier kept at the door); D2's gross is
 `feesByCreditCard`. Per driver the gross is `earningsByCash` and the payment `actualEarningsByCash` —
@@ -1208,3 +1210,97 @@ range is exactly one calendar month. A difference from the partner screen is a b
   because it is "now" to the second.
 - The gate: no token 401, customer 403, another store 403, cashier-only 403, reports via Token
   200, owner via a Kopa session 200, `all`-only 200.
+
+## 13. Money 360 («כסף 360») — `routes/money-360.js`, `services/money-360/`
+
+The owners' whole money picture, **master only** (CORE invariant 26). Full contract with example
+JSON: shoofi-server `docs/money-360.md`. Admin screen: shoofi-delivery-web `/admin/money-360`.
+
+**Collections** (`shoofi` DB; accessors in `DatabaseInitializationService.js`):
+
+| collection | accessor | what |
+|---|---|---|
+| `money-month-snapshots` | `moneyMonthSnapshots` | `_id` `YYYY-MM`: the engine pick of one month + `payoutRun` |
+| `money-ledger-items` | `moneyLedgerItems` | manual lines: `kind` ∈ salary, cheque, standing_order, direct_debit, supplier, loan, investor, other_income, other_expense, tax; `group`, `category`, `amount`, `vat` (included/none/exempt) + `vatReclaimable`, `recurrence {type none/monthly/every_n_months, every, dayOfMonth, startMonth, endMonth}`, `loan`, `employee` + `employerCostRatio`, `cheque`, `bankMatch {payeeContains, amountTolerance}` |
+| `money-ledger-entries` | `moneyLedgerEntries` | one month of one item (`{itemId, month}` unique): `amount`, `status` planned/paid, `paidDate`, `bankTxId`, `source` manual/import/bank-match, salary `gross`/`employerCost` |
+| `money-bank-uploads` | `moneyBankUploads` | per upload: counts, from/to, opening/closing balance, `chainOk`, `chainBreaks`, `fileId`, `forced` |
+| `money-bank-files` | `moneyBankFiles` | the statement bytes — private (never the CDN), ≤ 5 MB, xlsx magic bytes |
+| `money-bank-transactions` | `moneyBankTransactions` | one per bank row, `_id` = sha1(`date|amount|balance|description|details`), `seq` = bank order, `match {type ledger/payout-run/card-settlement/financing, itemId, month, manual}`, `categoryOverride` |
+| `money-settings` | `moneySettings` | `_id: "settings"` (forecast assumptions, `payoutRunMinRows`), `_id: "backfill"` (progress) |
+
+**Snapshot** (`snapshots.js`): `getFinancialOverview({ refresh: true, inProcess: true })` over the
+calendar month, then `buildSnapshot` picks `totals.stores` / `totals.drivers` / `deliveryFees` /
+the compensation matrix (field names kept under `engine`) and adds:
+- `revenue` (without VAT) = `commission` (incl. coins commission) + `withoutVAT` of
+  `monthlyCharges, setupCharges, equipmentCharges, balanceCharges, campaignCharges,
+  unclassifiedCharges, driveInShoofi, deliveryOnlyFees` (store report: only commission gets VAT
+  added, so these are VAT-inclusive).
+- `shoofiFunded` (VAT as paid; `totalWithoutVat` beside it): `deliverySponsorship` (F3
+  `sponsoredByShoofi`), `couponsFromShoofi`, `compensationsToStores` / `compensationsToCouriers`
+  (matrix payer shoofi), `courierBonuses`, `minHourTopUps`, minus `recoveredFromStores`
+  (`compToShoofi`) and `recoveredFromCouriers` (matrix driver → shoofi). Customer comps only in `info`.
+- `owedStores` (Σ positive `totalForTransfer`), `owedStoresNegative`, `owedCouriers` (Σ `netTotal`).
+- `orders/deliveries/pickups/driveIn` by `receipt_method` over completed orders (Kopa table and
+  school orders out) and `cardSales` = Σ `total` of completed CREDITCARD orders + twin combination
+  fees of non-cancelled card groups — bank reconciliation only.
+- `status` open/closed (15 days + no missing report + no failed store).
+Nightly 04:20 (`ENABLE_CRONS`, lock `money-360:nightly`): current month + previous while open.
+Backfill `POST /backfill` (lock `money-360:backfill`): 2025-07 → now, one month at a time, closed
+skipped, resumable. `POST /recompute/:month`: background, 202.
+
+**Result** (without VAT, `views.js` `buildMonthView`) = revenue − shoofiFunded.totalWithoutVat −
+card fees − ledger expense (without VAT where reclaimable; salary at employer cost) + other income
+− loan interest. Card fees = `acquirerFeeRate` × cardSales + `cardFeeRate` × cardSales only when the
+month's ledger has no `category: "עלויות סליקה"` lines (the HYP invoices). Loan principal, investor
+money and `tax` items are cash, not result.
+
+**Cash** (`buildCash`): `ownCash = bankBalance + acquirerInTransit − partnerMoneyHeld`;
+`partnerMoneyHeld` = owed for the months after the last payout run seen × the paid/owed ratio of
+the last 3 runs; `acquirerInTransit` = Σ cardSales − Σ card settlements − acquirerFeeRate × Σ
+cardSales over the months from the first one with BOTH a snapshot with card sales and bank rows to
+the bank's last month — null with `acquirerInTransitReason` (`no-coverage` | `incomplete` |
+`negative`) otherwise, and then `ownCash` is null (`ownCashReason`); runway = ownCash ÷ average
+loss of the last 3 full months, null when own cash ≤ 0 or there was no loss.
+
+**Bank** (`bank-parse.js`, `bank.js`, `matching.js`): the owners' analytics Excel, sheet
+`Transactions` (Date, Month, Bank description, Details, Payee / payer, Income (₪), Expense (₪),
+Amount (₪), Balance (₪), Flow, Category, Sub-category); money cells as numbers or `-₪1,234`
+text. Preview → upload (409 `CHAIN_BROKEN` unless `force=1`) → auto-matching. **Payout-run
+check:** a day of month X with ≥ `payoutRunMinRows` (10) "Partner & courier payouts" rows is a run
+day; its rows pay X−1 and are compared with snapshot[X−1] `owedStores + owedCouriers`
+(`payoutRun {paid, owed, delta, ratio, days, rows, extraRows, extraPaid}` on that snapshot);
+payouts on other days are `payout-extra` (beside the run, never in its delta); a supplier payee
+on a run day is the supplier's. Card settlements → `card-settlement`; loans / large deposits /
+savings / MEGA → `financing`; bank fees / interest → `bank-fee`. **Group matches:** salaries
+(≤ the 15th → previous month), national insurance, income tax withheld and pension → `payroll`
+(that month's salary lines paid; `checks.payroll[month]` = bank vs GROSS, information only); the
+Leumi Mastercard bill → `card-bill` for X−1 (that month's `direct_debit` lines paid; bill vs
+ledger). Checks live on `money-settings` `_id: "bank-checks"`. **Item matches:** a payee rule
+(every word, any order, `a|b`; an importer-derived rule needs the amount within 25%) or amount ±
+tolerance and day ± 3, in the row's month or the one before; a cheque row pays only cheque items
+(one cheque may pay two months of one item, or part of a series month); an imported "paid"
+month without a bank row is matchable. VAT / income-tax advances not matched to a `tax` item →
+`tax`. Manual matches stay.
+
+**Forecast** (`buildForecast`): next N months × low/base/high; orders = base ×
+(1 + growthPerYear)^(k/12) × seasonality (a YEARLY rate compounded monthly; defaults 0 / 0.10 /
+0.25, promo per order 1.68 / 1.00 / 1.00); revenue = orders × perOrderKept (net of Shoofi-funded; default = last 3 closed months);
+income with VAT; payments = recurring ledger lines + loan schedule payments; promo = orders ×
+promoPerOrder; VAT net = VAT on revenue − reclaimable VAT on the lines; closing own cash from
+`cash.ownCash` (or `settings.startingCash`).
+
+**Workbook import** (`workbook-import.js`, preview then import through the screen, idempotent by
+`importKey`, never over a month that has an entry): שכר «בפועל» → salary items + gross entries +
+employer-cost ratio (open-ended unless the employee stopped before the sheet's last month);
+יומן הוצאות → items by קטגוריה + סעיף (a "base - …" name joins the base line; ≥ 3 months →
+monthly from the first entry month; payment method → kind; a multi-month note splits the row;
+derived `bankMatch`; back-dated rows listed in `warnings`); הלוואות → loan items; תזרים «בפועל» → equipment cheque series + investor money; מילוי חודשי /
+שורה תחתונה are shown beside the snapshots (`sideBySide`), never imported.
+
+**Endpoints** (all `/api/money-360`, master only): `GET overview?from&to`, `cash`,
+`forecast?months`, `snapshots/:month`, `ledger/items`, `ledger/entries?month`, `cheques`,
+`loans`, `bank/uploads`, `bank/uploads/:id/file`, `bank/transactions?month&category&unmatched&q`,
+`settings`, `backfill`; `POST/PUT/DELETE ledger/items[/:id]`, `PUT ledger/entries`,
+`PATCH bank/transactions/:id`, `POST bank/upload[?preview|force]`, `POST bank/match`,
+`PUT settings`, `POST recompute/:month`, `POST backfill`, `POST import/workbook[?preview]`.
+Writes are audited (`services/audit/admin-audit-routes.js`, category `finance`).
