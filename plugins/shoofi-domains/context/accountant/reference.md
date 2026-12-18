@@ -812,6 +812,10 @@ documents **we issued** through HYP/EZcount, answered as JSON (`contentBase64` +
   before, uncapped. Admin entry points: the order card's «פיצוי הזמנה» (reason step first, manual table
   as fallback), and «בטל משלוח» on a card order, which after the cancel offers «פתח פיצוי» — the same
   window opened on `delivery_cancellation` (shoofi-delivery-web follow-up to #426).
+  `order.storeData` and the optional top-level `store` (written by edit) are store COPIES limited to
+  `ORDER_STORE_DATA_FIELDS` on write and on every response (CORE invariant 16,
+  `services/compensations/store-data.js`); the store's bank and invoicing data are read from its own
+  `store` document only.
 - **Store `accounting`** (store's own DB): `accountantFileNumber` (the accountant's מספר תיק = the
   Hashavshevet customer account the movein export debits; also on `delivery-company.store`),
   `bankAccount{bank,branch,accountNumber,companyId,
