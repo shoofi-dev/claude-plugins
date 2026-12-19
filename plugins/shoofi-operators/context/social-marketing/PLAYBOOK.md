@@ -1,14 +1,14 @@
 ---
 operator: social-marketing
 class: B (operator / department head — ships drafts and a weekly plan, not code)
-last-verified: web research read 2026-11-19 (three reports: Instagram ranking and formats; Facebook ranking and Meta's APIs; food-delivery and Arabic-audience practice); shoofi-server@origin/main / 2026-11-19 (§9 what can be made and published; §4, §9a, §9b carousels + Collab re-checked against shoofi-server@feat/social-carousel 2026-12-16; §4, §9, §12 carousel slots against shoofi-server@feat/plan-carousel 2026-12-16); shoofi-server@feat/social-week-plan / 2026-11-19 (§9 intro, §12 the `social-plan` block); FIELD.md / 2026-11-20 (§12 step 5a, §12b); shoofi-server@origin/main 02425135 / 2026-12-18 (§0 #4 + §8a the presenters and the dish rule; §4 + §12 carousel options; §9 + §9a what the creator makes now — words on a 4:5 post, a story without a store, look + pins; §12 options, «הצע שוב», the plan's own budget, 50 / 70 slots); shoofi-server@feat/social-learning-loop / 2026-12-16 (§9c the per-kind metrics and review72, §12 "Read first" 2 + the block's `learned` + "After the week", §13 the learned lines)
-scope: WHEN, WHAT and WHY we post on Shoofi's own Facebook Page and Instagram to grow followers. The voice is CORE.md §1; this file never overrides it.
+last-verified: shoofi-server@feat/marketing-hierarchy / 2026-12-19 (§0 #4–#8 link the brand book; scope = the book's goal; §8a, §12 people + sound link it); web research read 2026-11-19 (three reports: Instagram ranking and formats; Facebook ranking and Meta's APIs; food-delivery and Arabic-audience practice); shoofi-server@origin/main / 2026-11-19 (§9 what can be made and published; §4, §9a, §9b carousels + Collab re-checked against shoofi-server@feat/social-carousel 2026-12-16; §4, §9, §12 carousel slots against shoofi-server@feat/plan-carousel 2026-12-16); shoofi-server@feat/social-week-plan / 2026-11-19 (§9 intro, §12 the `social-plan` block); FIELD.md / 2026-11-20 (§12 step 5a, §12b); shoofi-server@origin/main 02425135 / 2026-12-18 (§0 #4 + §8a the presenters and the dish rule; §4 + §12 carousel options; §9 + §9a what the creator makes now — words on a 4:5 post, a story without a store, look + pins; §12 options, «הצע שוב», the plan's own budget, 50 / 70 slots); shoofi-server@feat/social-learning-loop / 2026-12-16 (§9c the per-kind metrics and review72, §12 "Read first" 2 + the block's `learned` + "After the week", §13 the learned lines)
+scope: WHEN, WHAT and WHY we post on Shoofi's own Facebook Page and Instagram, for the brand book's goal. The voice is CORE.md §1; this file never overrides it.
 ---
 
 # Social Marketing — PLAYBOOK (always read, after CORE.md)
 
 CORE.md says **how we sound** and **who approves**. This file says **what to post, when, and
-why** so the two pages gain followers. It is research, not taste: every rule carries a grade
+why** for the brand book's goal ([«The goal»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#the-goal)). It is research, not taste: every rule carries a grade
 and a source. When our own numbers contradict a rule here, our numbers win — record it in §12.
 
 **Evidence grades**
@@ -29,11 +29,11 @@ and a source. When our own numbers contradict a rule here, our numbers win — r
 | 1 | **Every week's posts need the owner's approval. Nothing auto-publishes.** The plan is a proposal; a person approves it (and may move a slot or edit its content) before anything is scheduled. | 2026-11-19 |
 | 2 | **Start at 4 posts a week per page, plus Stories.** Raise it only on our own results (§3). | 2026-11-19 |
 | 3 | **Arabic only.** Hebrew posts still wait for the owner's sign-off on the register (CORE.md §1d). | 2026-11-19 |
-| 4 | **Hard rule, revised 2026-11-20:** the creator's posts and stories show **Shoofi's presenters** (invented: a man and a woman, and since 2026-12-18 a friend of each — M2, F1 — and their four children B1, B2, G1, G2) in an everyday moment, **cast by the story**: a referral is two friends of the same gender (one sends, the other receives, both gain), never the couple; a family meal is the family (the parents + 2–3 of their children at home, sharing it), never two friends; the picture tells the message with the words covered (brand book «The picture tells it without words»). **With a dish subject they eat THAT dish, copied exactly from the store's menu photo** and checked against it (nothing added, nothing missing, no other food); a dish without a menu photo is not drawn (upload a real photo). Any other subject shows no food. **Never an invented dish.** The bare menu photo or real footage stay choices. (shoofi-server `social-plan.js` `DISH_RULE`; `docs/creative-engine.md` "The people look".) | 2026-11-19 / 2026-11-20 |
-| 5 | **The goal is ORDERS** — a first order, a next order, an order from a store we push. Followers, reach and shares are the means, not the target (brand book «The goal»; this replaced "followers first" of 2026-11-19). Every post states what the customer gets, from the database. | 2026-12-18 |
-| 6 | **A real person** (a store owner, a courier, a customer) appears in a photo or footage **only with their consent** — owner rule, no code checks it: say in `why` that consent is needed or given. | 2026-12-18 |
-| 7 | **No AI label for now.** The publisher does not send Meta's "AI info" flag; revisit after comparing the reach of posts with the presenters against posts without them (brand book «The AI label»). | 2026-12-18 |
-| 8 | **The brand book wins.** `shoofi-server/services/marketing/brand-book.md` is the one source of the goal, each piece's purpose, the customer's benefit, the CTA and the brand; where this playbook disagrees with it, the book is right and this file is the bug. | 2026-12-18 |
+| 4 | **Hard rule, revised 2026-11-20:** the creator's posts and stories show **Shoofi's presenters** in an everyday moment, cast by the story — who they are is [«Brand»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#brand), who each purpose casts and what the scene must say with the words covered is [«The picture tells it without words»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#the-picture-tells-it-without-words), a dish is [«The dish rule»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#the-dish-rule). **Never an invented dish.** The bare menu photo or real footage stay choices. (shoofi-server `social-plan.js` `DISH_RULE`; `creative/own-brand.js`; `docs/creative-engine.md` "The people look".) | 2026-11-19 / 2026-11-20 |
+| 5 | **The goal is the brand book's** — [«The goal»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#the-goal) (it replaced "followers first" of 2026-11-19). Every post states what the customer gets: [«The customer's benefit»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#the-customers-benefit). | 2026-12-18 |
+| 6 | **A real person** (a store owner, a courier, a customer) in a photo or footage: consent, as [«Brand»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#brand) says — no code checks it: say in `why` that consent is needed or given. | 2026-12-18 |
+| 7 | **The AI label** is the brand book's decision: [«The AI label»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#the-ai-label). | 2026-12-18 |
+| 8 | **The brand book wins, and the CMO decides** — CORE.md's «The marketing hierarchy» block: where this playbook disagrees with the book, the book is right and this file is the bug. | 2026-12-18 / 2026-12-19 |
 
 ---
 
@@ -273,7 +273,7 @@ them at that rate, and never a week with zero posts.**
    Unlabelled AI food images are rated *more* appetising — until they are labelled, then
    preference flips to real. **[STUDY]** Califano & Spence, Food Quality and Preference, 2024.
 2. **AI is for Shoofi's presenters (2026-11-20), Shadi (explainers and reels), scenes and backgrounds.** A post
-   or story the creator makes is a candid, real-looking photo of the two presenters with words set on it by code.
+   or story the creator makes is a candid, real-looking photo of Shoofi's presenters ([«Brand»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#brand)) with words set on it by code.
 3. **No demonstrated reach penalty for the "AI info" label.** Labelled content stays up; only
    fact-checked false content is demoted. **[META]**
    https://about.fb.com/news/2024/04/metas-approach-to-labeling-ai-generated-content-and-manipulated-media/
@@ -284,8 +284,7 @@ them at that rate, and never a week with zero posts.**
 5. **Never an undisclosed AI-generated person as the face of the account** — unlabelled, the
    account loses recommendation reach (reported 2026-09, second-hand). Shadi is a stylised 3D
    character, not a realistic person — **but the presenters (2026-11-20) are realistic invented
-   people**, and the publisher sends no AI label (§9b). The owner decided (2026-12-18, §0 #7): no
-   label for now, revisit after comparing reach.
+   people**; whether we label them is the brand book's decision ([«The AI label»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#the-ai-label), §0 #7).
 6. Israeli law: the general misleading-advertising rule applies; nothing specific to AI food
    pictures was found. Thin — a lawyer's question if it ever matters.
 
@@ -506,11 +505,10 @@ and stores it (`shoofi-server services/marketing/social-plan.js absorbPlan`):
   menu photo, name the dish and the store in `title`, and in `pictureNote` say who eats it and
   where — never describe the food yourself. The owner can still pick the bare menu photo;
   `post` with any other subject is made by the creator in the **people look** (owner's
-  approval, 2026-11-20): a real-looking photo of Shoofi's presenters — a man (short beard,
-  broad build), a woman (bob, round glasses), the man's friend (curly hair) and the woman's
-  friend (long wavy hair), one or two of them, cast by the story — in an everyday moment,
+  approval, 2026-11-20): a real-looking photo of Shoofi's presenters, cast by the story ([«The picture tells it without words»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#the-picture-tells-it-without-words):
+  e.g. two friends of one gender for a referral, the family for a family meal) — in an everyday moment,
   with two short lines of text set on it by code. So **name the occasion in `title`**, and in
-  `pictureNote` describe only the moment: who (the man, the woman, both), doing what, where
+  `pictureNote` describe only the moment: who (the man, the woman, both, two friends, the family), doing what, where
   (a home, or a street of our towns) — never food, never Shadi, never "no text on the picture".
   Shadi stays for explainers and reels;
   `story` with a subject that is not a dish is drawn by the creator too — the tall picture with
@@ -518,7 +516,7 @@ and stores it (`shoofi-server services/marketing/social-plan.js absorbPlan`):
   the text on the picture: one short line**, and `pictureNote` describes the scene;
   `reel` with a subject is made by the creator too (owner, 2026-11-20, after scoring a hand-made
   one 5): **12 seconds, three 4-second shots of the presenters in ONE small scene**, two short
-  lines of text on each shot, a music track, no voice; with a dish subject they eat that dish.
+  lines of text on each shot, the sound of [«Video and sound»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#video-and-sound); with a dish subject they eat that dish.
   Write `pictureNote` as three beats — the hook (the feeling, or the order arriving in a Shoofi
   bag), the middle (the dish or the idea in action), the close (they look at the camera) — one
   place, small movements, nothing that must be counted from shot to shot. **It costs about as

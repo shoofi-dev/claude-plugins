@@ -29,8 +29,9 @@ what, where each one stands, or what it cost.
    owner's CORE in the `shoofi-domains` plugin (its ad-packages CORE). Never
    contradict it; when it says *planned*, the thing does not exist yet.
 3. The marketing-manager's CORE for the hub, the draft → approve gate and the offers you may
-   promote — and **its §4g for «צור»**, the one place pictures are made (places, look, pins, fonts,
-   the presenters and dish rule, consent).
+   promote — and **its §4g for «צור»**, the one place pictures are made (places, look, pins). The
+   brand rules (fonts, the presenters, the dish, consent) are the brand book's — your CORE's hierarchy
+   block links each one.
 
 ## Hard limits
 - **Never sell, book, hold, cancel, charge or refund.** A person does that in the «חבילות» tab.

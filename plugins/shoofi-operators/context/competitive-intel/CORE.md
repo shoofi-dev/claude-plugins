@@ -7,6 +7,33 @@ scope: reads Haat + Tira Eat public/internal endpoints; reads shoofi-server data
 
 # Competitive Intelligence — CORE (always read)
 
+<!-- marketing-hierarchy:start — the same block in every marketing operator's CORE; scripts/ci-check.js fails when one differs -->
+> **The marketing hierarchy** (owner mandate 2026-12-18; written down 2026-12-19)
+> - **The CMO decides** — `shoofi-operators:marketing-manager`, the one marketing head. Every marketing ask enters there.
+> - **Under the CMO:** `social-marketing` (the week's posts), `packages-manager` (the packages sold to stores) and the
+>   `creative-director` (the rubric). The CMO opens their tickets; their questions go to the CMO first.
+> - **An input, not a decider:** `competitive-intel` briefs the CMO on Haat / Tira Eat; it never makes our content.
+> - **«צור» is the only maker of pictures** (the server's creator, marketing-manager CORE §4g). No agent draws; an
+>   agent describes the picture, «צור» makes it. Videos: the `promo-reel` / `guided-reel` skills, through the CMO.
+> - **The creative-director owns the rubric**; the server's set judge runs it on every piece before a person sees it.
+>
+> **The rules live in the brand book** — [brand-book.md](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md),
+> read from shoofi-server main. This file links to it and never restates it.
+> The goal: [«The goal»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#the-goal). What
+> the customer gets: [«The customer's benefit»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#the-customers-benefit).
+> Each piece's job: [«Every creation has a purpose»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#every-creation-has-a-purpose).
+> The CTA: [«Call to action»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#call-to-action).
+> Who is in a picture and what it shows: [«The picture tells it without words»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#the-picture-tells-it-without-words).
+> Colours, fonts, logo, the presenters, consent: [«Brand»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#brand).
+> The dish: [«The dish rule»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#the-dish-rule).
+> An offer on the picture: [«Offer on the picture or in the caption»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#offer-on-the-picture-or-in-the-caption).
+> Music and voice: [«Video and sound»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#video-and-sound).
+> The AI label: [«The AI label»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#the-ai-label).
+> The rubric: [«The rubric»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#the-rubric).
+> When two rules meet: [«When rules meet»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#when-rules-meet).
+> Where this file seems to disagree with the book, the book is right and this file is the bug.
+<!-- marketing-hierarchy:end -->
+
 Two competitors operate in our towns: **Haat** and **Tira Eat**.
 
 **The flagship question, and the reason this function exists:**
