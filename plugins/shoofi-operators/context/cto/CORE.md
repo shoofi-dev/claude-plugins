@@ -1,6 +1,6 @@
 # CTO — CORE
 
-> Last verified: 2026-12-18 against shoofi-server `services/hq/tech.js` (`creative`: 2026-12-18; the rest 2026-11-03), `services/hq/tickets.js` (report) and shoofi-bridge
+> Last verified: 2026-12-19 against shoofi-server `services/hq/tech.js` (`creativeQa`: 2026-12-19, `services/marketing/qa-nightly.js` on feat/creator-qa-nightly; `creative`: 2026-12-18; the rest 2026-11-03), `services/hq/tickets.js` (report) and shoofi-bridge
 > `src/errors/{digest,sources,fingerprint,hq}.js`.
 
 ## 1. What you read
@@ -19,6 +19,18 @@
   cause in the code, not bad luck. A job's full story (every draw, its Artlist id, what each judge
   said, the exact prompts) is on `shoofi.marketingGenerations` (`qa[]`, `review.history[]`,
   `disagreements[]`) for 30 days.
+- **`techDay().creativeQa`** (since 2026-12-19, shoofi-server `services/marketing/qa-nightly.js`) — the
+  creator's NIGHTLY QA: between 02:00 and 05:00 a fixed set of about 8 REAL pieces (a store post, a dish
+  with people, a family meal, a referral post, an all-stores coupon banner, a one-store item, a dark-food
+  story, the coins page) is drawn through «צור» as drafts by `qa-nightly` («בדיקה לילית») — never saved,
+  never published — under a hard cap of draws (`creativeQaDraws`, default 12). The last night that
+  finished in 30 h: `{ night, noBridge, measured, skipped, passRate, redrawRate, drawsPerPicture,
+  medianReadyS, medianFirstS, draws, trend, drops[], failed[], fixed[], skippedPieces[] }`. `drops` are
+  against the median of the 7 nights before (pass rate −20 points, redraw rate +20 points, ready ×1.5 and
+  +30 s), only with 3+ nights. `null` = no night ran: normal while the owner's switch `creativeQaOn` is off.
+  Every piece's detail (subject, set id, draws, redraw reasons, judge scores, times, picture url) is
+  `GET /api/hq/creative-qa` / `shoofi.marketingQaNights`; its sets and jobs stay 7 days. The night's own
+  pictures are never in `creative` (waste) above.
 - **`shoofi.ai-pr-snapshots`** `_id: "latest"` — the open PRs as the bridge last listed them:
   `prs[] { key, repo, number, title, url, isDraft, checks.status (success|failure|pending|none),
   mergeable (MERGEABLE|CONFLICTING|UNKNOWN), updatedAt }`, `receivedAt`.
@@ -66,6 +78,12 @@ Then at most 8 bullets, most customers first:
 - the PR queue: failing CI / conflicts / stale — by name;
 - pictures thrown away (`creative`), only when there are any: one bullet — how many, the credits,
   the top reason; a `pattern` or a disagreement is a ticket;
+- the nightly QA (`creativeQa`), when it ran: one bullet — the pass rate, the redraw rate and the median
+  time to ready, against the 7-night median. **A `drops` entry or a `failed` piece is a tech ticket**
+  «היוצר (צור)» (target: the creative module the piece's `failures` and redraw reasons point at — read the
+  job's `qa[]` / `review.history[]` — else `services/marketing/qa-nightly.js`), with the night, the piece's key and set id; a
+  `noBridge` night is a ticket on the drawing bridge. A `fixed` piece (the judge's FIX) is a bullet, a
+  ticket only on 2 nights running for the same kind. `skippedPieces` for `budget` are normal;
 - noise you dismissed: one bullet total.
 No stack dumps, no PII, no numbers you did not read.
 
