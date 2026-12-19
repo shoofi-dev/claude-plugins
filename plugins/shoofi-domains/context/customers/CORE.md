@@ -925,7 +925,19 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       `REDRAW_CODES` (wrong dish, invented food, fake text, wrong mark, bad hands…). A group's head count is
       said first and last in the prompt, and a head-count refusal on a redraw keeps a good earlier draw
       (reviewer score ≥ 70, `engine.goodEarlierDraw`). The bag is put where the geometry allows
-      (`geometry.bagLine`: held at the chest / on the table edge, inside its band). Then the whole set / reel is judged once
+      (`geometry.bagLine`: held at the chest / on the table edge, inside its band). **Round 3** (2026-12-19,
+      shoofi-server feat/creator-round3): a FAMILY on a story sits in depth at the table (`layouts.GROUP`,
+      `geometry.group`: parents' heads 40–46%, children's 46–55%, table from 58%, the meal on its near half, the
+      bag on its FAR half beside a parent) — not for a reel's shot; a family's clothes are named person by person
+      (`own-brand.wardrobeOf`, from the set's id: one parent + at most one child in lime, the rest named neutrals);
+      two dishes on a story use `story_pair` (one table, each once — `story_stack` needs three) and any background
+      with 2+ dishes carries `ONE_PHOTO` (never a collage); an offer for ALL / SOME stores
+      (`facts.storeScopeOf`) is told to the brief, director, reviewer and set judge as Shoofi's world only — never
+      one store's food, logo or packaging (a false claim for the judge); a story whose calm area is too small puts
+      its words in a free strip above/below the food or on their own opaque band (`placement.tallFallback`,
+      `placement.solid`), never on the food, and the composed free fix moves words before shading them. A brief with "no people" is never a courier
+      scene (`engine.hasCourier`: a parked scooter alone no longer pulls in `DELIVERY_LINE`).
+      Then the whole set / reel is judged once
       (`creative/set-judge.js`, the creative-director rubric; shoofi-server docs/creative-engine.md).
     - **How long a picture took** (2026-12-13, `creative/timing.js`): `job.timing` keeps `startedAt`
       (runBrief's claim; a revision starts a new clock), one `draws[]` entry per background drawn
