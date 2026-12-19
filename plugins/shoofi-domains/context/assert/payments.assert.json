@@ -119,6 +119,7 @@
         {"file": "routes/order.js", "regex": "paymentProvider: 'HYP_TOKEN',", "desc": "reference 7b: HYP saved-card flow events carry paymentProvider HYP_TOKEN — how the live alert tells HYP from ZCredit"},
         {"file": "services/hq/live-health.js", "regex": "eventType: \\{ \\$in: \\[\"payment_success\", \"payment_failed\"\\] \\}", "desc": "reference 7b: HQ live health reads payment_success / payment_failed from orderFlowEvents"},
         {"file": "services/hq/live-health.js", "regex": "\"paymentAuth.status\": \"capture_failed\", \"paymentAuth.captureAttemptedAt\"", "desc": "reference 7b: a failed J5 capture is read from the store order (no flow event)"},
+        {"file": "services/hq/live-health.js", "regex": "if \\(isIssuerDecline\\(ev\\)\\) continue;", "desc": "reference 7b: CCode 4 issuer declines are left out of the live-health per-store failure rate"},
         {"file": "services/hq/stolen-cards.js", "regex": "const STOLEN_CCODE = \"2\";", "desc": "reference 7b: a stolen-card decline is HYP CCode 2 (the urgent HQ stolen-card push)"},
         {"file": "services/hq/stolen-cards.js", "regex": "const STOLEN_TEXT_RE = /\\^\\\\s\\*גנוב/;", "desc": "reference 7b: ZCredit has no CCode on the flow event — a stolen decline is an error starting with גנוב"},
         {"file": "services/hq/stolen-cards.js", "regex": "zc\\.Card4Digits", "desc": "reference 7b: a ZCredit decline keeps the card digits at ccPaymentRefData.paymentData.data.Card4Digits"},
