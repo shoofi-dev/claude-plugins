@@ -675,6 +675,22 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
   (2)× the limit **medium/20, recorded only** (`details.softBand`); beyond it high/55, which
   overrides trust (since 2026-11-20 — 3015-0479, a 71-order customer 115 m off, was held
   critical; 30-day replay: 105 fewer holds, 95 of them completed).
+  The rule only runs when the order carries `currentLocation`; without it the result is
+  `details.noCurrentLocation: true`, low/0. In the 7 days to 2026-12-13 only 1175 of 2078
+  delivery orders carried one (iOS 1.0.24 921/1578, Android 1.0.24 240/306), which let
+  5434-9816 and 5747-9507 through while the customer was far from the chosen saved address.
+  Since shoofi-app `feat/force-location-on-delivery` a new app version sends it on a delivery
+  order unless the phone fails technically (no fix in 8 s and no recent cached one, or
+  expo-location erroring — `checkout_delivery_location` `sent_without_location`); old app
+  versions, web, admin edits and **twin orders** (twin create routes don't read
+  `currentLocation`) can still arrive without it.
+  **Expect more holds once it ships.** 30 days to 2026-12-13: 561 of 4960 delivery orders that
+  carried a location (11%) were held for distance >200 m (503 of them for distance alone; median
+  customer had 33 orders), and ~85% of those were then approved and delivered (statuses 3/11),
+  30 cancelled by an admin. A held order reached the store a median 3.3 min later (p90 8.6 min)
+  vs 0.3 min. The 3031 delivery orders that had no location will now be checked too; at the
+  same rate that is ~340 more holds a month. An iPhone with Precise Location off sends a point
+  that can be kilometres off, which this rule also holds.
   **Re-orders (since 2026-12, shoofi-server `fix/HIGH-RISK-fraud-active-delivery-same-address`).**
   Order 9482-6640 (burger-house, 2026-12-04) went through with score 0 while the same customer's
   1263-7480, 24 minutes earlier, same address and cart, was ready and waiting for its courier.
