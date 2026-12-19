@@ -868,7 +868,24 @@
         {"file": "services/kopa/enabled.js", "regex": "const enabled = !!doc && doc\\.enabled === true;", "desc": "CORE invariant 22: only enabled === true is ON"},
         {"file": "services/kopa/store-data.js", "regex": "STORES: \"kopaStores\"", "desc": "CORE invariant 22: the switch lives in shoofi.kopaStores"},
         {"file": "services/kopa/enabled.js", "regex": "return res\\.status\\(503\\)", "desc": "CORE invariant 22: a DB error fails closed"},
-        {"file": "routes/kopa/admin-stores.js", "regex": "const KOPA_ADMIN = \\[auth\\.required, checkAdminRole\\(\\[\"admin\"\\]\\)\\];", "desc": "CORE invariant 22: the admin switch is admin (+ master) only"}
+        {"file": "routes/kopa/admin-stores.js", "regex": "const KOPA_ADMIN = \\[auth\\.required, checkAdminRole\\(\\[\"admin\"\\]\\)\\];", "desc": "CORE invariant 22: the admin switch is admin (+ master) only"},
+        {"file": "services/marketing/creative/focus.js", "regex": "storeScopeOf\\(facts\\) === \"one\" \\? \"store_delivery\" : \"delivery\"", "desc": "CORE creator: a delivery offer of ONE store is store_delivery (its food arriving, a courier optional)"},
+        {"file": "services/marketing/creative/review.js", "regex": "store_delivery: \\[\"delivery\", \"food\", \"goods\"\\]", "desc": "CORE creator: the independent read accepts the store's food for one store's delivery offer"},
+        {"file": "services/marketing/creative/set-judge.js", "regex": "storeDeliveryLine\\(", "desc": "CORE creator: the set judge is told the one-store delivery rule"},
+        {"file": "services/marketing/creative/feedback.js", "regex": "judge: judgeSnapshot\\(job\\)", "desc": "CORE creator: each vote keeps the set judge's verdict"},
+        {"file": "services/marketing/creative/trust.js", "regex": "judge: judgeRowOf\\(votes\\)", "desc": "CORE creator: the trust report compares the set judge with the votes"},
+        {"file": "services/marketing/brand-book.md", "regex": "^## The goal$", "desc": "shoofi-operators' marketing COREs link the brand book's «The goal» section by its anchor"},
+        {"file": "services/marketing/brand-book.md", "regex": "^## The customer's benefit$", "desc": "shoofi-operators' marketing COREs link the brand book's «The customer's benefit» section by its anchor"},
+        {"file": "services/marketing/brand-book.md", "regex": "^## Every creation has a purpose$", "desc": "shoofi-operators' marketing COREs link the brand book's «Every creation has a purpose» section by its anchor"},
+        {"file": "services/marketing/brand-book.md", "regex": "^## The picture tells it without words$", "desc": "shoofi-operators' marketing COREs link the brand book's «The picture tells it without words» section by its anchor"},
+        {"file": "services/marketing/brand-book.md", "regex": "^## Call to action$", "desc": "shoofi-operators' marketing COREs link the brand book's «Call to action» section by its anchor"},
+        {"file": "services/marketing/brand-book.md", "regex": "^## Brand$", "desc": "shoofi-operators' marketing COREs link the brand book's «Brand» section by its anchor"},
+        {"file": "services/marketing/brand-book.md", "regex": "^## The dish rule$", "desc": "shoofi-operators' marketing COREs link the brand book's «The dish rule» section by its anchor"},
+        {"file": "services/marketing/brand-book.md", "regex": "^## Offer on the picture or in the caption$", "desc": "shoofi-operators' marketing COREs link the brand book's «Offer on the picture or in the caption» section by its anchor"},
+        {"file": "services/marketing/brand-book.md", "regex": "^## Video and sound$", "desc": "shoofi-operators' marketing COREs link the brand book's «Video and sound» section by its anchor"},
+        {"file": "services/marketing/brand-book.md", "regex": "^## The AI label$", "desc": "shoofi-operators' marketing COREs link the brand book's «The AI label» section by its anchor"},
+        {"file": "services/marketing/brand-book.md", "regex": "^## The rubric$", "desc": "shoofi-operators' marketing COREs link the brand book's «The rubric» section by its anchor"},
+        {"file": "services/marketing/brand-book.md", "regex": "^## When rules meet$", "desc": "shoofi-operators' marketing COREs link the brand book's «When rules meet» section by its anchor"}
       ]
     },
     "shoofi-app": {

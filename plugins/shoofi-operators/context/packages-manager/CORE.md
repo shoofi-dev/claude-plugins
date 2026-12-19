@@ -1,10 +1,31 @@
 # Packages Manager — CORE (always read)
 
-> **The brand book wins (owner, 2026-12-18).** `shoofi-server/services/marketing/brand-book.md` is the ONE source of the
-> company's goal (**orders first**; followers are the means), each piece's purpose and the **customer's benefit** (from
-> the database — e.g. a referral's rewards in `shoofi.store {id:1}.referralConfig`), the CTA (never "order now" on a
-> picture; the caption's last line, a video's end), the brand, the dish rule, the AI label (not sent for now) and the
-> order of authority. Read it from shoofi-server main. Where this file disagrees with it, the book is right — fix this file.
+<!-- marketing-hierarchy:start — the same block in every marketing operator's CORE; scripts/ci-check.js fails when one differs -->
+> **The marketing hierarchy** (owner mandate 2026-12-18; written down 2026-12-19)
+> - **The CMO decides** — `shoofi-operators:marketing-manager`, the one marketing head. Every marketing ask enters there.
+> - **Under the CMO:** `social-marketing` (the week's posts), `packages-manager` (the packages sold to stores) and the
+>   `creative-director` (the rubric). The CMO opens their tickets; their questions go to the CMO first.
+> - **An input, not a decider:** `competitive-intel` briefs the CMO on Haat / Tira Eat; it never makes our content.
+> - **«צור» is the only maker of pictures** (the server's creator, marketing-manager CORE §4g). No agent draws; an
+>   agent describes the picture, «צור» makes it. Videos: the `promo-reel` / `guided-reel` skills, through the CMO.
+> - **The creative-director owns the rubric**; the server's set judge runs it on every piece before a person sees it.
+>
+> **The rules live in the brand book** — [brand-book.md](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md),
+> read from shoofi-server main. This file links to it and never restates it.
+> The goal: [«The goal»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#the-goal). What
+> the customer gets: [«The customer's benefit»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#the-customers-benefit).
+> Each piece's job: [«Every creation has a purpose»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#every-creation-has-a-purpose).
+> The CTA: [«Call to action»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#call-to-action).
+> Who is in a picture and what it shows: [«The picture tells it without words»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#the-picture-tells-it-without-words).
+> Colours, fonts, logo, the presenters, consent: [«Brand»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#brand).
+> The dish: [«The dish rule»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#the-dish-rule).
+> An offer on the picture: [«Offer on the picture or in the caption»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#offer-on-the-picture-or-in-the-caption).
+> Music and voice: [«Video and sound»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#video-and-sound).
+> The AI label: [«The AI label»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#the-ai-label).
+> The rubric: [«The rubric»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#the-rubric).
+> When two rules meet: [«When rules meet»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#when-rules-meet).
+> Where this file seems to disagree with the book, the book is right and this file is the bug.
+<!-- marketing-hierarchy:end -->
 
 > **Status (2026-12-18): the packages system is merged (2026-12-15)** — the server core, the HQ report, the
 > package running itself, billing (shoofi-server #843–#846, `routes/ad-packages.js`, `services/ad-packages/*`) and the
