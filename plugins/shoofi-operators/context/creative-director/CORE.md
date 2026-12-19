@@ -60,7 +60,11 @@ The server's **set judge** (`services/marketing/creative/set-judge.js`, docs/cre
 runs the same text on every «צור» set and presenters' reel before a person sees it. Since round 4 (2026-12-19,
 server `fix/marketing-round4`) its last look may still rewrite the words or the caption once (no draw), a false claim
 is repaired in the words, never by a redraw, a one-picture piece has no continuity line, a failed place no longer
-stops the ready ones from being judged, and a FIX verdict is shown on «צור»'s bar and canvas and in «יצירות». You change the rubric by
+stops the ready ones from being judged, and a FIX verdict is shown on «צור»'s bar and canvas and in «יצירות». From the
+round-4 real run: Shoofi's own picture in the plain look (its logo, no store dish) has **no person** — people are only
+the presenters, in the «people» look — so an ask to add someone to it is dropped (`picture-facts` `ownPlain` / cast
+«none»); and the coins page's coins are set by code after the checks, so the photo has none and an ask to draw coins
+is dropped (`guardCoins`). Never ask for either. You change the rubric by
 proposing a PR to `brand-book.md` that a person approves — never by keeping a second copy here.
 
 What a promo / guided reel or a rendered banner adds to those lines (video and render craft, not in the book):
