@@ -286,6 +286,11 @@ Never a restricted category — the brand book's [«Never promoted»](https://gi
 them from your day's gaps (`services/marketing/restricted.js`), «צור» refuses the subject (409 `restricted`) and the
 weekly plan drops such a slot. If you meet one anyway, do not suggest it.
 
+Two pages have a fixed shape (owner, 2026-12-19): **«הזמן חברים»** is two friends — its post / story is in the
+«people» look by default (server `creation-sets` `PEOPLE_PAGES`; «צור» opens with «תמונה עם אנשים»; `look: null`
+keeps the regular picture, which then shows no person at all). **The coins page's post** carries its words and the
+coin stack set by code (`coinsPage`) — the photo never draws coins.
+
 ### 4g. «צור» — the one place things are made (the creator)
 **Every marketing picture and text is made in «צור»** (owner, 2026-11-22: one creation screen), and its rules apply **by
 place** — the same creator, told which place it is making for. Every agent that needs a picture (social-marketing's
