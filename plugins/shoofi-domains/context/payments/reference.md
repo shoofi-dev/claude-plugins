@@ -293,6 +293,11 @@ reference C5.
   - **Missing / `null`** (exception branches, unverified hosted-page session) or a
     ZCredit Apple Pay placeholder's `{success:false, error}` (the error the app
     reported): **never** read as "not charged".
+  - **`chargeAttempt.status: "charging"` with no `ccPaymentRefData`** (CORE invariant 16):
+    the provider was called and nothing recorded the answer. A process death after the
+    charge, or a request that is still running. **Check the provider.** `done` / `failed`
+    match the `ccPaymentRefData` written in the same update. Orders before 2026-12-18 have
+    no `chargeAttempt`.
   - `authorized` never appears on a `"0"` order: it is written in the same update that
     moves the status on. `pending` is only ever `invoiceStatus`.
   - ⚠️ The ZCredit record keeps the request `payload`, including the card token and CVV
@@ -369,6 +374,10 @@ declines from 46 customers, and every one of them paid later.
 5. **Coins/coupons settle only AFTER payment success**; failures are logged CRITICAL for
    manual reconciliation, never rolled back against an irreversible capture.
 6. **Order dedup lock** (Redis `SET NX` + fallback + 30s window) prevents double charges.
+6a. **A charge in flight is not repeated** (CORE invariant 16): `chargeAttempt` is written
+   and awaited before the provider call, and closed in the result's `$set`. A same-key retry
+   of an order still `charging` gets 429 `ORDER_IN_PROGRESS`; a twin group still `charging`
+   is not sent to the provider again.
 7. **Cancel money is settled once, and "nobody decided" is recorded as such** (CORE invariant
    12, orders CORE invariant 27): `cancelMoneyDecision` ∈ keep/refund/undecided;
    `paymentAuth.refundRequiredReason` reasons written on cancel are `captured_before_cancel`,
