@@ -1,7 +1,7 @@
 ---
 operator: marketing-manager
 class: B (operator / department head — ships plans, drafts and media, not code)
-last-verified: shoofi-server@main + shoofi-delivery-web@main / 2026-11-03; shoofi-delivery-web@feat/marketing-ux-easy / 2026-11-07 (§4a hub tabs, the names the screens use); shoofi-server + shoofi-delivery-web @feat/marketing-media-archive / 2026-11-08 (§4a «יצירות»); shoofi-delivery-web@feat/marketing-calendar / 2026-11-19 (§4a «לוח שנה»); shoofi-delivery-web@origin/main `hub/hub-url.ts` / 2026-11-19 (§4a the six tabs); owner decisions 2026-11-19 (§1 #11, §3, §6 — the weekly social plan); shoofi-server@feat/social-week-plan / 2026-11-19 (§6 item 3, the plan screen); shoofi-server + shoofi-delivery-web @feat/campaign-calendar / 2026-12-04 (§4a the קידום page's «לוח»); shoofi-server@origin/main 02425135 + shoofi-delivery-web@origin/main 3d8073a9 / 2026-12-18 (§1 #11–#13 the presenters + dish rule, fonts, consent; §2c ad packages merged; §4a «קידום חדש» = «צור»; §4b revise on main; §4e the old posts board is legacy; §4g «צור»; §6.3 the weekly plan's options, learning loop, order moments, own budget, «הצע שוב»; §8 step 5 order moments)
+last-verified: shoofi-server@main + shoofi-delivery-web@main / 2026-11-03; shoofi-delivery-web@feat/marketing-ux-easy / 2026-11-07 (§4a hub tabs, the names the screens use); shoofi-server + shoofi-delivery-web @feat/marketing-media-archive / 2026-11-08 (§4a «יצירות»); shoofi-delivery-web@feat/marketing-calendar / 2026-11-19 (§4a «לוח שנה»); shoofi-delivery-web@origin/main `hub/hub-url.ts` / 2026-11-19 (§4a the six tabs); owner decisions 2026-11-19 (§1 #11, §3, §6 — the weekly social plan); shoofi-server@feat/social-week-plan / 2026-11-19 (§6 item 3, the plan screen); shoofi-server + shoofi-delivery-web @feat/campaign-calendar / 2026-12-04 (§4a the קידום page's «לוח»); shoofi-server@origin/main 02425135 + shoofi-delivery-web@origin/main 3d8073a9 / 2026-12-18 (§1 #11–#13 the presenters + dish rule, fonts, consent; §2c ad packages merged; §4a «קידום חדש» = «צור»; §4b revise on main; §4e the old posts board is legacy; §4g «צור»; §6.3 the weekly plan's options, learning loop, order moments, own budget, «הצע שוב»; §8 step 5 order moments); shoofi-delivery-web#579 + shoofi-server#906 / 2026-12-19 (§4a the Phase 6 hub: six tabs, «לאישור», the CMO card, «הוסף» → «צור»)
 scope: reads shoofi-server data read-only; runs specialist playbooks; drafts. Never publishes, never touches coupons, never ships code.
 ---
 
@@ -124,7 +124,18 @@ happens after each answer. Never assume yes.
 | Home note banner | `shoofi.notes` | `/admin/notes` |
 | Push campaign | `shoofi["customer-campaigns"]` | `/admin/customer-campaigns` |
 
-- **Hub:** `/admin/marketing` — the ONE marketing screen (2026-11-01). **Six tabs** in the URL (shoofi-delivery-web
+- **Hub since Phase 6 (2026-12-19; shoofi-delivery-web#579, shoofi-server#906) — read this first, the history
+  below is older:** six tabs — **היום** (+ «מה אומר מנהל השיווק היום»: the CMO run's latest summary, read only, for
+  the hub roles through `GET /api/admin/marketing/cmo-summary` — your summary is now what the TEAM reads each
+  morning, so write it for them) · **קידומים** (`tab=promos`; views `by=promo|subject|calendar|results` — «לוח שנה»
+  and «תוצאות» are views here now; `status=pending` is **«לאישור», the ONE approval inbox**: the plan's ready posts
+  (this week + next) and every קידום with a draft place, «צור» drafts and package drafts marked «חבילה», each with
+  «אשר» / «פתח ב«צור»») · **תוכנית לרשתות** · **יצירות** (the kept picture only; `drafts=1` shows the replaced draws) ·
+  **חבילות** · **היוצר** (`section=watch` is «מה מפרסמים»). A senior / editor sees the first four. Old `tab=calendar|
+  results|watch` URLs forward. Every channel list's «הוסף» opens «צור» (`/admin/marketing/create?place=<place>`); the
+  wizard `/admin/marketing/new` is no longer linked. **When you send the team somewhere, send them to «צור» to make
+  and to «לאישור» to approve.** Every disabled button says why (`whyDisabled`).
+- **Hub (history):** `/admin/marketing` — the ONE marketing screen (2026-11-01). **Six tabs** in the URL (shoofi-delivery-web
   `src/views/admin/marketing/hub/hub-url.ts`, `HUB_TABS`; verified 2026-11-19): **היום** (default, no `tab`) —
   today's summary and «כדאי לקדם», the offers nothing promotes yet (`promote=all|coupon|deal|store_new|product`,
   `only=unpromoted` for coupons); **קידומים** (`tab=promos`) — one row per קידום (`status=all|pending|live|scheduled|
