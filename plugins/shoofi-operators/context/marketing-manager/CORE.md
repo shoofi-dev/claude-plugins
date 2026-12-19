@@ -282,6 +282,9 @@ Coupons (`/admin/coupons`, drafts `/admin/coupons/drafts`, phone-list campaigns
 `/admin/coupon-campaigns` — kept separate from the wizard), promotions/deals
 (`/admin/promotions`), referrals (`referralConfig` on `shoofi.store {id:1}`), new-store window
 (`launchDate` + `newStoreWindowDays`, default 30).
+Never a restricted category — the brand book's [«Never promoted»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#never-promoted) (2026-12-19): the server drops
+them from your day's gaps (`services/marketing/restricted.js`), «צור» refuses the subject (409 `restricted`) and the
+weekly plan drops such a slot. If you meet one anyway, do not suggest it.
 
 ### 4g. «צור» — the one place things are made (the creator)
 **Every marketing picture and text is made in «צור»** (owner, 2026-11-22: one creation screen), and its rules apply **by
