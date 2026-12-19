@@ -106,10 +106,18 @@ check follows it, so accepting a `5` order overwrites it to `1` (or `14`/`15`);
 order is a 404. Anything else is **`409 {message: "הסטטוס כבר עודכן", code:
 "STATUS_ALREADY_CHANGED", currentStatus}`**, the same body the PENDING guard returns with a
 400. None of these early answers runs a side effect (websocket, `status_change` flow event,
-feedback push, customer or driver push). It exists because a stale partner card could write
+feedback push, customer or driver push); each writes only an `order_update_rejected` flow event,
+not awaited (CORE invariant 36). It exists because a stale partner card could write
 `10`/`11` over a support cancel (`7`): an un-cancel that left the COMP coupon, the compensation,
 the coins refund and the `-3` booking in place. A dashboard token (`roles`) is exempt on
-purpose, so support's behaviour is unchanged. Fields: `status`, `statusUpdatedAt`,
+purpose, so support's behaviour is unchanged. **A repeated status** (the body's `status` equals
+the order's, as strings; cancels `4,5,7,8,9` excluded) is answered the same `200 {unchanged:
+true}` for EVERY caller, dashboard included, with no side effect and no `completedAt` rewrite;
+other body fields are still written (`services/orders/repeat-status-guard.js`, CORE invariant 2,
+2026-12-03). It writes no `order_update_rejected` event (it is not a refusal), only a winston
+`order/update repeated status: no side effects` info line. The status write is a claim
+(`$nin` of the target), so concurrent same-status calls produce one transition and one set of
+pushes. Fields: `status`, `statusUpdatedAt`,
 `statusUpdateReason`, `completedAt`, `viewdAt`, `isViewd`, `isPrinted`, `orderDate`.
 **`readyMinutes` is NOT an order field** — accept takes it as a request param and does not
 persist it (~0% of prod orders carry it; only `/update-start-preparing` writes it, on future
@@ -164,6 +172,8 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
 - **Place** (`twin-order.js`) validates BOTH sides' coins before inserting
   either; inserts a skeleton order into each store with
   `twinGroup:{groupId, role, peerAppName, peerOrderId, ...}`; pushes both snapshots.
+  Each leg's `storeData` is its store's doc through `toOrderStoreData` (the public allowlist,
+  CORE invariant 40) — never the whole store document (it holds `accounting` and `hyp`).
 - **Pay** (`781`) = **one combined ZCredit capture** for both totals + fee → both
   sides `6`. No partial-refund coordination (single capture).
 - **Fee**: customer always pays the full base delivery fee; coupons never reduce
@@ -245,6 +255,17 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
   Before 2026-11-06 undo's group write went to `db.twinOrderGroups`, aliased to the empty
   `twin-order-groups`, so it never restored a group. All three write `orderFlowEvents` on both
   legs (`twin_cascade_cancel`, `twin_degrade`, `twin_undo_degrade`) with the admin as actor.
+- **The customer is told about a degrade (D6, CORE invariant 37, 2026-11-25).** The dropped leg is
+  cancelled directly by the service, never through `/api/order/update`, so no status push ever
+  reached the customer for it and the dropped order simply left the active list.
+  `degradeToSingle` now starts `notifyCustomerTwinPartCancelled` (not awaited, never throws): push
+  `type: twin_part_cancelled`, `data.orderId` = the KEPT order's `_id`, `data.cancelledAppName`,
+  `data.groupId`, product's text «تم إلغاء جزء من طلبك. لن تدفع ثمن الجزء الملغي من الطلب.» /
+  «חלק מההזמנה שלך בוטל. לא תחויב על החלק שבוטל.» in the kept order's language. Skipped when
+  the kept order is itself cancelled; nothing is sent on `undoDegrade`. The customer's active list
+  shows `twinPartCancelled { storeName, at }` on the kept order (§5). The `twin_group_degraded`
+  websocket frame carries `cancelledAppName` + `keptAppName` beside `cancelledSide`/`keepSide`,
+  and now reaches the customer app (`shoofi-shopping`; it was sent to `"shoofi-app"` and dropped).
 - Never route twin peer transitions through `/api/order/update` — use the services (recursion).
 
 ## 5. Data model — the join map (memorize the snapshot trap)
@@ -259,6 +280,14 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
   server-side; `surcharge`, `extrasPrice` and the names are ticket snapshots. `comboIssues`
   is never persisted on an item (amend strips it); creation keeps them under
   `serverPricing.comboIssues`. CORE invariants 11–12.
+- **`orders.storeData`** = the store copy readers display (names, logo, cover, phone, location,
+  address, ready range, `appName`/`_id`). Single orders: the app's ten-field snapshot. Twin legs:
+  `toOrderStoreData(store)`. Customer and partner reads (and the amend response) strip it again
+  on the way out. Never put a private store field here; the allowlist is
+  `ORDER_STORE_DATA_FIELDS` (`utils/order-store-data.js`). `book-delivery.order.storeData`,
+  `compensations.order.storeData` / `compensations.store` and the compensation lists a store
+  report saves are copies of it, trimmed on write and on read by their own domains.
+  CORE invariant 40.
 - **`orders.serverPricing`** = the create-time shadow (`utils/order-pricing-shadow.js`):
   `{ computedAt, serverOrderPrice, serverOriginalOrderPrice, serverTotal, serverCouponDiscount,
   clientOrderPrice, clientTotal, clientCouponDiscount, orderPriceDrift, totalDrift,
@@ -320,6 +349,13 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
   admin order-monitoring + the `investigate-order` skill. Traps:
   - **No TTL, no retention.** `cleanupOldEvents` (`centralized-flow-monitor.js`) is never
     called; history runs back to 2025-07-24 (~11.8M docs, 2026-10-06).
+  - **The customer phone is kept on purpose** (owner's call, 2026-11-29): `delivery_booked`
+    carries `metadata.customerPhone`, the delivery-side events `metadata.customerInfo.phone`
+    (`services/delivery/book-delivery.js`, `routes/delivery/*`). Support reads it off the event in
+    the monitoring screen — do not strip it as "unread PII" (server#721 did and was closed).
+  - **A failed write after the status is saved is not the route's answer:** `/api/order/update`
+    writes `status_change` through `trackOrderFlowEventSafe` (delivery CORE invariant on the
+    rethrow), so a monitor failure leaves the status changed, answered 200, with no event row.
   - **`status_change` from `/api/order/update` names the token's person since 2026-11-17**
     (CORE invariant 33, `resolveOrderUpdateActor`): `actorType` `store` (partner tablet, name from
     `shoofi.storeUsers`), `admin` (admin token, or the admin behind an impersonation token, with
@@ -329,9 +365,18 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
     `actorType: "shoofi_support"` (from the body). Readers handle both: the admin
     `OrderFlowDashboard` labels admin/store/system, `services/kopa/orders.js` reads `admin` and
     `shoofi_support` as support and treats `store admin` / `system` as unnamed.
-  - **`order_viewed` `metadata.previousStatus` is always wrong** — `/update/viewd` reads it
-    from the order re-fetched *after* its `$set`, so it equals the new status. Pre-accept
-    status (normally `6`) is not recorded there; take it from the prior event.
+  - **`order_viewed` `metadata.previousStatus` is wrong on rows before the
+    `feat/partner-action-trail` deploy** — `/update/viewd` read it from the order re-fetched
+    *after* its `$set`, so it equals the new status; take the pre-accept status (normally `6`)
+    from the prior event. Since then it is read before the write, and the row names the token's
+    person (`resolveOrderUpdateActor`; older rows say `"Store Admin"` / `actorType:
+    "store_admin"` for every accept) — CORE invariant 36.
+  - **The partner action trail** (CORE invariant 36): `order_update_rejected` (a refused
+    `order/update` or `order/update/viewd`; `status` is the order's UNCHANGED status, the ask is
+    `metadata.requestedStatus`), `order_printed`, `delivery_booking_requested` /
+    `delivery_booking_failed`, `order_item_collected`. These, `status_change`, `order_viewed`
+    and `order_amended` carry `metadata.appVersion` + `deviceId` (headers; `deviceId` null from a
+    build that does not send `device-id`). Join a device's presses on `metadata.deviceId`.
 - **`delivery-company.bookDelivery`** (Mongo collection `book-delivery`) carries three order keys:
   `bookId` = the order's short `orderId`, `originalBookId` = its full `originalOrderId`, and
   `appName` = the store's DB name. It mirrors `DELIVERY_STATUS` (`1` waiting_approve … `3`
@@ -363,7 +408,19 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
   - **Matched correctly:** `filterOutDeliveredOrders` (`utils/active-orders.js`, behind
     `GET /api/order/customer-active-orders`).
     - It reads delivered rows by `bookId ∈ …, appName ∈ …` (indexed) and projects `bookId`,
-      `appName`, `originalBookId` and `created`. It groups the rows by exact `appName|bookId`,
+      `appName`, `originalBookId`, `created`, and (since order tracking) `completedAt` +
+      `deliveredAt`.
+    - **The delivered card (D8, CORE invariant 37):** the endpoint passes
+      `keepDeliveredWithinMinutes: DELIVERED_CARD_WINDOW_MINUTES` (15). A delivered order whose
+      own row landed less than 15 min ago (`deliveredAt`, else `completedAt`; the later of two
+      rows) is KEPT and gets `order.deliveredAt` (ISO), set in place so the endpoint's
+      `storeOfOrder` Map still finds it. Older, or no readable instant: dropped as before. Default
+      window 0 = the old rule.
+    - **`twinPartCancelled`** (`attachTwinPartCancelled`, `services/order-tracking/twin-part-cancelled.js`,
+      after `attachFeedbackEligibility`): on an order with `twinGroup.degraded === true`,
+      `{ storeName: {ar, he} from shoofi.stores of twinGroup.peerAppName | null, at:
+      twinGroup.degradedAt ISO }`. One `shoofi.stores` read per page, only when needed; a failed
+      read gives null (the app hides the store line; the raw appName slug never reaches the card). It groups the rows by exact `appName|bookId`,
       because the two `$in`s are a cross product.
     - A row is the order's delivery (`isDeliveryOfOrder`) when `originalBookId ===
       order.originalOrderId`.
@@ -478,6 +535,20 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
 - **STOCK / menu**: `utils/order-stock.js` (shared with menu-catalog) — stock
   semantics only; coordinate on changes.
 - **NOTIFICATIONS**: `services/notification/*`, websocket, persistent-alerts, SMS.
+  **Customer order pushes (CORE invariant 37, `docs/order-tracking.md` in shoofi-server).** Every
+  push to the customer about an order carries `data = { type, orderId: <order _id>, orderNumber:
+  <short number>, appName: <store> }` (+ the sender's old keys, never overriding these four),
+  `type` ∈ `order_status` · `order_delay` · `twin_part_cancelled` · `order_delivered` ·
+  `courier_nearby` · `courier_arrived` (the courier's manual taps, delivery CORE invariant 23), and is sent
+  with `appType: "shoofi-shopping"`. `sendCustomerOrderPush` (`services/order-tracking/customer-push.js`)
+  does both and never throws; `customerOrderPushData` builds the data for a caller that sends
+  itself. `sendNotification` takes optional `localized: { ar: {title, body}, he: {title, body} }` +
+  `language` and picks the text by `language`, then the recipient's `customers.language`
+  (`"0"`/`"1"`), then Arabic. **appType:** `websocketService.sendToUser` matches the client's
+  registered appType exactly, and the customer app registers as `shoofi-shopping`; a sender
+  passing `"shoofi-app"` loses the websocket copy silently (the push still goes, because
+  `getCustomerByAppType` reads `shoofi.customers` for any appType but partner/driver). The rating
+  push (`feedback_request`) keeps its own data (`orderId` = short number, `orderObjectId`).
   ⚠️ The store-owner new-order alert does **not** come from `services/notification/*`
   directly — `sendStoreOwnerNotifications` (`routes/order.js`) delegates to
   `utils/persistent-alerts.js`, which inserts a `shoofi.persistentAlerts` doc and
@@ -522,6 +593,9 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
   the push token (`POST /api/customer/update-notification-token`, `alarmDeviceFields`
   validates; customers reference, Push tokens) and are mirrored to the owner's other store
   docs with it. Android ignores it (the channel's sound).
+  The courier app has the same thing for a new task, in its own rule
+  (`courierTaskPushFor`, `utils/courier-task-sound.js`, laid over the push data right after
+  `pushSoundFor`): delivery CORE invariant 28.
   **The websocket copy names the device the push goes to.** When a notification is sent on
   both channels, the frame carries `data.pushedTo` = the last 8 characters of the
   recipient's push token (`pushTokenTail`); absent when no push is sent. The partner app
@@ -601,6 +675,47 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
   (2)× the limit **medium/20, recorded only** (`details.softBand`); beyond it high/55, which
   overrides trust (since 2026-11-20 — 3015-0479, a 71-order customer 115 m off, was held
   critical; 30-day replay: 105 fewer holds, 95 of them completed).
+  **Re-orders (since 2026-12, shoofi-server `fix/HIGH-RISK-fraud-active-delivery-same-address`).**
+  Order 9482-6640 (burger-house, 2026-12-04) went through with score 0 while the same customer's
+  1263-7480, 24 minutes earlier, same address and cart, was ready and waiting for its courier.
+  Two rules, both in `routes/order-fraud-detector.js`, both riskLevel `high`, both **same store
+  only** (Sari, 2026-12-06): the earlier order must be from the store the incoming order is
+  created in. "Same store" = the store DB the past order was read from
+  (`getCustomerOrdersAcrossStores` stamps it as `_fraudSourceStore`; `isSameStore`) against the
+  create path's `appName` (`db = req.app.db[appName]`). The order document's own `appName`
+  field is **not** used (legacy rows carry `"shoofi-app"`). A twin leg lives in, and is listed
+  in `customers.orders[]` under, its own store, so a twin's other-store leg never counts as this
+  store. **Both hold a trusted customer too**, the same way a high location gap does:
+  `shouldBlockCustomer` sets `trustApplies = isTrustedCustomer && !locationDistanceFlagged &&
+  !reorderFlagged` and records which signal overrode trust in `trustBypassedBy`
+  (`locationDistance` / `activeDelivery` / `sameAddressReorder`). Every other rule, including a
+  store-side active order (`1`/`6`, any store, as before) and check 2's past-order pairs, keeps
+  the trusted pass:
+  - `checkActiveOrdersAndDeliveries`: a past order created in the last 24 h is **active** when
+    its store status is `1`/`6` (`ACTIVE_STORE_ORDER_STATUSES`, any store), or it is from the
+    **same store** and its own `delivery-company.book-delivery` row is in delivery status
+    `1`/`2`/`3`/`5` (`ACTIVE_DELIVERY_STATUSES`). So a same-store ready order (`2`/`3`/`11`)
+    stays active until the delivery is `4` (delivered) or cancelled (negative). The row is
+    found with `deliveryRowFilterForOrder` (CORE invariants 22-23, never `bookId` alone);
+    cancelled orders (`4`/`5`/`7`/`8`/`9`) are not looked up. Address-blind: a second same-store
+    order to another address while the first is on the road is held too. Another store's
+    delivery on the road never counts. Before: it read the empty legacy `bookDelivery`
+    collection by `customerId` (book-delivery rows have no `customerId`), so the delivery half
+    never matched anyone.
+  - `checkOrderTimingPatterns` check 3: the **incoming** order pairs with a past order inside
+    `orderTimeWindowMinutes` (120 in prod) **only when both are deliveries from the same store
+    to the same address** (`isSameDeliveryAddress`: saved address `_id` when both have one,
+    else pins within `SAME_ADDRESS_MAX_METERS` = 50; missing data is never "same"). Pickup
+    orders and cancelled past orders never pair. Check 3 adds score and reason («הזמנה נוספת
+    מאותה חנות לאותה כתובת תוך N דקות») only when check 2 found nothing, so 2+ past orders score
+    as before (check 2 pairs past orders with each other, any store, any address).
+    `details.sameAddressIncoming` is set whenever the incoming order has such a pair, also
+    beside check 2's pairs (`details.sameAddressPairs`); that flag is what overrides trust.
+  - The active-delivery signal that overrides trust is `activeDeliveriesCount > 0` only.
+  - Tests: `test/integration/order-fraud-active-and-same-address.js` (9482-6640 regression,
+    different-address and different-store negatives, twin-leg store identity, collision decoys,
+    trusted customers held by both re-order signals and passed by every other rule).
+  - 30-day prod replay (2026-12-06): see the server PR.
 - **GROWTH/COINS (secondary)**: `coinsService`, `worldCupService`, attribution — must never fail the order.
   Coins admin routes (CORE invariant 19): `/api/admin/coins/{expire, customer/:customerId,
   customer/:customerId/earned, store/:storeAppName/stats}` in `routes/coins.js` (`COINS_ADMIN`) and
@@ -625,6 +740,16 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
   invariant 33). Before sending a NON-delivery row it re-reads the order (`stillEligibleAtSend`)
   and drops it when `isFeedbackEligible` says no; unreadable → sent. Skips a row already rated
   (by `orderObjectId`, or store + short number for old rows).
+  **Store name (`storeNamesForPush`):** the row's `storeName` is only the appName — an order has
+  no top-level `storeName` and the delivery booking's `company` is the courier company, so both
+  writers used to queue the slug and the rating sheet showed it ("super-abu-shaqra", 2026-12-15).
+  The cron reads `shoofi.stores` `name_ar`/`name_he` by `appName` at send time and puts in `data`:
+  `storeName` in the customer's `customers.language` (other language, then slug, as fallbacks),
+  plus `storeNameAr`/`storeNameHe` when set. The app sheet picks by its own language
+  (`shoofi-app helpers/feedback-store-name.ts`). A failed read still sends, with the slug.
+  The courier pushes in `routes/order.js` (ready-for-pickup, admin cancel, delay) likewise resolve
+  `storeName` from the store's `store{id:1}` by `order.app_language` (`storeNameForCourierPush`);
+  they used to read the missing `order.storeName` and always said «المطعم».
 
 ## 9. Where you may act freely vs. must stop
 **Safe zone — implement + PR normally (still inherit all gates):**
@@ -646,6 +771,10 @@ could break" section. Payments/invoicing files stay off-limits — hand off in t
 - **BY DESIGN — leave it:** fraud **rejection** is intentionally off. `performFraudChecks`
   routes risky orders to FRAUD_REVIEW(`13`) for manual handling; `shouldBlockCustomer`
   exists but the hard-block path stays disabled on purpose. Do not turn it on.
+  Two holds always run, even when the fraud config is off: a blocked customer (`isBlocked`)
+  and a stolen-card suspect's card order (`stolenCardCheck` on the order, reason «חשד לכרטיס
+  גנוב»; payments reference 7b). Approving the latter (13 → 6) stamps
+  `customers.stolenCardVerifiedAt`.
 - **Awareness (not a bug):** coins-redeem-after-charge failure → CRITICAL log +
   manual reconciliation, not auto-refund (`order.js`).
 - **Awareness (not a bug):** HYP "verified=false but paid" → logged paid-but-stuck; no auto-recovery.
@@ -724,6 +853,118 @@ Role: **places** the order and **tracks** it. The origin of the whole lifecycle.
 - **Tracking = POLLING every 30s** — **no websocket for customer order status** (WS is only
   used for store/menu refresh elsewhere). Detail: `screens/order/item`, timer `order-timer.tsx`
   keyed on status, ETA via `delivery/book/{bookId}`.
+  - **What the server gives the app for order tracking (CORE invariant 37, server
+    `feat/order-tracking`; the app half is a separate shoofi-app PR):** order pushes carry
+    `data { type, orderId (_id), orderNumber, appName }` to open the order on tap (today
+    `hooks/use-notifications.ts` acts only on `feedback_request` and push campaigns); the
+    `notification` websocket frames now arrive (they were sent to `"shoofi-app"` and dropped), and
+    the app deliberately raises no banner for them; `customer-active-orders` keeps an order 15 min
+    after delivery with `deliveredAt`, and puts `twinPartCancelled { storeName, at }` on the
+    surviving half of a degraded twin. The delivery-side fields (`customerEtaAt`, `isDelayed`,
+    the driver's first name, the map) come from `delivery/book/{bookId}` — delivery CORE.
+  - **The app half (shoofi-app `feat/order-tracking`, PR #171):** the reading rules are pure in
+    `helpers/order-tracking.ts` (`timerView`, `trackingStep`, `driverFirstName`, …); one ring for
+    every card (`components/order/tracking/order-timer.tsx`, the three old copies re-export it).
+    **A tapped order push opens `order-tracking`** (`utils/open-order-from-push.ts`), the
+    tracking screen. It is one screen per order: `getId` on the route in
+    `navigation/MainStackNavigator.tsx` is the `orderId`. A push for another order opens a fresh
+    screen over the open one, and a push for the order already open stays on it
+    (`screens/order/tracking`, map-first layout chosen 2026-11-28; it replaced
+    the full-screen ring of 2026-11-27). The top is an animation per stage drawn in code
+    (`components/order/tracking/tracking-scene.tsx`: cook / shop packing / courier riding /
+    delivered) or the staff map where offered (two pins: the chosen address from
+    `order.order.geo_positioning`, else `address.location.coordinates`, and the courier — his
+    avatar on iOS, a dark-green native pin on Android; camera and touch below); a
+    floating status card has «باقي N دقيقة» (Arabic count forms, `minutesLeftLabel`), the
+    status, and three bars (a late delivery order only moves the time — no delay sentence or
+    orange since 2026-12-04, orders CORE invariant 37; a pickup order the store delayed says the
+    new time);
+    a white sheet scrolls up with the courier's first name (role «الكابتن» / «השליח») or the
+    store, a WhatsApp button — always Shoofi support (`waSupportPhone`), never the courier: the
+    courier link (`driverWhatsAppPhone`, Sari 2026-12-04) was taken back off on 2026-12-12 (Sari),
+    and twins and «مشكلة في الطلب؟» were always support; the server no longer sends the courier's phone to a customer either — the twin note, rating once
+    delivered, the items (`order.order.items`),
+    store → `order.order.address` (+ `notes`), and the price summary
+    (`helpers/order-price-breakdown`, shared with the order screen; on a twin's **primary** leg it
+    adds `twinGroup.combinationFeeCustomerPays` — mirrored on both legs, outside both `total`s —
+    as `twinFee`, so summing the legs counts the fee once, as a «رسوم دمج الطلبات» row; fixed
+    2026-12-16 after 3272-5822 showed ₪145 for a ₪155 order). Shop vs restaurant for the
+    animation = `hasGeneralCategories` on the home store list by appName
+    (`helpers/tracking-scene-kind`); stores have no type field and an order's `storeData` does
+    not carry the flag, so a store missing from the list → the cook. It reads the
+    order from `ordersStore.activeOrders` and the booking via `useOrderBooking`; an order that
+    is no longer on the active list (and was never seen on the screen) is handed to `order-item`
+    (`replace`). `AppContainer` paints the status-bar band in the scenes' top colour on that
+    route, and on the ActiveOrders tab while it shows an order, and leaves the bottom inset to
+    the sheet.
+    **The staff map** (D5 pilot; who gets it is the server's call — delivery CORE invariant 22,
+    the app only draws it while `useDriverLocation` returns a fix) is
+    `components/order/tracking/tracking-map.tsx`, shared with the order card's
+    `driver-map-pilot.tsx` (shoofi-app `fix/tracking-map-customer-pin`, Mohannad 2026-12-04:
+    "static, one pin, no zoom"). Two pins, the look from app#182: the courier (his avatar on
+    iOS, a dark-green native pin on Android, where custom marker views render blank) and the
+    customer's own delivery address as the red destination pin — `order.order.geo_positioning`,
+    else `order.order.address.location` GeoJSON `[lng, lat]`, else no second pin
+    (`customerPointOf` in `helpers/order-tracking.ts`, delivery orders only); never another drop
+    or a route. The camera is uncontrolled (`initialRegion`): it frames both
+    pins and follows new fixes only until the customer touches the map, then a re-center
+    button frames them again — never a controlled `region`, which native re-applies on every
+    new fix and snaps the camera back. On the tracking view the map sits in the sheet's scroll
+    content, not behind it: the full-screen scroll view would take every touch.
+  - **The tracking design for every active order (Sari 2026-11-30, shoofi-app
+    `feat/active-order-tracking-design`).**
+    The screen body is `components/order/tracking/order-tracking-view.tsx`, shared by the
+    `order-tracking` route (`screens/order/tracking`, now a thin wrapper) and the ActiveOrders tab
+    (`screens/order/active/index.tsx`), which shows it directly for every active order — delivery
+    and pickup; there is no «تتبع الطلب» button any more.
+    - **Pickup / drive-in / table** walk `PICKUP_STEPS` (waiting → preparing → ready) from the
+      store's own status (`trackingStep`: `6`/`13` waiting, `1` preparing, `2`/`3`/`11` ready;
+      `10` stays "ready", it is not a reliable end — invariant 2). Preparing counts to
+      `orderDate`; the store's delay shows the new time when `orderDate` is past
+      `originalOrderDate` (`isPickupDelayed`, invariant 10 — never `delayMinutes`). Ready: the
+      shop-front scene, Waze directions from `storeData.location`, call `storeData.phone`; a
+      drive-in order gets «وصلت» (`POST /api/order/drive-in-arrival`, moved from the old card)
+      and its car details. **A ready pickup order leaves the tab 3 hours after `completedAt`**
+      (`PICKUP_READY_MS`, `dropExpiredActive`) — the app's own cut; the server keeps it 6 h
+      after `orderDate`.
+    - **Future (`14`), iftar (`15`) and school orders** show a "scheduled" state
+      (`scheduledKind`; calendar / crescent scene, no bars); a school order stays scheduled
+      throughout, as the old card showed it no timer.
+    - **A twin pair is ONE view** (`groupActiveOrders`, `twinTrackingStep`): the later of the two
+      times, the slower side's step, a line per store with its own stage (`twinSideStage`) in the
+      sheet, both stores' items and one summary (sum of `orderPriceBreakdown`). No map for twins.
+    - **More than one active order** (a twin pair counts as one): tabs at the top of the view
+      switch between them, newest first; with one order there are none. The tab-bar order
+      bubbles navigate with `{ orderId }` so each opens its own order.
+    - **While the tab shows an order the bottom tab bar is hidden** (`BottomTabBar`, using the
+      same `dropExpiredActive` as the tab, so a list whose orders all expired on the app's clock
+      keeps the bar) and the view's close button navigates to `homeScreen`.
+    - The sheet also carries what the old card had: call the store, coins earned
+      (`earnedCoins`), invoice links (`isShowInvoice`), the amended-order note.
+    - **Rollback without an app update:** `activeOrdersLegacyCard: true` on the shoofi store
+      document (`shoofiAdminStore.storeData`) brings the old list (`LegacyActiveOrdersList`:
+      `order-header.tsx`, the twin header, the delivered card) back.
+    - The order screen's `OrderTrackingPanel` keeps its delivery-only step row.
+    - Tests (shoofi-app): `__tests__/screens/order-tracking-screen.test.tsx` (pickup, drive-in,
+      scheduled, twin), `__tests__/components/active-orders-tracking.test.tsx` (the tab),
+      `__tests__/helpers/order-tracking.test.ts`.
+  - **Courier 'close' / 'arrived' (Sari 2026-11-27, shoofi-app#172).** The booking fields
+    `customerNearbyAt` and `arrivedAtCustomerAt` are manual courier stamps. They never change
+    `bookDelivery.status` ("3" until "4") or `orders.status`, so they are not a transition. The
+    app reads them through `courierArrival(order, delivery)` in `helpers/order-tracking.ts`, only
+    while collected and not delivered. Arrived beats nearby, and delivered beats both. Arrived
+    replaces the countdown (`CountdownDisplay` kind `arrived`). Push types `courier_nearby` and `courier_arrived` are in
+    `ORDER_PUSH_TYPES`: a tap opens `order-tracking` like every order push (and emits the refresh below). Any order push (websocket
+    message, a push received in the foreground, a tap) emits `utils/order-push-events.ts`, and
+    every mounted `useOrderBooking` re-reads `GET /api/delivery/book/:id` at once, without
+    matching the push's order id (twin cards). Strings: `tracking-courier-nearby`,
+    `tracking-courier-arrived`, `tracking-courier-arrived-ring` (DB-overridable, code defaults).
+    Server side: `services/delivery/courier-arrival.js`, delivery CORE invariant 23.
+    **On the tracking screen (2026-11-28, shoofi-app#172 on the map-first #171) the status
+    card carries it:** arrived → title «الكابتن وصل!» (`tracking-card-arrived-title`) with
+    «تقدر تطلع تستلم طلبك» (`tracking-card-arrived-sub`) under it, no minutes; nearby → title
+    «الكابتن قريب منك» with the minutes moved under it. Either replaces the pickup delay
+    colour (a delivery order has no delay sentence or colour since 2026-12-04). The order cards keep showing it in the ring (`order-timer.tsx`).
   - **One list, one poll** (`stores/orders/index.tsx`): `ordersStore.activeOrders` is what the
     ActiveOrders tab (`screens/order/active/index.tsx`), the tab-bar order bubble
     (`components/layout/footer-tabs/BottomTabBar.tsx`) and the For-you chips all render.
@@ -799,7 +1040,7 @@ Role: **places** the order and **tracks** it. The origin of the whole lifecycle.
     or a `CrossSellPill` loads the store and its menu with the fetch-only
     `getStoreDataFromServer` / `getMenuFromServer` (2-min per-store cache), builds the line as the
     menu's product screen does (`helpers/chat-cart-line.ts` `buildCartLine`; choices in
-    `ChatProductSheet`, `single` / `multi` only) and calls `cartStore.addProductToCartForStore`.
+    `ChatProductSheet`, the store's `ExtrasSection` rows) and calls `cartStore.addProductToCartForStore`.
     Straight in only when there is nothing to choose and no default pre-chosen. A dish the store
     no longer sells (not `isInStore`, stock 0, a mandatory choice all out of stock) is said in
     the chat (`add_unavailable`) and nothing is added. Anything it cannot do exactly like the
@@ -866,7 +1107,10 @@ Role: executes the **delivery leg**; drives `bookDelivery` status only — never
 ## C3. shoofi-partner — the STORE-OWNER app (React Native, MobX)
 Role: receives orders, **accepts**, prepares, prints, and drives status forward.
 - **API client**: axios (`utils/http-interceptor/index.ts`), token `@storage_userToken`
-  as `"Token …"`, `app-type: shoofi-partner`, `app-name` = `@storage_storeDB` (per-call overridable).
+  as `"Token …"`, `app-type: shoofi-partner`, `app-name` = `@storage_storeDB` (per-call overridable),
+  `app-version` (the build), and `device-id` (a stable per-install id) from the build that ships
+  `feat/partner-action-trail`; older builds send no `device-id`. The server records them on the
+  order action trail (CORE invariant 36).
 - **Endpoints** (`stores/orders/index.tsx`, controller `order/`): `admin/orders` (list; each
   DELIVERY row also carries `courier`, the delivery domain's summary — delivery
   `reference.md` §2c),
@@ -876,8 +1120,22 @@ Role: receives orders, **accepts**, prepares, prints, and drives status forward.
   sends `readyMinutes` — not persisted, §2), `update` (forward/back status + note), `update-item-collected`,
   `start-preparing` / `update-start-preparing`, `update-delay`, `printed`,
   `book-delivery`, `*-custom-delivery`, `future-orders-ready`, `drive-in-arrival-confirm`,
-  and `admin/history` (`getOrderHistory(date)`, the v3 history tab; on shoofi-partner
-  `feat/orders-board-v3`, not on `main` as of 2026-11-08).
+  `admin/history` (`getOrderHistory(date)`, the v3 history tab) and `admin/history/order`
+  (`getHistoryOrder(id)`, the full order behind a tapped history row, 2026-12-04).
+  **Product photos live only in the order window** (`OrderDetailSheetV3`; Sari 2026-12-05: never
+  on the board). `OrderLinesView` draws a photo only with `showImages`, so the board card, the
+  new-order screen and the school card stay text-only. The photo is `item.img` (the copy the
+  customer app writes on every order item at checkout) first, then the live menu product's `img`,
+  loaded through `components/custom-fast-image` (resized copy, fallback when a pre-2026-06-17
+  photo has none); nothing when there is no photo (no empty placeholder). Two ways in:
+  - a history row tap → the window fetches the full order (`admin/history/order`) and shows how it
+    ended; its print hands the fetched order straight to the printer and does NOT flip
+    `isPrinted` to false (a failed reprint of an old order must not stay marked not printed);
+  - a long-press on a board card, or «open with photos» in the expanded card → the window shows
+    the order the board holds (no fetch, no status chip); its print is the board's `printOrder`
+    (marks it un-printed, so the print loop retries a failure).
+  No print for a cancelled order either way. The window reads `utils/print-failures` and says
+  whether its print failed or went through. Read-only: no status, delay, amend or courier actions.
   (`addRefund` is gone: the app dialog was deleted under HQ #1a2f9e and the server route removed
   in shoofi-server 29ed5252, 2026-11-03.)
 - **Transition rule**: ACCEPT goes through **`order/update/viewd`** (NOT `order/update`);
@@ -906,6 +1164,33 @@ Role: receives orders, **accepts**, prepares, prints, and drives status forward.
   `partner-v3.action-handed-over`, he «נמסרה»). The transition is the same `3 → 11`; only
   the one-tap and the wording change. Order 7129-4235 (2026-11-19): the store tapped «the driver
   took it» under a red «delivery cancelled» line and a paid order with no courier left the board.
+  **One status send per order** (`utils/order-status-lock.ts`, shoofi-partner
+  fix/order-status-inflight-lock, 2026-12-03): `updateOrderStatus` / `updateOrderToPrevStatus`
+  claim the order (keyed on `_id`) before posting. While its request runs, every other status
+  press for that order sends nothing and resolves. After a success the SAME status is held
+  for `RECENT_SEND_HOLD_MS` (15s); a different status (the refreshed card's next step, back
+  to preparing) goes at once. A failure releases with no hold. Every screen handler returns
+  early on a blocked press (`statusPressBlocked`; the v3 list/board screen uses
+  `statusPressDropped`, below). `OrderCardV3` / `SchoolOrderCardV3` show the pressed button
+  BUSY (spinner + «جارٍ التحديث…» / «מעדכן…», `partner-v3.updating`, same size; the lock's
+  `pendingStatus`) while it is in flight or held, and the other button disabled. Cards
+  subscribe per order (`useOrderStatusLock(order._id)`). Why: prod (2026-12) one tablet sent
+  `3` 7× in ~2s and 68× in 52s for one order, each send a push. No client loop: the button
+  stayed live during the request, and the tablet board (`OrdersBoardV3`) kept the card in
+  «preparing» with its stale status until the board refetched. The server's same-status skip
+  is the other half. Accept (`order/update/viewd`) is not covered by this lock; the
+  new-orders screens have their own `markOrderProcessing`.
+  **Tablet board moves the card on the server's answer** (same branch): `orderStatusLock.onSent`
+  fires after every successful send and the board moves that card to the column of the new
+  status at once (`helpers/orders/board-move.ts` `moveOrderOnBoard`; ready stamps a local
+  `completedAt`), discarding an older board refresh still in flight; the screen's refetch
+  then reconciles. Not optimistic: a failed or refused send moves nothing. iPad sim, 300 ms
+  simulated round trip: tap → card out of «preparing» 1190 → 450 ms.
+  **Layout-shift guard** (`LAYOUT_SHIFT_GUARD_MS` 700 ms): when the board moves a card the
+  cards under it slide up, and a repeated tap landed on the NEXT order's «ready» (iPad sim:
+  7 taps sent `3` for two orders). For 700 ms after a board move, a status press on ANY order
+  is dropped (screen `statusPressDropped` and the store's `begin`), and each dropped press
+  restarts the window, so a burst is dropped to its end; the first press after a pause goes.
 - **Order rules helper** (on main since the v3 rules landed): `helpers/orders/order-rules.ts`,
   pinned by `helpers/orders/__tests__/order-rules.test.ts`. `updateOrderStatus` /
   `updateOrderToPrevStatus` call `nextStatusFor` / `prevStatusFor` from it. It also exports
@@ -915,12 +1200,64 @@ Role: receives orders, **accepts**, prepares, prints, and drives status forward.
   `tabCount` / `visibleTabs`, `isReadyTooEarly` (the `readyOrderUpdateStatusMinMinutes`
   guard), `prepTimeSlots` (the twin second-store window, below), `canAccept`,
   `buildAcceptUpdateData` (the `update/viewd` body), `timeLeft` and `suggestPrepMinutes`,
-  and `timeRingNumber` / `timeRingFill` (the v3 card's countdown circle, `TimeRing` in
-  `components/orders-v3/ui.tsx`: minutes left, minus minutes once late — `-3` — with a full
-  red ring; it replaced the time chip and the progress line on a preparing card).
+  and `timeRingClock` / `timeRingFill` (the v3 card's countdown circle, `TimeRing` in
+  `components/orders-v3/ui.tsx`: minutes:seconds left like the courier app's «جاهز خلال»
+  ring — `20:29`, minus once late — `-1:43` — with a full red ring; it replaced the time chip
+  and the progress line on a preparing card). `timeLeft` returns `seconds` (exact distance
+  from `orderDate`) next to the rounded-up `minutes`; `minutes` still drives the a11y words
+  and the ≤5-min "soon" colour. The ring re-renders on its own 1-second clock
+  (`LiveTimeRing` in `OrderCardV3.tsx`, only while the screen is focused and the app is in
+  front); the board's shared `nowTick` stays at one tick a minute so whole cards do not
+  re-render every second. The partner ring counts to `order.orderDate`, the courier's to the
+  delivery's `pickupTime` (HH:mm, server clock; on a twin plus the config's
+  `twinDeliveryBufferMin`, 10 min by default in `routes/admin/twin-order-config.js` — added in
+  `routes/order.js` around 6797-6899), so the two
+  can differ by up to a minute, and on a twin by that buffer.
   The live v2 screens still carry their own inline copies of these rules and are untouched
   by that branch. A rule change has to land in the screen copy as well until they import
   the helper.
+- **Card order inside a tab** (`sortOrdersForTab`, `tabSortTime`, `newestFirstTabs` in
+  `order-rules.ts`; newest-first since shoofi-partner 1c844d9, keys since
+  fix/orders-list-seed-tab-order, 2026-12-05). Tabs the store still works through —
+  preparing «بالتحضير» (1), future (14), iftar (15) — show the OLDEST first by `orderDate`
+  (the promised ready time; the next one to make on top). Finished tabs — ready «جاهزة»
+  (2+3) and picked up «استلمت» (10+11) — show the NEWEST first by **`completedAt`** (when
+  the order was made ready: the server writes it on 2 / 3, `routes/order.js` ~5685, and
+  `board-move` stamps it on the tablet), falling back to `orderDate` when it is missing
+  (past-day cron rows). `orderDate` is the promise — accept and every delay move it — so
+  it does not say which order was finished last. Nothing records the pick-up itself
+  (10 / 11), so «استلمت» also uses `completedAt`. Times compare as instants (moment), never
+  as strings (customer-sent / twin `orderDate`s can carry another offset, a day over a
+  clock change mixes +02/+03); no time sorts last; equal times tie-break by `_id`.
+  Every write of the phone list (`screens/admin/order/list/index.v3.tsx`), every column of
+  the tablet board (`OrdersBoardV3`) and `board-move` go through `sortOrdersForTab`.
+- **Which page comes first.** `POST /api/order/admin/orders/:page` pages 55 at a time
+  (`lib/paginateOptimized.js`) in the direction of `oderDirecton` (sic; `-1`/`"-1"`/`"desc"`
+  newest first, anything else ascending) by `utils/orders-list-sort.js`:
+  - default key: `{ orderDate, _id }` (string `orderDate`, as before);
+  - `sortBy: "readyAt"`: a computed `_listReadyAt` = `$dateFromString(completedAt)`, else
+    `$dateFromString(orderDate)` (real instants; unparseable → null, last when newest
+    first), then `_id`. The field is added before `$sort` and projected away, so the app
+    never sees it (`paginateDataOptimized(…, options.preSort / options.hide)`).
+  `_id` keeps the order stable, so a page boundary never repeats or drops orders that share
+  a time. The partner sends `oderDirecton: -1, sortBy: "readyAt"` for the finished tabs only
+  (`serverSortForTab`, through `ordersStore.getOrders(…, sort)` /
+  `getOrdersFromServer(…, { sortDirection, sortBy })`), so page 1 of a busy «استلمت» is the
+  55 made ready LAST — the same key the cards sort by. Paging by `orderDate` while the
+  cards sorted by `completedAt` left an order promised 10:05 but made ready 19:50 on page 2
+  (missing from the first 55, on top only after scrolling / «عرض المزيد»; local test
+  2026-12-08). Other tabs and the legacy screens send neither field (ascending by
+  `orderDate`, unchanged). An older server ignores `sortBy` and pages by `orderDate`.
+- **Picked-up card time.** A «استلمت» card shows «جاهزة HH:mm» from `completedAt` — the
+  time the list sorts by (`OrderCardV3`, `partner-v3.ready-since`). Without `completedAt`
+  it shows «موعد الجاهزية HH:mm» from `orderDate`, as the sort falls back to. It used to
+  show the promise always, so an order made ready early read 19:30 among 16:11, 16:04.
+- **First paint from the cache.** The phone screen's first paint from the store's cached
+  page (`ordersStore.ordersList`, the raw unsorted last page) goes through
+  `ordersCacheSeed`: sorted for the tab, and never once a fetch has landed. Before that
+  fix the seed was `orderBy(…, "asc")` for every tab and stayed armed while the earlier
+  tabs came back empty, so «استلمت» painted oldest first and flipped to newest first on
+  the next refresh (Cacao, 2026-12-05, «الترتيب بتغير»).
 - **Status constants** match server 0-15 (`consts/shared.ts`).
 - **Twin**: read-only from the order payload (`order.twinGroup`, `twinPeerInfo.orderDate`);
   the partner caps the **second store's** prep window (`TWIN_SECONDARY_EARLY_MAX_MIN=10`):
@@ -932,7 +1269,9 @@ Role: receives orders, **accepts**, prepares, prints, and drives status forward.
   `ORDERS_DASHBOARD_OR_STORE_MEMBER`, so the phone must own the `app-name` store:
   - the live feed `admin/all/not-viewd` (and `admin/not-viewd`);
   - `admin/orders` (the list and the print sweep);
-  - `admin/school-project-orders-for-print`, `future-orders-ready`, `get-custom-delivery`;
+  - `admin/school-project-orders-for-print`, `future-orders-ready`, `get-custom-delivery`, and
+    its writes `book-custom-delivery` / `update-custom-delivery` (screens reachable only through
+    commented-out entries on main);
   - `admin/not-printed` (defined in `stores/orders`, never called);
   - the `calander` writes (`stores/calander`, behind the dashboard's commented-out calendar
     item).
@@ -1207,6 +1546,20 @@ Role: receives orders, **accepts**, prepares, prints, and drives status forward.
     - The intent is consumed once, and an intent older than 60s is dropped.
     - Any new navigation the app makes on its own at startup must flush the intent the
       same way, or it will override a tap again.
+    - **An intent can carry params** (shoofi-partner#129). `requestRouteFromTap(route, now,
+      params)` records any route, `takeTapTarget` returns `{ route, params? }`, and
+      `takeTapIntent(now, navReady)` still returns the route alone. The home screen's flush
+      now asks for both (`takeTapIntent(…, { withParams: true })` →
+      `navigate(tapRoute.route, tapRoute.params)`). The new-orders intent has no params, so it
+      behaves as before.
+  - **A «رسائل شوفي» push (`type: "partner_message"`) is decided FIRST**, before every rule
+    above. `decideNotificationTap` returns `{ action: "open-message", messageId }` for every
+    store user, even when the payload names a store, and never `switch-store`.
+    `CrossStoreOrdersGlobal` opens it through the tap intent (`partner-message` +
+    `{ messageId }`). The type is in neither `ORDER_WAITING_NOTIFICATION_TYPES` nor
+    `IN_APP_ALARM_TYPES`, so it never opens the new-orders list and never rings. It belongs to
+    the `store-growth` domain (its CORE, Traps). When you add an order type, keep it below that
+    branch.
   - Multi-store `goToStore` (switch store, then open the list) still navigates directly.
     Its race with the same redirect, which a store switch re-triggers through
     `storeData.id`, has not been verified on a device.
@@ -1269,9 +1622,15 @@ Role: receives orders, **accepts**, prepares, prints, and drives status forward.
     replaced, by `components/orders-v3/*`. The accept handler `updateViewedOrder` is
     byte-identical to v2, so ACCEPT is still `ordersStore.updatOrderViewd` →
     `POST order/update/viewd`.
-  - **Flags.** `ORDERS_LIST_V3` / `NEW_ORDERS_V3` / `HEADER_V3` (`consts/feature-flags.ts`
-    ~23-44) are off in shipped builds. They turn on for one bundle when Metro/EAS runs with
-    `EXPO_PUBLIC_PARTNER_ORDERS_V3=1`. When on, v3 wins over v2 in `MainStackNavigator.tsx`.
+  - **Flags.** Every `*_V3` flag and `ORDER_MONEY_SETTLEMENT` (`consts/feature-flags.ts`, one
+    `V3_ON` constant) are **on in every bundle, production included, since 2026-11-29**
+    (shoofi-partner feat/v3-design-on-in-production). Before, they were on only for
+    `EXPO_PUBLIC_PARTNER_ORDERS_V3=1`, which only the eas.json `staging` profile set, so the 1.0.15
+    App Store build opened on the old screens (and `eas update` never reads a build profile's env).
+    Rollback: `EXPO_PUBLIC_PARTNER_ORDERS_V3=0 eas update --branch production --clear-cache` — one
+    bundle with all of it off; without `--clear-cache` Metro reuses the cached value and the bundle
+    stays on. Reaches only binaries on runtime 1.0.4 (1.0.15+). When on, v3 wins over v2 in
+    `MainStackNavigator.tsx`.
     `HEADER_V3` is the app's one top row (shoofi-partner feat/v3-shell-back-everywhere,
     owner feedback 2026-11-17), not only a restyle:
     - `components/layout/header/ShellBarV3.tsx` draws Back + the page name at the start edge
@@ -1296,7 +1655,8 @@ Role: receives orders, **accepts**, prepares, prints, and drives status forward.
       applied at once and not part of the save bar.
   - **Rules** come from `helpers/orders/order-rules.ts` (above).
   - **Money** is in `helpers/orders/order-money.ts`, read by the v3 screens and the ticket
-    (flags above / `ORDER_MONEY_SETTLEMENT`). The shipped v2 screens keep their two old formulas,
+    (flags above / `ORDER_MONEY_SETTLEMENT`). The v2 screens (shipped until 2026-11-29, now only in a
+    `=0` rollback bundle) keep their two old formulas,
     `getPartnerPaymentSummary` (`utils/order-payment.ts`: the v2 list, the legacy and Urovo
     tickets) and the v2 new-order screen's own inline one.
     - **A coupon share's unit** (CORE invariant 34, accountant invariant 7): a PERCENT split
@@ -1758,8 +2118,9 @@ reads are three new read-only routes in shoofi-server `routes/kopa/orders.js` (l
   scope is reliable: it is the owning store. Rows: `_id, storeAppName, isOwnStory, mediaType,
   media{uri}, thumbnail{uri}, durationMs, caption{ar, he}, link, publishedAt, expiresAt,
   isActive, state (draft|inactive|scheduled|expired|live), viewsCount`. Never `approval` (it
-  names admins), `marketingItemId` or `cityAreas`. The `stories` TTL index deletes a story a
-  day after `expiresAt`, so `expired` rows only last that long.
+  names admins), `marketingItemId` or `cityAreas`. `expired` rows stay: the `stories` TTL index
+  that deleted a story a day after `expiresAt` is dropped by `ensureIndexes` (shoofi-server
+  fix/stories-no-ttl-delete, 2026-12-11; until it is deployed they still vanish after a day).
 
 ### Kopa till: phases 3, 4 and 6 (CORE invariant 30)
 These routes write only Kopa collections (`services/kopa/store-data.js` `STORE`), never `orders`,

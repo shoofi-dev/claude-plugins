@@ -1,0 +1,397 @@
+{
+  "doc": "store-growth",
+  "lastVerified": "shoofi-server@main 57f9403a (#722 merged) + shoofi-partner@main 46bf4755 (#129 merged) + shoofi-delivery-web@main c0848284 (#470 merged) / 2026-11-29 (the partner inbox «رسائل شوفي», CORE invariants 1-13 and the owner's decisions of 2026-11-29). All three code PRs merged the same day: the valid-before legs are dropped and the new files are listed under `files`.",
+  "repos": {
+    "shoofi-server": {
+      "patterns": [
+        {
+          "file": "app.js",
+          "regex": "app\\.use\\(\"/\", partnerMessagesRoutes\\);",
+          "desc": "the inbox routes are mounted at / in app.js"
+        },
+        {
+          "file": "routes/partner-messages.js",
+          "regex": "const PARTNER = \\[auth\\.required, requireStoreMembership\\(\\)\\];",
+          "desc": "CORE invariant 12: partner routes = auth.required + requireStoreMembership() (the app-name store, proven; any store user)"
+        },
+        {
+          "file": "routes/partner-messages.js",
+          "regex": "const ADMIN = \\[auth\\.required, checkAdminRole\\(\\[\"admin\", \"manager\"\\]\\)\\];",
+          "desc": "CORE invariant 12: admin routes = checkAdminRole([admin, manager]); master passes through hasAdminRole"
+        },
+        {
+          "file": "routes/partner-messages.js",
+          "regex": "\"/api/partner-messages/unread-count\",[\\s\\S]*?\"/api/partner-messages/:id\",",
+          "desc": "CORE invariant 12: /unread-count is registered before /:id"
+        },
+        {
+          "file": "routes/partner-messages.js",
+          "regex": "\"/api/admin/partner-messages/stores\",[\\s\\S]*?router\\.get\\(\\s*\"/api/admin/partner-messages/:id\",",
+          "desc": "CORE invariant 12: /stores is registered before /:id"
+        },
+        {
+          "file": "services/partner-messages/audience.js",
+          "regex": "const STORE_FILTER = \\{ business_visible: true, isMockStore: \\{ \\$ne: true \\} \\};",
+          "desc": "CORE invariant 2: live stores = registry business_visible true and not a template (isMockStore)"
+        },
+        {
+          "file": "services/partner-messages/audience.js",
+          "regex": "const wanted = new Set\\(audience\\.appNames \\|\\| \\[\\]\\);\\s*return liveNames\\.filter\\(\\(name\\) => wanted\\.has\\(name\\)\\);",
+          "desc": "CORE invariant 2: a picked appName that is not live is dropped from the audience"
+        },
+        {
+          "file": "services/partner-messages/audience.js",
+          "regex": "const tokens = new Set\\(\\);[\\s\\S]{0,300}?tokens\\.add\\(token\\);",
+          "desc": "CORE invariant 5: devices are deduped by token (an owner's token is mirrored onto every store-users doc)"
+        },
+        {
+          "file": "services/partner-messages/push.js",
+          "regex": "const PUSH_TYPE = \"partner_message\";",
+          "desc": "CORE invariant 5: the push type is partner_message"
+        },
+        {
+          "file": "services/partner-messages/push.js",
+          "regex": "const data = \\{ type: PUSH_TYPE, messageId: String\\(message\\._id\\), \\.\\.\\.\\(reminder \\? \\{ reminder: true \\} : \\{\\}\\) \\};",
+          "desc": "CORE invariant 5: push data is { type, messageId } - NO appName (a tap with appName switches store)"
+        },
+        {
+          "file": "services/partner-messages/push.js",
+          "regex": "\\(\\{ to, title, body, data, sound: \"default\", priority: \"high\" \\}\\)",
+          "desc": "CORE invariant 5: the default sound, never an order alarm sound"
+        },
+        {
+          "file": "services/partner-messages/push.js",
+          "regex": "if \\(process\\.env\\.E2E_SANDBOX\\) \\{\\s*stats\\.skippedSandbox = true;",
+          "desc": "CORE invariant 7: E2E_SANDBOX sends nothing and records skippedSandbox"
+        },
+        {
+          "file": "services/partner-messages/push.js",
+          "regex": "const DEFAULT_TIMEOUT_MS = 10000;[\\s\\S]*process\\.env\\.PUSH_SEND_TIMEOUT_MS",
+          "desc": "CORE invariant 6: every Expo chunk has a deadline (PUSH_SEND_TIMEOUT_MS, default 10s)"
+        },
+        {
+          "file": "services/partner-messages/message-service.js",
+          "regex": "const visibleQuery = \\(appName, now\\) => \\(\\{ status: \"sent\", resolvedAppNames: appName, expiresAt: \\{ \\$gt: now \\} \\}\\);",
+          "desc": "CORE data model: visible = sent + in resolvedAppNames + not expired"
+        },
+        {
+          "file": "services/partner-messages/message-service.js",
+          "regex": "\\{ _id: draft\\._id, status: \"draft\" \\},\\s*\\{\\s*\\$set: \\{\\s*status: \"sent\",\\s*resolvedAppNames,",
+          "desc": "CORE invariant 1: the audience is frozen by ONE conditional draft -> sent update"
+        },
+        {
+          "file": "services/partner-messages/message-service.js",
+          "regex": "const ownerScope = \\(m, membership\\) =>\\s*\\(membership\\.appNames \\|\\| \\[\\]\\)\\.filter\\(\\(a\\) => m\\.resolvedAppNames\\.includes\\(a\\)\\);",
+          "desc": "CORE invariant 3: seen / dismiss reach every targeted store of the caller's membership"
+        },
+        {
+          "file": "services/partner-messages/message-service.js",
+          "regex": "await recordAnswer\\(db, m\\._id, membership\\.appName, option\\.id, membership\\.me, now\\);",
+          "desc": "CORE invariant 3: an answer is the app-name store's only"
+        },
+        {
+          "file": "services/partner-messages/message-service.js",
+          "regex": "throw fail\\(409, \"The question is closed\", \"QUESTION_CLOSED\"\\);",
+          "desc": "owner decision 2026-11-29: re-answer until the deadline, then 409 QUESTION_CLOSED"
+        },
+        {
+          "file": "services/partner-messages/message-service.js",
+          "regex": "if \\(existing\\.status !== \"draft\"\\) throw fail\\(409, \"Only a draft can be edited\", \"NOT_DRAFT\"\\);[\\s\\S]{0,800}?\\{ _id: existing\\._id, status: \"draft\" \\},",
+          "desc": "CORE invariant 9: only a draft can be edited, checked and repeated in the write filter"
+        },
+        {
+          "file": "services/partner-messages/message-service.js",
+          "regex": "logger\\.warn\\(`\\[partner-messages\\] push after send failed for",
+          "desc": "CORE invariant 6: a push problem never fails the send"
+        },
+        {
+          "file": "services/partner-messages/message-service.js",
+          "regex": "const kickIndexes = \\(db\\) => \\{\\s*ensurePartnerMessageIndexes\\(db\\);\\s*\\};",
+          "desc": "CORE invariant 11: writers kick the index build and never await it"
+        },
+        {
+          "file": "services/partner-messages/message-service.js",
+          "regex": "async function createDraft\\(db, body, auth, \\{ source = \"admin\", now = new Date\\(\\) \\} = \\{\\}\\)",
+          "desc": "CORE invariant 10: source is the caller's (admin from the routes), never the body's"
+        },
+        {
+          "file": "services/partner-messages/validation.js",
+          "regex": "const SOURCES = \\[\"admin\", \"growth-agent\"\\];",
+          "desc": "CORE invariant 10 / Planned: source admin | growth-agent"
+        },
+        {
+          "file": "services/partner-messages/validation.js",
+          "regex": "const KINDS = \\[\"news\", \"alert\", \"tip\", \"question\"\\];",
+          "desc": "CORE data model: the four kinds"
+        },
+        {
+          "file": "services/partner-messages/validation.js",
+          "regex": "if \\(b\\.kind === \"image\" && !isHttpsUrl\\(b\\.src\\)\\) \\{\\s*bad\\(",
+          "desc": "CORE invariant 8: a body image must be an https src - a How-Tos fileId image is refused (400), not dropped"
+        },
+        {
+          "file": "services/partner-messages/validation.js",
+          "regex": "return new URL\\(value\\)\\.protocol === \"https:\";",
+          "desc": "CORE invariant 8: https only"
+        },
+        {
+          "file": "services/partner-messages/validation.js",
+          "regex": "if \\(!ar\\) bad\\(`\\$\\{field\\}\\.ar is required`\\);[\\s\\S]{0,300}?return he \\? \\{ ar, he \\} : \\{ ar \\};",
+          "desc": "owner decision 2026-11-29: Arabic required, Hebrew optional and stored ABSENT when empty"
+        },
+        {
+          "file": "services/partner-messages/validation.js",
+          "regex": "const DEFAULT_EXPIRY_DAYS = 30;",
+          "desc": "reference §1: a sent message lives 30 days by default"
+        },
+        {
+          "file": "services/partner-messages/indexes.js",
+          "regex": "createIndex\\(receipts, \\{ messageId: 1, appName: 1 \\}, \\{ unique: true \\}\\)",
+          "desc": "CORE data model: one receipt per (messageId, appName), unique"
+        },
+        {
+          "file": "services/partner-messages/indexes.js",
+          "regex": "\\.catch\\(\\(err\\) => \\{\\s*builds\\.delete\\(db\\);",
+          "desc": "CORE invariant 11: a failed build is forgotten and retried on the next write"
+        },
+        {
+          "file": "services/partner-messages/receipts.js",
+          "regex": "await receipts\\.updateOne\\(\\{ messageId, appName, \\[field\\]: \\{ \\$exists: false \\} \\}, \\{ \\$set: fields \\}\\);",
+          "desc": "CORE invariant 4: a stamp is set only where it is still absent (first seen is kept)"
+        },
+        {
+          "file": "services/partner-messages/receipts.js",
+          "regex": "if \\(!err \\|\\| err\\.code !== 11000\\) throw err;",
+          "desc": "CORE invariant 4: a lost race on a new pair (11000) is fine, the row exists"
+        },
+        {
+          "file": "services/database/DatabaseInitializationService.js",
+          "regex": "db\\.partnerMessages = db\\.collection\\('partner-messages'\\);\\s*db\\.partnerMessageReceipts = db\\.collection\\('partner-message-receipts'\\);",
+          "desc": "CORE data model: the two collections in shoofi"
+        },
+        {
+          "file": "services/database/DatabaseInitializationService.js",
+          "regex": "\\n\\s*ensurePartnerMessageIndexes\\(db\\);",
+          "desc": "CORE invariant 11: the boot starts the build and does not await it"
+        },
+        {
+          "file": "test/integration/partner-messages.js",
+          "regex": "test\\(\"a failing createIndex never drops a write",
+          "desc": "CORE invariant 11: the test that fails if a write waits on the index build"
+        },
+        {
+          "file": "test/integration/partner-messages.js",
+          "regex": "test\\(\"push: tokens deduped across an owner's docs, data has no appName, normal sound\"",
+          "desc": "CORE invariant 5: the push test"
+        },
+        {
+          "file": "docs/partner-messages.md",
+          "regex": "Domain: \\*\\*store-growth\\*\\*",
+          "desc": "the server contract names this domain"
+        },
+        {
+          "file": "services/partner-messages/message-service.js",
+          "regex": "forAppNames: \\(m\\.resolvedAppNames \\|\\| \\[\\]\\)\\.filter\\(\\(a\\) => memberAppNames\\.includes\\(a\\)\\),",
+          "desc": "CORE Traps: GET one message answers for any of the owner's stores and returns forAppNames"
+        },
+        {
+          "file": "services/partner-messages/reminders.js",
+          "regex": "const REMINDER_MAX = 3;",
+          "desc": "CORE invariant 13: at most 3 reminders per store per question"
+        },
+        {
+          "file": "utils/crons/partner-question-reminders-cron.js",
+          "regex": "const SCHEDULE = \"0 11 \\* \\* \\*\";",
+          "desc": "CORE invariant 13: the reminder runs daily at 11:00 Asia/Jerusalem"
+        }
+      ],
+      "files": [
+        "docs/partner-messages.md",
+        "routes/partner-messages.js",
+        "services/database/DatabaseInitializationService.js",
+        "services/partner-messages/audience.js",
+        "services/partner-messages/indexes.js",
+        "services/partner-messages/message-service.js",
+        "services/partner-messages/push.js",
+        "services/partner-messages/receipts.js",
+        "services/partner-messages/reminders.js",
+        "services/partner-messages/validation.js",
+        "test/integration/partner-messages.js",
+        "utils/crons/partner-question-reminders-cron.js"
+      ]
+    },
+    "shoofi-partner": {
+      "patterns": [
+        {
+          "file": "utils/cross-store-alerts.ts",
+          "regex": "export const PARTNER_MESSAGE_NOTIFICATION_TYPE = \"partner_message\";",
+          "desc": "CORE invariant 5: the tablet's partner_message type"
+        },
+        {
+          "file": "utils/cross-store-alerts.ts",
+          "regex": "if \\(!data \\|\\| typeof data !== \"object\"\\) return \\{ action: \"none\" \\};\\s*if \\(data\\.type === PARTNER_MESSAGE_NOTIFICATION_TYPE\\) \\{[\\s\\S]{0,200}?return messageId \\? \\{ action: \"open-message\", messageId \\} : \\{ action: \"none\" \\};\\s*\\}\\s*const appName =",
+          "desc": "CORE Traps: a partner_message tap is the FIRST branch of decideNotificationTap (open-message), before any appName / store-switch rule"
+        },
+        {
+          "file": "utils/cross-store-alerts.ts",
+          "regex": "export const ORDER_WAITING_NOTIFICATION_TYPES = \\[(?:(?!partner_message)[^\\]])*\\];",
+          "desc": "CORE invariant 5: partner_message is NOT an order-waiting type (never opens the new-orders list)"
+        },
+        {
+          "file": "utils/in-app-alarm-sound.ts",
+          "regex": "export const IN_APP_ALARM_TYPES: readonly string\\[\\] = \\[(?:(?!partner_message)[^\\]])*\\];",
+          "desc": "CORE invariant 5: partner_message is NOT an in-app alarm type (never rings)"
+        },
+        {
+          "file": "utils/__tests__/in-app-alarm-sound.test.ts",
+          "regex": "expect\\(IN_APP_ALARM_TYPES\\)\\.not\\.toContain\\(\"partner_message\"\\);",
+          "desc": "CORE invariant 5: the test that fails if a partner message could ring"
+        },
+        {
+          "file": "components/global/CrossStoreOrdersGlobal.tsx",
+          "regex": "if \\(decision\\.action === \"open-message\"\\) \\{\\s*openMessageFromTap\\(decision\\.messageId\\);",
+          "desc": "CORE Traps: the open-message tap is routed before switch-store"
+        },
+        {
+          "file": "components/global/CrossStoreOrdersGlobal.tsx",
+          "regex": "requestRouteFromTap\\(PARTNER_MESSAGE_ROUTE, Date\\.now\\(\\), \\{ messageId \\}\\);\\s*const target = takeTapTarget\\(",
+          "desc": "CORE Traps: a message tap goes through the tap intent (waits for the startup redirect), with params"
+        },
+        {
+          "file": "helpers/partner-inbox/routes.ts",
+          "regex": "export const INBOX_BUTTON_HIDDEN_ROUTES = \\[\"admin-new-orders\"\\];",
+          "desc": "owner decision (Sari 2026-11-29): the envelope is hidden on the new-orders screen only, shown on the orders board"
+        },
+        {
+          "file": "helpers/partner-inbox/routes.ts",
+          "regex": "export const PARTNER_MESSAGE_ROUTE = \"partner-message\";",
+          "desc": "reference §2: the message route"
+        },
+        {
+          "file": "helpers/partner-inbox/inbox.ts",
+          "regex": "return hasText\\(m\\.title\\?\\.he\\) && heBody \\? \"he\" : \"ar\";",
+          "desc": "owner decision 2026-11-29: Hebrew only when the tablet is Hebrew AND the message has a Hebrew title and body"
+        },
+        {
+          "file": "helpers/partner-inbox/inbox.ts",
+          "regex": "export const safeHttpsUrl = ",
+          "desc": "CORE invariant 8: the tablet opens https links only"
+        },
+        {
+          "file": "stores/partner-inbox/store.ts",
+          "regex": "export const INBOX_POLL_MS = 5 \\* 60 \\* 1000;",
+          "desc": "CORE Traps: the count refreshes every 5 minutes"
+        },
+        {
+          "file": "stores/partner-inbox/store.ts",
+          "regex": "export const INBOX_API = \"partner-messages\";",
+          "desc": "reference §2 + CORE Traps: the tablet calls /api/partner-messages; INBOX_API is relative to the /api/ baseURL"
+        },
+        {
+          "file": "components/global/PartnerInboxGlobal.tsx",
+          "regex": "const enabled = FEATURE_FLAGS\\.HEADER_V3 && authStore\\.isLoggedIn\\(\\) && userDetailsStore\\.isAdmin\\(\\) && !!appName;",
+          "desc": "owner decision: v3 only - no polling under the kill switch"
+        },
+        {
+          "file": "components/global/PartnerInboxGlobal.tsx",
+          "regex": "useEffect\\(\\(\\) => \\{[\\s\\S]{0,200}?partnerInboxStore\\.reset\\(\\);",
+          "desc": "CORE Traps: the inbox state is the active store's - reset on a store switch / sign-out"
+        },
+        {
+          "file": "App.tsx",
+          "regex": "<PartnerInboxGlobal />[\\s\\S]{0,200}?<NewOrderTakeoverGlobal />",
+          "desc": "owner decision: the new-order takeover still covers everything (mounted after the inbox global)"
+        },
+        {
+          "file": "components/layout/header/header.tsx",
+          "regex": "showInboxButton\\(\\{ routeName: currentRouteName, isAdmin: true, enabled: true \\}\\)",
+          "desc": "reference §4: the envelope in the v3 top row"
+        },
+        {
+          "file": "screens/admin/dashboard/main/index.v3.tsx",
+          "regex": "case \"partner-inbox\":\\s*navigation\\.navigate\\(PARTNER_INBOX_ROUTE\\);",
+          "desc": "reference §4: the dashboard tile opens the inbox"
+        },
+        {
+          "file": "navigation/MainStackNavigator.tsx",
+          "regex": "<Stack\\.Screen name=\"partner-message\" component=\\{PartnerMessageScreen\\}",
+          "desc": "reference §2: the message screen is on the stack"
+        },
+        {
+          "file": "screens/partner-inbox/web.tsx",
+          "regex": "originWhitelist=\\{\\[\"https://\\*\"\\]\\}",
+          "desc": "CORE invariant 8: the in-app WebView is https only"
+        },
+        {
+          "file": "helpers/partner-inbox/inbox.ts",
+          "regex": "if \\(q > 0\\) return \\{ key: \"partner-v3\\.inbox-pending-chip\", n: q \\};",
+          "desc": "owner decision + invariant 13: the tile shows «n بانتظار ردك» once nothing is unread"
+        }
+      ],
+      "files": [
+        "App.tsx",
+        "components/global/CrossStoreOrdersGlobal.tsx",
+        "components/global/PartnerInboxGlobal.tsx",
+        "components/layout/header/header.tsx",
+        "helpers/partner-inbox/inbox.ts",
+        "helpers/partner-inbox/routes.ts",
+        "navigation/MainStackNavigator.tsx",
+        "screens/admin/dashboard/main/index.v3.tsx",
+        "screens/partner-inbox/web.tsx",
+        "stores/partner-inbox/store.ts",
+        "utils/__tests__/in-app-alarm-sound.test.ts"
+      ]
+    },
+    "shoofi-delivery-web": {
+      "patterns": [
+        {
+          "file": "src/components/Sidebar/menu-access.ts",
+          "regex": "export const PARTNER_MESSAGES_ROLES = \\[\"admin\", \"manager\"\\];",
+          "desc": "CORE invariant 12 / reference §3: the admin screens mirror the server gate"
+        },
+        {
+          "file": "src/components/Sidebar/menu-sections.ts",
+          "regex": "\\{ path: \"/admin/partner-messages\", icon: \"fas fa-envelope\", [^\\n]*roles: PARTNER_MESSAGES_ROLES",
+          "desc": "reference §2: the «הודעות לעסקים» sidebar entry"
+        },
+        {
+          "file": "src/index.tsx",
+          "regex": "<Route path=\"/admin/partner-messages/:id/edit\" element=\\{<PartnerMessageComposer />\\} />",
+          "desc": "reference §2: the composer edits drafts at /:id/edit"
+        },
+        {
+          "file": "src/apis/admin/partner-messages.ts",
+          "regex": "axiosInstance\\.post\\(`/admin/partner-messages/\\$\\{encodeURIComponent\\(id\\)\\}/send`, \\{\\}\\)",
+          "desc": "reference §2: the admin client calls POST /:id/send"
+        },
+        {
+          "file": "src/views/admin/partner-messages/logic.ts",
+          "regex": "export const MESSAGE_BLOCK_KINDS: HowToBlock\\[\"kind\"\\]\\[\\] = \\[\"heading\", \"text\", \"list\", \"note\", \"image\", \"divider\"\\];",
+          "desc": "CORE Traps: the composer's block kinds (no copy / table, no upload)"
+        },
+        {
+          "file": "src/views/admin/partner-messages/PartnerMessageComposer.tsx",
+          "regex": "const newId = await save\\(\\);[\\s\\S]{0,120}?const r = await sendPartnerMessageApi\\(newId\\);",
+          "desc": "owner decision: send = save the draft, then POST send, only after the in-page confirm"
+        },
+        {
+          "file": "src/views/admin/partner-messages/logic.ts",
+          "regex": "export const reminderCountLabel = ",
+          "desc": "reference §2 web: the results show «תזכורות» per store (CORE invariant 13)"
+        },
+        {
+          "file": "src/views/admin/partner-messages/logic.ts",
+          "regex": "(?:export function couponDraftLinkForAnswer\\(|export const PARTNER_MESSAGES_GUIDE_URL = )",
+          "desc": "owner decision + reference §2 web: a question's answer links to a coupon draft for those stores - valid-before leg is PARTNER_MESSAGES_GUIDE_URL on main before shoofi-delivery-web#474; drop that leg once #474 has merged"
+        }
+      ],
+      "files": [
+        "src/apis/admin/partner-messages.ts",
+        "src/components/Sidebar/menu-sections.ts",
+        "src/index.tsx",
+        "src/views/admin/partner-messages/PartnerMessageComposer.tsx",
+        "src/views/admin/partner-messages/logic.ts"
+      ]
+    }
+  }
+}

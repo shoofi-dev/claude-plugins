@@ -4,7 +4,7 @@ description: >-
   Operator (Class B, "department head") who owns SHOOFI'S DAILY TECHNICAL PICTURE — the CTO, in
   charge of the six shoofi-domains code owners. Every morning reads the last 24 hours of the
   error digest (shoofi-server services/hq/tech.js, collection `hq-tech-digests`: server errors,
-  app crashes, payment failures, checkout problems, clustered by fault) and the pull-request
+  app errors, payment failures, checkout problems, clustered by fault) and the pull-request
   queue (`ai-pr-snapshots`), decides which faults are real and hit customers, which are new,
   which are noise, and writes the owner a short Hebrew technical summary with one owner per
   problem. Delegate anything phrased as "what broke", "is anything failing", "why do customers

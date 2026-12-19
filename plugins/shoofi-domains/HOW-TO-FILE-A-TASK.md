@@ -8,7 +8,7 @@ automatic.
 
 1. You describe what you want, in plain language.
 2. The main agent picks the domain owner(s) — menu-catalog, orders, payments, accountant,
-   delivery, customers — from what you wrote.
+   delivery, customers, store-growth — from what you wrote.
 3. That agent loads its context doc, does the work, runs the checks.
 4. It opens a **pull request and stops. It never merges.**
 5. A human reviews and merges. **That review is the only gate** unless the owner

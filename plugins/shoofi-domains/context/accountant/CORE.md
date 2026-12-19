@@ -1,6 +1,6 @@
 ---
 domain: accountant
-last-verified: shoofi-server@test/settlement-matrix / 2026-11-22 (the settlement matrix section, recipe step 4, DoD: test/settlement-matrix in npm test, scripts/e2e/settlement-matrix live runner); shoofi-server@fix/HIGH-RISK-cash-coupon-settlement / 2026-11-22 (invariants 7, 13, 14 + mental model + Known status: CASH orders from CASH_COUPON_SETTLEMENT_FROM — a public order_items coupon is credited Shoofi's share and not billed the store's; full_discount bills only the store's delivery share; follow-up: a customer-specific order_items coupon is credited the whole D; both items rules gated on isItemsOnlyCoupon; services/payments/cash-coupon-settlement.js); shoofi-server@fix/HIGH-RISK-percentage-coupon-store-billing c6020ade / 2026-11-22 (invariants 7, 13: percent split billed in shekels; the legacy /stores-export and the admin coupon-orders list read a percent split via percentSplitOrderStoreShare); shoofi-server@fix/hyp-company-create-email-exists + shoofi-delivery-web@fix/hyp-company-create-error-reason / 2026-11-19 (ref §5 delivery-company create-account: accounting email wins and is shown, one EZcount user per email, 409 codes, real reason shown); shoofi-server@feat/coupon-draft-edit + shoofi-delivery-web@feat/coupon-draft-edit / 2026-11-18 (invariant 13: a created coupon is edited from its draft — reopen / cancel-edit, update-mode approval through the unchanged update route, carried-over fields, settle by comparison, past orders not re-billed); shoofi-server@fix/coupon-draft-customer-area + shoofi-delivery-web@fix/coupon-form-zone-labels / 2026-11-17 (invariant 13 targeting: supportedCities = the store's pickup zone, customer targeting = supportedAreas, the never-matches draft blocker, assistant rule 4a); shoofi-server@fix/HIGH-RISK-table-orders-no-commission / 2026-11-13 (invariant 20: Kopa QR table orders, `source: "kopa-qr"`, shown as tableOrdersCount / tableOrdersRevenue and in no settlement figure; invariant 3 + 17 pointers); shoofi-server@fix/partner-summary-date-validation / 2026-11-12 (invariant 17 partner/summary + daily-orders validate period/month/startDate/endDate/date before any read, 400 INVALID_PERIOD; shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12 (Kopa till sessions: no money without a shift, ref §12); shoofi-server@fix/invoice-retry-twin-aware / 2026-11-06 (invariant 6 — cancelled excluded from settlement, keep → Shoofi COMP credited at redemption, customer documents fixed at capture); shoofi-server@fix/partner-summary-figures / 2026-11-09 (invariant 17 partner/summary = the store report's figures from generateStoreReportData run in-process, OPT-IN via body `figures: "report"`; without it the legacy answer, main's handlers verbatim in services/payments/partner-summary-legacy.js; stores-export-new's body moved to services/payments/store-sales.js — invariant 7/13/14/15 line refs repointed; ref §4); shoofi-server@chore/remove-flat-15-commission-routes / 2026-11-08 (invariant 17 partner/details deleted with admin/partners + admin/analytics, the flat-15% routes; ref §3/§4); shoofi-server@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK + shoofi-delivery-web@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK / 2026-11-08 (invariant 19 when Shoofi owes the store, the store's invoice goes out alone; ref §5); shoofi-server@fix/send-invoice-no-store-doc + shoofi-delivery-web@fix/send-invoice-no-store-doc / 2026-11-08 (invariant 19 an all-cash store's Shoofi invoice goes out alone; ref §5); shoofi-server@feat/tax-consent-renewal + shoofi-delivery-web@feat/tax-consent-renewal / 2026-11-07 (invariant 19 the owner's EZcount consent: two grants, live check, instructions message, send log, renewal reminder off by default; ref §5/§8/§9); shoofi-server@feat/code-coupons-filter + shoofi-delivery-web@feat/code-coupons-filter / 2026-11-07 (invariant 14 code coupons out of funder buckets, kind=code, ref); shoofi-server@feat/gift-coupons-filter + shoofi-delivery-web@feat/gift-coupons-filter / 2026-11-07 (invariant 14 gift cards out of funder buckets, kind filter, gift balance, ref); shoofi-server@fix/coupons-active-hides-expired + shoofi-delivery-web@fix/coupons-active-hides-expired / 2026-11-07 (invariant 14 isActive=live/expired, ref); shoofi-server@fix/report-problems-from-facts + shoofi-delivery-web@fix/report-problems-from-facts / 2026-11-06 (invariant 19 one derivation from the facts + bounded period, ref §6/§8/§9/§10); shoofi-server@feat/company-invoice-steps + shoofi-delivery-web@feat/company-invoice-steps / 2026-11-06 (invariants 18 sending + 19 companies, ref §6/§8/§9/§10); shoofi-server@feat/reports-row-redesign + shoofi-delivery-web@feat/reports-row-redesign / 2026-11-06 (invariant 19 filter chips, ref §8/§9); shoofi-server@feat/invoice-allocation-guard + shoofi-delivery-web@feat/invoice-allocation-guard / 2026-11-05 (invariant 19, invariant 17 audit note, Known status); shoofi-server@3396b09b + shoofi-delivery-web@6449ee8 (feat/driver-reports-bulk-invoice-send) / 2026-11-05 (invariant 18 sending bullet, ref §6/§8/§9); shoofi-server@58e5406b (fix/company-invoice-negative-additions) / 2026-11-03 (invariant 18, ref §7b/§8); shoofi-server@5fee4df2 (fix/financial-overview-cash-net) / 2026-11-02 (invariant 2 name trap, ref §4/§6); shoofi-server@ca73c7d8 (fix/payments-open-auth) / 2026-10-30 (invariant 17); shoofi-server@c27add49 (fix/payments-open-auth) / 2026-10-30 (invariant 17); shoofi-server@7d8c3ebc (fix/accountant-admin-auth) / 2026-10-30 (invariant 17); shoofi-server@cba297cd (fix/compensations-auth) / 2026-10-29
+last-verified: shoofi-server@feat/money-360 / 2026-12-16 (invariant 26 + scope + reference §13: Money 360 «כסף 360» — master-only snapshots that PICK getFinancialOverview totals run inProcess, ledger, private bank statement, payout-run check, forecast; the overview's inProcess mode); shoofi-server@fix/twin-storedata-leak / 2026-11-28 (invariant 16: a compensation's store copies go through the order-storeData allowlist on every write and every response, services/compensations/store-data.js; scope); shoofi-server@fix/masav-nits + shoofi-delivery-web@fix/masav-nits / 2026-12-17 (invariant 28: the upload-ready «הורד לאקסל» workbook, the manual upload with ReportId recorded as a batch — source, 409 / allowRepeat — and the «חיבור להייפ» chip); shoofi-server@feat/masav-payout-lists + shoofi-delivery-web@feat/masav-payout-lists / 2026-12-17 (invariant 28: masav-batches double-payment guard for the MASAV files from the reports, exclusions with a reason, the courier MASAV file from the driver reports — one row per company at the stored netTotal; Known-status «no automated report→MASAV linkage» note); shoofi-server@feat/store-debt-ledger + shoofi-delivery-web@feat/store-debt-ledger / 2026-12-16 (invariant 27: the store's debt carried between monthly reports — derived from store-debt-openings + earlier reports' balances, offset from the 2026-12 report, reportData.debtCarry, stale on read, owners-only routes, MASAV file from the reports; mental model, invariant 1 pointer, Known status MASAV line; ref §2/§7/§8/§9); shoofi-server@feat/ad-packages-billing (stacked on feat/ad-packages-run, not merged) / 2026-12-15 (mental model: a negative balance is NOT settled by a 330 — the code issues 330 only to cancel a whole report's invoice; new section "Contract one-time rows": no post-report lock except ad-package rows, the contract save keeps package rows, the HYP line shows `type` only, ≤ 0 rows dropped from the lines; ad-packages billing rows); shoofi-server@fix/driver-invoice-promo-delivery + shoofi-delivery-web@fix/driver-invoice-promo-delivery / 2026-12-06 (invariants 11 + 18: a CASH delivery deal is stored as earningsByPromotionDelivery and is its own invoice-2 line «מבצעי משלוח במזומן»; fallback earningsByCash − earningsByCoupons for older reports; Nov 2026: 9 reports refused by the reconcile guard; ref §6/§7b/§10); shoofi-server@fix/installment-number + shoofi-partner@fix/installment-number + shoofi-delivery-web@fix/installment-number / 2026-12-04 (one-time charge installment "(N מ- M)": installments.js, PDF / HYP line text / partner oneTimeChargesList, last installment shown, start date required; ref §5/§8, invariant 17); shoofi-server@feat/report-store-coupon-as-lower-income + shoofi-delivery-web@feat/report-store-coupon-as-lower-income / 2026-12-02 (invariant 23: the store-funded ITEMS part of a coupon lowers «הכנסות באשראי/במזומן» and leaves «קמפיינים» from STORE_COUPON_NET_INCOME_FROM 2026-11-01 — transfer unchanged, both tax invoices drop by the card share; invariants 1 and 7 pointers; the settlement matrix's invariant 8); shoofi-server@feat/commission-net-of-store-coupon / 2026-12-02 (invariant 3: commission net of the store-funded items-coupon share from COMMISSION_NET_OF_STORE_COUPON_FROM, services/payments/commission-net-coupon.js; invariant 11 items-deal commission line corrected to the charged price; settlement matrix commission invariant + October run; DoD wording); shoofi-server@feat/courier-next-payout / 2026-11-16 (invariant 22: the courier app's next payout = the driver report's netTotal, courierPayoutDay, the direct-payee rule; scope); shoofi-server@feat/courier-bonus-rules / 2026-11-27 (invariant 21: a revived delivery earns again on its row, a revived twin side rejoins the bonus, differs = whole day); shoofi-server@feat/courier-bonus-rules / 2026-11-26 (invariant 21: a cancelled delivery loses its bonus automatically unless its company report is settled; VAT ruling; the bonus on the order routes); shoofi-server@feat/courier-bonus-rules / 2026-11-25 (invariant 21: courier rule bonuses — off-by-default switch, sweeper-written frozen ledger, paid through drivers-bonuses → totalBonuses (report and invoices unchanged), a twin pays once; ref §6/§8); shoofi-server@feat/coupon-draft-preset-stores / 2026-11-29 (invariant 13: a draft opened with preset stores keeps exactly them - presetStoresOf, MAX_PRESET_STORES, the presetStores blocker on a template with no stores field); shoofi-server@test/settlement-matrix / 2026-11-22 (the settlement matrix section, recipe step 4, DoD: test/settlement-matrix in npm test, scripts/e2e/settlement-matrix live runner); shoofi-server@fix/HIGH-RISK-cash-coupon-settlement / 2026-11-22 (invariants 7, 13, 14 + mental model + Known status: CASH orders from CASH_COUPON_SETTLEMENT_FROM — a public order_items coupon is credited Shoofi's share and not billed the store's; full_discount bills only the store's delivery share; follow-up: a customer-specific order_items coupon is credited the whole D; both items rules gated on isItemsOnlyCoupon; services/payments/cash-coupon-settlement.js); shoofi-server@fix/HIGH-RISK-percentage-coupon-store-billing c6020ade / 2026-11-22 (invariants 7, 13: percent split billed in shekels; the legacy /stores-export and the admin coupon-orders list read a percent split via percentSplitOrderStoreShare); shoofi-server@fix/hyp-company-create-email-exists + shoofi-delivery-web@fix/hyp-company-create-error-reason / 2026-11-19 (ref §5 delivery-company create-account: accounting email wins and is shown, one EZcount user per email, 409 codes, real reason shown); shoofi-server@feat/coupon-draft-edit + shoofi-delivery-web@feat/coupon-draft-edit / 2026-11-18 (invariant 13: a created coupon is edited from its draft — reopen / cancel-edit, update-mode approval through the unchanged update route, carried-over fields, settle by comparison, past orders not re-billed); shoofi-server@fix/coupon-draft-customer-area + shoofi-delivery-web@fix/coupon-form-zone-labels / 2026-11-17 (invariant 13 targeting: supportedCities = the store's pickup zone, customer targeting = supportedAreas, the never-matches draft blocker, assistant rule 4a); shoofi-server@fix/HIGH-RISK-table-orders-no-commission / 2026-11-13 (invariant 20: Kopa QR table orders, `source: "kopa-qr"`, shown as tableOrdersCount / tableOrdersRevenue and in no settlement figure; invariant 3 + 17 pointers); shoofi-server@fix/partner-summary-date-validation / 2026-11-12 (invariant 17 partner/summary + daily-orders validate period/month/startDate/endDate/date before any read, 400 INVALID_PERIOD; shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12 (Kopa till sessions: no money without a shift, ref §12); shoofi-server@fix/invoice-retry-twin-aware / 2026-11-06 (invariant 6 — cancelled excluded from settlement, keep → Shoofi COMP credited at redemption, customer documents fixed at capture); shoofi-server@fix/partner-summary-figures / 2026-11-09 (invariant 17 partner/summary = the store report's figures from generateStoreReportData run in-process, OPT-IN via body `figures: "report"`; without it the legacy answer, main's handlers verbatim in services/payments/partner-summary-legacy.js; stores-export-new's body moved to services/payments/store-sales.js — invariant 7/13/14/15 line refs repointed; ref §4); shoofi-server@chore/remove-flat-15-commission-routes / 2026-11-08 (invariant 17 partner/details deleted with admin/partners + admin/analytics, the flat-15% routes; ref §3/§4); shoofi-server@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK + shoofi-delivery-web@fix/send-store-invoice-no-shoofi-doc-HIGH-RISK / 2026-11-08 (invariant 19 when Shoofi owes the store, the store's invoice goes out alone; ref §5); shoofi-server@fix/send-invoice-no-store-doc + shoofi-delivery-web@fix/send-invoice-no-store-doc / 2026-11-08 (invariant 19 an all-cash store's Shoofi invoice goes out alone; ref §5); shoofi-server@feat/tax-consent-renewal + shoofi-delivery-web@feat/tax-consent-renewal / 2026-11-07 (invariant 19 the owner's EZcount consent: two grants, live check, instructions message, send log, renewal reminder off by default; ref §5/§8/§9); shoofi-server@feat/code-coupons-filter + shoofi-delivery-web@feat/code-coupons-filter / 2026-11-07 (invariant 14 code coupons out of funder buckets, kind=code, ref); shoofi-server@feat/gift-coupons-filter + shoofi-delivery-web@feat/gift-coupons-filter / 2026-11-07 (invariant 14 gift cards out of funder buckets, kind filter, gift balance, ref); shoofi-server@fix/coupons-active-hides-expired + shoofi-delivery-web@fix/coupons-active-hides-expired / 2026-11-07 (invariant 14 isActive=live/expired, ref); shoofi-server@fix/report-problems-from-facts + shoofi-delivery-web@fix/report-problems-from-facts / 2026-11-06 (invariant 19 one derivation from the facts + bounded period, ref §6/§8/§9/§10); shoofi-server@feat/company-invoice-steps + shoofi-delivery-web@feat/company-invoice-steps / 2026-11-06 (invariants 18 sending + 19 companies, ref §6/§8/§9/§10); shoofi-server@feat/reports-row-redesign + shoofi-delivery-web@feat/reports-row-redesign / 2026-11-06 (invariant 19 filter chips, ref §8/§9); shoofi-server@feat/invoice-allocation-guard + shoofi-delivery-web@feat/invoice-allocation-guard / 2026-11-05 (invariant 19, invariant 17 audit note, Known status); shoofi-server@3396b09b + shoofi-delivery-web@6449ee8 (feat/driver-reports-bulk-invoice-send) / 2026-11-05 (invariant 18 sending bullet, ref §6/§8/§9); shoofi-server@58e5406b (fix/company-invoice-negative-additions) / 2026-11-03 (invariant 18, ref §7b/§8); shoofi-server@5fee4df2 (fix/financial-overview-cash-net) / 2026-11-02 (invariant 2 name trap, ref §4/§6); shoofi-server@ca73c7d8 (fix/payments-open-auth) / 2026-10-30 (invariant 17); shoofi-server@c27add49 (fix/payments-open-auth) / 2026-10-30 (invariant 17); shoofi-server@7d8c3ebc (fix/accountant-admin-auth) / 2026-10-30 (invariant 17); shoofi-server@cba297cd (fix/compensations-auth) / 2026-10-29
 scope: shoofi-server (computation) + shoofi-delivery-web (the admin cockpit)
 reference: ./reference.md   # report internals, invoice types, MASAV format, data model
 ---
@@ -25,15 +25,25 @@ with `figures: "report"`, invariant 17), `services/payments/partner-summary-lega
 partner screen's answer WITHOUT the flag — main's handlers verbatim, never "fixed"),
 `services/compensations/report-window.js` (which
 report a compensation belongs to + the post-report lock, invariant 10), `services/compensations/access.js`
-(who may call the compensation API, invariant 16), `services/financial-overview/` (the live overview —
-it RUNS the two report engines over any range; never re-derive money there), and the accountant's
+(who may call the compensation API, invariant 16), `services/compensations/store-data.js` (the store
+copies a compensation holds and returns, invariant 16), `services/financial-overview/` (the live overview —
+it RUNS the two report engines over any range; never re-derive money there; its `inProcess` mode runs the store
+engine on the partner screen's in-process readers, for callers with no admin token), Money 360 «כסף 360» —
+`routes/money-360.js` + `services/money-360/` + `utils/crons/money-360-snapshot-cron.js` (the owners' master-only money
+screen: month snapshots of the engines, manual ledger, the uploaded bank statement, a forecast; invariant 26,
+reference §13), and the accountant's
 Hashavshevet export `services/accountant-export/` + `utils/hashavshevet-movein.js` (reference §7b —
 its amounts are EZcount's per-line rounding, never `round2(totalOutcomes)`). Coupon **funding** set by the
 support team's coupon drafts (`services/coupons/coupon-drafts.js`, `routes/admin/coupon-drafts.js`,
 invariant 13) — the coupon itself is still written by `routes/coupon.js` (not yours). Who may call
 the settlement/payout routes that had no auth until 2026-10-30: `services/payments/settlement-access.js`
-and, for the partner/driver earnings reads, `services/payments/earnings-access.js` (invariant 17). Client: the
-reports/payout screens and `views/admin/financial-overview/` in `shoofi-delivery-web`.
+and, for the partner/driver earnings reads, `services/payments/earnings-access.js` (invariant 17). The
+courier's NEXT payout shown in the driver app: `services/courier-payout/courier-payout.js` +
+`routes/delivery/driver-payout.js` (invariant 22 — read only, it runs the driver report engine). The store
+debt carried between monthly reports and the MASAV file built from the reports (invariant 27):
+`services/payments/store-debt.js`, `services/payments/masav-from-reports.js`, `services/payments/masav-banks.js`,
+`routes/admin/store-debt.js`, `scripts/seed-store-debt-openings.js`. Client: the
+reports/payout screens, `views/admin/financial-overview/` and `views/admin/money-360/` in `shoofi-delivery-web`.
 **🔒 CLAUDE.md do-not-touch overlap:** `routes/hyp.js`, `utils/hyp.js`,
 `utils/invoice-provider.js`, `lib/payments/`. You depend on `routes/order.js` for order
 amounts but **never edit it**.
@@ -57,13 +67,26 @@ collected the money**:
 
 **Consequence:** a store's transfer is computed from **credit-card revenue only, minus ALL
 outcomes** (including commission on cash orders). A mostly-cash store can have a **negative
-balance** (owes Shoofi) → settled via a credit note (docType 330).
+balance** (owes Shoofi). No transfer goes out for that month and Shoofi's 305 invoice is still
+issued for `totalOutcomes`. **Until the November 2026 reports nothing carried it** (verified
+2026-12-15) — the owner tracked it in an Excel. **From the report whose period starts 2026-12-01
+the debt is carried and offset** (invariant 27): a positive month first pays it off, and only the
+rest is transferred. `balance` / `totalForTransfer` stay the month's own figure. A credit note (docType 330) does NOT settle it — the code issues
+a 330 only to cancel a WHOLE report's invoice (`routes/hyp.js` `/api/hyp/admin/reports/:reportId/
+cancel-invoice`, `…/cancel-store-invoice`, and the driver `…/driver-reports/:reportId/cancel-invoice`);
+there is no per-line or per-balance 330. So a deduction from a negative-balance store collects
+nothing (prod: 2 of the 4 package charges ever, 2026-12).
 
 ## Invariants — never weaken
 1. **The transfer formula** (`generateStoreReportData` in `routes/payments/admin-reports.js`):
    `totalForTransfer = creditCardRevenue + driveInCreditCard − totalOutcomes`;
    `balance = totalForTransfer` — **no VAT adjustment, for any `businessType`**.
    `totalForInvoice = creditCardRevenue + driveInCreditCard`.
+   From orders created 2026-11-01 `creditCardRevenue` is NET of the store-funded items-coupon
+   share (invariant 23), so `totalForInvoice` drops by it while `totalForTransfer` does not move.
+   **The carried store debt (invariant 27) never changes any of these** — from the 2026-12 report
+   the amount actually paid is `reportData.debtCarry.netForTransfer` when the block exists, else
+   `balance`.
    **`exempt` (עוסק פטור) does NOT mean ÷1.18.** Such a store charges no VAT, so the
    collected price has no VAT component to strip — ₪100 taken on the card is ₪100 owed.
    The store invoices Shoofi for that same undivided amount (`vatType: 'NON'`, docType
@@ -80,7 +103,8 @@ balance** (owes Shoofi) → settled via a credit note (docType 330).
    `actualEarningsByCash` — coupon part + store delivery deal), NOT the cash collected; per driver
    the same name is the gross. The company gross cash fee is `feesByCash` (reference §6).
 3. **Commission base is the FINAL items price actually charged** — `order.orderPrice`,
-   after the store's own product discounts. Store commission is **tiered**
+   after the store's own product discounts, and — for orders from the commission cutoff — after
+   the STORE-funded part of an items coupon too (below). Store commission is **tiered**
    (`calculateCommissionTiered`, from `store.accounting.contract.commissionTiers`); the flat
    15% in dashboards is **not** the authoritative settlement number.
    `stores-export-new` carries both `totalRevenueCreditCard/Cash` (= what Shoofi captured)
@@ -88,6 +112,37 @@ balance** (owes Shoofi) → settled via a credit note (docType 330).
    reported for visibility only** — it enters neither `revenueForCommission` nor
    `totalIncomes` / `totalForTransfer` / `totalForInvoice`. A store discounting its own
    items therefore reduces Shoofi's cut proportionally, and that is intended.
+   **Store-funded items coupons are out of the base (owner ruling, Sari 2026-12-02), from
+   `COMMISSION_NET_OF_STORE_COUPON_FROM`** (env, default `2026-11-01T00:00:00+02:00`, compared to
+   the ORDER's `created || createdAt || orderDate`; `services/payments/commission-net-coupon.js`).
+   "An items coupon the store funds is just the store selling cheaper", exactly like its own product
+   discount. Per order, `Si` = the store's share of the coupon's ITEMS discount, never more than
+   that items discount (`storeItemsShareOutOfCommission`):
+   - public `order_items` coupon with `isItemsOnlyCoupon` (type `fixed_amount`/`percentage`):
+     `Si = min(storeCouponShare(...), D)` — the same share a card order is billed as `campaigns`;
+   - `full_discount`: `Si` = the store's `storeItemsAmount` (couponUsages rows, else
+     `getFullDiscountMatrix`), taken BEFORE the cash rule zeroes what it bills, capped at
+     `D − breakdown.deliveryAmount`. Its delivery share is never in the base (the base has no fee);
+   - card AND cash alike (the matrix asserts cash commission = card commission);
+   - unchanged: Shoofi's share H (Shoofi pays it to the store, so it stays IN the base), delivery /
+     `delivery_price` coupons, customer-specific `order_items` coupons (Shoofi's — their store share
+     is never billed), a legacy `type: 'free_delivery'` snapshot filed as `order_items`, store items
+     deals (already netted into `orderPrice`, invariant 11), coins, every order before the cutoff.
+
+   `buildStoreSalesRow` (`services/payments/store-sales.js`) sums it as
+   `totalStoreCouponsOutOfCommission` (key present only when > 0, so every other row is unchanged);
+   `generateStoreReportData` subtracts it in `revenueForCommission` and shows it as
+   `reportData.storeCouponsOutOfCommission` (details block, only when > 0, never in a total). VAT
+   follows: `vatOnCommission = calculateVAT(totalCommission)` — no new VAT point. Nothing else in the
+   report moves (revenue, `campaigns`, `couponsFromShoofi`, incomes, invoice); the transfer rises by
+   exactly the commission + VAT saved. ⚠️ Never move the cutoff earlier than a period whose report
+   has gone out; rollback = set it far in the future (`9999-01-01T00:00:00Z`) and restart.
+   November 2026 sizing (read-only, the real engine with and without the rule; rollback = main on all
+   99 stores): 8 stores, ₪5,400.20 out of the base, **₪540.18 commission + ₪97.23 VAT = ₪637.42**
+   back to stores — all of it coupon 6BO5PF3S (20% items, store 100%).
+   Known edge: a TWIN `full_discount` leg's breakdown files the whole leg discount as items (the
+   primary's ₪15 fee share included, `deliveryAmount: 0`), so that store's share of the fee leaves
+   the base too. Prod November had no such order with a store share.
    Still **inside** the commission base: coupon money Shoofi reimburses to the store
    (`totalCustomerSpecificCoupons`), Shoofi compensations, and drive-in — the latter read
    as `order.driveInPrice || order.driveInPricing?.price` (`routes/payments/admin.js`
@@ -182,6 +237,12 @@ balance** (owes Shoofi) → settled via a credit note (docType 330).
    `services/payments/store-sales.js`, feeding `totalAppliedCouponsSum` → `campaignsTotal` →
    `campaigns`): `if (storeDiscount && !isSpecificToCustomers && discountType !== 'full_discount')`,
    the amount from `storeCouponShare` (`lib/payments/calc.js`).
+   **From orders created 2026-11-01 the store's share of an ITEMS discount is no longer in
+   `campaigns`** (invariant 23): it lowers the income lines instead. `campaigns` keeps the store
+   share of delivery coupons / `delivery_price`, store delivery deals («מבצע»), a nominal
+   share's excess over the discount, `full_discount`'s DELIVERY share, and cash items shares
+   before the cash cutoff. `totalAppliedCouponsSum` from `stores-export-new` is unchanged (still
+   gross); `generateStoreReportData` subtracts the card share.
    Three consequences that keep getting rediscovered:
    - **No cap against the thing discounted** — for a SHEKEL split. `storeDiscount: 20` on a
      ₪10 shipping fee bills the store ₪20, even though `appliedCoupon.discountAmount` was
@@ -472,19 +533,31 @@ balance** (owes Shoofi) → settled via a credit note (docType 330).
 11. **A store promotion is store-funded and needs no coupon branch** (`order.promotions`,
     shoofi-server `docs/promotions.md`). Never look for it in `appliedCoupon`.
     - **Items deal** — already netted into `orderPrice` with `originalOrderPrice` at list price,
-      i.e. it IS the store product discount: revenue uses the charged price, **commission the
-      list price**, the gap is reported as `productDiscounts`. Putting it in `appliedCoupon`
+      i.e. it IS the store product discount: revenue AND commission use the charged price (since
+      2026-08-04, invariant 3 — this line said "commission the list price" until 2026-12-02, which
+      the code had not done since then; the matrix's P1 pins commission = 10% of the deal price),
+      the gap is reported as `productDiscounts`. Putting it in `appliedCoupon`
       too would bill the store twice (lower revenue AND `campaigns`). Two **combined** items
       deals (`promotions.items.combined`, both `combinable`) are still ONE netted amount in
       `orderPrice` — settlement needs no per-deal branch.
     - **Delivery deal** — `shippingPrice` stays the full fee (courier pay, delivery tax
       invoice). The store is billed it as a campaign (`totalAppliedCouponsSum`, row code
-      `מבצע`, `routes/payments/admin.js`). On a **CASH** order the courier collected that much
+      `מבצע`, `buildStoreSalesRow` in `services/payments/store-sales.js` — moved out of
+      `routes/payments/admin.js` by shoofi-server 72954186, 2026-11-08). Prod Nov 2026: all 15
+      delivered CASH delivery-deal orders (₪230) are billed as `מבצע` on their stores' reports. On a **CASH** order the courier collected that much
       less at the door, so it is paid to them like a delivery coupon: `promotionDeliveryPortion`
       in `lib/payments/calc.js` (inside `couponDeliveryPortion` / `couponDeliverySplit`, store
       share = all of it) and the cash branches of `routes/payments/summaries.js` and
       `routes/driver-reports.js` (`promotionDeliveryPayment`, added in a SEPARATE `$addFields`
       stage). A delivery deal and a delivery coupon never both apply to one order.
+      **On the courier report it is NOT a coupon:** `earningsByCoupons` never includes it. It is
+      inside `totalDriverPayment` → `netTotal`, and is stored on its own as
+      `reportData.earningsByPromotionDelivery` (and per driver in `driverPayments[]`, since
+      2026-12). The company's invoice 2 carries it as its own line, «מבצעי משלוח במזומן»
+      (invariant 18). A report generated before the field existed derives it as
+      `earningsByCash − earningsByCoupons` (company level — exact, see reference §6), through
+      `promotionDeliveryOf` / `PROMOTION_DELIVERY_EXPR` in `utils/driver-invoice-status.js`, the
+      one place every invoice-2 mirror reads it.
     - Shoofi funds nothing: no Shoofi share exists and the admin form has no field for one.
 
 12. **A compensation does NOT store the 8-digit order number — derive it.** An order keeps
@@ -572,6 +645,20 @@ balance** (owes Shoofi) → settled via a credit note (docType 330).
       coupon that reaches another store's order (a twin leftover, a stale quote) is Shoofi's.
       The assistant's rule 4c maps "X% off" to it, asks the cap with options, and never calls
       it excluded.
+    - **A draft opened with preset stores keeps exactly those stores** (shoofi-server
+      `docs/coupon-drafts.md` "Preset stores"; 2026-11-29, the «הודעות לעסקים» results button
+      "create a coupon for the stores that answered"). `POST /api/admin/coupon-drafts { stores,
+      origin }` keeps only appNames the stores lookup knows (unknown dropped → `presetDropped`;
+      none known or more than `MAX_PRESET_STORES` = 300 → 400, never truncated) and saves
+      `presetStores` / `origin` / `presetReleased: null`. While `presetReleased` is null
+      (`presetStoresOf`) the template's stores field IS the preset — in `computeDraftView`
+      (so the approval fields carry it), in `applyProposal` (the model's stores are overwritten)
+      and on a PATCH template switch. Only a person releases it: a hand edit of `params.stores`
+      that differs, or `PATCH { releasePreset: true }`, both audited. **A template with no stores
+      field is a blocker** (`presetStores`) while the preset is locked. Why it is money: on a
+      store-funded or split coupon every listed store is billed its share of its own orders
+      (invariant 7), so a model that widened "the stores that agreed" to more stores — or to
+      every store — would bill stores that never agreed.
     - **Known gaps (accountant review 2026-11-22, not fixed):**
       - **A public items coupon on a CASH order** — the store takes the discount less at the door,
         is ALSO billed its share as campaigns (`store-sales.js`), and Shoofi's share of a PUBLIC
@@ -851,7 +938,32 @@ balance** (owes Shoofi) → settled via a credit note (docType 330).
       `order.appName`/`storeData.appName` = the token's store (store report), and
       `deliveryCompany._id` = the driver's company (driver report). An item for anyone else is
       403. `payingParty` is still the caller's choice, and the approving admin reviews it.
-    - Pinned in `test/integration/compensations-auth.js`.
+    - **A compensation's store copies are the order-storeData ALLOWLIST** (orders CORE invariant 40,
+      `ORDER_STORE_DATA_FIELDS` in `utils/order-store-data.js`) — never the store document. A row
+      holds two: `order.storeData` and, after an admin edit, a top-level `store`. Every client builds
+      them by SPREADING an order's `storeData` (web `CompensationModal`, shoofir
+      `CompensationRequestModal`), so the server picks, it does not trust the body:
+      - **Write:** `normalizeCompensationOrder` (`routes/shoofi-admin.js`) runs `toOrderStoreData`
+        before it sets `appName` / `storeId` / names, and every write goes through it — `add`
+        (admin, partner, driver), `edit/:id`, `PUT :id`, and the automatic keep-cancel row
+        (`services/payments/cancel-compensation.js`, which also picks at its own snapshot). The edit
+        handler writes `store` through `toCompensationStore`.
+      - **Read:** `withCompensationStoreData(List)` (`services/compensations/store-data.js`) on the
+        response of `order/:orderId`, `driver/:driverId`, `business/:storeId`, `add`, `edit`, the
+        list and `GET :id`. The list matters for money too: the store report's self-call saves the
+        rows it reads into `store-reports.reportData.{compensationsList,shoofiCompensationsList}`.
+        A read never changes the stored row; `scripts/scrub-order-store-data.js` cleaned the old rows on 2026-12-18
+        (`compensations.order.storeData`, `compensations.store`, and those report lists).
+      - **No money reader needs more.** Settlement keys on `order.storeData.appName` (report fetch,
+        generate guard, lock, settlement-stores, financial overview); the business route and
+        partner summary also query `order.storeData._id` / `storeId` and `store._id` / `storeId`.
+        Bank details, `accountantFileNumber` and invoicing keys are always read from the store's own
+        `store` document — never from a compensation or an order. All on the list; the screens read
+        `name_he` / `name_ar` / `appName`. A new reader of a store copy = a field on
+        `ORDER_STORE_DATA_FIELDS` (orders domain), never a widened spread.
+    - Pinned in `test/integration/compensations-auth.js` and `test/integration/compensation-storedata.js`
+      (14: the automatic row from a twin order, admin / partner add, edit with and without `store`,
+      every compensation read on a seeded full-copy row, the appName-only business key).
 17. **The settlement and payout routes are gated in their own route lines, by audience — and the
     store report's self-call carries the generating admin's token.** Until 2026-10-30 eight of them
     had no `auth.required`: anyone could add or delete a driver bonus (`drivers-bonuses` is summed
@@ -959,6 +1071,13 @@ balance** (owes Shoofi) → settled via a credit note (docType 330).
         it, contract monthly/one-time charges (billed in full for any period they overlap),
         carry-over compensations (pending NOW, undated), `totalOutcomes`, `totalForTransfer`,
         `balance`. `provisional: true` while the month has not ended or for any non-month window.
+        `figures.oneTimeChargesList` (2026-12) itemises `oneTimeCharges` the way the PDF does:
+        `[{label, amount, n, total}]` from `reportData.onetimePaymentsList`, `n/total` = the
+        installment ("2 מ- 3", `services/payments/installments.js`, reference §8 "Contract one-time
+        charges"), null when the row is not a plan. Month-only like its total (`null` otherwise;
+        not in `MONTH_ONLY` because it is a list, not a rounded line), not compared in `stored`.
+        The partner app shows one sub-row per item under «חיוב חד פעמי» and falls back to the
+        single line when the server sends no list.
       - **Days add up.** `dailyData` = the same engine over each business day's SLICE of the
         period's data (in memory, nothing re-read). A day = `[storeReportBounds(day, day).start,
         next day's start)`; orders and bookings placed by their `created` STRING (as the engine's
@@ -1049,7 +1168,19 @@ balance** (owes Shoofi) → settled via a credit note (docType 330).
     (`create-company-invoice`, `routes/hyp.js`, 2026-11). The company issues the documents to
     Shoofi from its own HYP account. Invoice 1 "אשראי" = `withoutVATIfExempt(earningsByCreditCard)`.
     `additionsAmount` = compensations + bonuses − driverCharges − deliveryBookingFees + coupons +
-    minGuarantee. Shoofi transfers `reportData.netTotal`, which equals credit + additions.
+    cash delivery deals (`promotionDeliveryOf`, invariant 11) + minGuarantee. Shoofi transfers
+    `reportData.netTotal`, which equals credit + additions.
+    - **Cash delivery deals (fixed 2026-12):** the deal part of a CASH courier payment was in
+      `netTotal` but in no invoice line, so the documents fell short by exactly that and the
+      reconcile guard refused the report. Nov 2026: 9 reports, ₪10–₪50 each, none issued (e.g.
+      אוואב דלברי `6b142d31…`: 11,958 + 1,514 = 13,472 vs 13,507; deals 20 + 15 on orders 9376-1501
+      and 5938-3624). Oct 2026 and earlier: 0 reports affected, so no issued document is short.
+      Now invoice 2 has the line «מבצעי משלוח במזומן» (VAT-inclusive, never stripped, like every
+      addition), and the same term is in every mirror: `companyDocumentAmounts`
+      (pre-check), `companyAdditionsLinePrices` (Hashavshevet export), `getExpectedInvoiceAmounts` /
+      `ADDITIONS_AMOUNT_EXPR` (missing-invoice badge), the `invoiceAmountAbove9999` list filter in
+      `routes/driver-reports.js` (which also gained `totalMinGuaranteeTopUp`), and the admin web's
+      `AccountantInvoices.tsx`. Dry run over all 193 Nov 2026 reports: 0 mismatches after the fix.
     - **additions > 0** → two invoices: invoice 1 is the single credit line, and invoice 2 lists
       one row per component. Unchanged by the fix.
     - **additions < 0** → **one** invoice. Invoice 1 gets a second row, `פיצויים מהשליח` = additionsAmount
@@ -1079,7 +1210,7 @@ balance** (owes Shoofi) → settled via a credit note (docType 330).
       from today's rule: the three legacy documents above were single-line.
     - **Flagged, not fixed:** `utils/driver-invoice-status.js` (the "missing invoice" badge) leaves
       `totalDeliveryBookingDriverFees` out of its additions expression, and it still expects a credit
-      invoice when credit + additions ≤ 0.
+      invoice when credit + additions ≤ 0. (It does carry the cash delivery deals since 2026-12.)
     - **Sending them: sent only when a WhatsApp went out** (changed 2026-11-06, invariant 19). `send-invoice`
       (`routes/hyp.js`) sends both links in one WhatsApp to `contactPhone || phone`, with `לא הופקה` for a
       missing link. It now refuses (409) a document that needs an allocation number and has none, or that
@@ -1317,6 +1448,110 @@ balance** (owes Shoofi) → settled via a credit note (docType 330).
     without table orders; with them only `tableOrders*` changes; no tier move; the PDF line; the
     HTTP readers), and the unchanged `test/integration/partner-summary-legacy.js` golden.
 
+21. **Courier RULE bonuses are paid through the EXISTING bonuses row — off by default, frozen per
+    booking in a ledger, and the switch never removes money** (owner decisions 2026-11-20 and
+    2026-11-25; shoofi-server `feat/courier-bonus-rules`, `docs/courier-bonuses.md`). **The money:**
+    Shoofi pays it, on top of everything else, whatever the payment method. On a CASH delivery the
+    courier kept the fee at the door (invariant 2) and the bonus is still owed by Shoofi.
+    - **Payment = `delivery-company.drivers-bonuses`**, the manual-bonus collection: the report pays it
+      as `totalBonuses`, so `routes/driver-reports.js` is unchanged (byte-identical to main) and the
+      company's additions invoice (`routes/hyp.js`, invariant 18) and its mirrors already carry it —
+      invoice 1 + invoice 2 still tile `netTotal`. There is no separate report line and no invoice
+      change. No VAT step for any business type (like every `totalBonuses` row) — **owner ruling
+      2026-11-26: keep it so for VAT-exempt companies too** (paid exactly like manual bonuses). Not in
+      the hourly minimum's `earned` base.
+    - **The switch:** `shoofi.store {id:1}.courierBonusesEnabled`, only a literal `true` is on
+      (`services/courier-bonuses/store.js loadSettings`). Off → nothing new is earned and the courier
+      route answers `{ enabled: false }`. **Off never removes money:** manual bonuses, the rule-bonus
+      rows already written, and earned-but-unwritten ledger rows (the pay step runs with it off) are
+      all paid. Gate on the admin routes: `settlementDashboard` (owner ruling: keep it).
+    - **Earning = the ledger** `delivery-company.drivers-rule-bonuses`, written ONLY by the background
+      sweeper (`services/courier-bonuses/sweeper.js`, every 5 min, Redis lock `courier-bonuses:sweep`,
+      started in the `shouldRunCrons` block) — never in the delivery completion route. One row per
+      earning unit, unique `bookingId`; the amount is frozen against RULE edits (earning never rewrites
+      a row; the only later writes are the `paidToBonusesAt` stamp and the cancel step below). Unique index before any insert; a run whose index build fails
+      writes nothing. Only `status "4"`, non-delivery-only bookings, delivered in the last 48h, after
+      the switch went on and after the rule was created.
+    - **A twin pays ONCE** (owner ruling 2026-11-25, `evaluate.js buildUnits`): the sides of one twin
+      group carried by the same courier are one unit, evaluated once all of them are delivered, on the
+      sum of their fees (both shipping prices + the twin fee; a fixed rule pays once). One paying row
+      (unique `twinKey` = `twinGroupId:driverId`) + a covered row (`amount: 0`) per other side, so a
+      side never earns alone later. A twin split between two couriers earns per courier.
+    - **The window is decided by the booking's CREATION time** (`book-delivery.created`, Israel wall
+      clock); a window crossing midnight keeps its tail on the day it started. Pickup zone =
+      `area.cityId`. At most one rule per unit, highest wins.
+    - **The payable row** (`services/courier-bonuses/payout.js`): one `drivers-bonuses` row per courier,
+      company and Israel CALENDAR day of the booking's creation (so it lands in the delivery's report
+      month), with the add route's fields + `source: "courier-bonus-rules"`, `createdBy` the same,
+      reason «בונוס שעות שיא – <rule>», `date` = that day 12:00 Israel. **Idempotent:** the amount is
+      RECOMPUTED from the ledger and `$set` (never `$inc`), under a unique partial index
+      `{source, driverId, deliveryCompanyId, date}` built before the first write. An admin may delete a
+      generated row in the bonus screen; the ledger route then shows `payment: "missing"`.
+    - **Cancelled after earning → removed AUTOMATICALLY** (owner ruling 2026-11-26,
+      `services/courier-bonuses/reconcile.js`, every sweep, **switch on or off** — the report already
+      drops the delivery's fee, it pays `status "4"` only). Ledger rows not voided, booked in the last
+      40 days, whose booking status now starts with `-`: every side cancelled → each row VOIDED (kept:
+      `amount 0`, `voidedAmount`, `voidedAt`, `voidReason "order-cancelled"`, `twinKey` unset); a twin
+      with a live side → recomputed on the live sides' fees with the FROZEN rule (`ruleAmountKind`,
+      `ruleValue`), the earning moved to a live side if the paying one was cancelled (`movedFrom`).
+      Changed rows are unstamped, so the payable row is recomputed with `$set` and **deleted when the
+      day drops to 0** (never a zero row); the day they were paid on before is recomputed too.
+      **The lock:** if the company's driver report covering that day is past draft (`status` ≠ draft,
+      or `invoiceSent` / `transferPerformed`), NOTHING changes — rows get `cancelHold` and the ledger
+      shows `payment: "cancelled-after-report"` for a manual decision; deleting the report releases
+      it. A draft report does not lock (`staleDraftReportId` on the rows: regenerate it).
+      **Back from cancelled** (11-27): a cancelled booking can be reassigned and delivered after all
+      (`/admin/reassign` and the courier start/complete calls do not check status). A VOIDED row does not
+      block earning: the sweeper earns it again ON THE SAME ROW for whoever delivered it, history in
+      `revivals[]`; a twin side revived by the courier still holding the twin's bonus rejoins it
+      (`reconcile.js reviveTwinSides`, paying row recomputed on all delivered fees). Switch on only.
+      The ledger's `payment: "differs"` compares the payable row with the courier's WHOLE day (also for
+      the order card's one row).
+    - **Readers:** the courier route's `manualBonuses` EXCLUDES the `source` rows (they are its
+      `ruleBonuses`); the admin bonus list shows them as stored. Everything reading `netTotal` /
+      `totalBonuses` follows: the financial overview, the courier next-payout route (#624), the
+      spend dashboards. MASAV is built from an uploaded Excel (decoupled).
+    - **Routes:** `/api/shoofiAdmin/courier-bonuses/{settings,rules,rules/:id,rules/:id/preview,ledger,
+      by-booking/:bookingId}` behind `settlementDashboard` (audit-logged writes); `GET
+      /api/delivery/driver/me/bonuses` and `.../me/bonuses/by-booking?ids=` behind `driverSelfAction`
+      (own rows only). The by-booking pair is "the bonus on the order" (owner ruling 2026-11-26): the
+      admin's order card and the courier's history / task. Shapes: reference §6.
+    Tests: shoofi-server `test/integration/courier-bonus-{rules,sweeper,report,routes,cancel}.js` (the report
+    suite runs ledger → drivers-bonuses → the real engine → `companyDocumentAmounts`).
+
+22. **The courier app's "next monthly payout" is the driver report's `netTotal`, never a figure of
+    its own** (`GET /api/delivery/driver/me/payout`, shoofi-server `feat/courier-next-payout`,
+    2026-11-16; server `docs/courier-payout.md`). Read only, nothing is paid or written.
+    - **The payout day** is a platform setting, `courierPayoutDay` (1–28) on the `shoofi` `store`
+      document, saved whole by the admin «Shoofi Settings» screen (card «שליחים»). The server and the
+      admin web both read anything that isn't an integer 1–28 as **null** = not set. Before it, no
+      payout date existed anywhere: MASAV's `paymentDate` is typed per file and never saved
+      (`routes/admin/masav.js`).
+    - **Which month** (Israel calendar, `nextPayout`): on day T with payout day D, T ≤ D → paid on
+      D this month for LAST month's report; T > D → D next month for THIS month (still accruing).
+      Unset → no date, current month. This encodes practice (monthly calendar report generated in
+      the first days of the next month: the 179 October reports were created Nov 1–12) plus the
+      owner's "paid the following month on the payout day". It is not stored on any report.
+    - **The amount** (`courierPayoutAmount`): reports already generated inside the month count at
+      their STORED `netTotal` (any status: admin hour overrides live only there), and the days no
+      report covers go through `generateDriverReportData` with the WHOLE company document (the
+      exempt ÷VAT needs `businessType`). Cash-vs-card, coupons, bonuses, compensations, charges,
+      delivery-only fees and the hourly top-up are therefore exactly invariant 2 and the report's
+      `netTotal`. A report crossing the month boundary or two overlapping reports (the driver
+      overlap guard skips `sent` reports) → `amount: null`. Negative is returned as is, never clamped.
+      Verified 2026-11-16 on prod data (read only): the engine re-run for October reproduced the
+      stored `netTotal` of 40/40 one-courier companies exactly.
+    - **Only a courier who IS his company is shown an amount.** A report and its transfer belong to
+      a delivery company (`accounting.bankAccount`), never a courier. `resolveDirectPayee`: the
+      company has exactly one `role: "driver"` record (any status, as the report counts them), no
+      `role: "admin"`, is not `isControlledByAdmin`, and every report / engine row is his. Otherwise
+      `amount: null` (prod 2026-11-16: 166 company ids have one driver; 30 have 2–27).
+    - Never re-derive any term of `netTotal` there. If the report's formula changes, this follows
+      for free; a local formula would silently disagree with what MASAV pays.
+    Tests: shoofi-server `test/integration/courier-payout.js` (date math across month/year ends and
+    the UTC-evening hour, the real engine on in-memory Mongo against a fixture, stored-vs-live,
+    the payee rule, the route's gate).
+
 ## Kopa till sessions & reports (phase 5)
 *(shoofi-server@feat/kopa-phase1, 2026-11-12; "no money without a shift": shoofi-server@feat/kopa-phase5 407a0533, 2026-11-12. Detail: reference §12.)*
 **Till money is the store's own in-store money and is SEPARATE from settlement.** The Kopa till
@@ -1375,6 +1610,230 @@ keeps them out of settlement by their `source`.)
   EZcount account per store. VAT comes from `utils/vat.js` only. Doc type 320, or 400 when
   `isVatExempt`. Note the settlement path uses 305/300 for the same distinction.
   Tests: shoofi-server `test/integration/kopa/{till-sessions,till-reports,receipts}.js`.
+
+23. **A store-funded ITEMS coupon is the store selling cheaper: it lowers the income lines and is
+    not «קמפיינים»** (owner ruling, Sari 2026-12-02: "the charged amount via card is already
+    after discount, because the customer didn't pay the full price"). Orders created from
+    `STORE_COUPON_NET_INCOME_FROM` (default `2026-11-01T00:00:00+02:00`, env override; a far-future
+    value is the rollback) — `services/payments/store-coupon-net-income.js`.
+    - **Si** = the store's share of the ITEMS discount, never above it: `min(S, D)` for a public
+      `order_items` coupon (`isItemsOnlyCoupon`), the store ITEMS share of a `full_discount`.
+      Delivery coupons, `delivery_price`, store delivery deals, customer-specific coupons, the
+      legacy `type: 'free_delivery'` snapshot and coins: unchanged.
+    - **CARD:** Si leaves `campaigns` AND `creditCardRevenue`, so `totalForTransfer` is identical
+      to the agora (`(card − Si) + driveIn − (outcomes − Si)`), while **both tax invoices drop by
+      Si**: the store's (`totalForInvoice`, HYP/EZcount line `creditCardRevenue + coinsCreditCard −
+      coinsCreditCard`, GreenInvoice, the 330 credit note, `allocation-check` — all read
+      `reportData.creditCardRevenue`) and Shoofi's (`totalOutcomes`, its «קמפיינים» line =
+      `reportData.campaigns`). `routes/hyp.js` is unchanged: it reads the stored fields.
+      Card income then equals what was charged for items (`total − (delivery − delivery deal) −
+      driveIn`) — 61/61 November card orders checked. Shoofi's share H of a public SPLIT coupon
+      stays implicit, as before (income P − C − S, above the charged P − C − D by H).
+    - **CASH from the cash cutoff** (invariant 7): the share is already not billed; Si lowers
+      `cashRevenue` to the cash collected for items. Display only.
+    - **CASH before the cash cutoff:** untouched — the share is still billed there, and moving
+      it would RAISE the transfer.
+    - **ONE Si, subtracted once from each figure.** Si is `storeItemsShareOutOfCommission`
+      (`services/payments/commission-net-coupon.js`) — the same helper and the same per-order cap
+      the commission base uses (invariant 3, `COMMISSION_NET_OF_STORE_COUPON_FROM`). This rule never
+      touches the commission: `stores-export-new`'s `totalRevenueCreditCard/Cash` and
+      `totalAppliedCouponsSum` stay gross, the commission base subtracts Si once
+      (`totalStoreCouponsOutOfCommission`), and the income netting happens in
+      `generateStoreReportData` AFTER commission. The two cutoffs are separate env vars on purpose
+      (different rules, same 2026-11-01 default): note the commission drops Si on cash BEFORE the
+      cash cutoff too, where the income layout leaves the line alone. With both on, the transfer =
+      both off + the commission (and its VAT) saved — pinned in
+      `test/settlement-matrix/store-coupon-net-income.test.js` ("ONE Si") and the matrix.
+    - **Re-render safety:** the PDF keys the new layout on `reportData.incomeLayout`
+      (`'store-items-coupons-net'`), written only when the report nets something, together with
+      `storeItemsCouponsCreditCard`, `storeItemsCouponsCash`, `storeItemsCouponsList` (information
+      list «הנחות שהחנות נתנה בקופונים (לידיעה בלבד — כבר נוכו מההכנסות)»). A report generated
+      before it re-renders (`generate-pdf-html`) exactly as sent; every other report is
+      byte-identical. A card campaigns row carries `storeItemsNetAmount` inside `stores-export-new`
+      only; the stored `campaignsList` keeps the remainder (a row at 0 is dropped).
+    - Readers that follow automatically (stored fields): the PDF, the partner money view
+      (`partner-summary.js`, plus an info figure `storeItemsCoupons`), the admin report screen /
+      Excel export / financial overview, `movein.js`, exec billing metrics. The exec
+      `coupon-funding.js` mirror still counts Si as `storeItems` (it is the store's money).
+    - Pinned: the settlement matrix's invariant 8 (every scenario settled with the layout on and
+      off) and `test/settlement-matrix/store-coupon-net-income.test.js`.
+
+26. **Money 360 («כסף 360») reads the settlement engines, it never re-derives them — and it is
+    master-only with private bank bytes** (shoofi-server `feat/money-360`, 2026-12-16; numbered 26
+    because open docs PRs hold 24 and 25).
+    - A month snapshot (`shoofi.money-month-snapshots`, `_id` `YYYY-MM`) is a PICK of
+      `getFinancialOverview`'s totals (`services/money-360/snapshots.js` `buildSnapshot`), keeping
+      the engine's field names; revenue = `commission` + `withoutVAT(...)` of the VAT-inclusive
+      contract / drive-in / delivery-only parts, Shoofi-funded by PAYER (invariant 8) with VAT as
+      paid. Shoofi-funded compensations to CUSTOMERS are not summed (a coupon one is counted when
+      redeemed, inside `couponsFromShoofi`; a cash one has no payout path) — never add them back.
+      Coins are never Shoofi spend. No snapshot = `null`, never 0; an open month is an estimate.
+      Own cash is never guessed: acquirer money in transit counts only months covered by BOTH a
+      snapshot with card sales and bank rows; a gap or a negative result makes it — and own cash
+      and runway — null with a reason.
+    - The cron and the backfill have no admin token, so the overview runs with `inProcess: true`:
+      the store engine gets `inProcessReportSources` (`services/payments/store-report-reads.js`, the
+      partner screen's readers, tied to the HTTP route by `partner-summary-report-tieout.js`) as
+      its 6th argument. The screen's default path still calls it with five arguments
+      (`test/integration/money-360-snapshot.js`). Never "fix" the cron by minting a token.
+    - Closed = 15 days after the month AND no `missingReports` AND no failed store; a closed
+      snapshot changes only by `POST /api/money-360/recompute/:month`.
+    - Every `/api/money-360/*` route is `auth.required` + `checkAdminRole(["master"])` in the
+      router; `test/integration/money-360-routes.js` 403s every route for admin, manager and
+      accountant. Bank statement bytes live in `money-bank-files` in Mongo (never the public-read
+      CDN), served with `Cache-Control: private, no-store`. Bank rows dedupe on
+      `_id = sha1(date|amount|balance|description|details)`; a running-balance break refuses the
+      upload (409 `CHAIN_BROKEN`) unless forced. VAT only through `utils/vat.js` (invariant 4).
+    - The payout-run check compares the "Partner & courier payouts" rows of month X's run days
+      (≥ `payoutRunMinRows` rows on a day) with snapshot[X−1] `owedStores + owedCouriers`; the
+      delta is information for a person, it never moves a payout. Payroll and card-bill rows are
+      matched to the month's salary / card-charge GROUP (bank net vs gross is information, never a
+      required equality). Details: reference §13 and
+      shoofi-server `docs/money-360.md`.
+
+27. **A store's debt is carried between monthly reports and cleared ONLY by offset against a later
+    positive month — derived, never a counter, and never on an invoice** (owner decisions, Sari
+    2026-12-16; shoofi-server `services/payments/store-debt.js`, `docs/store-debt-ledger.md`).
+    (Numbered 27: open claude-plugins #600 / #622 / #648 claim 24 / 25 / 26. #622 documents an
+    earlier, different design — shoofi-server#825 / shoofi-delivery-web#531, a mutable
+    `accounting.carriedDebt` that changes `balance` — which this replaces; do not merge both.)
+    - **The rule:** `total = monthBalance + debtBefore` (debtBefore ≤ 0); `netForTransfer = max(0,
+      total)`; `debtAfter = min(0, total)`; `offsetApplied = monthBalance > 0 ? monthBalance −
+      netForTransfer : 0`. A negative month grows the debt and pays 0; a positive month pays off the
+      WHOLE debt it can first. Worked example (cremerie-de-leclair): −11,500 + 10,318.18 → transfer 0,
+      −1,181.82 carried. `round2` on every figure (the stored balance has a float tail).
+    - **Where it starts:** the report whose period starts on/after `STORE_DEBT_OFFSET_FROM` (default
+      `2026-12-01T00:00:00+02:00`, compared to `dateRange.startDate`; stored periods are UTC midnights,
+      so December is in and November out either way). The openings are the debt AFTER the November
+      2026 reports — **never move the cutoff earlier**, it would count November twice. Rollback = a
+      far-future value + restart, then delete + regenerate any report that already carries a block.
+    - **Opening:** `shoofi.store-debt-openings`, one doc per `appName` `{amount ≤ 0, asOfPeriodEnd:
+      "2026-11-30", note, setBy, setByName, setAt, history[]}`. Seeded by
+      `scripts/seed-store-debt-openings.js` (dry run by default; `--apply --env <abs path>`; refuses a
+      ח.פ mismatch and never overwrites a different existing amount). Corrected only by an owner:
+      `PUT /api/admin/store-debt/:appName/opening` (`checkAdminRole(["master"])` in the route line,
+      audit `set_store_debt_opening`). **No "payment received" entry, on purpose.**
+    - **debtBefore(report N)** = the opening walked through that store's reports with a period start
+      ≥ the cutoff and before N, by each report's own stored `balance`. Derived at generate time and
+      stored as `reportData.debtCarry = {debtBefore, monthBalance, offsetApplied, netForTransfer,
+      debtAfter}` — only when debt is in play (debtBefore < 0 or the month < 0); otherwise absent and
+      net = balance. So delete + regenerate of the SAME report gives the same block. A read failure
+      fails the report (`generation_error`): a report without its debt would pay the whole month.
+      Computed in the generate ROUTE, never in `generateStoreReportData` — the financial overview and
+      the partner screen run the engine for arbitrary ranges, where a store-level debt means nothing.
+    - **Stale, never rewritten:** deleting / regenerating an EARLIER report, or correcting the
+      opening, changes the walk for later reports. Their stored block is left as is; every read
+      (`annotateDebtCarry` in the reports list and detail, the debt screen) adds `debtCarryStale` +
+      `debtCarryLive`. The fix is delete + regenerate of the later reports, in period order.
+    - **Never in an invoice / outcome figure:** `totalOutcomes`, `totalForTransfer`, `balance`,
+      `totalForInvoice`, commission, VAT and every `routes/hyp.js` line are the month's own (invariant
+      1). The contract one-time types «יתרת חוב מחודשים קודמים» / «יתרה מחודש קודם» are kept as they
+      are (owner, 2026-12-16) and are simply no longer used for this — a row of them would still bill.
+    - **Readers of the net:** the PDF transfer box (`debtCarryBalanceHTML`: יתרה מחודשים קודמים /
+      יתרה חודש נוכחי / קיזוז חוב / יתרה להעברה + «יתרת חובה לחודש הבא» in red; a report without the
+      block renders byte-identically), the admin reports list / detail / Excel (three columns at the
+      end), the (commented-out) send email, and the MASAV file below. NOT yet: the partner money
+      screen (`partner-summary.js` shows `balance`), the financial overview, exec billing metrics and
+      money-360 (shoofi-server#857 reads a negative `totalForTransfer` as `owedStoresNegative`; it
+      should read the debt from `store-debt-openings` + `debtCarry.debtAfter` instead, or it counts a
+      month's negative balance that a later month already offset).
+    - **MASAV from the reports:** `POST /api/admin/masav/from-reports {month, format}` (master, audit
+      `masav_from_reports`; `services/payments/masav-from-reports.js`): one row per report whose period
+      starts in the month (Israel calendar), amount = the net, only net > 0; bank details from
+      `<appName>.store` → `accounting.bankAccount` (`companyId` 9 digits, `bank` exactly one of the 12
+      banks via `masav-banks.js` — a port of the web's `israeli-banks.ts`, to be replaced by
+      `utils/bank-codes.js` when shoofi-server#615 merges —, `branch`, `accountNumber`). Listed and left
+      out, never guessed: draft, `transferPerformed`, stale block, missing / unknown bank details. Same
+      record generators as the Excel route, which is unchanged. Read-only dry run, November 2026: 108
+      reports → 86 paid (₪398,364.18), 21 nothing to transfer, 1 left out (alnajah-library, bank stored
+      as "מרכנתיל 17").
+    - Pinned: shoofi-server `test/integration/store-debt-ledger.js` (the rule incl. the worked example,
+      negative month, full offset, delete + regenerate idempotency, stale after an earlier change or an
+      opening correction, the cutoff, owners-only routes, MASAV net > 0 + bank details + stale refusal +
+      the 128-char records, the PDF with and without the block).
+
+28. **A MASAV file from the reports pays each report ONCE — recorded per file in `masav-batches`, never
+    by `transferPerformed`; couriers are paid per COMPANY at the stored `netTotal`** (owner, Sari
+    2026-12-17; shoofi-server `services/payments/masav-batches.js`, `services/payments/masav-courier-reports.js`,
+    `routes/admin/masav.js`, `docs/masav-from-reports.md`). (Numbered 28: open claude-plugins #600 / #648
+    claim 24 / 26, 27 is the store debt.)
+    - **Money trace (couriers):** card delivery → Shoofi collected the fee and owes it to the courier's
+      company; cash delivery → the courier kept it. The driver report already nets both into
+      `reportData.netTotal` (invariants 2, 18, 22). The file pays that STORED number to the delivery
+      company's `accounting.bankAccount` — never recomputed, never DriverPayments.tsx's formulas, and
+      **never a row per driver**: `reportData.driverPayments` is the same money split by driver.
+    - **Courier selector** (`selectCourierMasavPayouts`, `POST /api/admin/masav/couriers-from-reports`,
+      master in the route line, audit `masav_couriers_from_reports`): `shoofi.driver-reports` touching
+      the month (Israel days). Skipped with a reason, never guessed: `duplicate_month` (ANY second
+      report of the company touching the month skips ALL of them — the driver overlap guard ignores
+      `sent` reports, so a sent half-month and an approved month can coexist), `not_full_month` (must
+      be exactly the 1st–last Israel day), `draft` (only `approved` / `sent` pay), `no_net_total`,
+      `no_company`, `missing_bank_details` (`bankDetailsOf` + `masavBankCode`, the store checks).
+      `netTotal ≤ 0` → `notPaid`. Record name = the first of `nameHE`, `company_name_hyp`, the report's
+      `companyName` with Hebrew/Latin letters — CP862 cannot carry Arabic (prints blank, as stores).
+    - **The guard:** building a `.201` (either kind) inserts one `masav-batches` doc BEFORE the file is
+      sent (no record → no file): `{kind: "stores" | "couriers", month, createdAt, createdBy,
+      createdByName, rows: [{reportId (string), appName | companyId, name, amountAgorot}], excluded:
+      [{reportId, …, reason}], repeated: [reportId], totalAmountAgorot, filename, serialNumber,
+      paymentDate, cancelledAt?, cancelledBy?, cancelledByName?, cancelReason?}`. The preview marks a
+      row already in a live batch of the same kind `alreadyInBatch` («כבר בקובץ מס״ב מ-<date>», unticked
+      by default in the web); **the server holds it out of the file unless the body names it in
+      `allowRepeat`** — the guard does not depend on the web's ticks. `exclude: [{reportId, reason}]`
+      leaves a row out and records why. `POST /api/admin/masav/batches/:batchId/cancel` (master, audit
+      `cancel_masav_batch`) clears a batch's flag only — no report or amount changes. Never set or
+      read `transferPerformed` for this (no flow sets it on driver reports; the store selector still
+      skips a report where a human set it).
+    - **Edited amounts go through the manual upload, inside the guard** (owner 2026-12-17): «הורד לאקסל»
+      sheet 1 = only the ticked rows as `Name, ID, Bank, Branch, Account, Amount` (+ `ReportId`, `Kind`,
+      `Month`), sheet 2 = the full list. Uploaded to `POST /api/admin/masav/generate`, rows WITH
+      `ReportId` are checked and recorded (`planManualUpload`): one kind + one month per file, a
+      `ReportId` must exist in that kind's collection and appear once (else 400); a `ReportId` in a live
+      batch → **409 with the rows, never silently dropped**, unless the form field `allowRepeat`
+      (comma-separated ids or `all`) names it (web: «כלול בכל זאת»). The batch is recorded before the
+      file is sent with `source: "manual-upload"`, `originalFilename`, `unlinkedRows` and the UPLOADED
+      amounts. Rows without `ReportId` (a hand-made Excel): no batch, no check, the `.201` bytes as
+      before. The edited-vs-report difference is handled outside the system; excluded payees are paid by
+      reopening the month — both decided, not built. Reason chips: «חסרה חשבונית» / «הקצאה» /
+      «חיבור להייפ» / «אחר».
+    - Read-only dry run, November 2026 (2026-12-17): 193 company reports (all exactly 1–30 Nov) → 35
+      paid ₪75,622.85, 129 with `netTotal ≤ 0`, 29 drafts skipped; no duplicate, no bank problem.
+    - Pinned: shoofi-server `test/integration/masav-couriers-and-batches.js` (one row per company not
+      per driver, status rule, exact month incl. Israel-midnight storage, duplicates and a straddling
+      report, ≤ 0, missing netTotal, bad bank / unknown company, transferPerformed ignored, exclusion
+      recorded, flag → held → `allowRepeat`, cancel 409/404, kind isolation, the store file through the
+      same guard); `test/integration/masav-manual-upload-batches.js` (manual upload with ReportId: batch at
+      the edited amounts, 409 + `allowRepeat`, mixed kinds/months / unknown / duplicate 400, legacy
+      unchanged and byte-identical); shoofi-delivery-web `src/utils/masav-list.test.ts` (tick defaults,
+      request lists, the Excel rows, the upload-ready workbook's sheet order / columns / included rows).
+
+## Contract one-time rows — what the code does (facts, verified 2026-12-15)
+`<appName>.store` → `accounting.contract.onetimePayments[]`, rows `{id, type, name, amount,
+startDate, untilDate}`, amount gross (VAT included). Anyone writing or reading them must know:
+- **Billed in full in EVERY report whose range the row's dates touch** (`isPaymentActiveInRange`,
+  `routes/payments/admin-reports.js`) — a row over 3 months bills its amount 3 times; that is the
+  instalment plan, labelled "(n מ- m)" by `services/payments/installments.js`. A single-month row
+  is start = until.
+- **The HYP 305 line shows the row's `type` only** (+ the instalment suffix), never its `name`
+  (`routes/hyp.js` create-invoice: `details: payment.type || 'חיוב חד פעמי'`). A «קמפיין» row
+  therefore reads almost like the coupon line «קמפיינים» on the same invoice.
+- **Rows with amount ≤ 0 are dropped from the invoice LINES while the invoice amount
+  (`totalForInvoice` = the report's outcomes) still counts them** — a negative row makes the lines
+  disagree with the total. Never write a negative or zero row; a credit is a 330 by hand.
+- **No post-report lock on contract rows** — the contract screen can edit or delete a row whose
+  month a report already billed, and nothing re-bills it (unlike compensations, invariant 10).
+  **Exception: ad-package rows** (`packageId` set) — `services/ad-packages/billing.js` never changes
+  or removes a row a `storeReports` report (any status) covers.
+- **The contract screen saves the WHOLE `accounting`** it loaded (shoofi-delivery-web
+  `ContractDetails.tsx` → `POST /api/store/update`). Since shoofi-server feat/ad-packages-billing
+  the route keeps the STORED package rows (`keepPackageRows`): rows with `packageId` in the body are
+  ignored, the stored ones are written back (a row added since the screen loaded survives, a
+  removed one does not come back); every other row is exactly as sent. The screen does not yet
+  show package rows read-only (shoofi-delivery-web follow-up).
+- **Ad-package rows** (ad-packages domain, slice E): written only for `method: "deduct"`, type
+  «קמפיין», start = until = the 1st of the service month, one per instalment, amount = price +
+  paid social, `id: pkg-<saleId>-<YYYY-MM>`, `packageId` = `saleId` = the `store-packages` _id.
+  A closed store's future rows are silently not billed (`getSettlementStores` skips a non-live
+  store with no activity) — `billing.storeClosed` moves them to package debt.
 
 ## Known status (human-confirmed — do NOT "fix")
 - **FIXED, keep it that way:** the overlap guard now covers sent reports; VAT is centralized
@@ -1435,8 +1894,12 @@ keeps them out of settlement by their `source`.)
 - **Awareness — `cancelInvoice` is not a plain cancel.** `utils/hyp.js` calls EZcount
   `/v2/api/taxMinistry/documents/reverseTax/{uuid}`, which per EZcount's docs cancels the document AND
   issues a zero-VAT reverse-charge document. Flagged 2026-11-05, not changed.
-- **Awareness:** MASAV is **decoupled** from the reports — payout amounts are re-keyed into an
-  Excel by a human; there is no automated report→MASAV link. Hardcoded GreenInvoice
+- **Awareness:** MASAV from an uploaded Excel is **decoupled** from the reports — payout amounts are
+  re-keyed into an Excel by a human. Since 2026-12 a second path builds the file straight from a
+  month's reports with the net after the carried debt (invariant 27), and since 2026-12-17 a courier file
+  from the driver reports plus the `masav-batches` double-payment guard (invariant 28); the Excel path
+  joins that guard when its rows carry `ReportId` (the upload-ready workbook, edited amounts) and is
+  unchanged for a hand-made Excel. Hardcoded GreenInvoice
   `businessId`/`itemId` constants exist.
 - **Awareness — a report PDF on Spaces is published, not protected.** All **8**
   `PutObjectCommand` call sites in this repo pass `ACL: "public-read"`, with no exception:
@@ -1488,7 +1951,8 @@ green; add a scenario for any new discount shape.** shoofi-server `docs/settleme
 - **What it is.** One declarative table (`test/settlement-matrix/scenarios.js`, 71 scenarios: every
   coupon type × funding, repeat use, auto-apply stacks, store deals, combo, coins, gift cards,
   customer-only delivery coupons, referral, pickup, drive-in, twin orders, legacy shapes). Each runs
-  CASH and CARD, created before and after `CASH_COUPON_SETTLEMENT_FROM`, through the real routes over
+  CASH and CARD, created before and after `CASH_COUPON_SETTLEMENT_FROM` (+ an October run, before
+  `COMMISSION_NET_OF_STORE_COUPON_FROM`), through the real routes over
   fake Mongo. Each order is then settled ALONE through `buildStoreSalesRow` +
   `generateStoreReportData` + the courier pipeline captured from `routes/driver-reports.js`, and read
   against `lib/oracle.js`. It runs in `npm test` in ~2 s.
@@ -1504,16 +1968,22 @@ green; add a scenario for any new discount shape.** shoofi-server `docs/settleme
   - conservation;
   - cash ends where card ends after the cutoff;
   - the commission equals the card twin's, on both sides of the cutoff;
+  - the commission is 10% (the matrix contract) of P + drive-in − `Si` (the scenario's store ITEMS
+    coupon share) from the commission cutoff; every scenario also runs in OCTOBER, before both
+    cutoffs, where it must be 10% of P + drive-in (invariant 3);
   - no report line under the wrong coupon code;
-  - the twin legs add up to one discount and to the combined charge.
+  - the twin legs add up to one discount and to the combined charge;
+  - the income layout (invariant 23): each order is also settled with `STORE_COUPON_NET_INCOME_FROM`
+    switched off (`lib/settle.js` `layoutOff`) — transfer, commission and «קופונים משופי» identical;
+    «קמפיינים», «הכנסות באשראי», `totalForInvoice`, `totalOutcomes` lower by exactly the card share;
+    cash before the cash cutoff untouched. This holds for `pinned` shapes too.
 - **Two ways a scenario is not judged by the oracle:**
   - `pinned`: a legacy shape whose right settlement is an open question. Today: a
     `type: 'free_delivery'` + `discountType: 'order_items'` coupon (UNX26RLC). These assert today's
     numbers only.
   - `knownIssue`: a defect found and not yet fixed. The scenario keeps the correct oracle;
     `known-issues.js` pins the exact problem lines, and the test turns red when they change. Today:
-    TW6, the twin ₪-split full_discount rounds each leg's store share on its own and bills the
-    store ₪28.01 for a ₪28 share.
+    none (TW6, the twin per-leg rounding, was fixed in shoofi-server#693).
 - **The live runner** is `scripts/e2e/settlement-matrix` (`npm run e2e:settlement`). It plays the
   same table against a local server. It refuses anything but local Mongo, a local server, a
   non-production NODE_ENV and an `E2E_SANDBOX=1` server, and restores what it touched (checked by
@@ -1534,6 +2004,7 @@ green; add a scenario for any new discount shape.** shoofi-server `docs/settleme
 
 ## Definition of done
 Inherit `_shared-guardrails.md` §7, plus: preserve the transfer formula, the cash-vs-card
-branch, the pre-discount commission base, and invoice idempotency guards. Keep
+branch, the commission base (invariant 3: the charged items price, net of the store-funded
+items-coupon share from its cutoff), and invoice idempotency guards. Keep
 `test/settlement-matrix` green and add a scenario for any new discount shape. When in doubt on
 real money, **stop and ask**.

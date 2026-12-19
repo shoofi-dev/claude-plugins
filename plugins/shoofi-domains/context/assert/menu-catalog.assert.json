@@ -1,6 +1,6 @@
 {
   "doc": "menu-catalog",
-  "lastVerified": "shoofi-delivery-web@feat/import-warnings / 2026-11-22 (reference §2: the Excel product import checks the file against the template, needs an explicit OK for rows without Arabic, a 90 s per-request limit and an on-screen summary; two new import-issue codes); shoofi-server@fix/product-update-image-error / 2026-11-21 (reference §7: a failed imageUrl on product/update answers 422/502, any other throw 500, nothing saved); shoofi-server@475b0cb5 (#633 merged) / 2026-11-17 (invariant 35 + reference 7n: menu copy between stores, new ids + full remap, resets, replace + rollback, PRICE_EDIT_ROLES gate (no accountant); menu-copy pins single-path since server#633 merged); shoofi-server@feat/kopa-qr-shared-menu / 2026-11-13 (invariant 34 + reference 7m: the QR menu shares the app menu, rule collections, qrOnly needs isHidden, 20 s cache); shoofi-server@feat/kopa-phase7 (invariant 33 + reference §7k — Kopa phase 7a product writes: /api/kopa/products/{insert,update,is-in-store,is-hidden,delete} mount routes/product.js handlers behind KOPA_OWNER + sameStoreAsGate; uncommitted worktree) / 2026-11-12; shoofi-server@fix/pizza-free-topping-count (#479) + shoofi-app@design/round-2 b581604 (reference §4 free pizza-topping slots) / 2026-11-07; shoofi-server@feat/menu-admin-out-of-store-until (invariant 4 outOfStoreUntil admin-only projection + 07:00 restore) / 2026-11-08; shoofi-server@fix/voice-sounds-alike + shoofi-app@feat/chat-sounds-like (invariant 14 misheard dish name, soundsLike) / 2026-11-02; shoofi-server@feat/chat-store-focus + shoofi-app@feat/chat-store-focus (invariant 14 \"do THEY have\", store_no_match) / 2026-11-01; shoofi-app@feat/chat-stay-in-chat (invariant 19 the chat never leaves by itself) / 2026-11-01; shoofi-server@fix/onboarding-cuisines-closed-stores (invariant 19 onboarding cuisines from all area stores) / 2026-11-01; shoofi-server@feat/support-agent (invariant 16 MODELS.support + converse()) / 2026-11-01; shoofi-server@9a07c2fb (feat/coupon-detail-link) / 2026-10-31 (CORE invariant 18 — the three public-coupon filters stay separate); shoofi-server@feat/marketing-generate (invariant 16 MODELS.marketing + 5.5 price rows) / 2026-10-30; shoofi-server@feat/extras-icons-pipeline (extras icons, invariant 29) / 2026-10-30; shoofi-server@fix/catalog-admin-auth (category/explore route auth, public store card, invariant 27) / 2026-10-30; shoofi-server@fix/store-update-auth (invariant 28) / 2026-10-30; shoofi-server@fix/product-admin-auth (invariant 26) / 2026-10-30; shoofi-server@feat/store-launch-date (invariant 25) / 2026-10-28; shoofi-server@9cf91e62 + uncommitted feat/coupon-drafts worktree (translations, invariant 24) / 2026-10-26; rest shoofi-server@1870b2ff / 2026-10-19",
+  "lastVerified": "shoofi-server@fix/catalog-prompts 0d9d63bd (#889, main merged in: the cover rules live in cover-rules.js) / 2026-12-18 (reference §7p: no database text in an image prompt — no dish / product name, the cover logo not attached (colours in words, image-generate-colours.js), staff edit + icon translated to English first (image-generate-english.js, 8 s, never-write fallback), product frame without 60%); shoofi-server@feat/logo-cleanup 6f837c8d (no name in prompt, layout in code) / b12ceb8f (name + symbol only, 2026-12-18) / 3a93a281 + shoofi-delivery-web@feat/logo-cleanup a001dc5b (open) / 2026-12-17 (reference §7p: the store logo clean-up — kind logo, no_logo, the logo review); shoofi-server@feat/store-menu-look c02bf662 + shoofi-delivery-web@feat/store-menu-look 33b51967 (open) / 2026-12-17 (reference §7p: the store's menu look, the packaging print kept, product review vessel/edge/look); shoofi-server@feat/admin-image-generate 8374eed2 + shoofi-delivery-web@feat/admin-image-generate b6ba00fc (open) / 2026-12-16 (reference §7p: cover by the creator's rules, gate, backgrounds, review, product photo, new_covers_first); shoofi-server@fix/for-you-chat-real-prompts 171ab21a + feat/for-you-chat-freestyle a81dd06e + feat/proactive-nudges fc5a272f + feat/saved-carts 949696bd (all open) / 2026-12-15 (invariant 11 bread-is-side + grocery storeKind; invariants 37-38; reference §7q-§7s); shoofi-server@feat/search-dish-server-fields 4266bfe1 / 2026-12-06 (reference §7o: POST /api/menu/search per-dish price (category discount applied), originalPrice/discountPercent, img, soldByWeight, hasRequiredOptions, onMenu from services/search/dish-fields.js; platform flag isSearchDishPhotosEnabled gates the app's after-Enter dish carousel); shoofi-server@feat/partner-action-trail / 2026-11-28 (invariant 36 + reference §2: product-update-history, the actor on store-update-history, the partner app in the admin audit log, the audit map gains quantity / isHidden / byCategory / calendar hours; uncommitted worktree); shoofi-delivery-web@feat/import-warnings / 2026-11-22 (reference §2: the Excel product import checks the file against the template, needs an explicit OK for rows without Arabic, a 90 s per-request limit and an on-screen summary; two new import-issue codes); shoofi-server@fix/product-update-image-error / 2026-11-21 (reference §7: a failed imageUrl on product/update answers 422/502, any other throw 500, nothing saved); shoofi-server@475b0cb5 (#633 merged) / 2026-11-17 (invariant 35 + reference 7n: menu copy between stores, new ids + full remap, resets, replace + rollback, PRICE_EDIT_ROLES gate (no accountant); menu-copy pins single-path since server#633 merged); shoofi-server@feat/kopa-qr-shared-menu / 2026-11-13 (invariant 34 + reference 7m: the QR menu shares the app menu, rule collections, qrOnly needs isHidden, 20 s cache); shoofi-server@feat/kopa-phase7 (invariant 33 + reference §7k — Kopa phase 7a product writes: /api/kopa/products/{insert,update,is-in-store,is-hidden,delete} mount routes/product.js handlers behind KOPA_OWNER + sameStoreAsGate; uncommitted worktree) / 2026-11-12; shoofi-server@fix/pizza-free-topping-count (#479) + shoofi-app@design/round-2 b581604 (reference §4 free pizza-topping slots) / 2026-11-07; shoofi-server@feat/menu-admin-out-of-store-until (invariant 4 outOfStoreUntil admin-only projection + 07:00 restore) / 2026-11-08; shoofi-server@fix/voice-sounds-alike + shoofi-app@feat/chat-sounds-like (invariant 14 misheard dish name, soundsLike) / 2026-11-02; shoofi-server@feat/chat-store-focus + shoofi-app@feat/chat-store-focus (invariant 14 \"do THEY have\", store_no_match) / 2026-11-01; shoofi-app@feat/chat-stay-in-chat (invariant 19 the chat never leaves by itself) / 2026-11-01; shoofi-server@fix/onboarding-cuisines-closed-stores (invariant 19 onboarding cuisines from all area stores) / 2026-11-01; shoofi-server@feat/support-agent (invariant 16 MODELS.support + converse()) / 2026-11-01; shoofi-server@9a07c2fb (feat/coupon-detail-link) / 2026-10-31 (CORE invariant 18 — the three public-coupon filters stay separate); shoofi-server@feat/marketing-generate (invariant 16 MODELS.marketing + 5.5 price rows) / 2026-10-30; shoofi-server@feat/extras-icons-pipeline (extras icons, invariant 29) / 2026-10-30; shoofi-server@fix/catalog-admin-auth (category/explore route auth, public store card, invariant 27) / 2026-10-30; shoofi-server@fix/store-update-auth (invariant 28) / 2026-10-30; shoofi-server@fix/product-admin-auth (invariant 26) / 2026-10-30; shoofi-server@feat/store-launch-date (invariant 25) / 2026-10-28; shoofi-server@9cf91e62 + uncommitted feat/coupon-drafts worktree (translations, invariant 24) / 2026-10-26; rest shoofi-server@1870b2ff / 2026-10-19",
   "repos": {
     "shoofi-server": {
       "files": [
@@ -123,10 +123,23 @@
         "scripts/seed-extras-catalog.js",
         "docs/extras-icons.md",
         "test/integration/extras-icons.js",
-        "services/catalog/clone-from-template.js"
+        "services/catalog/clone-from-template.js",
+        "services/audit/actor.js",
+        "services/audit/product-update-history.js",
+        "test/integration/partner-action-trail.js",
+        "services/search/dish-fields.js",
+        "services/catalog/image-generate.js", "services/catalog/image-generate-photos.js", "services/catalog/image-generate-backgrounds.js", "services/catalog/image-generate-prompts.js", "services/catalog/image-generate-review.js", "services/catalog/image-generate-look.js", "services/catalog/cover-order.js", "services/catalog/cover-rules.js", "services/catalog/image-generate-colours.js", "services/catalog/image-generate-english.js",
+        "routes/catalog-image-generate.js",
+        "docs/catalog-image-generate.md",
+        "test/integration/catalog-image-generate.js"
       ],
       "symbols": {
+        "services/catalog/image-generate.js": ["startCover", "startProduct", "startEdit", "startCategoryIcon", "coverOptions", "styleReference", "guidePage", "fileOf", "publicJob", "useTake", "logoOptions", "startLogo", "LOGO_REF"],
+        "services/catalog/image-generate-look.js": ["detect", "save", "clear", "markUsed", "lookOf", "publicLook"],
+        "services/catalog/image-generate-colours.js": ["logoColours", "colourWords", "colourName"],
+        "services/catalog/image-generate-english.js": ["toEnglish", "hasRtl", "TIMEOUT_MS"],
         "services/catalog/clone-from-template.js": ["cloneProductForStore", "mockProductId: product._id"],
+        "services/search/dish-fields.js": ["withDishFields", "dishCardFields"],
         "services/catalog/category-access.js": ["CATALOG_ADMIN", "DASHBOARD_ROLES"],
         "services/catalog/public-store.js": ["toPublicStore", "PRIVATE_STORE_FIELDS"],
         "services/catalog/store-update-access.js": ["STORE_UPDATE_ACCESS", "PARTNER_STORE_FIELDS", "storeUpdateGate", "pickPartnerStoreFields", "partnerRefusedChanges"],
@@ -403,6 +416,9 @@
           "apiMaxRetries",
           "marketing: \"claude-opus-5-5\"",
           "support: \"claude-opus-5-5\"",
+          "documents: \"claude-opus-5-5\"",
+          "json_schema",
+          "application/pdf",
           "async function converse("
         ],
         "services/for-you-quality/reviewer.js": [
@@ -502,9 +518,49 @@
           "readSyncFlags",
           "SCHEDULE",
           "LOCK_KEY"
-        ]
+        ],
+        "services/audit/actor.js": ["clientInfo", "describeActor", "storeUserName", "HEADER_CAPS"],
+        "services/audit/product-update-history.js": ["TRACKED_FIELDS", "recordProductChanges", "readBefore", "readManyBefore", "storableValue", "historyCollection"]
       },
       "patterns": [
+        {"file": "services/catalog/image-generate.js", "regex": "const WHAT = \"catalog-image\";", "desc": "reference §7p: the cover / icon job is a marketingGenerations row what: catalog-image"},
+        {"file": "services/catalog/image-generate.js", "regex": "const FRAME = \\{ cover: \"16:9\", product: \"4:3\", logo: \"1:1\", \"category-icon\": \"1:1\" \\};", "desc": "reference §7p: a cover is 16:9, a product photo 4:3, a logo and an icon 1:1"},
+        {"file": "services/catalog/image-generate.js", "regex": "throw new ImageGenerateError\\(409, \"upload the store's logo first\", \"no_logo\"\\)", "desc": "reference §7p: the logo is cleaned up only from the store's real logo (owner: never a new one)"},
+        {"file": "services/catalog/image-generate-prompts.js", "regex": "function logoPrompt\\(\\) \\{", "desc": "reference §7p: the logo prompt takes no store name (the model copied the DB spelling into the logo)"},
+        {"file": "services/catalog/cover-rules.js", "regex": "const COVER_LAYOUTS = \\{", "desc": "reference §7p: each cover dish has a fixed place by image number (no row / diagonal)"},
+        {"file": "services/catalog/image-generate-prompts.js", "regex": "Copy the name's letters as drawn shapes", "desc": "reference §7p: the logo's letters come only from the image"},
+        {"file": "services/marketing/generate/renders.js", "regex": "require\\(\"\\.\\./\\.\\./catalog/logo-layout\"\\)\\)\\.fitToCircle", "desc": "reference §7p: a logo take's size and centring are set in code before upload and review"},
+        {"file": "services/catalog/image-generate-prompts.js", "regex": "Apart from what the change names, keep everything else as it is", "desc": "reference §7p: an edit may move / resize (never 'same positions / frame')"},
+        {"file": "services/catalog/image-generate-prompts.js", "regex": "REMOVE every other line of text: phone numbers", "desc": "reference §7p: the logo keeps only the name and the symbol (owner 2026-12-18)"},
+        {"file": "services/catalog/image-generate-review.js", "regex": "fails with code logo_empty", "desc": "reference §7p: an empty half inside the logo's ring is logo_empty, a new drawing"},
+        {"file": "services/catalog/image-generate-review.js", "regex": "never fail a take for removing them", "desc": "reference §7p: the logo reviewer never fails a take for dropping phones / handles / taglines; a leftover one is code text"},
+        {"file": "services/catalog/image-generate-review.js", "regex": "flatten\\(\\{ background: \"#ffffff\" \\}\\)", "desc": "reference §7p: the reviewer reads the real logo flattened on white (a transparent PNG turns black)"},
+        {"file": "services/catalog/image-generate-review.js", "regex": "const FIXABLE = \\[\"dish_count\", \"duplicate\", \"missing_dish\", \"not_the_dish\", \"invented_food\", \"text\", \"ai_look\", \"background\", \"not_centred\"\\];", "desc": "reference §7p: a changed logo letter (logo_text / logo_changed) is never auto-fixed"},
+        {"file": "services/marketing/creative/knowledge.js", "regex": "const CATALOG_SECTIONS = \\[\"store cover\", \"product photo\", \"category icon\", \"store logo\"\\];", "desc": "reference §7p: the cover / product / icon / logo rules are read by section, not given to the director"},
+        {"file": "services/catalog/image-generate-review.js", "regex": "const AUTO_FIX_KINDS = \\[\"cover\", \"product\", \"logo\"\\];", "desc": "reference §7p: a category icon is reviewed but never auto-fixed (a cover, a product photo and a logo are)"},
+        {"file": "services/catalog/image-generate-prompts.js", "regex": "require\\(\"\\./cover-rules\"\\)", "desc": "reference §7p: the cover's drawing prompt is built from the one source of the cover rules"},
+        {"file": "services/marketing/generate/renders.js", "regex": "if \\(job\\.what !== \"catalog-image\"\\) await \\(deps\\.archive", "desc": "reference §7p: a catalog-image render is not kept in «יצירות»"},
+        {"file": "services/marketing/generate/budget.js", "regex": "what: \\{ \\$in: \\[\"image\", \"catalog-image\"\\] \\}", "desc": "reference §7p: catalog-image renders count against the daily image limit"},
+        {"file": "services/catalog/image-generate.js", "regex": "\\{ _id: jobId, \\\"assets\\.fixOf\\\": \\{ \\$ne: assetId \\} \\}", "desc": "reference §7p: auto-fix — one edit per failed take, on the same row"},
+        {"file": "services/catalog/image-generate.js", "regex": "throw new ImageGenerateError\\(409, \"choose the store's menu look first\", \"no_menu_look\"\\)", "desc": "reference §7p: a food photo needs the store's menu look (one background for every product of the store)"},
+        {"file": "services/catalog/image-generate-look.js", "regex": "const MIN_SHARE = 0\\.75;", "desc": "reference §7p: a store 'has' a look when 75% of its sampled photos share one"},
+        {"file": "services/catalog/image-generate-look.js", "regex": "\"menuLook\\.exampleUrl\": null, \"menuLook\\.setAt\": new Date\\(setAt\\)", "desc": "reference §7p: the first used take becomes a catalogue look's example, only for the look it was drawn on"},
+        {"file": "services/catalog/image-generate-prompts.js", "regex": "The FIRST attached image is the store's real photo of the item\\.", "desc": "reference §7p: no item name in the product prompt (a quoted name gets drawn / printed on the packaging)"},
+        {"file": "services/catalog/cover-rules.js", "regex": "The dish in image 1 \\(the main dish\\) is large", "desc": "reference §7p: no dish name in the cover prompt"},
+        {"file": "services/catalog/image-generate-prompts.js", "regex": "These words describe the change; never write them, or any text, in the picture\\.", "desc": "reference §7p: an untranslated staff edit keeps its words with a never-write line"},
+        {"file": "services/catalog/image-generate-prompts.js", "regex": "with generous space around it on every side", "desc": "reference §7p: no exact percentage in the product frame"},
+        {"file": "services/catalog/image-generate-review.js", "regex": "with generous space around it on every side \\(judge by eye", "desc": "reference §7p: the product reviewer judges the same frame words as the prompt"},
+        {"file": "services/catalog/image-generate.js", "regex": "const logoColours = o\\.logo \\? await \\(deps\\.logoColours \\|\\| colours\\.logoColours\\)", "desc": "reference §7p: the cover logo is not attached; its colours ride in words"},
+        {"file": "services/catalog/image-generate.js", "regex": "const refs = picked\\.map\\(\\(d\\) => \\(\\{ id: `product:\\$\\{d\\.id\\}`", "desc": "reference §7p: a cover's references are the dishes only"},
+        {"file": "services/catalog/image-generate-english.js", "regex": "const TIMEOUT_MS = 8000;", "desc": "reference §7p: the translation of staff's words is bounded at 8 s"},
+        {"file": "services/catalog/image-generate-prompts.js", "regex": "the store's own printing on its own packaging", "desc": "reference §7p: a product keeps the store's own packaging print (owner, keep the cup print)"},
+        {"file": "services/catalog/image-generate-photos.js", "regex": "const COVER_NEED = 10;", "desc": "reference §7p: the cover gate needs a logo and 10 products with a real photo"},
+        {"file": "services/marketing/generate/renders.js", "regex": "catalogReview\\.afterRender\\(shoofiDb, jobId, assetId", "desc": "reference §7p: each catalog-image take is reviewed after it is drawn"},
+        {"file": "services/catalog/cover-order.js", "regex": "newFirst \\? \\[\\.\\.\\.uploaded, \\.\\.\\.kept\\]", "desc": "reference §7p: new_covers_first puts the AI cover at [0]"},
+        {"file": "services/marketing/generate/references.js", "regex": "async function candidates\\(appDb, facts, \\{ keepDesserts = false \\} = \\{\\}\\)", "desc": "reference §7p: a dessert shop's cover keeps its desserts"},
+        {"file": "routes/catalog-image-generate.js", "regex": "const IMAGE_ROLES = \\[\"master\", \"admin\", \"manager\", \"senior\", \"operator\", \"editor\"\\];", "desc": "reference §7p: no viewer / accountant, drawing spends credits"},
+        {"file": "services/ordering-intelligence/dish-types.js", "regex": "(?:if \\(startsWithBread\\(nameAR\\) \\|\\| startsWithBread\\(nameHE\\)\\) return \"side\";|function classifyProduct\\(\\{ nameAR, nameHE, categoryNames = \\[\\] \\}\\) \\{\\n  return \\()", "desc": "CORE invariant 11 / reference §2: a name starting with bread (خبز / לחם / לחמניה / לחמניות) is dish type side, ungated - drop the valid-before leg (classifyProduct straight to return) once shoofi-server fix/for-you-chat-real-prompts has merged"},
+        {"file": "services/ordering-intelligence/suggest-service.js", "regex": "(?:const inStores = \\{ appName: \\{ \\$in: appNames \\}, storeKind: \\{ \\$ne: \"grocery\" \\} \\};|const inStores = \\{ appName: \\{ \\$in: appNames \\} \\};)", "desc": "CORE invariant 11: every meal candidate query leaves grocery rows out (storeKind != grocery) - drop the valid-before leg (no storeKind) once shoofi-server feat/for-you-chat-freestyle has merged"},
         {
           "file": "routes/menu.js",
           "regex": "\\.\\.\\.\\(isAdminApp \\? \\{ outOfStoreUntil: 1 \\} : \\{\\}\\)",
@@ -987,7 +1043,7 @@
         },
         {
           "file": "services/ordering-intelligence/suggest-service.js",
-          "regex": "const taste = person \\? EMPTY_TASTE : ownTaste",
+          "regex": "(?:const )?taste = person \\? EMPTY_TASTE : ownTaste",
           "desc": "doc CORE invariant 18: forPerson drops the customer's own taste — 'for Mom' never shows the customer's usual"
         },
         {
@@ -1777,7 +1833,7 @@
         },
         {
           "file": "services/ordering-intelligence/suggest-service.js",
-          "regex": "const docs = filterByAvoid\\(found, profile\\?\\.stated\\?\\.avoid\\);",
+          "regex": "(?:const|let) docs = filterByAvoid\\(found, profile\\?\\.stated\\?\\.avoid\\);",
           "desc": "doc CORE invariant 18: avoid filters the candidates right after the index read — before the rules AND before Claude"
         },
         {
@@ -2122,7 +2178,7 @@
         },
         {
           "file": "services/ordering-intelligence/suggest-service.js",
-          "regex": "(?:const cards = dropAtServe\\(live, docsByKey, avoid, craving, trace\\)\\.slice\\(0, limit\\);|const cards = byOptionFit\\(dropAtServe\\(live, docsByKey, avoid, craving, trace\\), optionRequest\\)\\.slice\\(0, limit\\);)",
+          "regex": "(?:const cards = dropAtServe\\(live, docsByKey, avoid, craving, trace\\)\\.slice\\(0, limit\\);|const cards = byOptionFit\\(dropAtServe\\((?:live|liveCards), docsByKey, avoid, craving, trace\\), optionRequest\\)\\.slice\\(0, limit\\);)",
           "desc": "doc CORE invariant 18: the last check at serve time, on both paths"
         },
         {
@@ -2297,8 +2353,13 @@
         },
         {
           "file": "routes/for-you.js",
-          "regex": "if \\(ids\\.size >= MAX_SEEN\\) break;",
+          "regex": "function sanitizeSeen\\(seen, max = MAX_SEEN\\) \\{[\\s\\S]*?if \\(ids\\.size >= max\\) break;",
           "desc": "doc CORE invariant 23: a quick reply prefers what the chat has not shown — the first 40 sent are kept — the newest, as the list is newest first"
+        },
+        {
+          "file": "routes/for-you.js",
+          "regex": "shown: page === true \\? sanitizeSeen\\(shown, MAX_SHOWN\\) : \\[\\],",
+          "desc": "doc reference §7q show more: «عرض المزيد» sends every card id of the row as `shown`, up to MAX_SHOWN (400); `seen` stays 40"
         },
         {
           "file": "routes/for-you.js",
@@ -2342,7 +2403,7 @@
         },
         {
           "file": "services/ordering-intelligence/suggest-service.js",
-          "regex": "(?:const cards = dropAtServe\\(live, docsByKey, avoid, craving, trace\\)\\.slice\\(0, limit\\);\\n\\s*const served = await topUpSeen\\(ranked, cards, \\{ limit, dbFor, docsByKey, avoid, craving, trace \\}\\);|const cards = byOptionFit\\(dropAtServe\\(live, docsByKey, avoid, craving, trace\\), optionRequest\\)\\.slice\\(0, limit\\);\\n\\s*const served = await topUpSeen\\(ranked, cards, \\{ limit, dbFor, docsByKey, avoid, craving, trace \\}\\);)",
+          "regex": "(?:const cards = dropAtServe\\(live, docsByKey, avoid, craving, trace\\)\\.slice\\(0, limit\\);\\n\\s*const served = await topUpSeen\\(ranked, cards, \\{ limit, dbFor, docsByKey, avoid, craving, trace \\}\\);|const cards = byOptionFit\\(dropAtServe\\((?:live|liveCards), docsByKey, avoid, craving, trace\\), optionRequest\\)\\.slice\\(0, limit\\);\\n\\s*const served = await topUpSeen\\(ranked, cards, \\{ limit, dbFor, docsByKey, avoid, craving, trace \\}\\);)",
           "desc": "doc CORE invariant 23: a quick reply prefers what the chat has not shown — the top-up is decided on the cards that passed the live re-check and the last check"
         },
         {
@@ -2367,7 +2428,7 @@
         },
         {
           "file": "services/ordering-intelligence/suggest-service.js",
-          "regex": "trace\\.seen = appliesSeen\\(mode, text\\) \\? \\(seen \\|\\| \\[\\]\\)\\.length : 0;",
+          "regex": "trace\\.seen = appliesSeen\\(mode, text\\)(?: \\|\\| moreMode)? \\? \\(seen \\|\\| \\[\\]\\)\\.length : 0;",
           "desc": "doc CORE invariant 23: a quick reply prefers what the chat has not shown — the served line counts the ids applied, 0 when the mode ignores them"
         },
         {
@@ -2544,7 +2605,121 @@
           "file": "services/database/DatabaseInitializationService.js",
           "regex": "db\\.menuCopyBackups\\.createIndex\\(\\{ expiresAt: 1 \\}, \\{ background: true, expireAfterSeconds: 0 \\}\\)",
           "desc": "doc reference 2: menu-copy-backups has a TTL index on expiresAt"
-        }
+        },
+        {
+          "file": "services/audit/product-update-history.js",
+          "regex": "const COLLECTION = \"product-update-history\";",
+          "desc": "doc CORE invariant 36 + reference §2: the per-store product history collection name"
+        },
+        {
+          "file": "services/audit/product-update-history.js",
+          "regex": "\"price\",\\n  \"nameAR\",\\n  \"nameHE\",\\n  \"extras\",\\n  \"isInStore\",\\n  \"outOfStoreUntil\",\\n  \"quantity\",\\n  \"outOfStockByQuantity\",\\n  \"isHidden\",",
+          "desc": "doc CORE invariant 36: the tracked fields, img not among them"
+        },
+        {
+          "file": "services/audit/product-update-history.js",
+          "regex": "if \\(typeof value === \"string\" && value\\.startsWith\\(\"data:\"\\)\\) return \"\\[BINARY_OMITTED\\]\";",
+          "desc": "doc CORE invariant 36: a data URL is never stored"
+        },
+        {
+          "file": "services/audit/product-update-history.js",
+          "regex": "const MAX_ROWS_PER_REQUEST = 500;",
+          "desc": "doc CORE invariant 36: byCategory writes at most 500 rows"
+        },
+        {
+          "file": "services/audit/actor.js",
+          "regex": "const HEADER_CAPS = Object\\.freeze\\(\\{ \"app-type\": 40, \"app-version\": 40, \"device-id\": 100 \\}\\);",
+          "desc": "doc CORE invariant 36: app-type / app-version / device-id caps"
+        },
+        {
+          "file": "services/audit/actor.js",
+          "regex": "actorType: \"storeUser\",\\n        adminUserId: null,\\n        storeUserId: id,",
+          "desc": "doc CORE invariant 36: a partner actor is a storeUser, its id only"
+        },
+        {
+          "file": "routes/product.js",
+          "regex": "source: \"update\",\\n        items: \\[\\{ productId: product\\._id, before: product, after: productDoc \\}\\],",
+          "desc": "doc CORE invariant 36: the full product update writes the history"
+        },
+        {
+          "file": "routes/product.js",
+          "regex": "source: \"update/isInStore\",",
+          "desc": "doc CORE invariant 36: isInStore writes the history"
+        },
+        {
+          "file": "routes/product.js",
+          "regex": "source: \"update/quantity\",",
+          "desc": "doc CORE invariant 36: quantity writes the history"
+        },
+        {
+          "file": "routes/product.js",
+          "regex": "source: \"update/isHidden\",",
+          "desc": "doc CORE invariant 36: isHidden writes the history"
+        },
+        {
+          "file": "routes/product.js",
+          "regex": "source: \"update/isInStore/byCategory\",",
+          "desc": "doc CORE invariant 36: byCategory writes one row per changed product"
+        },
+        {
+          "file": "routes/store.js",
+          "regex": "callerKind: \\(req\\.storeUpdateCaller && req\\.storeUpdateCaller\\.kind\\) \\|\\| null,\\n\\s*\\.\\.\\.\\(await describeActor\\(req\\)\\),\\n\\s*\\.\\.\\.clientInfo\\(req\\),",
+          "desc": "doc CORE invariants 28 + 36: store-update-history carries callerKind, the req.auth actor and the app headers"
+        },
+        {
+          "file": "middleware/admin-audit-middleware.js",
+          "regex": "const AUDITED_APP_TYPES = \\[ADMIN_APP_TYPE, PARTNER_APP_TYPE\\];",
+          "desc": "doc CORE invariant 36: the audit log takes the admin web and the partner app, nothing else"
+        },
+        {
+          "file": "middleware/admin-audit-middleware.js",
+          "regex": "if \\(isPartner && routeMatch\\.category === 'orders'\\) return;",
+          "desc": "doc CORE invariant 36: a partner's order actions are left to orderFlowEvents, not the audit log"
+        },
+        {
+          "file": "middleware/admin-audit-middleware.js",
+          "regex": "if \\(!adminUser && !isPartner\\) \\{",
+          "desc": "doc CORE invariant 36: a partner token is never decoded unverified"
+        },
+        {
+          "file": "middleware/admin-audit-middleware.js",
+          "regex": "adminPhone: null,\\n\\s*actorType: 'storeUser',",
+          "desc": "doc CORE invariant 36: a partner row keeps no phone"
+        },
+        {
+          "file": "services/audit/admin-audit-service.js",
+          "regex": "\\{ \\$match: \\{ adminUserId: \\{ \\$ne: null \\} \\} \\},",
+          "desc": "doc CORE invariant 36: store users stay out of the admin filter list"
+        },
+        {
+          "file": "services/audit/admin-audit-routes.js",
+          "regex": "pattern: '/api/admin/product/update/quantity', method: 'POST', action: 'update_product_quantity'",
+          "desc": "doc CORE invariant 36: quantity is audited"
+        },
+        {
+          "file": "services/audit/admin-audit-routes.js",
+          "regex": "pattern: '/api/admin/product/update/isHidden', method: 'POST', action: 'toggle_product_hidden'",
+          "desc": "doc CORE invariant 36: isHidden is audited"
+        },
+        {
+          "file": "services/audit/admin-audit-routes.js",
+          "regex": "pattern: '/api/admin/product/update/isInStore/byCategory', method: 'POST', action: 'toggle_category_availability'[^\\n]*bodyResourceIdKey: 'categoryId'",
+          "desc": "doc CORE invariant 36: byCategory is audited, resource = categoryId"
+        },
+        {
+          "file": "services/audit/admin-audit-routes.js",
+          "regex": "pattern: '/api/store/out-of-stock-extras', method: 'POST', action: 'update_out_of_stock_extras'",
+          "desc": "doc CORE invariant 36: the sold-out options list is audited"
+        },
+        {
+          "file": "services/audit/admin-audit-routes.js",
+          "regex": "pattern: '/api/admin/calander/disable/hour/insert', method: 'POST'[\\s\\S]*?pattern: '/api/admin/calander/disable/hour/insert/multi', method: 'POST'[\\s\\S]*?pattern: '/api/admin/calander/enable/hour', method: 'POST'[\\s\\S]*?pattern: '/api/admin/calander/enable/hour/multi', method: 'POST'",
+          "desc": "doc CORE invariant 36: the four calendar hour writes are audited"
+        },
+        {"file": "services/search/dish-fields.js", "regex": "applyProductDiscount\\(row, discountMap\\)", "desc": "doc reference §7o / CORE invariant 3: a search dish's price is the displayed one, the category discount applied by the shared helper"},
+        {"file": "services/search/dish-fields.js", "regex": "\\.find\\(\\{ isHidden: \\{ \\$ne: true \\}, isSchoolProject: \\{ \\$ne: true \\} \\}", "desc": "doc reference §7o: the discount map and onMenu read only the categories the customer menu shows"},
+        {"file": "routes/menu.js", "regex": "withDishFields\\(storeDb, entry\\.products", "desc": "doc reference §7o: POST /api/menu/search fills the per-dish fields for the returned dishes only"},
+        {"file": "routes/store.js", "regex": "\"isSearchDishPhotosEnabled\",", "desc": "doc reference §7o: the search dish carousel flag is in SHOOFI_CONFIG_PUBLIC_FIELDS — off the list, the admin switch saves and the app never sees it"}
       ]
     },
     "shoofi-app": {
@@ -2864,7 +3039,7 @@
         },
         {
           "file": "hooks/useChatAddToCart.ts",
-          "regex": "(?:return \\{ sheet, busyCardId, quickAdd, addFromSheet, closeSheet, clearSheet, onAction, decrement \\};|return \\{ sheet, busyCardId, quickAdd, addFromSheet, closeSheet, clearSheet, onAction, decrement, startFromReply \\};)",
+          "regex": "(?:return \\{ sheet, busyCardId, quickAdd, addFromSheet, closeSheet, clearSheet, onAction, decrement \\};|return \\{ sheet, busyCardId, quickAdd, addFromSheet, closeSheet, clearSheet, onAction, decrement, startFromReply \\};|return \\{ sheet, busyCardId, quickAdd, addFromSheet, closeSheet, clearSheet, onAction, decrement, startFromReply, askWhichLine \\};)",
           "desc": "doc CORE invariant 19 / reference §7f: the chat-add hook's own API — startFromReply is the one-message order entry point, alongside quickAdd and the sheet. TRANSITIONAL: the first alternative is the pre-#83 form of the same return — drop it once shoofi-app #83 is on main"
         },
         {
@@ -2969,8 +3144,8 @@
         },
         {
           "file": "components/for-you/bubble-math.ts",
-          "regex": "export const BUBBLE_HIDDEN_ROUTES = \\[\\n\\s*\"for-you\",\\n\\s*\"checkout-screen\",\\n\\s*\"pick-time-screen\",\\n\\s*\"credit-cards\",\\n\\s*\"add-credit-card\",\\n\\s*\"order-submitted\",\\n\\s*\"login\",\\n\\s*\"verify-code\",\\n\\s*\"insert-customer-name\",\\n\\s*\"ai-helper-onboarding\",\\n\\s*\"product-preview\",\\n\\];",
-          "desc": "doc CORE invariant 20 / reference §7g: the bubble never floats over the chat, checkout, payment, order-submitted, login or onboarding — matched by ROUTE NAME, so a new money / order / login screen must be added here"
+          "regex": "export const BUBBLE_HIDDEN_ROUTES = \\[\\n\\s*\"for-you\",\\n\\s*\"checkout-screen\",\\n\\s*\"pick-time-screen\",\\n\\s*\"credit-cards\",\\n\\s*\"add-credit-card\",\\n\\s*\"order-submitted\",\\n\\s*// Order tracking: the bubble sat on the sheet's WhatsApp / call buttons \\(bottom-left\\)\\.\\n\\s*\"active-orders\",\\n\\s*\"order-tracking\",\\n\\s*\"login\",\\n\\s*\"verify-code\",\\n\\s*\"insert-customer-name\",\\n\\s*\"ai-helper-onboarding\",\\n\\s*\"product-preview\",\\n\\];",
+          "desc": "doc CORE invariant 20 / reference §7g: the bubble never floats over the chat, checkout, payment, order-submitted, order tracking, login or onboarding — matched by ROUTE NAME, so a new money / order / login screen must be added here"
         },
         {
           "file": "components/for-you/bubble-math.ts",
@@ -3034,7 +3209,7 @@
         },
         {
           "file": "components/for-you/ChatBubbleOverlay.tsx",
-          "regex": "if \\(chatInStack\\) navigationRef\\.dispatch\\(StackActions\\.popTo\\(\"for-you\", \\{ restore: true \\}\\)\\);\\n\\s*else \\(navigationRef as any\\)\\.navigate\\(\"for-you\", \\{ mode: \"opener\", restore: true \\}\\);",
+          "regex": "if \\(chatInStack\\) navigationRef\\.dispatch\\(StackActions\\.popTo\\(\"for-you\", \\{ restore: true(?:, \\.\\.\\.tab)? \\}\\)\\);\\n\\s*else \\(navigationRef as any\\)\\.navigate\\(\"for-you\", \\{ mode: \"opener\", restore: true(?:, \\.\\.\\.tab)? \\}\\);",
           "desc": "doc CORE invariant 20 / reference §7g: expand pops back to a chat still in the stack (never a second copy), else navigates with restore"
         },
         {
@@ -3129,8 +3304,8 @@
         },
         {
           "file": "stores/for-you/index.ts",
-          "regex": "const seen = !input\\.text && input\\.mode && SEEN_MODES\\.includes\\(input\\.mode\\) \\? this\\.seenCardIds\\(\\) : \\[\\];",
-          "desc": "doc CORE invariant 23: never for typed text, only for the seen modes"
+          "regex": "(?:const seen = !input\\.text && input\\.mode && SEEN_MODES\\.includes\\(input\\.mode\\) \\? this\\.seenCardIds\\(\\) : \\[\\];|const seen = typed \\|\\| \\(input\\.mode && SEEN_MODES\\.includes\\(input\\.mode\\)\\) \\? this\\.seenCardIds\\(\\) : \\[\\];)",
+          "desc": "doc CORE invariant 23: the seen modes, and (shoofi-app feat/for-you-chat-freestyle) every typed message, which the server reads only for a more follow-up - drop the valid-before leg (!input.text) once that app branch has merged"
         },
         {
           "file": "screens/ai-helper/AiHelperOnboardingScreen.tsx",
@@ -3316,6 +3491,8 @@
     },
     "shoofi-delivery-web": {
       "files": [
+        "src/views/admin/catalog-image/CatalogImageDialog.tsx", "src/views/admin/catalog-image/CoverDialog.tsx", "src/views/admin/catalog-image/ProductImageDialog.tsx", "src/views/admin/catalog-image/MenuLookPanel.tsx", "src/views/admin/catalog-image/LogoDialog.tsx",
+        "src/apis/admin/catalog-image.ts",
         "src/views/admin/stores/StoreForm.tsx",
         "src/views/admin/dish-types/DishTypes.tsx",
         "src/apis/admin/dish-taxonomy.ts",
@@ -3332,6 +3509,11 @@
       ],
       "symbols": {},
       "patterns": [
+        {"file": "src/views/admin/stores/StoreForm.tsx", "regex": "<CoverDialog appName=\\{formData\\.appName\\}", "desc": "reference §7p: the store form opens the cover dialog"},
+        {"file": "src/views/admin/stores/StoreForm.tsx", "regex": "<LogoDialog appName=\\{formData\\.appName\\} onUse=\\{applyAiLogo\\}", "desc": "reference §7p: the store form's logo field opens the logo clean-up; «השתמש» fills the field, the save writes storeLogo"},
+        {"file": "src/views/admin/AddCategory.tsx", "regex": "kind=\"category-icon\"", "desc": "reference §7p: the platform category form opens the icon dialog"},
+        {"file": "src/views/admin/catalog-image/ProductImageDialog.tsx", "regex": "options\\.hasRealPhoto && !options\\.needsLook", "desc": "reference §7p: «צור» opens only after the store's menu look is set"},
+        {"file": "src/views/admin/catalog-image/CatalogImageDialog.tsx", "regex": "return createPortal\\(", "desc": "reference §7p: the dialog is portalled so Enter cannot submit the store form"},
         {
           "file": "src/utils/import-run-summary.ts",
           "regex": "export const IMPORT_REQUEST_TIMEOUT_MS = 90_000;",
@@ -3411,7 +3593,8 @@
           "file": "src/views/admin/for-you-quality/ReviewDetail.tsx",
           "regex": "data-testid=\"review-flags\"",
           "desc": "reference §7h: the review detail shows the testing team's notes"
-        }
+        },
+        {"file": "src/views/admin/settings/ShoofiSettings.tsx", "regex": "isSearchDishPhotosEnabled: response\\.isSearchDishPhotosEnabled \\?\\? false", "desc": "doc reference §7o: the search dish carousel switch, default off"}
       ]
     }
   }

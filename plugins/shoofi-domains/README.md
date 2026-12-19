@@ -13,6 +13,8 @@ domain spans all 5 repos) and ships work as **pull requests you review** — nev
 | `accountant` | **money OUT** — settlement reports, commission, tax invoices, driver payouts, MASAV | server + admin web |
 | `delivery` | driver assignment, area/coverage model, bookDelivery, shifts, location | full-stack |
 | `customers` | phone+OTP auth, tokens/sessions, profiles, addresses, referrals | full-stack |
+| `store-growth` | helping stores grow + Shoofi's messages to them: the partner inbox «رسائل شوفي» (later: growth suggestions) | server + partner + admin web |
+| `ad-packages` | advertising packages sold to stores: catalog and prices, banner slots per region, capacity of every channel, sales, the production plan, the «חבילות» tab — **planned, not built**; on the CMO's team | server + admin web |
 
 ## Layout
 
@@ -24,6 +26,8 @@ context/
   <domain>/reference.md       # read on demand: data model, endpoints, flows, clients
   assert/<domain>.assert.json # machine-checkable claims (see docs:check)
 scripts/docs-check.js         # drift checker
+hooks/hooks.json              # PreToolUse guard for every session (see hooks/README.md)
+evals/                        # agent compliance tests, run by hand (see evals/README.md)
 ```
 
 **Progressive disclosure:** agents always load `CORE.md` (short) and pull `reference.md`
