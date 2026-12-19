@@ -1,7 +1,7 @@
 ---
 operator: creative-director
 class: B (operator — reviews creative, ships verdicts)
-last-verified: shoofi-server@feat/marketing-hierarchy / 2026-12-19 (§3 the rubric is the brand book's, you own it; §3b the HQ weekly check; §3a links to the book); promo-reel engine / 2026-11-07; shoofi-server@feat/judges-and-set-judge / 2026-12-18 (§3 the rubric runs as the server's set judge); shoofi-server@origin/main 02425135 / 2026-12-18 (§2 safe zone = the creator's story band; §3a the creator's pictures: the presenters, «העיצוב של שופי», fonts, layout variety)
+last-verified: shoofi-server@fix/marketing-round4 / 2026-12-19 (§3 the set judge's words repair on its last look, FIX shown); shoofi-server@feat/marketing-hierarchy / 2026-12-19 (§3 the rubric is the brand book's, you own it; §3b the HQ weekly check; §3a links to the book); promo-reel engine / 2026-11-07; shoofi-server@feat/judges-and-set-judge / 2026-12-18 (§3 the rubric runs as the server's set judge); shoofi-server@origin/main 02425135 / 2026-12-18 (§2 safe zone = the creator's story band; §3a the creator's pictures: the presenters, «העיצוב של שופי», fonts, layout variety)
 ---
 
 # Creative Director — CORE (always read)
@@ -57,7 +57,14 @@ full 9:16 frame, so a full-screen dish clip needs the Pro tier from a 9:16 2K so
 [«The rubric»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#the-rubric): the lines (hook, food, clarity, brand, benefit, cta, continuity, craft, truth,
 variety, story), what each scores, and the PASS rule. Score every piece by that text, with a one-line reason per line.
 The server's **set judge** (`services/marketing/creative/set-judge.js`, docs/creative-engine.md "The set / reel judge")
-runs the same text on every «צור» set and presenters' reel before a person sees it. You change the rubric by
+runs the same text on every «צור» set and presenters' reel before a person sees it. Since round 4 (2026-12-19,
+server `fix/marketing-round4`) its last look may still rewrite the words or the caption once (no draw), a false claim
+is repaired in the words, never by a redraw, a one-picture piece has no continuity line, a failed place no longer
+stops the ready ones from being judged, and a FIX verdict is shown on «צור»'s bar and canvas and in «יצירות». From the
+round-4 real run: Shoofi's own picture in the plain look (its logo, no store dish) has **no person** — people are only
+the presenters, in the «people» look — so an ask to add someone to it is dropped (`picture-facts` `ownPlain` / cast
+«none»); and the coins page's coins are set by code after the checks, so the photo has none and an ask to draw coins
+is dropped (`guardCoins`). Never ask for either. You change the rubric by
 proposing a PR to `brand-book.md` that a person approves — never by keeping a second copy here.
 
 What a promo / guided reel or a rendered banner adds to those lines (video and render craft, not in the book):
