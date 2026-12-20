@@ -532,7 +532,10 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
     - **A package push (ad-packages slice D) is the same campaign with three server-only fields.**
       `packageId`, `deliverableId` and `packageAudience {region, includeNoRegion, groups, group}`
       are set only by `services/ad-packages/run.js` through `createCampaign(data, req, pkg)`'s third
-      argument; the create body drops them and the admin `PUT` (refuseInProgress) strips them. At
+      argument; the create body drops them and the admin `PUT` (refuseInProgress) strips them —
+      and `marketingItemId` too, for every campaign: the form PUTs the whole doc back as JSON, so
+      the link would come back a string and the item (matched by ObjectId) would lose its push
+      (2026-12-20, a package push vanished from its item after a text edit). At
       send, its audience is `groups.regionFilter` (the region, plus customers with no `cityAreaId`
       when `includeNoRegion`) instead of `buildCityAreaFilter`, then only `groups.inGroup` customers;
       the opt-out, the cap and the holdout apply as for any push. Before any of that, a hidden /
