@@ -45,6 +45,10 @@ For these: write the analysis + the exact diff you *would* make + the risks, ope
 - **Never print/log secret values.** Load points (cite, don't echo): `shoofi.store.credentials`;
   `shoofi.amazonconfigs {app:"hyp"|"greeninvoice"|"amazon"}`; Google service-account key
   from env; `.env.*` (git-ignored). Existing code logs masked prefixes only — keep it that way.
+- **ZCredit TEST terminal** is `0882016016` (ask Sari for its password and test cards). Its
+  credentials live ONLY in a git-ignored `.env.*` file read by the script — never in
+  `shoofi.store` (that is the live platform terminal), code, docs or a commit.
+  `scripts/zcredit-refund-spike.js` refuses any other terminal and never opens Mongo.
 
 ## 2. Providers
 - **ZCredit** — cards + Apple/Google Pay. Hardcoded API URLs, inline `axios`. Calls:
@@ -161,7 +165,8 @@ hangs the request (CORE invariant 11), so none of them answered.
 - **Twin combined capture** (`services/twin-order/twin-payment-service.js`): one ZCredit
   charge for primary+secondary+combination fee (`captureCombined`, money IN); retryable.
   `refundPartial` (negative `TransactionSum`) is gated behind `twinOrderConfig.degradeAutoRefund`,
-  ZCredit field shape **unverified across terminals — sandbox first**.
+  The shape is **refused by ZCredit** (test terminal, 2026-12-20: `-88010` "Transaction sum must be
+  greater then zero" for full/partial/duplicate/over-refund — `scripts/zcredit-refund-spike.js`).
 → **Store/driver payouts (MASAV) and settlement refunds are the `accountant` domain, not yours.**
 
 ## 6b. Kopa till money (phase 4d) — bookkeeping, separate from HYP charges
@@ -474,8 +479,8 @@ CLAUDE.md do-not-touch list in §0. (Reporting/settlement/invoicing routes belon
   `refund.ts` + the `refund-confirm` dialog removed from all three apps (HQ #1a2f9e);
   `payment.ts` (all 3) and `validate-card.ts` (partner, shoofir) remain.
 - **Still needs a verdict (flag, don't fix):** `updateCCPayment` undefined `orderId` in its
-  background block (`order.js:~1950`); `refundPartial` ZCredit field shape unverified across
-  terminals (sandbox-first). *(MASAV auth moved to the `accountant` doc.)*
+  background block (`order.js:~1950`); `refundPartial`'s ZCredit shape is refused (tested
+  2026-12-20, see above). *(MASAV auth moved to the `accountant` doc.)*
 - **By design (prior review):** `verifiedAppName` pass-through (`order.js`).
 
 ## 10b. Payments agent — starter backlog (human-confirmed, remove-only)
