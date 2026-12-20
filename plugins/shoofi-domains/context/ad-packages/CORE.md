@@ -144,7 +144,10 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
 - **Creator «צור»:** `services/marketing/creation-sets.js` makes one «קידום» with one draft per
   place; a banner without an end date gets `BANNER_DEFAULT_DAYS` (14). A package never saves its
   set (it writes its own drafts): it reads a place with `placePicture(appDb, setId, place)` and
-  `saveSet` refuses a set with `packageId` (409 `package_set`).
+  `saveSet` on a set with `packageId` saves INTO the package (`run.saveFromCreator`, 2026-12-20): a
+  draft row's banner / story / Instagram creator story takes the place's current picture in place, a
+  row not drafted yet takes it when drafted, an approved / published row is not changed; «שמור ואשר»
+  approves the saved rows. Never a second, unstamped draft.
 - **Cost:** HQ «עלויות יצירה» prices every creation from `aiUsage`; rows carry the store, not a
   package. A package's creation set carries `packageId` + `saleId` and each of its
   `marketingGenerations` jobs `packageId` (shoofi-server PR on `feat/ad-packages-creator-run`, not
