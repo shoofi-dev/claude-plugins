@@ -40,6 +40,7 @@
 | 15 | **Package rows have their own type «חבילת פרסום»** on the store contract, so the HYP invoice line (which shows `type` only) does not read like the coupon «קמפיינים» line. `contract-charges.js` maps it to `campaign`. `routes/hyp.js` is unchanged.  The paid-social add-on (extra Meta spend the store chooses) is a **separate «פרסום ממומן» row**; the package row alone covers everything the package promises. | 2026-12-15 |
 | 16 | **The money behind a price is master's only** in the admin. Everyone else sees the price and what the store pays in total (including VAT), plus how it pays. VAT, net to Shoofi, the cost estimate, profit, the parts price and discount, and the paid-social budget/fee split are shown to `master` only (`useSeesMoneyBreakdown`, packages/ui.tsx). This is a screen rule, not a server gate. ("show the breakdown of the prices only for master role, the rest should see the final price the store should pay") | 2026-12-15 |
 | 17 | **A package starts on any day** and runs whole 7-day weeks from that day (option A of three; the owner did not take "end on Saturday, pro-rated price" or "whole weeks + manual compensation"). A mid-week start holds its banner place one calendar week more. A start before today is refused. | 2026-12-15 |
+| 18 | **The pictures' design is varied by the agents, or forced on the sale** (`sale.design`: auto | shoofi | instagram | general; `designs.js`). Auto = per picture the family this package used least, then the store's recent pictures least: Shoofi's design (composed from the menu, free), the store's scanned Instagram design (when it has one) and the general look from the dishes (both drawn). A drawing that fails or runs late becomes Shoofi's design. ("let the agents decide, by what we already published … and let me pick one on purpose") | 2026-12-20 |
 
 **Still open (the owner decides; do not pick for them):** current price list vs the suggested one
 (reference §3); the price of instalments; the no-banner «בוסט» package; a management fee on paid
@@ -147,7 +148,8 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
   `saveSet` on a set with `packageId` saves INTO the package (`run.saveFromCreator`, 2026-12-20): a
   draft row's banner / story / Instagram creator story takes the place's current picture in place, a
   row not drafted yet takes it when drafted, an approved / published row is not changed; «שמור ואשר»
-  approves the saved rows. Never a second, unstamped draft.
+  approves the saved rows. Never a second, unstamped draft. The set's design and each Instagram
+  picture's follow decision 18 (`designs.js`; `POST /sales/:id/design`).
 - **Cost:** HQ «עלויות יצירה» prices every creation from `aiUsage`; rows carry the store, not a
   package. A package's creation set carries `packageId` + `saleId` and each of its
   `marketingGenerations` jobs `packageId` (shoofi-server PR on `feat/ad-packages-creator-run`, not
@@ -193,7 +195,7 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
   offer. **Pictures from the creator** (shoofi-server PR on `feat/ad-packages-creator-run`, not
   merged; docs/ad-packages.md "Pictures from the creator"): the first press makes ONE creation set
   for the store (`createSet`, places `banner`, `story`, + `social_story` when the package has
-  Instagram story sets — the FIRST week's set only), the store's logo pinned (`pins.logo:
+  Instagram story sets — the FIRST week's set only), its design by decision 18 (the general look pins the store's logo, `pins.logo:
   "store"`, dropped for a store with no logo), the note "no price, no discount, no offer", under
   the creator's daily budget; a swap gets its own set a week before it goes up. Rows are claimed
   (`creative` absent → `starting`) so two presses make one set, then WAIT (`creative.state:

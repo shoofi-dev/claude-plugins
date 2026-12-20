@@ -191,8 +191,8 @@
         },
         {
           "file": "services/ad-packages/run.js",
-          "regex": "made = await sets\\.createSet\\(appDb, req, \\{ \\.\\.\\.body, pins: \\{ logo: \"store\" \\} \\}, \\{ now \\}\\);",
-          "desc": "CORE §4: a package's pictures come from the creator «צור» (createSet), the store's logo pinned (feat/ad-packages-creator-run)"
+          "regex": "made = await sets\\.createSet\\(appDb, req, \\{ \\.\\.\\.body, pins: designs\\.pinsFor\\(family\\) \\}, \\{ now \\}\\);",
+          "desc": "CORE §4 + decision 18: a package's pictures come from the creator «צור» (createSet) with the pins of the design family (the general one pins the store's logo)"
         },
         {
           "file": "services/ad-packages/run.js",
@@ -233,6 +233,11 @@
           "file": "services/marketing/creative/compose-only.js",
           "regex": "composeOnly: true,",
           "desc": "CORE §4: the package's Instagram pictures are composed, never drawn"
+        },
+        {
+          "file": "services/ad-packages/designs.js",
+          "regex": "const FAMILIES = Object\\.freeze\\(\\[\"general\", \"shoofi\", \"instagram\"\\]\\);",
+          "desc": "Decision 18: the pictures' design families, varied (auto) or forced on the sale"
         }
       ]
     }
