@@ -1,6 +1,6 @@
 {
   "doc": "ad-packages",
-  "lastVerified": "shoofi-server@origin/main 02425135 / 2026-12-18: all 36 pins match main (slices A, B, D, E and start-any-day merged 2026-12-15, #843–#846 and #853). The first seven pins are the existing code the domain builds on (CORE §3, invariant 4); the rest pin slice A, the last three of those slice B; then slice D (run.js, results.js, groups.js, the package push in customerCampaignController.js, the paid-first banner sort), slice E (billing.js, the markPaid hook, keepPackageRows in routes/store.js, the balance route, the package day's money) and start-any-day (weeks.js spanWeeks, schedule.js). + shoofi-server@feat/packages-inline-creations / 2026-12-20 (the sale page's creations: previews, PUT …/deliverables/:id/text, POST …/deliverables/:id/done — these three pins hold once that PR is on main; merge this PR after it). + shoofi-server@feat/packages-social-stories / 2026-12-20 (Instagram / Facebook rows automatic, composed from the menu; these three pins hold once that PR is on main — merge this PR after it).",
+  "lastVerified": "shoofi-server@origin/main 02425135 / 2026-12-18: all 36 pins match main (slices A, B, D, E and start-any-day merged 2026-12-15, #843–#846 and #853). The first seven pins are the existing code the domain builds on (CORE §3, invariant 4); the rest pin slice A, the last three of those slice B; then slice D (run.js, results.js, groups.js, the package push in customerCampaignController.js, the paid-first banner sort), slice E (billing.js, the markPaid hook, keepPackageRows in routes/store.js, the balance route, the package day's money) and start-any-day (weeks.js spanWeeks, schedule.js). + shoofi-server@feat/packages-inline-creations / 2026-12-20 (the sale page's creations: previews, PUT …/deliverables/:id/text, POST …/deliverables/:id/done — these three pins hold once that PR is on main; merge this PR after it). + shoofi-server@feat/packages-social-stories / 2026-12-20 (Instagram / Facebook rows automatic, composed from the menu; these three pins hold once that PR is on main — merge this PR after it). + shoofi-server@fix/package-set-save / 2026-12-20 (CORE §3: «שמור» on a package's set saves into its rows; this pin holds once that PR is on main — merge this PR after it).",
   "repos": {
     "shoofi-server": {
       "patterns": [
@@ -191,8 +191,8 @@
         },
         {
           "file": "services/ad-packages/run.js",
-          "regex": "made = await sets\\.createSet\\(appDb, req, \\{ \\.\\.\\.body, pins: \\{ logo: \"store\" \\} \\}, \\{ now \\}\\);",
-          "desc": "CORE §4: a package's pictures come from the creator «צור» (createSet), the store's logo pinned (feat/ad-packages-creator-run)"
+          "regex": "made = await sets\\.createSet\\(appDb, req, \\{ \\.\\.\\.body, pins: designs\\.pinsFor\\(family\\) \\}, \\{ now \\}\\);",
+          "desc": "CORE §4 + decision 18: a package's pictures come from the creator «צור» (createSet) with the pins of the design family (the general one pins the store's logo)"
         },
         {
           "file": "services/ad-packages/run.js",
@@ -201,8 +201,8 @@
         },
         {
           "file": "services/marketing/creation-sets.js",
-          "regex": "if \\(set\\.packageId\\) throw new SetError\\(409, \"package_set\"",
-          "desc": "CORE §3: a package's creation set is never saved from «צור» (feat/ad-packages-creator-run)"
+          "regex": "if \\(set\\.packageId\\) return require\\(\"\\.\\./ad-packages/run\"\\)\\.saveFromCreator\\(",
+          "desc": "CORE §3: a package's creation set saved from «צור» goes into the package's own rows (fix/package-set-save)"
         },
         {
           "file": "services/ad-packages/creations.js",
@@ -233,6 +233,11 @@
           "file": "services/marketing/creative/compose-only.js",
           "regex": "composeOnly: true,",
           "desc": "CORE §4: the package's Instagram pictures are composed, never drawn"
+        },
+        {
+          "file": "services/ad-packages/designs.js",
+          "regex": "const FAMILIES = Object\\.freeze\\(\\[\"general\", \"shoofi\", \"instagram\"\\]\\);",
+          "desc": "Decision 18: the pictures' design families, varied (auto) or forced on the sale"
         }
       ]
     }
