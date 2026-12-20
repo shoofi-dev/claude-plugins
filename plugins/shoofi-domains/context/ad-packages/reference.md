@@ -53,7 +53,7 @@ ending within 7 days. Hidden for now: the materials request, the store's OK, sto
 and per-channel counts; a free cell opens a sale) · מכירות (list, mark paid, cancel, production
 progress) · חנויות להציע להן (store score and suggested package) · קיבולת ומחירון (limits, split,
 price list) · the new-sale form (start = a week + a day in it, live fit check, next free start on the same weekday, alternatives, payment method with the last-closed-month note, instalments,
-paid social) · the package's «הפקה» page.
+paid social) · the package's «הפקה» page: «מה עכשיו» (the one next step + «וגם»), then the rows by week, each with its creation (push words, picture), «✎ ערוך טקסט» on a draft push, «✓ אשר» per draft, «✓ בוצע» on a manual row, the server's reason for a row it could not make, and «פתח לעריכה ↗» to the item page whose back link returns to the sale; money, parts and actions under «פרטי המכירה» (shoofi-delivery-web `SaleTimeline.tsx` + `SaleRow.tsx`).
 
 ## 6. Store score (for suggestions; computed in code, never by an agent)
 Order size (30 days), trend (falling = needs a push, rising = momentum), rating (low = fix first),

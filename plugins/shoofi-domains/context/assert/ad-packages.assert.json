@@ -1,6 +1,6 @@
 {
   "doc": "ad-packages",
-  "lastVerified": "shoofi-server@origin/main 02425135 / 2026-12-18: all 36 pins match main (slices A, B, D, E and start-any-day merged 2026-12-15, #843–#846 and #853). The first seven pins are the existing code the domain builds on (CORE §3, invariant 4); the rest pin slice A, the last three of those slice B; then slice D (run.js, results.js, groups.js, the package push in customerCampaignController.js, the paid-first banner sort), slice E (billing.js, the markPaid hook, keepPackageRows in routes/store.js, the balance route, the package day's money) and start-any-day (weeks.js spanWeeks, schedule.js).",
+  "lastVerified": "shoofi-server@origin/main 02425135 / 2026-12-18: all 36 pins match main (slices A, B, D, E and start-any-day merged 2026-12-15, #843–#846 and #853). The first seven pins are the existing code the domain builds on (CORE §3, invariant 4); the rest pin slice A, the last three of those slice B; then slice D (run.js, results.js, groups.js, the package push in customerCampaignController.js, the paid-first banner sort), slice E (billing.js, the markPaid hook, keepPackageRows in routes/store.js, the balance route, the package day's money) and start-any-day (weeks.js spanWeeks, schedule.js). + shoofi-server@feat/packages-inline-creations / 2026-12-20 (the sale page's creations: previews, PUT …/deliverables/:id/text, POST …/deliverables/:id/done — these three pins hold once that PR is on main; merge this PR after it).",
   "repos": {
     "shoofi-server": {
       "patterns": [
@@ -203,6 +203,21 @@
           "file": "services/marketing/creation-sets.js",
           "regex": "if \\(set\\.packageId\\) throw new SetError\\(409, \"package_set\"",
           "desc": "CORE §3: a package's creation set is never saved from «צור» (feat/ad-packages-creator-run)"
+        },
+        {
+          "file": "services/ad-packages/creations.js",
+          "regex": "if \\(row\\.status !== \"draft\"\\) throw conflict\\(\"NOT_DRAFT\"",
+          "desc": "CORE §4: a package push's words change from the sale page only while it is a draft"
+        },
+        {
+          "file": "services/ad-packages/creations.js",
+          "regex": "if \\(!MANUAL_KINDS\\.includes\\(row\\.kind\\)\\) throw conflict\\(\"NOT_MANUAL\"",
+          "desc": "CORE §4: only a manual row is ticked done by a person"
+        },
+        {
+          "file": "routes/ad-packages.js",
+          "regex": "`\\$\\{BASE\\}/deliverables/:id/text`",
+          "desc": "CORE §4: PUT …/deliverables/:id/text — a draft push's four texts"
         }
       ]
     }

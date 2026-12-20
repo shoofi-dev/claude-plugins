@@ -216,7 +216,13 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
   10-minute packages cron syncs rows (published / failed / skipped). Results = decision 13 from
   `marketingOrderFacts.touches` (`GET /sales/:id/results`, the package day). Manual rows:
   Instagram, feed posts, paid Meta, «مقترح لك» and «شوفي جديد» (no end-dated paid membership in the
-  app — listed as tasks in the package day).
+  app — listed as tasks in the package day). A person ticks a manual row done on the sale page
+  (`POST /deliverables/:id/done {done}` → `published` + `manualDone {at, by}`, or back to `plan`;
+  any other kind 409 `NOT_MANUAL`). **The sale page handles the creations itself** (`creations.js`,
+  owner 2026-12-20): `GET /sales/:id` rows carry a `preview` of their channel doc (push words,
+  banner / story picture), and `PUT /deliverables/:id/text` changes a DRAFT push's four texts on its
+  campaign only — never audience, time, link, `marketingItemId` or the stamps (409 `NOT_PUSH` /
+  `NOT_DRAFT`). Use it instead of the admin campaign PUT for a package push.
 
 ## 5. Known gaps (planned work, in order)
 1. ~~Catalog, sale, booking and capacity records~~ (built, shoofi-server#843) + ~~the «חבילות»
