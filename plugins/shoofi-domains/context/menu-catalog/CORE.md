@@ -1,6 +1,6 @@
 ---
 domain: menu-catalog
-last-verified: shoofi-server@feat/admin-image-generate + shoofi-delivery-web@feat/admin-image-generate (open) / 2026-12-16 (reference §7p: store cover by the creator's rules, product photo, review); shoofi-server + shoofi-app@fix/for-you-group-and-options (open) / 2026-12-15 (invariant 19: the "+" applies optionMatch, every chat add is said, «عدّل» edits the line in place, the dock edits lines; invariant 37: group_ask + the app's person-by-person walk, ordering verbs are fillers, one-store popular uncapped); shoofi-server@fix/for-you-chat-real-prompts + feat/for-you-chat-freestyle + feat/proactive-nudges + feat/saved-carts, shoofi-app@fix/for-you-chat-help-topics + feat/for-you-chat-freestyle (all open) / 2026-12-15 (invariant 11: bread named after a dish is a `side` (ungated), grocery stores indexed by name with storeKind grocery; invariant 37 free-style chat - help_topic, content-free opener, understood filters, budget, group, groceries, reorder; invariant 38 proactive nudges + saved carts - own flags, customer-app token only, push caps, delete cleanup; reference §7q-§7s); shoofi-server@fix/busy-ends-at-close / 2026-12-12 (invariant 30: a busy never outlasts the store's hours — capBusyAtClose on write, isBusyOutsideHours in the cron, isStoreOpenNow(openHours, at) returns closesAt); shoofi-app#194 (feat/search-results-while-typing, open) / 2026-12-10 (reference §7o: the full search results show while typing, not after Enter); shoofi-server@feat/search-dish-server-fields 4266bfe1 / 2026-12-06 (reference §7o: POST /api/menu/search per-dish price (category discount applied), originalPrice/discountPercent, img, soldByWeight, hasRequiredOptions, onMenu from services/search/dish-fields.js; platform flag isSearchDishPhotosEnabled gates the app's after-Enter dish carousel); shoofi-server@fix/HIGH-RISK-order-route-findings 4b62663e / 2026-11-28 (invariant 36: update/isInStore|quantity|isHidden answer 404 on no match, calendar enable/hour(/multi) 500 on error; partner menuStore wrappers reject); shoofi-server@feat/partner-action-trail (invariant 36 + reference §2: who changed a product or the store, product-update-history, the actor on store-update-history, the partner app in the admin audit log; uncommitted worktree on origin/main 2b31f1d2) / 2026-11-28; shoofi-server@fix/coupon-strip-benefit-promo-audit 6c1a7770 / 2026-11-19 (reference §2 writers: the auto store-page subtitle of a coupon draft is the title plus the condition, withBenefit); shoofi-server@feat/admin-menu-copy (invariant 35 + reference §7n — copy one store's whole menu into another: new ids + full remap, availability and discounts reset, replace + 7-day rollback, gated by PRICE_EDIT_ROLES (no accountant); scope adds menu-copy.js and clone-from-template.js) / 2026-11-17; shoofi-server@feat/kopa-qr-shared-menu / 2026-11-13 (invariant 34 + reference §7m: the QR menu SHARES the app menu - kopaQrProductRules / kopaQrCategoryRules, qrOnly needs isHidden, qrPrice on the base price with the category discount, 20 s public cache); shoofi-server@feat/kopa-phase8 (invariant 34 + reference §7m — Kopa phase 8 QR menu: its own catalog kopaQrCategories/kopaQrItems, copied once, public read; uncommitted worktree) / 2026-11-13; shoofi-server@feat/kopa-phase7 (invariant 33 + reference §7k — Kopa phase 7a product writes: /api/kopa/products/{insert,update,is-in-store,is-hidden,delete} mount routes/product.js handlers behind KOPA_OWNER + sameStoreAsGate; uncommitted worktree) / 2026-11-12; shoofi-server@feat/kopa-phase1 (invariant 33 — Kopa phase 2 category writes + phase 3 till-only meta, /api/kopa/{categories,meta,kitchens}; uncommitted worktree) / 2026-11-11; shoofi-server@feat/kopa-phase1 (invariant 32 — Kopa product and extras stats, /api/kopa/{products,extras}/stats; uncommitted worktree on origin/main cf25d5c2) / 2026-11-11; shoofi-app@design/round-2 67d4533 (invariant 29 — where the app draws option icons; the app files are committed) / 2026-11-08; shoofi-server@feat/store-closed-until (invariant 31 — special hours closedUntil / closedDays on isStoreClose, the same cron; invariant 28 partner fields; /api/store/holiday/* removed) / 2026-11-08; shoofi-server@feat/timed-busy-prep-extra (invariant 30 — timed busy busyUntil, extra prep time prepExtra, the expiry cron; invariant 28 partner fields) / 2026-11-07; shoofi-server@feat/prep-time-suggestion-field (invariant 28 — prepTimeSuggestion, a partner store field) / 2026-11-07; shoofi-server@feat/menu-admin-out-of-store-until (invariant 4 — outOfStoreUntil, the 07:00 restore, store-wide outOfStockExtras) / 2026-11-08; shoofi-server@fix/voice-sounds-alike + shoofi-app@feat/chat-sounds-like (invariant 14 — a misheard dish name found by its consonant skeleton, soundsLike) / 2026-11-02; shoofi-server@feat/chat-store-focus + shoofi-app@feat/chat-store-focus (invariant 14 — "do THEY have", store_no_match, otherThan) / 2026-11-01; shoofi-app@feat/chat-stay-in-chat (invariant 19 — the chat never leaves by itself: card tap + menu controls in the sheet) / 2026-11-01; shoofi-server@fix/onboarding-cuisines-closed-stores (invariant 19 — onboarding cuisines from ALL the area's stores, open + closed) / 2026-11-01; shoofi-server@feat/support-agent (invariant 16 — MODELS.support + converse(), the support assistant) / 2026-11-01; shoofi-server@9a07c2fb (feat/coupon-detail-link — invariant 18, the three public-coupon filters stay separate) / 2026-10-31; shoofi-server@feat/marketing-generate (MODELS.marketing + 5.5 price rows + artlist usage rows, invariant 16) / 2026-10-30; shoofi-server@feat/extras-icons-pipeline (extras icons catalog + map.json, invariant 29) / 2026-10-30; shoofi-server@fix/catalog-admin-auth (category/explore route auth, public store card, invariant 27) / 2026-10-30; shoofi-server@fix/store-update-auth (who may save a store document, invariant 28) / 2026-10-30; shoofi-server@fix/product-admin-auth (product route auth, invariant 26) / 2026-10-30; shoofi-server@feat/store-launch-date (store launchDate / isNew, invariant 25) / 2026-10-28; shoofi-server@64bfaf6c (fix/campaign-row-public-coupons — حملات coupons) / 2026-10-26; shoofi-server@514d1a4b (feat/store-card-deal-badge — store-card promotions) / 2026-10-26; shoofi-server@9cf91e62 + uncommitted feat/coupon-drafts worktree (translations, invariant 24) / 2026-10-26; rest shoofi-server@1870b2ff / 2026-10-19
+last-verified: shoofi-server@feat/category-hide-and-hours + shoofi-partner#147 + shoofi-delivery-web#584 (all open) / 2026-12-20 (invariant 39: category hide route + activeHours post-cache filter; invariant 27 partner category hide; invariant 36 audit entry; store-category/update clears both cache keys); shoofi-server@feat/admin-image-generate + shoofi-delivery-web@feat/admin-image-generate (open) / 2026-12-16 (reference §7p: store cover by the creator's rules, product photo, review); shoofi-server + shoofi-app@fix/for-you-group-and-options (open) / 2026-12-15 (invariant 19: the "+" applies optionMatch, every chat add is said, «عدّل» edits the line in place, the dock edits lines; invariant 37: group_ask + the app's person-by-person walk, ordering verbs are fillers, one-store popular uncapped); shoofi-server@fix/for-you-chat-real-prompts + feat/for-you-chat-freestyle + feat/proactive-nudges + feat/saved-carts, shoofi-app@fix/for-you-chat-help-topics + feat/for-you-chat-freestyle (all open) / 2026-12-15 (invariant 11: bread named after a dish is a `side` (ungated), grocery stores indexed by name with storeKind grocery; invariant 37 free-style chat - help_topic, content-free opener, understood filters, budget, group, groceries, reorder; invariant 38 proactive nudges + saved carts - own flags, customer-app token only, push caps, delete cleanup; reference §7q-§7s); shoofi-server@fix/busy-ends-at-close / 2026-12-12 (invariant 30: a busy never outlasts the store's hours — capBusyAtClose on write, isBusyOutsideHours in the cron, isStoreOpenNow(openHours, at) returns closesAt); shoofi-app#194 (feat/search-results-while-typing, open) / 2026-12-10 (reference §7o: the full search results show while typing, not after Enter); shoofi-server@feat/search-dish-server-fields 4266bfe1 / 2026-12-06 (reference §7o: POST /api/menu/search per-dish price (category discount applied), originalPrice/discountPercent, img, soldByWeight, hasRequiredOptions, onMenu from services/search/dish-fields.js; platform flag isSearchDishPhotosEnabled gates the app's after-Enter dish carousel); shoofi-server@fix/HIGH-RISK-order-route-findings 4b62663e / 2026-11-28 (invariant 36: update/isInStore|quantity|isHidden answer 404 on no match, calendar enable/hour(/multi) 500 on error; partner menuStore wrappers reject); shoofi-server@feat/partner-action-trail (invariant 36 + reference §2: who changed a product or the store, product-update-history, the actor on store-update-history, the partner app in the admin audit log; uncommitted worktree on origin/main 2b31f1d2) / 2026-11-28; shoofi-server@fix/coupon-strip-benefit-promo-audit 6c1a7770 / 2026-11-19 (reference §2 writers: the auto store-page subtitle of a coupon draft is the title plus the condition, withBenefit); shoofi-server@feat/admin-menu-copy (invariant 35 + reference §7n — copy one store's whole menu into another: new ids + full remap, availability and discounts reset, replace + 7-day rollback, gated by PRICE_EDIT_ROLES (no accountant); scope adds menu-copy.js and clone-from-template.js) / 2026-11-17; shoofi-server@feat/kopa-qr-shared-menu / 2026-11-13 (invariant 34 + reference §7m: the QR menu SHARES the app menu - kopaQrProductRules / kopaQrCategoryRules, qrOnly needs isHidden, qrPrice on the base price with the category discount, 20 s public cache); shoofi-server@feat/kopa-phase8 (invariant 34 + reference §7m — Kopa phase 8 QR menu: its own catalog kopaQrCategories/kopaQrItems, copied once, public read; uncommitted worktree) / 2026-11-13; shoofi-server@feat/kopa-phase7 (invariant 33 + reference §7k — Kopa phase 7a product writes: /api/kopa/products/{insert,update,is-in-store,is-hidden,delete} mount routes/product.js handlers behind KOPA_OWNER + sameStoreAsGate; uncommitted worktree) / 2026-11-12; shoofi-server@feat/kopa-phase1 (invariant 33 — Kopa phase 2 category writes + phase 3 till-only meta, /api/kopa/{categories,meta,kitchens}; uncommitted worktree) / 2026-11-11; shoofi-server@feat/kopa-phase1 (invariant 32 — Kopa product and extras stats, /api/kopa/{products,extras}/stats; uncommitted worktree on origin/main cf25d5c2) / 2026-11-11; shoofi-app@design/round-2 67d4533 (invariant 29 — where the app draws option icons; the app files are committed) / 2026-11-08; shoofi-server@feat/store-closed-until (invariant 31 — special hours closedUntil / closedDays on isStoreClose, the same cron; invariant 28 partner fields; /api/store/holiday/* removed) / 2026-11-08; shoofi-server@feat/timed-busy-prep-extra (invariant 30 — timed busy busyUntil, extra prep time prepExtra, the expiry cron; invariant 28 partner fields) / 2026-11-07; shoofi-server@feat/prep-time-suggestion-field (invariant 28 — prepTimeSuggestion, a partner store field) / 2026-11-07; shoofi-server@feat/menu-admin-out-of-store-until (invariant 4 — outOfStoreUntil, the 07:00 restore, store-wide outOfStockExtras) / 2026-11-08; shoofi-server@fix/voice-sounds-alike + shoofi-app@feat/chat-sounds-like (invariant 14 — a misheard dish name found by its consonant skeleton, soundsLike) / 2026-11-02; shoofi-server@feat/chat-store-focus + shoofi-app@feat/chat-store-focus (invariant 14 — "do THEY have", store_no_match, otherThan) / 2026-11-01; shoofi-app@feat/chat-stay-in-chat (invariant 19 — the chat never leaves by itself: card tap + menu controls in the sheet) / 2026-11-01; shoofi-server@fix/onboarding-cuisines-closed-stores (invariant 19 — onboarding cuisines from ALL the area's stores, open + closed) / 2026-11-01; shoofi-server@feat/support-agent (invariant 16 — MODELS.support + converse(), the support assistant) / 2026-11-01; shoofi-server@9a07c2fb (feat/coupon-detail-link — invariant 18, the three public-coupon filters stay separate) / 2026-10-31; shoofi-server@feat/marketing-generate (MODELS.marketing + 5.5 price rows + artlist usage rows, invariant 16) / 2026-10-30; shoofi-server@feat/extras-icons-pipeline (extras icons catalog + map.json, invariant 29) / 2026-10-30; shoofi-server@fix/catalog-admin-auth (category/explore route auth, public store card, invariant 27) / 2026-10-30; shoofi-server@fix/store-update-auth (who may save a store document, invariant 28) / 2026-10-30; shoofi-server@fix/product-admin-auth (product route auth, invariant 26) / 2026-10-30; shoofi-server@feat/store-launch-date (store launchDate / isNew, invariant 25) / 2026-10-28; shoofi-server@64bfaf6c (fix/campaign-row-public-coupons — حملات coupons) / 2026-10-26; shoofi-server@514d1a4b (feat/store-card-deal-badge — store-card promotions) / 2026-10-26; shoofi-server@9cf91e62 + uncommitted feat/coupon-drafts worktree (translations, invariant 24) / 2026-10-26; rest shoofi-server@1870b2ff / 2026-10-19
 scope: server-first (shoofi-server; clients mostly render what the server assembles)
 reference: ./reference.md   # data model, endpoint tables, flows, options/extras detail
 ---
@@ -36,6 +36,7 @@ the menu copy between stores `services/catalog/menu-copy.js` + `routes/admin/men
 `services/catalog/clone-from-template.js` (`cloneProductForStore`; it KEEPS the template's `_id`s),
 `utils/catalog-lint.js` (the extras lint rules), `services/catalog/catalog-lint.js` (the
 worklist writer + nightly run), `routes/admin/catalog-lint.js`, `utils/crons/catalog-lint-cron.js`,
+a category's hide and daily hours `services/catalog/category-hours.js` (invariant 39),
 the combo-deals trio `utils/combo-validation.js`, `services/menu/combo-snapshots.js`,
 `utils/client-features.js`, the store launch date / "new" badge `utils/store-launch.js`
 (store-list enrichment only; invariant 25), and the "For you" suggestions — `services/ordering-intelligence/`
@@ -967,9 +968,12 @@ boundary and say so in the PR.
       update/:id, update-order, :id DELETE}` and `/api/shoofiAdmin/explore/{clear-cache,
       clear-cache-keys, cache-stats, debug-area}`. The admin web is the only caller (all five
       clients greped 2026-10-30). Prod's audit log has category writes by viewer-only accounts,
-      so the list is every dashboard role. The partner app manages no categories, so there is no
-      own-store branch. Add one (product-access's `ownStoreGate`) before a mobile app calls any of
-      these, because a role-only gate 403s it silently.
+      so the list is every dashboard role. These routes have no own-store branch. The partner app's
+      one category write, hide/show (since 2026-12-20, shoofi-partner#147), is a separate route,
+      `POST /api/admin/category/update/isHidden` in `routes/store.js`, gated
+      `PRODUCT_ADMIN_OR_OWN_STORE` like the product toggles (invariant 39). Add an own-store gate
+      (product-access's `ownStoreGate`) before a mobile app calls any other route here, because a
+      role-only gate 403s it silently.
     - **Public on purpose**, because the customer app calls them before login:
       `GET /api/category/general/all` (home tiles; the partner and shoofir copies of
       `screens/explore.tsx` too), `POST /api/shoofiAdmin/category/list` (`App.tsx` boot in
@@ -1283,7 +1287,9 @@ boundary and say so in the PR.
       key, flags at the admin defaults (`discountPercent: 0`, `isCampaign`/`isSchoolProject: false`,
       `supportedGeneralCategoryIds: []`). `PATCH /api/kopa/categories/:id` `$set`s ONLY the sent fields
       among `nameAR`/`nameHE`/`img`/`isHidden` (+ `updatedAt`); any other field is a 400. That is the
-      targeted write the Known status asks for; the admin update route stays as it is.
+      targeted write the Known status asks for. Kopa is no longer the only `isHidden` writer: since
+      2026-12-20 the partner/admin `POST /api/admin/category/update/isHidden` and the admin
+      store-category add/update write it too (invariant 39).
       `POST /api/kopa/categories/reorder { ids }` writes `order` = position. Every write clears BOTH
       cache keys (invariant 2); create/update also run `syncCampaignCategoryForStore` like the admin.
       **Promotions from Kopa** (`/api/kopa/promotions`, `PATCH
@@ -1452,8 +1458,10 @@ boundary and say so in the PR.
       (`toggle_product_hidden`), `update/isInStore/byCategory` (`toggle_category_availability`,
       resource = `categoryId`), `store/out-of-stock-extras`, and the four
       `/api/admin/calander/{disable/hour/insert[/multi], enable/hour[/multi]}` writes
-      (`disable_calendar_hour(s)` / `enable_calendar_hour(s)`). A new partner write route needs an
-      entry here, or it leaves no audit row.
+      (`disable_calendar_hour(s)` / `enable_calendar_hour(s)`), and the category hide
+      `/api/admin/category/update/isHidden` (`toggle_category_hidden`, resource = `categoryId`;
+      invariant 39 — a category is not in `product-update-history`, so this row is its trail). A new
+      partner write route needs an entry here, or it leaves no audit row.
     - **No match = 404** (since shoofi-server fix/HIGH-RISK-order-route-findings, 2026-11-28):
       `update/isInStore`, `update/quantity` and `update/isHidden` (and the Kopa
       `/api/kopa/products/is-in-store` / `is-hidden` that reuse them) answer
@@ -1582,6 +1590,50 @@ boundary and say so in the PR.
       and `savedCarts` + `savedCartOffers` (`deleteCustomerSavedCarts`). The app clears
       `nudgesStore` on logout / delete / forced sign-out (`stores/auth`).
 
+39. **A CATEGORY'S HOURS ARE APPLIED PER REQUEST, AFTER THE MENU CACHE; HIDE/HOURS ARE WRITTEN ONLY
+    WHEN SENT** (`services/catalog/category-hours.js`, `routes/store.js`, `routes/menu.js`; server
+    `docs/category-hide-and-hours.md`; reference §2 `categories`, §6, §7). shoofi-server
+    `feat/category-hide-and-hours` + shoofi-partner#147 + shoofi-delivery-web#584 (open),
+    2026-12-20. Support asked to hide Pizza Bella Vita's «وجبة غداء من (11:00-14:00)» offer meals;
+    until then only Kopa wrote `categories.isHidden`.
+    - **`activeHours: { from: "HH:mm", to: "HH:mm" }`**, Israel time (`toIsrael`,
+      `utils/business-day.js`), the same window every day. `to` is exclusive (11:00-14:00 shows at
+      13:59, not 14:00); `from > to` is overnight (22:00-02:00); no field, `from === to` or a
+      malformed value = always on (a bad stored value never hides a category).
+    - **The clock never reaches the cache.** `GET /api/menu` projects `activeHours` and caches the
+      full menu; `filterMenuByCategoryHours` runs AFTER the cache read (and after a fresh build),
+      for customer app types only, through `withCategoryHours(...)` around the `stripCombos` call. It
+      drops a category outside its window and a general-category tile it emptied, and never mutates
+      the cached object. `POST /api/menu/refresh` projects `activeHours` too (it writes the same key)
+      and filters its response the same way. Partner/admin are never filtered and get `activeHours`.
+      Never move the window into the aggregation or the cache key: the lunch menu would be served
+      at dinner for the TTL.
+    - **Other customer reads:** search's `onMenu` (`services/search/dish-fields.js`) and the For-you
+      live re-check (`suggest-service.js`) treat a category outside its window as not visible; their
+      discount map keeps it, as the cached menu does. NOT applied: the For-you index build
+      (`index-builder.js`, built ahead; the live re-check covers it), `GET /api/menu/mock`, and the
+      Kopa QR menu (its own rules, invariant 34). **Order creation does not refuse a product from a
+      category outside its hours** (follow-up, orders domain).
+    - **`POST /api/admin/category/update/isHidden`** `{ categoryId, isHidden }` (JSON), gate
+      `PRODUCT_ADMIN_OR_OWN_STORE`, in `routes/store.js`. `$set`s ONLY `isHidden`; a non-boolean
+      (`"true"` included) is 400; no category with that id in the `app-name` store (or a malformed /
+      missing id) is `404 {message: "category not found"}` with no cache clear and no frames. On
+      success: both cache keys (invariant 2), `category_updated` `{action: "isHidden_updated",
+      categoryId, isHidden}` to the store's `shoofi-partner` tablets, `menu_refresh` `{action:
+      "category_hidden_updated", categoryId, isHidden, appName}` to customers, 200 `{message:
+      "category isHidden updated"}`. Audited in the admin audit log (`toggle_category_hidden`,
+      invariant 36). Caller: the partner app's products list (`ProductsListV3` «إخفاء» / «إظهار»,
+      `menuStore.updateCategoryIsHidden`; `menu.v3.tsx` refreshes on `category_updated`). The same
+      screen's combo-row hide toggle uses the product `update/isHidden`.
+    - **`POST /api/store-category/{add, update/:id}`** (admin web `StoreCategoryForm`, multipart,
+      `CATALOG_ADMIN`) take `isHidden` and `activeHours` **only when the body has the key** (the
+      import screen sends neither and must not un-hide or clear hours). Multipart strings are parsed:
+      `isHidden` `true`/`false` or `"true"`/`"false"`; `activeHours` an object, a JSON string, or
+      `null` / `"null"` / `""` to clear (`$unset`). Anything else is 400 before any image upload.
+      Both routes clear both cache keys (`clearStoreMenuCaches`, swallow + log). The admin form
+      (shoofi-delivery-web#584) has a «hidden» checkbox and from/to hours and sends both on every
+      save. Tests: `test/integration/category-hide-and-hours.js`.
+
 ## Catalog text — what you are actually searching
 Before writing anything that matches on a name, know what the corpus looks like. Verified
 against production (`shoofi.stores`, 255 docs; ~59k products across ~165 store DBs):
@@ -1629,7 +1681,10 @@ against production (`shoofi.stores`, 255 docs; ~59k products across ~165 store D
   `isSchoolProject` and `isCampaign` from the body and clears **no** menu cache — a names-only
   call zeroes the discount. Write category names with a targeted `$set`.
   (Verified still true 2026-11-11. Kopa's `PATCH /api/kopa/categories/:id` is that targeted
-  `$set`, invariant 33.)
+  `$set`, invariant 33.) *Update 2026-12-20 (shoofi-server feat/category-hide-and-hours, approved
+  by the owner): the route now clears BOTH menu cache keys, and writes `isHidden` / `activeHours`
+  only when the body has them (invariant 39). The overwrite of `order`, `discountPercent`,
+  `isSchoolProject` and `isCampaign` from the body is unchanged, so the rest of this verdict stands.*
 - **FACT:** `maxCount: 0` on a `multi` means "no limit" to the app (`max && …`); the lint reports
   `< 1` as `MAX_COUNT_INVALID` (warning, not repaired). The partner editor (since shoofi-partner#130)
   saves an empty limit as **no key** and refuses 0; before it, opening and saving a multi rewrote a
