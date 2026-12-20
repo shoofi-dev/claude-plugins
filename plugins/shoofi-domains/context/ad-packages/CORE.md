@@ -190,7 +190,7 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
   offer. **Pictures from the creator** (shoofi-server PR on `feat/ad-packages-creator-run`, not
   merged; docs/ad-packages.md "Pictures from the creator"): the first press makes ONE creation set
   for the store (`createSet`, places `banner`, `story`, + `social_story` when the package has
-  Instagram story sets — the `ig` rows stay manual), the store's logo pinned (`pins.logo:
+  Instagram story sets — the FIRST week's set only), the store's logo pinned (`pins.logo:
   "store"`, dropped for a store with no logo), the note "no price, no discount, no offer", under
   the creator's daily budget; a swap gets its own set a week before it goes up. Rows are claimed
   (`creative` absent → `starting`) so two presses make one set, then WAIT (`creative.state:
@@ -214,9 +214,15 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
   sellable region), then one group (`md5(customerId) mod groups`). **A hidden / template / closed
   store at send → the push is `cancelled` with `execution.skippedReason`, nothing sent.** The
   10-minute packages cron syncs rows (published / failed / skipped). Results = decision 13 from
-  `marketingOrderFacts.touches` (`GET /sales/:id/results`, the package day). Manual rows:
-  Instagram, feed posts, paid Meta, «مقترح لك» and «شوفي جديد» (no end-dated paid membership in the
-  app — listed as tasks in the package day). A person ticks a manual row done on the sale page
+  `marketingOrderFacts.touches` (`GET /sales/:id/results`, the package day). Manual rows: paid
+  Meta, «مقترح لك» and «شوفي جديد» (no end-dated paid membership in the app — listed as tasks in the
+  package day). **Instagram / Facebook rows are automatic since 2026-12-20** (`social-stories.js`,
+  owner: "yes, drafts"; "never the same things"; "the store's logo"; no person): `ig` = a week's set
+  of 3 stories, `post` = one feed post with an Arabic caption. Every picture is «העיצוב של שופי»
+  composed from the store's real menu photos + logo (`creative/compose-only.js`, no AI cost), a layout
+  the package has not used (then the account's least used), never people/pick or cutout/popout, a dish
+  the package has not shown (best sellers of 90 days, no drinks). One marketing item per row holds its
+  `socialPublications` drafts; approval publishes; `sync` follows their status. A person ticks a manual row done on the sale page
   (`POST /deliverables/:id/done {done}` → `published` + `manualDone {at, by}`, or back to `plan`;
   any other kind 409 `NOT_MANUAL`). **The sale page handles the creations itself** (`creations.js`,
   owner 2026-12-20): `GET /sales/:id` rows carry a `preview` of their channel doc (push words,
