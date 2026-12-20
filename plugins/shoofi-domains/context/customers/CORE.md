@@ -886,7 +886,11 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       photo); and, since 2026-12-17 (owner: "mix our design and real photos"), corners, tint, frame and
       card — which show the store's REAL menu photo when it is a real scene (it did not cut out), else
       the drawn picture; card needs a store logo — menu (3–4 dish photos in a diamond grid) and pick
-      (people look + a dish photo). The people look picks among people, diamond, full and pick. A new
+      (people look + a dish photo). The people look picks among people, diamond and full — `pick` left
+      the rotation 2026-12-20 (owner: a person beside a floating dish reads as pasted; a job given it
+      keeps it). **Compose only** (`creative/compose-only.js`, 2026-12-20): a page in this design put
+      straight on the compositor's queue from real photos + given words — nothing drawn, nothing paid;
+      counts in the layout rotation (ad packages' Instagram stories use it). A new
       picture takes the open layout the past creations used least (`engine.pastLayouts`: the last 12
       in Shoofi's design + the store's last 6, counting double, newer heavier; a tie by the job's id).
     - **The logo stands on the picture without its box** (2026-12-10, `creative/logo-cut.js`): a store
