@@ -1541,6 +1541,11 @@ Code: `routes/kopa/menu-write.js` (thin), `services/kopa/menu-write.js`; tests
   - Side effects equal the admin's: both cache keys, then `syncCampaignCategoryForStore`, swallowed.
     No promotion delete from Kopa (switch it off instead). Scope ids are not checked against the
     store's products/categories, as in the admin.
+- **The partner app writes deals too** (`/api/partner/promotions*`, since 2026-12-21, orders CORE
+  invariant 13): list (with `status` running/scheduled/paused/ended and `used`), create, `preview`,
+  full edit, `:id/active`, DELETE. Same sanitize/validate and side effects as above; only the wizard's
+  fields are read from the body (image/color/receiptMethods keep stored values); texts written from
+  the fields. Tests `test/integration/partner-promotions.js`.
 - **Products: Kopa phase 7a mounts the admin handlers themselves** (`routes/kopa/products-write.js`;
   tests `test/integration/kopa/products-write.js`). Why: the admin routes are
   `PRODUCT_ADMIN_OR_OWN_STORE`, which starts with `auth.required` (partner/admin JWT only), so a Kopa
