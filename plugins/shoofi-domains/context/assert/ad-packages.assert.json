@@ -243,6 +243,11 @@
           "file": "services/ad-packages/plan.js",
           "regex": "for \\(const st of igStories\\(sets\\)\\) add\\(\"ig\", at\\(k, st\\.r\\), st\\.time,",
           "desc": "CORE §4: a set's Instagram stories are one row each, spread over the week (2026-12-21; holds once shoofi-server feat/packages-ig-spread is on main)"
+        },
+        {
+          "file": "services/ad-packages/end-report.js",
+          "regex": "const msg = await deps\\.messages\\(\\)\\.createDraft\\(db, reportMessage\\(sale, store, r, now\\), null, \\{ source: SOURCE, now \\}\\);",
+          "desc": "CORE invariant 8: the end report is a partner-inbox DRAFT, sent only on approval (holds once shoofi-server feat/packages-end-report is on main)"
         }
       ]
     }
