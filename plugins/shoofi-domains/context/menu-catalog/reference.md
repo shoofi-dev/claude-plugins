@@ -1546,6 +1546,10 @@ Code: `routes/kopa/menu-write.js` (thin), `services/kopa/menu-write.js`; tests
   full edit, `:id/active`, DELETE. Same sanitize/validate and side effects as above; only the wizard's
   fields are read from the body (image/color/receiptMethods keep stored values); texts written from
   the fields. Tests `test/integration/partner-promotions.js`.
+  App side (shoofi-partner): `screens/store-deals/`, `components/deals-v3/`, `stores/deals`, rules
+  `helpers/promotions/deals.ts`; the live example and the title come from `preview`, never client
+  math. The app locks the TYPE of a saved deal, because an edit keeps `receiptMethods`: a delivery
+  deal turned into another type would stay delivery-only.
 - **Products: Kopa phase 7a mounts the admin handlers themselves** (`routes/kopa/products-write.js`;
   tests `test/integration/kopa/products-write.js`). Why: the admin routes are
   `PRODUCT_ADMIN_OR_OWN_STORE`, which starts with `auth.required` (partner/admin JWT only), so a Kopa
