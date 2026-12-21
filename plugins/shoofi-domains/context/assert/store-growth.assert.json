@@ -116,8 +116,8 @@
         },
         {
           "file": "services/partner-messages/validation.js",
-          "regex": "const SOURCES = \\[\"admin\", \"growth-agent\"\\];",
-          "desc": "CORE invariant 10 / Planned: source admin | growth-agent"
+          "regex": "const SOURCES = \\[\"admin\", \"growth-agent\", \"ad-packages\"\\];",
+          "desc": "CORE invariant 10: source admin | growth-agent | ad-packages (a package's end report; holds once shoofi-server feat/packages-end-report is on main)"
         },
         {
           "file": "services/partner-messages/validation.js",

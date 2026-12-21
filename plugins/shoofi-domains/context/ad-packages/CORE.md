@@ -100,6 +100,14 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
 8. **Results count only the promoted store's orders**, by the decision-13 rule (24 h after a tap
    or push open, same customer, once). Today's marketing attribution does not (an order at any
    store is credited to a banner) — fix or filter before showing a store a report.
+   **The end report** (shoofi-server `services/ad-packages/end-report.js`, owner 2026-12-21: "build the
+   report as a draft for approval"): the `report` row's time (day after the last day, 09:00) → the
+   packages cron (`draftDue`) drafts a partner-inbox message «رسائل شوفي» to that one store
+   (`source: "ad-packages"`, `push: true`, kind `question`: the decision-13 results + «بدكم تجددوا
+   الباقة؟» renew / no, 7 days). Row → `draft`, `channel: "partner"`, `channelDocId` = the message,
+   `report` = the numbers. Sent ONLY when a person approves (sale page «✓ אשר» → `approveAll` →
+   partner-messages `send`, row `published`; or «שלח» in «הודעות לעסקים», `sync` follows). Never
+   skipped as late; a cancelled sale gets none (invariant 7 holds).
 9. **A store package is not a coupon or a deal.** Never create or change a coupon from here.
 
 ## 3. What exists today that you build on (verified)
