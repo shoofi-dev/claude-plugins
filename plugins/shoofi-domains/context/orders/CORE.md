@@ -359,6 +359,14 @@ Payments/invoicing files stay off-limits — describe the fix and hand off.
       `createdBy` / `updatedBy`, and edits before 2026-11-19 cannot be recovered. Written by the
       route, NOT through `services/audit/admin-audit-routes.js` — do not add the paths to the map
       too (two rows per write). Kopa's `/api/kopa/promotions*` writes are not covered.
+    - **Three writers, one document** (since 2026-12-21): the admin form, Kopa, and the partner app
+      (`/api/partner/promotions*`, `routes/partner-promotions.js` + `services/promotions/partner-promotions.js`).
+      All go through `sanitizePromotion` + `validatePromotion`. The partner path writes the four texts
+      FROM the fields (`utils/promotion-auto-title.js`) and ignores texts in the body, so the
+      texts-vs-fields check never refuses it. Gate `ownStoreGate`: any user of the store, no store role
+      (owner decision). Stamps `source` / `updatedSource: "partner"`; audit rows carry
+      `requestBody.by.source = "partner"`. Create, switch-on and edit-while-on send an admin
+      notification `type: "store_promotion"`. A running partner deal joins the «حملات» row like any deal.
     - **One ranking, three readers**: `rankDeals` (`promotion-service.js`) is the only place
       that picks the winning deal of each kind — `quotePromotions` (the menu/cart/checkout
       quote) and the admin form's live preview (`previewPromotionQuote`,
