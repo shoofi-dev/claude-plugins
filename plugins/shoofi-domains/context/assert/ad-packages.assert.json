@@ -238,6 +238,11 @@
           "file": "services/ad-packages/designs.js",
           "regex": "const FAMILIES = Object\\.freeze\\(\\[\"general\", \"shoofi\", \"instagram\"\\]\\);",
           "desc": "Decision 18: the pictures' design families, varied (auto) or forced on the sale"
+        },
+        {
+          "file": "services/ad-packages/plan.js",
+          "regex": "for \\(const st of igStories\\(sets\\)\\) add\\(\"ig\", at\\(k, st\\.r\\), st\\.time,",
+          "desc": "CORE §4: a set's Instagram stories are one row each, spread over the week (2026-12-21; holds once shoofi-server feat/packages-ig-spread is on main)"
         }
       ]
     }
