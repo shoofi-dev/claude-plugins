@@ -1,6 +1,6 @@
 ---
 domain: customers
-last-verified: shoofi-server@feat/creator-phase0-phase1 + shoofi-delivery-web@feat/creator-phase0-phase1 / 2026-12-06 (creator labels + jobs finish); shoofi-server@feat/video-lively-motion + shoofi-bridge@feat/clip-frames / 2026-12-05 (invariant 17: «הפוך לסרטון» AI motion - Kling 4.0, 1,375, three shots with hard cuts planned from the picture, the clip checked from clip-frames frames, a failed check = the free zoom, no second render); shoofi-server@feat/campaign-calendar + shoofi-delivery-web@feat/campaign-calendar / 2026-12-04 (invariant 17 + reference 5k: the קידום page's «לוח» - a creation set for one date (ownTiming), each item-view channel's setId, PUT …/items/:id/places/:channel/:docId/time moves one place as its own time); shoofi-server + shoofi-delivery-web @feat/social-publish-retry-alerts / 2026-12-04 (invariant 17 + reference 5e: a failed Facebook/Instagram target is classified transient or lasting, a transient one retried at 2/5/15 min with the row still failed + nextRetryAt, never a published/interrupted/archived one; a final failure is an urgent HQ item social:pub-<id>-<target>; media warmed before Meta; an Instagram feed picture outside 4:5..1.91:1 padded, instagramImageUrl; the קידום row/page chip + retry, the workspace's padded preview and note); shoofi-delivery-web@fix/promo-live-after-push / 2026-12-04 (invariant 17: a sent push / published post never keeps a קידום «באוויר» - channelDone / channelWaiting in hub/item-model.ts; valid-before legs on the two new item-model asserts); shoofi-server@feat/paid-story-first + shoofi-app@feat/paid-story-first + shoofi-delivery-web@feat/paid-story-first / 2026-12-04 (invariant 11: the story bar order - shoofi-stories, paid groups (paidFirst), the rest; the admin switch; the app keeps the tiers); shoofi-server@fix/partner-switch-unregistered-store + shoofi-partner@fix/partner-boot-stuck-on-failed-store / 2026-12-02 (invariant 4: a membership needs a shoofi.stores record - memberships list, switch-store 404, OTP primary doc, POST /api/store 404/500 instead of hanging; partner bootstrap always clears the splash, a failed switch rolls back); shoofi-server@feat/otp-channel 8156c45d + shoofi-shoofir@feat/otp-channel / 2026-11-14 (Known status: OTP channel choice - courier app only, WhatsApp-only has no SMS fallback pending Sari; provider error logs carry the code, known, not fixed); shoofi-server@feat/partner-inbox c19424c6 (#722, draft) / 2026-11-29 (reference Push tokens: a push to several stores dedupes by token because of the mirror - the partner inbox, domain store-growth); shoofi-server@feat/partner-action-trail / 2026-11-28 (invariant 7 + reference: routes/store.js history now reads req.auth; the audit middleware also logs partner-app writes as actorType storeUser; uncommitted worktree); shoofi-server@fix/alarm-sound-when-locked / 2026-11-20 (reference Push tokens: update-notification-token also stores the partner tablet's alarmSound + alarmRepeat, mirrored with the token); shoofi-server@feat/create-upload-own / 2026-11-18 (invariant 17: «אעלה בעצמי» - a set place takes the person's own uploaded files, nothing drawn; a new picture reaches an approved / live banner, story or popup on save); shoofi-server@feat/igfind-resume / 2026-11-27 (invariant 17: Meta's rate limit pauses find-all an hour and it carries on from the same store - usage().run with done/total, pausedUntil, stopped; at most 10 username guesses per store); shoofi-server@feat/instagram-find-by-town / 2026-11-17 (invariant 17: list rows carry town; find-all appNames - search one town or one store); shoofi-server@feat/instagram-finder / 2026-11-17 (invariant 17: «חפש אינסטגרם» - a page found on the web is a suggestion in instagramSearch, never the handle; the scan waits for «אשר»; rejected pages never offered again; Brave searches counted per month); shoofi-delivery-web@main cf232134 (#404) / 2026-11-17 (CORE invariant 17: the approval queue is «קידומים» status pending, /admin/marketing?tab=promos&status=pending; /admin/marketing/drafts and ?tab=approve forward there; pin accepts the new forward); shoofi-server@feat/story-video-upfront / 2026-11-15 (invariant 17: the story as a video chosen up front - storyVideo on a creation set, started by the server once the story picture is ready, once, never a voice or Shadi); shoofi-server@feat/edit-opens-workspace / 2026-11-15 (invariant 17: «עריכה» opens a made picture in the creation workspace - POST …/sets/for-job/:jobId, the set that made it or a new one around the job, no drawing); shoofi-server@fix/placement-dish-photos / 2026-11-15 (invariant 16: the placement check judges wrong food against the dish photos, the menu name only a label); shoofi-server@feat/sets-by-item-archive-reuse / 2026-11-15 (invariant 17: a creation set can join an existing item - itemId, attached, never moves the item's timing; a set place can take a «יצירות» file - media, no job; item views carry setId; «יצירות» rows keep the reviewer score + latest vote); shoofi-server@feat/creation-sets / 2026-11-14 (invariants 16 + 17: creation sets - one «צור N יצירות» = one director plan, a draft per place through each place's own writer, the item's own approve; pickModel and targetForLink moved to services, unchanged); shoofi-server@feat/kopa-store-enabled / 2026-11-13 (invariant 22: Kopa per-store switch - shoofi.kopaStores, gate first on /api/kopa, same store name as each route, 403 KOPA_NOT_ENABLED / QR 404, fail closed; cacao ON); shoofi-server@feat/kopa-phase6 eb6ae840 / 2026-11-12 (reference 5h: Kopa customer profiles never read shoofi.customers - no by-phone name hint, no centralCustomerId); shoofi-server@feat/kopa-phase1 / 2026-11-11 (invariant 21 + reference 5g/5h: Kopa phase 4a own sessions and PINs - 6-digit code, 15 failed verifies per phone+store per 24h, 20 requests per IP per hour, verifyManagerPin always limited, never writing storeUsers; phase 6 per-store customer profiles, central record read-only); shoofi-server@feat/kopa-phase1 / 2026-11-11 (scope + reference 5f: Kopa read-only customers and staff routes, gates, spend definition, no-token staff projection); shoofi-server@fix/current-location-addresses + shoofi-app@fix/current-location-flow / 2026-11-10 (invariant 19: no saved address is a current-location pin - guard, confirm, default endpoint, support's fix, cleanup rules; scripts applied 2026-11-10; the app's pin is session-only for everyone); shoofi-server@fix/address-scripts-real-confirmed-city-conflict / 2026-11-10 (invariant 19: backfill confirms real addresses only, dedupe skips a city-text conflict); shoofi-server@feat/address-note-apartment-entrance / 2026-11-10 (invariant 20: saved-address notes / floor / apartment / entrance / street number cleaned on add and update, add keeps apartment + entrance, the note snapshots onto order.order.address.notes); shoofi-server@feat/confirmed-delivery-address / 2026-11-07 (invariant 19: the confirmed delivery address, the requireSavedDeliveryAddress guard, the first-address push saves only real addresses, the address cleanup / backfill / dedupe scripts); shoofi-delivery-web@feat/one-editor-for-places + shoofi-server@feat/coupon-by-id / 2026-11-07 (invariant 16: add/edit a place through the wizard step, ?stepContent= on edit); shoofi-server@feat/marketing-suggestions + shoofi-delivery-web@feat/marketing-suggestions / 2026-11-07 (invariant 11: «הצעות» GET /api/admin/marketing/suggestions); shoofi-delivery-web@feat/marketing-ux-easy / 2026-11-07 (invariants 11 + 17: marketing glossary - one name per place / subject / action, הפסק להציג, the קידומים tab, a stopped place reads ended on the קידום page); shoofi-server@feat/marketing-end-remove + shoofi-delivery-web@feat/marketing-end-remove / 2026-11-03 (invariants 11 + 17: end through the channel's own field, remove = archive, nothing hard-deleted); shoofi-server@fix/delete-stuck-push + shoofi-delivery-web@fix/delete-stuck-push / 2026-11-02 (invariants 11 + 17: a push stuck sending is flagged on one rule and can be deleted); shoofi-server@feat/marketing-image-models + shoofi-delivery-web@feat/marketing-image-models + shoofi-bridge@feat/render-models / 2026-11-02 (invariant 16: the store logo + dishes as references, the model choice, two renders at once); shoofi-server@fix/push-approve-background-send + shoofi-delivery-web@fix/push-approve-background-send / 2026-11-01 (invariant 12: a click sends in the background, several at a time; invariant 17 push approve); shoofi-server@feat/marketing-approval + shoofi-delivery-web@feat/marketing-approval / 2026-10-30 (invariant 17 marketing approval); shoofi-server@feat/marketing-active + shoofi-delivery-web@feat/marketing-active / 2026-10-30 (invariant 11 active list); shoofi-server@feat/marketing-generate / 2026-10-30 (invariant 16 marketing content generation); shoofi-server@feat/coupon-detail-link + shoofi-app@feat/coupon-detail-link / 2026-10-30 (invariant 11 coupon page); shoofi-server@fix/customer-search-auth / 2026-10-30 (invariant 15 OTP code check, search and by-id gates); shoofi-server@fix/schools-auth / 2026-10-30 (invariant 14 school, teacher and admin-create gates); shoofi-server@feat/campaign-impact / 2026-10-29 (invariant 11 campaign impact); shoofi-server@feat/marketing-attribution + shoofi-app@feat/marketing-attribution / 2026-10-28 (invariant 11); shoofi-server@7185913e (feat/marketing-links) + shoofi-app@b31028da (feat/marketing-links) / 2026-10-28; shoofi-server@c1e495a8 (feat/push-cap-optout) / 2026-10-28; shoofi-server@30f1ce81 (feat/campaign-holdout) / 2026-10-28
+last-verified: shoofi-server@feat/marketing-hierarchy / 2026-12-19 (one store's delivery offer = store_delivery; the set judge's verdict on each vote, trust.judgeRowOf); shoofi-server@fix/marketing-approver-only-refusal + shoofi-delivery-web@fix/editor-create-places / 2026-12-19 (draft roles, found in a real browser run: approver routes answer senior / editor with approver_only via approverTier; «צור» offers them every place - allowedPlaces / channelsOfSubject); shoofi-server@feat/marketing-draft-roles + shoofi-delivery-web@feat/marketing-draft-roles / 2026-12-18 (invariants 11, 16, 17: senior / editor make and save marketing drafts, never approve / publish / put live / pay - utils/marketing-roles.js MARKETING_DRAFT_ROLES vs MARKETING_APPROVE_ROLES, the in-route refusals approver_only / paid_needs_approver, services/marketing/draft-guard.js; the admin hides or disables the approver's controls - utils/marketing-approval.ts canApproveMarketing); shoofi-server@feat/proactive-nudges + feat/saved-carts (open) / 2026-12-15 (invariant 9: customer delete also removes the proactive-nudge data and the saved carts; invariant 12: proactive pushes carry their own opt-out and caps, outside executeCampaign); shoofi-server@fix/live-campaign-save-past-start + shoofi-delivery-web@fix/live-row-stop-button / 2026-12-13 (invariant 17: a creation set whose campaign went out keeps its passed start - keptStartOf / setWentOut, only a new start must be ahead; the set's end moves a live banner endDate / story+popup expiresAt / note endDate - moveLiveEnd, saved[place].end, never brings back a stopped one; «הפסק להציג» on the hub rows - StopRowAction in hub/ItemRow.tsx); shoofi-server@fix/admin-refresh-token + shoofi-delivery-web@fix/admin-refresh-token / 2026-12-11 (invariant 25: 12-hour idle logout - client activity clock + 12 h server idle; admin sessions - stored refresh token rotated on use, 60-min access token bound to the session by sid, logout / password changes revoke, the jwt.decode refresh removed; the dashboard renews ahead of expiry and on a 401, one refresh at a time); shoofi-server@fix/ig-find-run-shared + shoofi-delivery-web@fix/ig-find-run-interrupted / 2026-12-11 (invariant 17: the find-all run's state lives in the database, one for all server copies; aliveAt / RUN_STALE_MS; stopped interrupted); shoofi-server@fix/ig-find-stuck-searching + shoofi-delivery-web@fix/ig-find-buttons-clearer / 2026-12-11 (invariant 17: find-all picks stores by the shown igFind state, so «חפש שוב» takes a search a restart left `searching`; «היוצר» shows find-all and scan-all as two separate steps); shoofi-server#773 (feat/store-sort-data) / 2026-12-06 (scope + reference 5l: the public store rating, orderRating only, threshold 10, 30-min cache); shoofi-server@feat/creator-phase0-phase1 + shoofi-delivery-web@feat/creator-phase0-phase1 / 2026-12-06 (creator labels + jobs finish); shoofi-server@feat/video-lively-motion + shoofi-bridge@feat/clip-frames / 2026-12-05 (invariant 17: «הפוך לסרטון» AI motion - Kling 4.0, 1,375, three shots with hard cuts planned from the picture, the clip checked from clip-frames frames, a failed check = the free zoom, no second render); shoofi-server@feat/campaign-calendar + shoofi-delivery-web@feat/campaign-calendar / 2026-12-04 (invariant 17 + reference 5k: the קידום page's «לוח» - a creation set for one date (ownTiming), each item-view channel's setId, PUT …/items/:id/places/:channel/:docId/time moves one place as its own time); shoofi-server + shoofi-delivery-web @feat/social-publish-retry-alerts / 2026-12-04 (invariant 17 + reference 5e: a failed Facebook/Instagram target is classified transient or lasting, a transient one retried at 2/5/15 min with the row still failed + nextRetryAt, never a published/interrupted/archived one; a final failure is an urgent HQ item social:pub-<id>-<target>; media warmed before Meta; an Instagram feed picture outside 4:5..1.91:1 padded, instagramImageUrl; the קידום row/page chip + retry, the workspace's padded preview and note); shoofi-delivery-web@fix/promo-live-after-push / 2026-12-04 (invariant 17: a sent push / published post never keeps a קידום «באוויר» - channelDone / channelWaiting in hub/item-model.ts; valid-before legs on the two new item-model asserts); shoofi-server@feat/paid-story-first + shoofi-app@feat/paid-story-first + shoofi-delivery-web@feat/paid-story-first / 2026-12-04 (invariant 11: the story bar order - shoofi-stories, paid groups (paidFirst), the rest; the admin switch; the app keeps the tiers); shoofi-server@fix/partner-switch-unregistered-store + shoofi-partner@fix/partner-boot-stuck-on-failed-store / 2026-12-02 (invariant 4: a membership needs a shoofi.stores record - memberships list, switch-store 404, OTP primary doc, POST /api/store 404/500 instead of hanging; partner bootstrap always clears the splash, a failed switch rolls back); shoofi-server@feat/otp-channel 8156c45d + shoofi-shoofir@feat/otp-channel / 2026-11-14 (Known status: OTP channel choice - courier app only, WhatsApp-only has no SMS fallback pending Sari; provider error logs carry the code, known, not fixed); shoofi-server@feat/partner-inbox c19424c6 (#722, draft) / 2026-11-29 (reference Push tokens: a push to several stores dedupes by token because of the mirror - the partner inbox, domain store-growth); shoofi-server@feat/partner-action-trail / 2026-11-28 (invariant 7 + reference: routes/store.js history now reads req.auth; the audit middleware also logs partner-app writes as actorType storeUser; uncommitted worktree); shoofi-server@fix/alarm-sound-when-locked / 2026-11-20 (reference Push tokens: update-notification-token also stores the partner tablet's alarmSound + alarmRepeat, mirrored with the token); shoofi-server@feat/create-upload-own / 2026-11-18 (invariant 17: «אעלה בעצמי» - a set place takes the person's own uploaded files, nothing drawn; a new picture reaches an approved / live banner, story or popup on save); shoofi-server@feat/igfind-resume / 2026-11-27 (invariant 17: Meta's rate limit pauses find-all an hour and it carries on from the same store - usage().run with done/total, pausedUntil, stopped; at most 10 username guesses per store); shoofi-server@feat/instagram-find-by-town / 2026-11-17 (invariant 17: list rows carry town; find-all appNames - search one town or one store); shoofi-server@feat/instagram-finder / 2026-11-17 (invariant 17: «חפש אינסטגרם» - a page found on the web is a suggestion in instagramSearch, never the handle; the scan waits for «אשר»; rejected pages never offered again; Brave searches counted per month); shoofi-delivery-web@main cf232134 (#404) / 2026-11-17 (CORE invariant 17: the approval queue is «קידומים» status pending, /admin/marketing?tab=promos&status=pending; /admin/marketing/drafts and ?tab=approve forward there; pin accepts the new forward); shoofi-server@feat/story-video-upfront / 2026-11-15 (invariant 17: the story as a video chosen up front - storyVideo on a creation set, started by the server once the story picture is ready, once, never a voice or Shadi); shoofi-server@feat/edit-opens-workspace / 2026-11-15 (invariant 17: «עריכה» opens a made picture in the creation workspace - POST …/sets/for-job/:jobId, the set that made it or a new one around the job, no drawing); shoofi-server@fix/placement-dish-photos / 2026-11-15 (invariant 16: the placement check judges wrong food against the dish photos, the menu name only a label); shoofi-server@feat/sets-by-item-archive-reuse / 2026-11-15 (invariant 17: a creation set can join an existing item - itemId, attached, never moves the item's timing; a set place can take a «יצירות» file - media, no job; item views carry setId; «יצירות» rows keep the reviewer score + latest vote); shoofi-server@feat/creation-sets / 2026-11-14 (invariants 16 + 17: creation sets - one «צור N יצירות» = one director plan, a draft per place through each place's own writer, the item's own approve; pickModel and targetForLink moved to services, unchanged); shoofi-server@feat/kopa-store-enabled / 2026-11-13 (invariant 22: Kopa per-store switch - shoofi.kopaStores, gate first on /api/kopa, same store name as each route, 403 KOPA_NOT_ENABLED / QR 404, fail closed; cacao ON); shoofi-server@feat/kopa-phase6 eb6ae840 / 2026-11-12 (reference 5h: Kopa customer profiles never read shoofi.customers - no by-phone name hint, no centralCustomerId); shoofi-server@feat/kopa-phase1 / 2026-11-11 (invariant 21 + reference 5g/5h: Kopa phase 4a own sessions and PINs - 6-digit code, 15 failed verifies per phone+store per 24h, 20 requests per IP per hour, verifyManagerPin always limited, never writing storeUsers; phase 6 per-store customer profiles, central record read-only); shoofi-server@feat/kopa-phase1 / 2026-11-11 (scope + reference 5f: Kopa read-only customers and staff routes, gates, spend definition, no-token staff projection); shoofi-server@fix/current-location-addresses + shoofi-app@fix/current-location-flow / 2026-11-10 (invariant 19: no saved address is a current-location pin - guard, confirm, default endpoint, support's fix, cleanup rules; scripts applied 2026-11-10; the app's pin is session-only for everyone); shoofi-server@fix/address-scripts-real-confirmed-city-conflict / 2026-11-10 (invariant 19: backfill confirms real addresses only, dedupe skips a city-text conflict); shoofi-server@feat/address-note-apartment-entrance / 2026-11-10 (invariant 20: saved-address notes / floor / apartment / entrance / street number cleaned on add and update, add keeps apartment + entrance, the note snapshots onto order.order.address.notes); shoofi-server@feat/confirmed-delivery-address / 2026-11-07 (invariant 19: the confirmed delivery address, the requireSavedDeliveryAddress guard, the first-address push saves only real addresses, the address cleanup / backfill / dedupe scripts); shoofi-delivery-web@feat/one-editor-for-places + shoofi-server@feat/coupon-by-id / 2026-11-07 (invariant 16: add/edit a place through the wizard step, ?stepContent= on edit); shoofi-server@feat/marketing-suggestions + shoofi-delivery-web@feat/marketing-suggestions / 2026-11-07 (invariant 11: «הצעות» GET /api/admin/marketing/suggestions); shoofi-delivery-web@feat/marketing-ux-easy / 2026-11-07 (invariants 11 + 17: marketing glossary - one name per place / subject / action, הפסק להציג, the קידומים tab, a stopped place reads ended on the קידום page); shoofi-server@feat/marketing-end-remove + shoofi-delivery-web@feat/marketing-end-remove / 2026-11-03 (invariants 11 + 17: end through the channel's own field, remove = archive, nothing hard-deleted); shoofi-server@fix/delete-stuck-push + shoofi-delivery-web@fix/delete-stuck-push / 2026-11-02 (invariants 11 + 17: a push stuck sending is flagged on one rule and can be deleted); shoofi-server@feat/marketing-image-models + shoofi-delivery-web@feat/marketing-image-models + shoofi-bridge@feat/render-models / 2026-11-02 (invariant 16: the store logo + dishes as references, the model choice, two renders at once); shoofi-server@fix/push-approve-background-send + shoofi-delivery-web@fix/push-approve-background-send / 2026-11-01 (invariant 12: a click sends in the background, several at a time; invariant 17 push approve); shoofi-server@feat/marketing-approval + shoofi-delivery-web@feat/marketing-approval / 2026-10-30 (invariant 17 marketing approval); shoofi-server@feat/marketing-active + shoofi-delivery-web@feat/marketing-active / 2026-10-30 (invariant 11 active list); shoofi-server@feat/marketing-generate / 2026-10-30 (invariant 16 marketing content generation); shoofi-server@feat/coupon-detail-link + shoofi-app@feat/coupon-detail-link / 2026-10-30 (invariant 11 coupon page); shoofi-server@fix/customer-search-auth / 2026-10-30 (invariant 15 OTP code check, search and by-id gates); shoofi-server@fix/schools-auth / 2026-10-30 (invariant 14 school, teacher and admin-create gates); shoofi-server@feat/campaign-impact / 2026-10-29 (invariant 11 campaign impact); shoofi-server@feat/marketing-attribution + shoofi-app@feat/marketing-attribution / 2026-10-28 (invariant 11); shoofi-server@7185913e (feat/marketing-links) + shoofi-app@b31028da (feat/marketing-links) / 2026-10-28; shoofi-server@c1e495a8 (feat/push-cap-optout) / 2026-10-28; shoofi-server@30f1ce81 (feat/campaign-holdout) / 2026-10-28
 scope: full-stack (shoofi-server + all four apps)
 reference: ./reference.md   # endpoint tables, data model, referrals, per-repo client detail
 ---
@@ -53,6 +53,11 @@ across login, logout and deletion — the owner/merge helpers in
 `services/ordering-intelligence/taste-profile.js`, `routes/ai-helper.js`, and the app hooks in
 `screens/verify-code` + `stores/auth` (invariant 9, reference §5a). What a profile *does* to
 suggestions is menu-catalog's (shoofi-server `docs/ai-helper.md`).
+Also yours: the **public store rating** built from `customers-feedback`
+(`services/store-analytics/store-rating.js`): average `orderRating` only — never
+`deliveryRating` — and nothing below `MIN_RATINGS_FOR_STORE_RATING` (10) rated orders. Shown to
+customers in one place only: the For-you chat's «مين عليه تقييم اعلى؟» answer (owner's decision
+2026-12-15; menu-catalog §7q `best`). Store lists still don't show it (reference §5l).
 
 ## The model — ONE auth, FOUR audiences, routed by `app-type`
 Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `app-type` header
@@ -175,7 +180,7 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
 7. **The authenticated user is `req.auth`, NEVER `req.user`.** `auth.required` is
    **express-jwt v8** (`package.json`) configured with `userProperty: "auth"`
    (`routes/auth.js`), so the verified payload lands on `req.auth` —
-   `{ id, fullName, phoneNumber, roles, type }` for admins, minted by `generateAccessToken`
+   `{ id, fullName, phoneNumber, roles, type, sid }` for admins (`sid` since 2026-12, invariant 25), minted by `generateAccessToken`
    (`utils/admin-auth-service.js`). **Nothing in the codebase ever assigns `req.user`** (v8
    dropped the v5 default), so every `req.user?.…` read is permanently `undefined` and silently
    falls through to its default: `routes/shoofi-admin.js` writes the literal `'admin'` for
@@ -246,8 +251,15 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
      home picks (`forYouStore.resetForAccountChange()`) — on `logOut`, `deleteAccount` and a
      forced sign-out (`resetAppState`). `POST /api/customer/delete` (customer-app branch only)
      deletes the account's profile and its For-you served-audit rows AFTER the reply
-     (`deleteCustomerProfile`, `deleteCustomerServed`); a failure there is logged and never fails
-     the delete. The customer document itself stays soft-deleted (invariant 8), so a customer who
+     (`deleteCustomerProfile`, `deleteCustomerServed`) — and, since shoofi-server
+     `feat/proactive-nudges` / `feat/saved-carts` (open 2026-12-15), the proactive-nudge data
+     (`services/proactive/delete.js` `deleteCustomerNudgeData`: `customerHabits`,
+     `proactiveNudgeStates`, `proactiveNudgePrefs`, `proactivePushes`) and the saved carts
+     (`services/saved-carts/saved-carts.js` `deleteCustomerSavedCarts`: `savedCarts`,
+     `savedCartOffers`), all keyed by the customer id STRING, in the same `Promise.all`
+     (menu-catalog CORE invariant 38). A failure there is logged and never fails
+     the delete. A new per-customer collection belongs in that `Promise.all`; partner and driver
+     deletes never reach it. The customer document itself stays soft-deleted (invariant 8), so a customer who
      logs in again starts with no taste profile. The For-you quality collections need nothing
      there: the event copy (`forYouEvents`) carries no customer id, the reviews (`forYouReviews`)
      only a one-way hash, and golden cases none (menu-catalog CORE invariant 22).
@@ -431,9 +443,11 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
        drafts (`status: "draft"` + a draft record) and a קידום's social drafts are listed; a
        legacy push `draft` with no record is not. A קידום's social post takes its subject from
        its `link`.
-     - **Gate: `ACTIVE_ROLES` = master/admin/manager** (`auth.required` + `checkAdminRole` on the
-       route), narrower than `RESULTS_ROLES`: it names creators and links to edit forms only the
-       owner tier opens. The admin's מרכז שיווק (`/admin/marketing`) has the same sidebar roles.
+     - **Gate: `ACTIVE_ROLES` = the marketing draft roles** (master/admin/manager + senior/editor
+       since 2026-12-18, `utils/marketing-roles.js`; `auth.required` + `checkAdminRole` on the
+       route), narrower than `RESULTS_ROLES`: it names creators and links to edit forms. Read only;
+       the channel forms it links to keep their own admin/manager gates. The admin's מרכז שיווק
+       (`/admin/marketing`) has the same sidebar roles (web `MARKETING_DRAFT_ROLES`).
      - **It writes nothing** (no collection, no index build) and never reads
        `shoofi.notifications`; push campaigns never project `execution.results`. Results come from
        `performance.getPerformance` in batches of ≤200 item ids (a story sums its story + popup
@@ -475,6 +489,13 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
     delivery, partner and driver alerts) calls `notificationService.sendNotification`
     directly. That function knows neither rule, so a customer who turned offers off still hears
     about their order. Keep it that way: never move either rule into `sendNotification`.
+    - **Proactive nudge pushes** (shoofi-server `feat/proactive-nudges`, open 2026-12-15;
+      menu-catalog CORE invariant 38) are customer pushes OUTSIDE `executeCampaign`. They carry
+      their own rules in `services/proactive/push.js`: `marketingPushOptOut` is honoured for every
+      kind except `weekly_cart` (the customer asked for that reminder; the cart's `remind` switch
+      governs it), plus their own caps (1/day, 3/7 days, quiet 21:30–09:00, unopened backoff),
+      logged per decision in `shoofi.proactivePushes`. They do not count against
+      `marketingPushCap` (no `data.campaignId`).
     - **Opt-out** = `shoofi.customers.marketingPushOptOut: true`. Unset means opted in, which is
       every customer before 2026-10-28. The customer sets it through
       `GET/PUT /api/customer/marketing-preferences` (`auth.required`, customer app-type only).
@@ -508,6 +529,19 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       campaign `failed` and is logged; it never rejects unhandled. A restart mid-send leaves it
       `in_progress` (as it always did for the cron). The list (`GET /api/customer-campaigns`)
       never returns `execution.results`.
+    - **A package push (ad-packages slice D) is the same campaign with three server-only fields.**
+      `packageId`, `deliverableId` and `packageAudience {region, includeNoRegion, groups, group}`
+      are set only by `services/ad-packages/run.js` through `createCampaign(data, req, pkg)`'s third
+      argument; the create body drops them and the admin `PUT` (refuseInProgress) strips them —
+      and `marketingItemId` too, for every campaign: the form PUTs the whole doc back as JSON, so
+      the link would come back a string and the item (matched by ObjectId) would lose its push
+      (2026-12-20, a package push vanished from its item after a text edit). At
+      send, its audience is `groups.regionFilter` (the region, plus customers with no `cityAreaId`
+      when `includeNoRegion`) instead of `buildCityAreaFilter`, then only `groups.inGroup` customers;
+      the opt-out, the cap and the holdout apply as for any push. Before any of that, a hidden /
+      template store or one closed by its `isStoreClose` switch → the campaign is `cancelled` with
+      `execution.skippedReason` `store_hidden` / `store_closed` and NOTHING is sent
+      (`packageStoreBlocked`). The ad-packages CORE owns the rule; this doc owns the sender.
     - **`scheduling.scheduledDate` is a Date.** A wall-clock string without an offset is read in
       the campaign's timezone (`Asia/Jerusalem`). The cron queries `$lte: <Date>`, and a stored
       string never matches it. That is why no scheduled campaign ever sent before 2026-10-28,
@@ -605,11 +639,16 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
     `POST /api/admin/marketing/generate` (`routes/marketing-generate.js`, shoofi-server
     `feat/marketing-generate`, 2026-10-30) writes the AR + HE text for a banner / story / note /
     push, or draws a banner or story image, for the admin wizard's "תוכן" step. Shoofi-server
-    `docs/marketing-generate.md` has the detail.
+    `docs/marketing-generate.md` has the detail. With the creative engine on, an image goes
+    through the creator — a «צור» creation set of the form's one place (`createSet`), with the
+    same pins and people look — so a picture follows the same place rules wherever it is asked
+    from (2026-12-18, shoofi-server `feat/form-ai-through-creator`); the facts rule is the same.
     - **Gate:** `[auth.required, checkAdminRole(GENERATE_ROLES)]`, `GENERATE_ROLES =
-      ["master", "admin", "manager"]`, on every route (the POST, `GET /:jobId`,
+      MARKETING_DRAFT_ROLES` (master / admin / manager + senior / editor, 2026-12-18 —
+      `utils/marketing-roles.js`), on every route (the POST, `GET /:jobId`,
       `GET /:jobId/images/:imageId`, `POST /:jobId/revise`, `POST /:jobId/versions/:id/restore`).
-      Pinned in `test/integration/marketing-routes-auth.js` with the other marketing write paths
+      The daily image limit (`checkBudget`) is every role's. Pinned in
+      `test/integration/marketing-routes-auth.js` (`DRAFT_TIER`) with the other marketing paths
       (invariant 10).
     - **The body names the subject, nothing else.** `loadSubjectFacts(req.app.db, body.subject)`
       (`services/marketing/generate/facts.js`) reads the coupon, deal, product, store, "new"
@@ -645,7 +684,13 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
     - **The creative engine** (2026-11-12, shoofi-server `services/marketing/creative/`,
       `docs/creative-engine.md`) draws banner / story / social pictures whenever a bridge
       heartbeats `compose` and `shoofi.store {id:1}.marketingCreativeEngine !== false` — else the
-      one-shot path above. Its rules:
+      one-shot path above, never silently (2026-12-18): such a job carries `fallback: "no_engine"`
+      (job, set place and set answer `fallback {code, message_he}`), and a creation set whose places
+      need the compositor (people look, a design chip, words on the post, a logo chip, `paidStory`)
+      is refused 503 `no_engine` «המעצב לא זמין כרגע — נסו שוב בעוד כמה דקות». **Variant places**
+      (`channels.js VARIANTS`): `reel` (the people reel's stills, bands 14% / 20% / 6%) and
+      `paid_story` (a Meta story ad, bottom 35%; a set's `paidStory: true`) are drawn on the
+      `social_story` canvas (`job.channel`) by their own rules (`job.seenAs`). Its rules:
       - The background is TEXT-FREE and drawn from the **dishes only** — a store's logo is NOT sent
         to the model; the compositor places the real file. Default model GPT Image 2.6 (group 669).
       - **Shoofi's own logo is the exception** (`creative/own-brand.js`, 2026-11-18): a קידום with NO
@@ -688,9 +733,21 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
         `find-all` takes `appNames` — the admin searches only its filtered list (e.g. one town). Meta's
         Business Discovery limit (~200 calls an hour) does NOT end a `find-all`: it waits an hour
         (`find-usage` → `run.pausedUntil`, shown «נעצר — ממשיך ב-HH:MM») and goes on from the same
-        store, up to 24 waits; Brave's credit / no key ends it (`run.stopped`). The run lives in the
-        server's memory — a restart or deploy ends it, and pressing again resumes (done stores are
-        skipped). At most 10 username guesses per store, since each one is a Meta call. Brave costs money ($5 per 1,000, $5 free a month, no monthly cap): every search
+        store, up to 24 waits; Brave's credit / no key ends it (`run.stopped`). ONE run for the whole
+        platform, its state in the DATABASE (`marketingInstagramSearchUsage` _id `find-all-run`), not
+        a server's memory: prod runs 2–4 copies, and in memory the screen's `find-usage` (any copy)
+        read "not running" while it ran and the button could start a second run elsewhere (12-11).
+        A press claims it only if none is alive (else 409 `find_running`). The loop still runs in the
+        copy that started it, so a restart or deploy ends it: `aliveAt` moves on after every store and
+        to `pausedUntil` while waiting; not moved on for 10 min (`RUN_STALE_MS`) → `run.stopped`
+        `interrupted` («השרת עלה מחדש»), and pressing again starts a new run (done stores are
+        skipped). The store being searched at that moment stays saved as `searching`; after 10 min
+        (`SEARCH_STALE_MS`) the row shows `failed`, and `find-all` picks stores by that SHOWN state,
+        so «חפש שוב» takes it (prod 12-11: fresh-cafe sat `searching` from 11-29, skipped by both
+        buttons). On «היוצר» the two Instagram actions are separate boxes: «שלב 1: מציאת דף
+        אינסטגרם» (`find-all`, the only one that fills «עוד לא חיפשנו») and «שלב 2: קריאת הדפים
+        המאושרים» (`scan-all`, reads stores that already have a handle, counts every store, not the
+        filter) — they were mixed up (12-11). At most 10 username guesses per store, since each one is a Meta call. Brave costs money ($5 per 1,000, $5 free a month, no monthly cap): every search
         is counted in `marketingInstagramSearchUsage` per month; `BRAVE_SEARCH_API_KEY` is never
         logged or returned.
       - **«הפוך לסרטון»** (`video.js`, `marketingCreativeVideos`): a finished engine STORY →
@@ -749,6 +806,8 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       to 4 dishes, but sends **product IDs only** (`references: {logo, productIds}`); the server
       rebuilds the URLs from the DB (sellable dishes only) — never accept a URL from the body.
       `GET /api/admin/marketing/generate/options` lists the models, the logo and the dishes.
+      A store COVER (menu-catalog reference §7p) calls `candidates(..., { keepDesserts })`: a store
+      that `mostlyDesserts` keeps its desserts, which the banner picks skip.
     - **The model is a choice, never a silent swap** (`image-models.js`): Nano Banana 2
       (default, 130 credits), GPT Image 2 (the ChatGPT model, resold by Artlist — no OpenAI key,
       150), Seedream 5 (100); all Artlist, all through the bridge. Claude draws nothing. The other
@@ -783,6 +842,137 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       `marketingImageDailyLimit` (`renderCount` / `lastQueuedAt`), and the replaced result is
       kept in `versions` (newest 8; `restore` swaps one back). Only from `ready` / `failed`
       (409 `busy`), scoped to the state read.
+    - **A revise note about the LOGO is done by code, never drawn** (2026-12-10,
+      `creative/change-note.js`). The image model draws no logo, so «הוסף את הלוגו של החנות» sent to
+      it came back without one. On an engine (`v2`) job, a note naming the logo (לוגו / شعار / logo)
+      is read first by one `MODELS.fast` call → `job.logoMark {which: store|shoofi|both|none, urls[],
+      scale 0.5–2}`. Logo only → composed again, free (no render, no `renderCount`), answer
+      `change: {logo, said, free: true}`; the rest of the note is drawn as before. No store logo →
+      422 `no_store_logo`. A text-free social post gets a logo ONLY when asked (owner, 2026-12-10):
+      a `composed` asset with `stamp: true` (top-right logo tiles, `composeStampHtml`), which
+      `engine.shownAssets` shows, saves and publishes; `none` removes it. The «מה לא טוב? → אחר» typed
+      note goes through the same reader (`logoFromNote` in routes/marketing-generate.js, 2026-12-10:
+      «הלוגו קטן מדי» typed there had gone to the drawing twice and the logo never grew).
+    - **«העיצוב של האינסטגרם שלהם» — the store's own design, exactly** (2026-12-11, `creative/own-design.js`).
+      The Instagram scan also reads the page's TEXT design (`instagram.style.design`: logo place/shape,
+      headline place/colour/font, label and price boxes, a bottom strip with address/phone, shade),
+      checked by `validateDesign`. The `design: instagram` chip is EXCLUSIVE and offered only when that
+      design exists: chosen, every other chip is dropped, every rule is off, `useInstagram` + the
+      `store_page` scene are forced, the post carries words, and each job is composed by
+      `composeDesignHtml` (the strip's address/phone from `<appName>.store`, never the model). The
+      words guard stays. A scan from before 2026-12-11 (no `design` key) gets its design on first use
+      (`instagram.readDesign`): one vision call over the pictures the scan already copied to our CDN —
+      never Instagram, so Meta's rate limit does not block it — saved once (`null` = no words, not read
+      again). A rescan that FAILS keeps a store's finished style (`ready`, the error kept) instead of
+      switching it off. The drawing leaves the design's word band empty (`own-design.designLayout`,
+      one layout instead of the catalogue's), and a composed picture that fails in a FIXED design
+      (own or Shoofi's) draws the background again within the job's one budget (3 draws) — the free fixes
+      (shade / move words) change nothing there. The chip keeps two rules on (`calmArea`, `safeZones`:
+      the band must stay empty); the banner band is 42%; both reviewers judge THAT band, never a calm
+      side, and the composed check expects only the words the design shows (no kicker).
+    - **Their setting, per dish** (2026-12-11, `instagram.settingsFor`). With the store's Instagram style,
+      the setting photos are picked for the picture's dishes: the scan keeps `style.postLooks` (what each
+      stored picture shows and on what surface; older scans get it on first use with the design), and one
+      short text call picks their picture of the SAME item first, else the same kind of food — never two
+      surfaces. The brief and the prompt put the food on THAT surface. Fallback: the scan's
+      `settingPosts`. The background reviewer is told every setting of their page is right (never
+      `off_plan` for using one of theirs).
+    - **«העיצוב של שופי» — Shoofi's own brand** (2026-12-11, `creative/shoofi-design.js`). A second option
+      of the exclusive `design` chip, always offered and the one chip the people look keeps: the words in
+      Shoofi's brand (lime / neon / dark green, the SHOOFI wordmark, rounded diamonds, the app's chips),
+      rules stay on, the post carries words. Eleven layouts, one per picture and stable per job
+      (`job.shoofiLayout`, kept on a redraw while still open): diamond, full photo, cut-out and pop-out
+      (the dish's menu photo cut by `logo-cut.cutOf`, only when it cut cleanly), people (the presenters'
+      photo); and, since 2026-12-17 (owner: "mix our design and real photos"), corners, tint, frame and
+      card — which show the store's REAL menu photo when it is a real scene (it did not cut out), else
+      the drawn picture; card needs a store logo — menu (3–4 dish photos in a diamond grid) and pick
+      (people look + a dish photo). The people look picks among people, diamond and full — `pick` left
+      the rotation 2026-12-20 (owner: a person beside a floating dish reads as pasted; a job given it
+      keeps it). **Compose only** (`creative/compose-only.js`, 2026-12-20): a page in this design put
+      straight on the compositor's queue from real photos + given words — nothing drawn, nothing paid;
+      counts in the layout rotation (ad packages' Instagram stories use it). A new
+      picture takes the open layout the past creations used least (`engine.pastLayouts`: the last 12
+      in Shoofi's design + the store's last 6, counting double, newer heavier; a tie by the job's id).
+    - **The logo stands on the picture without its box** (2026-12-10, `creative/logo-cut.js`): a store
+      logo on a plain square is cut out ONCE per URL (our CDN only) to a transparent PNG
+      (`marketing-generate/logos/<sha1>.png`, `creativeLogoCuts`) and set bare with a shadow
+      (`.logo.cut`); a photo logo, a dark mark or a failed cut keeps the white tile. Never throws.
+      A story VIDEO dresses its words the same way (2026-12-12, `engine.lookOf` / `composeFor` in
+      video.js `assemble`): the cut-out logo, the people look; their Instagram design and Shoofi's design
+      move the finished picture itself (no words laid over it). Before, the video's words were always the
+      plain look with the logo on a tile.
+    - **The price in seven designs** (owner, 2026-12-12, `creative/price-design.js`): tag, ring, ribbon,
+      big number on a brush line (with the words); hang tag, round badge with burst lines, starburst
+      (alone in a corner). ONE per promotion (hash of the creation set's id) so its places match; a
+      person's `priceStyle` wins. A corner design needs a lone price ("₪40") and a free corner —
+      `placement.priceCorner` from the same vision call — else it stays with the words. The upscale panel,
+      the people look and the framed designs (theirs, Shoofi's) keep their own price.
+    - **The chips before drawing replace the idea cards** (owner, 2026-12-10, `creative/pins.js`). The
+      creation chat asks «מה עוד חשוב לכם בתמונה?»: `dishes` one|several, `logo`
+      store|shoofi|both|none, `bag` yes|no, `text` yes|no (the post). Each group optional (untouched =
+      the creator decides). Since 2026-12-12 the chat is the simple one (web `SimpleChat`): every answer
+      has a default, the chips sit in ONE row «איך ייראה» for the whole promotion (owner: people and design
+      "once for all"; picture or video stays per place, on each place's card), and «עם אנשים» is a chip of
+      the `design` row there — alone in the row when the subject has no chips. With people the other groups go, their Instagram design is greyed (only
+      «העיצוב של שופי» goes with people); their Instagram design greys «עם אנשים»; untouched or
+      «שהיוצר יחליט» = no people; an option the subject lacks is not offered and is refused (400
+      `pin_unavailable`). Every chip is kept by CODE, not only told to the director: dishes cut to one
+      in the plan, `logoMark` on every job, «no bag» drops Shoofi's logo reference, `text` → `postWords`;
+      the director gets MUST lines and the plan's criteria get one per chip, which the reviewer checks.
+    - **A failed review redraws by itself, within ONE budget per job** (2026-12-18, `creative/picture-facts.js`
+      `MAX_DRAWS` = 3, `drawsLeft(job)`; it replaced the reviewer's own 2 + placement's 2): every draw — the
+      first, the people check's retry, the reviewer's fix, a fixed design's redraw, the set judge's repair —
+      counts. A reviewer fix is pre-checked first (`guardFix`: against the cast, the job's geometry and a
+      decided choice — `geometry.js`, `authority.js`). When the last draw is refused by the check, the best
+      earlier draw that passed is kept (`engine.keepBestDraw`, `job.keptDraw`) instead of failing the job.
+      Still failing review → kept and shown with its score, but the create workspace shows NO problems list
+      and no «תקן» for a picture that did not pass. **Redraw or keep** (2026-12-18, `review.keepAsNote`, brand
+      book «Redraw or keep»): a `redraw` whose every problem is cosmetic (the reviewer's `minor`, or its score ≥
+      the code's `KEEP_AT`) is KEPT as `pass` with `kept: "cosmetic"`, its problems as notes; never for the
+      `REDRAW_CODES` (wrong dish, invented food, fake text, wrong mark, bad hands…). A group's head count is
+      said first and last in the prompt, and a head-count refusal on a redraw keeps a good earlier draw
+      (reviewer score ≥ 70, `engine.goodEarlierDraw`). The bag is put where the geometry allows
+      (`geometry.bagLine`: held at the chest / on the table edge, inside its band). **Round 3** (2026-12-19,
+      shoofi-server feat/creator-round3): a FAMILY on a story sits in depth at the table (`layouts.GROUP`,
+      `geometry.group`: parents' heads 40–46%, children's 46–55%, table from 58%, the meal on its near half, the
+      bag on its FAR half beside a parent) — not for a reel's shot; a family's clothes are named person by person
+      (`own-brand.wardrobeOf`, from the set's id: one parent + at most one child in lime, the rest named neutrals);
+      two dishes on a story use `story_pair` (one table, each once — `story_stack` needs three) and any background
+      with 2+ dishes carries `ONE_PHOTO` (never a collage); an offer for ALL / SOME stores
+      (`facts.storeScopeOf`) is told to the brief, director, reviewer and set judge as Shoofi's world only — never
+      one store's food, logo or packaging (a false claim for the judge); a story whose calm area is too small puts
+      its words in a free strip above/below the food or on their own opaque band (`placement.tallFallback`,
+      `placement.solid`), never on the food, and the composed free fix moves words before shading them. A brief with "no people" is never a courier
+      scene (`engine.hasCourier`: a parked scooter alone no longer pulls in `DELIVERY_LINE`).
+      **A DELIVERY coupon or deal for ONE store** (2026-12-19, shoofi-server feat/marketing-hierarchy; brand book, coupon
+      card) is `focus.kindOf` → `store_delivery` (`storeScopeOf` "one": `facts.scope`, `appName`, or one "Valid only
+      in:" line): THAT store's real food arriving — its dishes in or just out of a Shoofi bag at the door or on the
+      table; a courier optional, never required. One text, `focus.STORE_DELIVERY_RULE` (the judges'
+      `STORE_DELIVERY_JUDGE`), reaches the director (`MUST_SHOW`), the brief (`focus.block`; the people look attaches
+      up to 3 of the store's dishes), the reviewer (`noCourierLine`; `SUBJECT_READS.store_delivery` = delivery | food |
+      goods, never "order") and the set judge (`judgeFacts` keep `kind` + `appName`). All / some stores keep the courier
+      and Shoofi's world. Each 👍/👎 keeps the set judge's verdict (`marketingFeedback.judge`, `feedback.judgeSnapshot`),
+      and `trust.judgeRowOf` compares them — the creative-director's HQ weekly check of the rubric it owns.
+      Then the whole set / reel is judged once
+      (`creative/set-judge.js`, the creative-director rubric; shoofi-server docs/creative-engine.md).
+    - **How long a picture took** (2026-12-13, `creative/timing.js`): `job.timing` keeps `startedAt`
+      (runBrief's claim; a revision starts a new clock), one `draws[]` entry per background drawn
+      (`renders.finish` — a redraw overwrites the asset's own stamps) and `endedAt` (`renders.settle`; since
+      2026-12-18 also a run that fails after its draws). Every job since 12-15 has one `draws[]` entry per draw.
+      **The picture early** (2026-12-18): a working place's set view carries `preview` (the drawing as it is,
+      then the composed picture while the judge runs), `redraw: {draw, of}` and `eta` (`timing.etaOf`, the
+      measured stage medians) — «צור» shows «מוכן כמעט — בודקים את התמונה». The coins page always carries the
+      code-drawn coin graphic (`graphics.js` `coins`); a dark cut logo on a dark text area goes back on its tile.
+      `timingOf(job)` → stages plan / write / wait / draw / check / compose / final + each draw and why it
+      was drawn again; it is `timing` on the job the admin reads (inspector «כמה זמן לקח») and ONE log line
+      per finished picture, `creative: picture timing`. Measured 30 days: ~3 min median, one drawing ~1 min,
+      and the time is redraws (51 of 96 jobs). Shoofi's design: the after-words check is told the SHOOFI
+      wordmark is the design (all 5 of its redraws called it «an extra word»), and a story keeps its words
+      out of the app's covered top 14% / bottom 20%.
+    - **No town on the picture** (2026-12-10): the store's town stays in the facts (`facts.town`;
+      captions, notes and pushes may name it), but the brief forbids it in the words on a picture and
+      `engine.withoutTown` cuts it (with «•» / «ב» / «في» before it) from the creator's words; a person's
+      own words are left as typed.
     - **The design guidelines are the social brand direction** (`socialPostsDirection`,
       `services/social-posts/brand-direction.js`): a banner uses `photography` + `bannerLayout`,
       a story `photography` + `storyLayout`. Style only — the canvas, the bands the app covers,
@@ -861,7 +1051,8 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       - `/revert` = every published channel (a sent push stays). `DELETE` only with no
         channels left (`HAS_CHANNELS`). Audited `*_marketing_item*`.
       - **Creation sets** (shoofi-server `feat/creation-sets`, 2026-11-14;
-        `services/marketing/creation-sets.js`, `routes/marketing-creation-sets.js`, owner tier,
+        `services/marketing/creation-sets.js`, `routes/marketing-creation-sets.js`, the draft roles
+        — + senior / editor, with the refusals of "Draft-only roles" below,
         audited `*_marketing_creation_set`): one «צור N יצירות» makes every place with ONE director
         plan and keeps the work in `shoofi.marketingCreationSets` (NO TTL). Its save creates ONE
         item (timing = the set's, asked once) and one DRAFT per ready place through the place's
@@ -873,8 +1064,30 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
         its timing, link and areas, but a NEW picture of a banner, story or popup reaches it (the
         picture fields + a banner's title/description only, every story slot rewritten, no new
         approval — what their own forms allow; the app is told `ads_updated` / `stories_updated`;
-        the place answers `replaced: true`, `replaceLivePicture`). A published post or a sent push
-        is left alone and, when something was changed for it, answers `note_he` (`LIVE_LOCKED_HE`);
+        the place answers `replaced: true`, `replaceLivePicture`). A sent push (`in_progress` /
+        `completed`) is never changed or sent again and, when something was changed for it, answers
+        `note_he` (`LIVE_LOCKED_HE`). An approved push **not sent yet takes the new words** (owner,
+        2026-12-14: "the goal is never to re-push one that went out"; `updateArmedPush` →
+        `updateCampaign(…, { refuseInProgress })`; its time, audience and approval stay; `updated: true`). **A post or story already on Facebook /
+        Instagram that changed is REPLACED** (owner, 2026-12-14 — «מבצע השבוע» went up 3× as a post and
+        2× as a story: «מחק» only hid it, each re-save posted a copy; `replaceSentSocial`): the old one is
+        taken down on Meta (`publication-service takeDown`), its row archived with `replacedAt`, a new row
+        is approved at once (`lateAsNow`) and sent now (`sendDueNow`) — on plain «שמור» too. A **post**
+        goes up again only where the old one came down (never two of the same post); a **story** goes up
+        everywhere (Meta documents no delete for a Facebook page story — it ends in 24h; the note says so).
+        Changed = a new picture / story video, or a feed post's caption. An approved post not yet out is
+        still locked.
+        **A live campaign past its start** (support, 2026-12-13: every date edit and a new picture on a
+        live campaign were refused `timing_past`): once any place of the set is not a draft
+        (`setWentOut`), its passed scheduled start is KEPT (`keptStartOf` → `parseTiming(…, {
+        keptStart })` in `PUT /sets/:id`; `saveSet` builds the plan from it, skips `itemPlanOf`'s
+        ahead-check and never moves the item). Only a NEW start must be ahead; a draft's passed start
+        is refused as before. **The set's end reaches a live place** (`moveLiveEnd`: banner `endDate`,
+        story / popup `expiresAt`, note `endDate` + `isActive`; the app told; `endMoved: true` +
+        `note_he`). Each save records `saved[place].end`; a live place moves only when the set's end
+        changed since (a place saved before that: unless it has `endedAt`), so a re-save never brings
+        back one stopped with הפסק להציג. An end in the past ends it now (`endedAt`); a later end
+        shows a stopped one again. A live place's start, link and areas never move;
         `approve: true` is the item's own approve (`item-approve.js approveItemNow`, also
         behind `POST …/items/:id/approve`). Never fork a place's validation into the set.
         - **A redraw gets what a new picture would** (2026-11-18, `syncJobWithSet` before the revise and
@@ -965,7 +1178,8 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
           image prompt (`engine.PRODUCT_KINDS`), not "food photography"; the picture follows the dish photo's
           angle (`SAME_ANGLE` + the brief: the model keeps the photo's angle, so a top-down photo means a
           top-down picture), and the reviewer redraws a pasted-in subject. The independent
-          read (`review.SUBJECT_READS`) accepts `food` OR `goods` for product/store/deal — with `food` only, a
+          read (`review.SUBJECT_READS`) accepts `food` OR `goods` for product/store/deal (and also `delivery` for one
+          store's delivery offer, `store_delivery`) — with `food` only, a
           serum or a can was forced to redraw after a pass.
           A store's delivery bag is Shoofi's (owner 2026-12-05, every place): Shoofi's logo joins a store's
           references with role `bag` (`own-brand.bagReference`, never `logo`), dropped when the brief's scene
@@ -1005,6 +1219,12 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
           - **Run states:** a picture the reviewer rejected is `skipped`; a refusal is `failed` with its code.
           - **Resets:** a new story job resets the run. A new choice clears a failed / skipped run; a started
             one is 409 `story_video_started`.
+          - **Saving puts the ready video in the story** (owner, 2026-12-12; `readyStoryVideo` in
+            `saveSet`): the in-app story gets each language's video (`mediaAR` / `mediaHE`, `video/mp4`,
+            the picture as thumbnail, `durationMs` = the video's length); the Instagram / Facebook story is
+            posted as the Arabic video (`format: "story"`). Not ready / failed / skipped → the picture, and
+            the place's `note_he` says why; saving again once ready swaps it. The popup keeps the picture.
+            Before this the video was never used by saving (the social story's could not be used at all).
     - **Create = draft**, whoever creates it. A new push is `status: "draft"` even if the form
       said send-now, so nothing is sent on create any more. Editing a published item saves
       directly (as a coupon does after approval). A push `in_progress`/`completed` can't be
@@ -1036,6 +1256,14 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
         `endedAt`/`endedBy`. It stays listed as ended with its results (an ended note shows as
         `ended_recently` for 7 days). A draft is 409 `NOT_PUBLISHED`, one already over 409
         `ALREADY_ENDED`, a push or social post 400 `NOT_ENDABLE`.
+      - **Stories are never deleted by the database** (shoofi-server fix/stories-no-ttl-delete,
+        2026-12-11). Until then `routes/stories.js` `ensureIndexes` built a TTL index on
+        `stories.expiresAt` (`expiresAt_1`, `expireAfterSeconds: 86400`, present in prod), so
+        Mongo hard-deleted every story — ended with הפסק להציג or given a real end date — a day
+        after `expiresAt`, results and all. Only the "never" default (+50 years) kept 150 of 152
+        prod stories alive. `ensureIndexes` now drops that TTL where it exists
+        (`dropStoriesTtlIndex`) and never builds it. Until that deploy, do NOT set a real
+        `expiresAt` on a story you need to keep.
       - **Remove** = `POST …/:channel/:id/archive` AND every channel's `DELETE` route (ads,
         stories, notes, customer-campaigns, marketing/social): `archivedAt`/`archivedBy`, images
         kept. `visibleQuery` (every customer read), the admin lists, the active list, the drafts
@@ -1048,8 +1276,15 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
         prod, May–Aug 2026, 0 recipients). An armed push is disarmed (`status: "draft"`) in the same
         write; the claim and the cron add `archivedAt: null`.
       - **Social:** unsent = withdrawn (`cancelled`, leaves its item); once it went to Meta it is
-        archived here and stays on the page (delete it there).
-      - Admin: one `EndRemoveActions` control (**הפסק להציג** / מחק — "סיים" until 2026-11-07) on the hub row, every
+        **deleted on Facebook / Instagram** (owner, 2026-12-14; `takeDown` → meta-publisher
+        `deleteFacebook` / `deleteInstagram`, `DELETE /{id}` — Instagram on `META_DELETE_GRAPH_VERSION`,
+        default v27.0; the page token has `pages_manage_posts` + `instagram_manage_contents`), then
+        archived. A target Meta refuses keeps `targets.<t>.removeError`; the answer is
+        `{ archived, removed, kept, stillOnPage }` and the admin warns what stayed (`stillOnPageText`).
+        Refused while sending (409 `PUBLISHING`).
+      - Admin: the hub's «באוויר עכשיו» and «קידומים» rows (`hub/ItemRow.tsx` `StopRowAction`, 2026-12-13) have
+        **הפסק להציג** beside «ערוך» while a banner / story / popup / note of the קידום still shows: one confirm ends
+        each of them (`endMarketingItemApi`), never a push or a post. One `EndRemoveActions` control (**הפסק להציג** / מחק — "סיים" until 2026-11-07) on every
         channel form (`MarketingFormStatus`) and the קידום page; the confirm says the results stay. The קידום card
         says "מחק את כל הקידום" and keeps a visible legend of הפסק להציג / החזר לטיוטה / מחק. The server's item view
         keeps `state` from the approval record, so the card reads a place as ended from its own end field
@@ -1088,11 +1323,46 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       it in their atomic filter and throw `CAMPAIGN_IS_DRAFT` (409 on `/:id/execute` and
       `/:id/schedule`). The cron's `dueFilter` carries it too, and it skips a draft claim without
       marking it failed.
-    - **Roles mirror coupon drafts:** `DRAFT_ROLES = APPROVE_ROLES = ["master","admin","manager"]`
-      (`routes/marketing-approval.js`), the same roles that create (invariant 10). There's no
-      separate approver and no reject. `GET /api/admin/marketing/drafts` lists every draft in
-      one row shape, its `plan` included (`services/marketing/approval-queue.js`). Audited as
+    - **Roles (owner, 2026-12-18):** `APPROVE_ROLES = MARKETING_APPROVE_ROLES = ["master","admin","manager"]`
+      approve, revert, end, remove, change what is approved or live, and pay. `DRAFT_ROLES =
+      MARKETING_DRAFT_ROLES` adds `senior` and `editor`, who make and save drafts only. Both lists
+      live in shoofi-server `utils/marketing-roles.js` (`routes/marketing-approval.js` re-exports
+      them); every check is `hasAdminRole`, so master passes both. There's no reject.
+      `GET /api/admin/marketing/drafts` (draft roles) lists every draft in one row shape, its
+      `plan` included (`services/marketing/approval-queue.js`). Audited as
       `approve_marketing_draft` and `revert_marketing_to_draft`.
+    - **Draft-only roles (senior / editor).** Open to them: the creation sets, generate, «יצירות»
+      (media), the template list, the קידומים reads (drafts, items, active, suggestions), creating an
+      item, the social channel's draft (GET / POST / PUT), the week's plan (read, «הצע שוב», ask,
+      add / change / choose / skip / restore a slot, draw), creative reads (a store's style profile,
+      «מה היוצר יודע», a video's options / status / files), a video with no paid option, a reel's
+      stills (`POST …/creative/reels`, `…/shots/:n/redo`), the reel requests' reads / caption /
+      used. **Refused inside those routes** (403 `{code, message_he, message_ar}`,
+      `approverOnlyBody`): a set save with `approve: true` (`approver_only`); any set save once its
+      קידום has a place that left draft (`draft-guard.js itemIsAllDraft` — a save moves that
+      קידום's timing, swaps a live picture, re-posts a sent post); `storyVideo.motion: "ai"` or a
+      redraw of a set an approver asked as an AI video (`paid_needs_approver`; only timing / note /
+      copy / storyVideo / pick / media / brandSafe never draw); `POST …/creative/videos` with
+      `video.estimate(options).max > 0`; `PUT …/items/:id/plan` unless every place is a draft;
+      `PUT …/places/…/time` unless that place is (`placeIsDraft`); `PUT …/social/:id` unless the
+      post is a draft; `PATCH …/social-plan/slots/:id` on an approved slot (`patchSlot`
+      `draftsOnly`). **Approvers only** (gate `approverTier`, `utils/marketing-roles.js`: a senior / editor
+      gets the same 403 `approver_only` body with Hebrew / Arabic, other roles a plain 403; the
+      creator's daily limits `limitsTier` stay a plain 403): every approve / revert / end / archive / delete, the plan's
+      slot approve and «אשר הכול», a reel's paid clips (`…/creative/reels/:id/approve`), ordering a
+      reel (`POST /api/admin/marketing/reels`, `…/remake`), the templates' decisions and uploads,
+      the creator's settings (profile PUT, layouts, design, limits, lessons, trust, labels, preview,
+      recent, reset-learning), social watch, store social connections, ad packages and the channel
+      forms. Unchanged: `social-media-ideas`, `social-posts`, `social-publications` (outside the
+      hub). The admin (shoofi-delivery-web `utils/marketing-approval.ts canApproveMarketing`,
+      `useCanApproveMarketing`, `components/admin/ApproverOnlyNote.tsx`) hides or disables each
+      approver control with the reason in Hebrew and Arabic; «צור» offers them every place the subject
+      fits (`create/CreateWorkspace.tsx allowedPlaces` → `channelsOfSubject`, not the single-channel
+      screens' admin / manager roles, which left them «אין לך הרשאה לאף מקום פרסום» until 2026-12-19); and the hub hides «מה מפרסמים»,
+      «היוצר», «תבניות» and «חבילות» from them. Pinned by shoofi-server
+      `test/integration/marketing-draft-roles.js` and web
+      `src/views/admin/marketing/__tests__/draft-roles.test.tsx`; detail in shoofi-server
+      `docs/marketing-drafts.md` "Draft-only roles".
     - **Social channel** (owner 2026-10-31, "post on our social media pages also from here";
       shoofi-server `services/marketing/social.js`, `routes/marketing-social.js`,
       `feat/marketing-social`). A marketing item's Facebook / Instagram post is a
@@ -1145,7 +1415,10 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
     `legacyForward` in `hub/hub-url.ts`; pills ממתינים לאישור / כולם;
     `/admin/marketing/drafts` forwards there too), a פרסם עכשיו / תזמן choice in every
     channel's form, an approve confirmation that says what will happen, and chips plus אשר /
-    החזר לטיוטה / מחק on every list and form. Pinned by shoofi-server
+    החזר לטיוטה / מחק on every list and form. The «קידומים» list has a box on each row (2026-12-10,
+    `hub/PromosTab.tsx`): «בחר הכל» picks the rows shown, «מחק (N)» asks once and removes each picked
+    קידום with `removeWholeItemApi` (each place on its own route, then the קידום) — archived like the
+    קידום page's «מחק», results kept; a failure is counted, the rest go on. Pinned by shoofi-server
     `test/integration/marketing-approval.js`: grandfathered shape, drafts hidden, publish now,
     a draft-scheduled item hidden-then-shown on every channel, a passed time refused, the plan
     checked atomically, push immediate/scheduled/revert, the body can't set the state, the
@@ -1348,6 +1621,58 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       `cacao` (2026-11-13).
     - **Never** read this switch outside `/api/kopa/*`, and never turn a store on by
       default. Pinned by shoofi-server `test/integration/kopa/{store-enabled,admin-stores}.js`.
+
+25. **An admin session lives in `shoofi.shoofi-admin-sessions`, and only a stored refresh
+    token renews it** (shoofi-server + shoofi-delivery-web `fix/admin-refresh-token`, 2026-12-11).
+    Admins are the one audience WITHOUT stored-token equality (invariant 2); this is what stands
+    in for it.
+    - **Login** (`POST /api/admin/users/login`) creates a session doc (`createSession`,
+      `utils/admin-auth-service.js`) and returns `{ user, token, refreshToken }`. The access
+      token is a JWT, **60 min** (`ACCESS_TOKEN_EXPIRY`), and carries the session's id as `sid`.
+      The refresh token is opaque random bytes; only its sha256 (`tokenHash`) is stored.
+    - **Refresh** (`POST /api/admin/users/refresh-token`, no auth middleware) takes
+      `{ refreshToken }` only and **rotates** it (`refreshSession`): a compare-and-swap on
+      `tokenHash`, the old hash kept as `prevTokenHash`. The user must still exist with non-empty
+      `roles`, and the token in the reply carries the roles read from the DB then.
+      - Two tabs share localStorage and can trade the same token at once. The loser presents a
+        token rotated away less than `ROTATION_GRACE_MS` (60 s) ago and gets an access token
+        with **no** `refreshToken`; the client keeps the stored one.
+      - The same old token after the grace window means a copy exists: the whole session is
+        revoked (`revokeReason: "refresh-token-reuse"`).
+    - **Lifetime:** idle `SESSION_IDLE_MS` (**12 hours**, pushed forward by each refresh), hard
+      cap `SESSION_MAX_MS` (90 days from login). `expiresAt` carries a TTL index.
+    - **12-hour idle logout (owner's decision, 2026-12-11) has two halves.** An open dashboard
+      polls in the background, so it refreshes at least hourly and the server never sees it
+      idle. The dashboard therefore decides idleness from the *person*: the last click, key,
+      wheel or touch in any tab (`@storage_adminLastActivity`, shared by the tabs; not
+      `scroll`). After 12 hours it revokes the session, clears the tokens, and lands on login
+      with a «12 שעות ללא פעילות» note. A request made while idle never leaves, so a poll can't
+      keep the session alive. The server's 12-hour idle limit covers a closed browser or a
+      sleeping laptop. A session with no activity timestamp yet starts its clock rather than
+      being thrown out.
+    - **Revocation:** logout revokes the caller's session (by `sid` or by the `refreshToken` in
+      the body; the route is `auth.optional`, so an expired access token can still log out). A
+      password change revokes the user's other sessions and keeps the caller's. Password reset,
+      a master setting a password (`PUT /api/admin/users/:id`) and deleting the user revoke all.
+      Emptying `roles` needs nothing: refresh and `routes/auth.js` both require roles.
+    - **`routes/auth.js`** rejects an admin access token whose `sid` session is revoked or
+      expired (`isSessionActive`), so logout takes effect at once. A token with no `sid` predates
+      sessions and lives out its own expiry.
+    - **Never** accept the old `{ token }` body again, and never read a token with `jwt.decode`
+      to decide who someone is: until 2026-12 this route minted a real signed token for any
+      forged one carrying an admin's `_id`, `master` included.
+    - **The dashboard** (`shoofi-delivery-web/src/utils/admin-session.ts`) keeps the refresh
+      token in `localStorage['@storage_adminRefreshToken']`. It renews a token in its last minute
+      before the request leaves, and on a 401 it renews once and replays. Only one refresh runs
+      at a time. A 401 on the replay is the route's own answer, not a logout (change-password
+      says 401 for a wrong current password). Once a logout starts, the shared axios instance
+      cancels every non-auth request until the page leaves, and a cancelled request is never
+      sent as a client-error report (that report would be cancelled too and loop). New tokens
+      clear the flag. A session with no stored refresh token falls back
+      to `{ token }`, which only a pre-2026-12 server answers.
+    - Do not log or return `tokenHash` or a refresh token. Pinned by shoofi-server
+      `test/integration/admin-sessions.js` and shoofi-delivery-web
+      `src/utils/__tests__/admin-session.test.ts`.
 
 ## Known status (human-confirmed — do NOT act without an explicit task)
 All of these are **known and accepted for now**. They are scheduled work, not discoveries:

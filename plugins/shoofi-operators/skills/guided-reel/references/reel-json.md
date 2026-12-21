@@ -2,8 +2,11 @@
 
 `scripts/reel.py` turns a project folder into `reel-<lang>.mp4` (1080x1920, 30 fps, AAC at
 -14 LUFS). Needs: Python 3, ffmpeg/ffprobe (no libass/freetype needed — text is rendered by
-Chrome), Google Chrome, and the shoofi-app checkout for the font and logo
-(`SHOOFI_APP=/path/to/shoofi-app` if it isn't at `~/Documents/project/shoofi/shoofi-app`).
+Chrome), Google Chrome, and the shoofi-app checkout for the logo
+(`SHOOFI_APP=/path/to/shoofi-app` if it isn't at `~/Documents/project/shoofi/shoofi-app`). The words
+outside the phone are set in the marketing fonts, loaded from Google Fonts like the creator's pages
+(Arabic Baloo Bhaijaan 2 headlines + IBM Plex Sans Arabic text, Hebrew Rubik + Heebo); the app's
+MiddleEast stays only inside the real screenshots.
 
 ## Format (see `../examples/invite-friend/reel.json`)
 

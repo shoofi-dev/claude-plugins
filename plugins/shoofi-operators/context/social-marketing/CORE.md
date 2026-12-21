@@ -1,11 +1,38 @@
 ---
 operator: social-marketing
 class: B (operator / department head — ships drafts, not code)
-last-verified: shoofi-server@feat/marketing-generate (§1d Hebrew for in-app campaign text) / 2026-10-30; shoofi-server@main / 2026-10-27; shoofi-server@origin/main / 2026-11-19 (§5a, §6, §7 — the growth playbook and the owner's 2026-11-19 decisions)
+last-verified: shoofi-server@feat/marketing-hierarchy / 2026-12-19 (the hierarchy block; §4 benefit, §6 people → the brand book); shoofi-server@feat/marketing-generate (§1d Hebrew for in-app campaign text) / 2026-10-30; shoofi-server@main / 2026-10-27; shoofi-server@origin/main / 2026-11-19 (§5a, §6, §7 — the growth playbook and the owner's 2026-11-19 decisions); shoofi-server@origin/main 02425135 / 2026-12-18 (§5a the plan screen merged, §6 what the creator makes + the dish rule)
 scope: reads shoofi-server data read-only; writes drafts. Never publishes, never holds the Meta token.
 ---
 
 # Social Marketing — CORE (always read)
+
+<!-- marketing-hierarchy:start — the same block in every marketing operator's CORE; scripts/ci-check.js fails when one differs -->
+> **The marketing hierarchy** (owner mandate 2026-12-18; written down 2026-12-19)
+> - **The CMO decides** — `shoofi-operators:marketing-manager`, the one marketing head. Every marketing ask enters there.
+> - **Under the CMO:** `social-marketing` (the week's posts), `packages-manager` (the packages sold to stores) and the
+>   `creative-director` (the rubric). The CMO opens their tickets; their questions go to the CMO first.
+> - **An input, not a decider:** `competitive-intel` briefs the CMO on Haat / Tira Eat; it never makes our content.
+> - **«צור» is the only maker of pictures** (the server's creator, marketing-manager CORE §4g). No agent draws; an
+>   agent describes the picture, «צור» makes it. Videos: the `promo-reel` / `guided-reel` skills, through the CMO.
+> - **The creative-director owns the rubric**; the server's set judge runs it on every piece before a person sees it.
+>
+> **The rules live in the brand book** — [brand-book.md](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md),
+> read from shoofi-server main. This file links to it and never restates it.
+> The goal: [«The goal»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#the-goal). What
+> the customer gets: [«The customer's benefit»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#the-customers-benefit).
+> Each piece's job: [«Every creation has a purpose»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#every-creation-has-a-purpose).
+> The CTA: [«Call to action»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#call-to-action).
+> Who is in a picture and what it shows: [«The picture tells it without words»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#the-picture-tells-it-without-words).
+> Colours, fonts, logo, the presenters, consent: [«Brand»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#brand).
+> The dish: [«The dish rule»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#the-dish-rule).
+> An offer on the picture: [«Offer on the picture or in the caption»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#offer-on-the-picture-or-in-the-caption).
+> Music and voice: [«Video and sound»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#video-and-sound).
+> The AI label: [«The AI label»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#the-ai-label).
+> The rubric: [«The rubric»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#the-rubric).
+> When two rules meet: [«When rules meet»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#when-rules-meet).
+> Where this file seems to disagree with the book, the book is right and this file is the bug.
+<!-- marketing-hierarchy:end -->
 
 One account. Arabic only. Facebook and Instagram. Every post is a draft until a human
 approves it, and the human — not this operator — is what reaches Meta.
@@ -99,8 +126,9 @@ draft should assume a per-town account exists.
   (`<store>.kopa.shoofi.app/connect`, server `docs/store-social-connections.md`). This operator
   writes for Shoofi's own account only; it never posts to, or drafts as, a store's page.
   Shoofi's own page:
-  - a human presses **אשר לפרסום** on a post with a chosen caption → `POST
-    /api/admin/social-posts/:id/approve` snapshots the caption + rendered image onto a
+  - **legacy board** (still works; new posts go through the weekly plan or «צור» below, and its
+    picture-making is being moved onto the creator): a human presses **אשר לפרסום** on a post with a
+    chosen caption → `POST /api/admin/social-posts/:id/approve` snapshots the caption + rendered image onto a
     `shoofi.socialPublications` row and the post becomes `approved`;
   - the admin's **תזמון פרסומים** screen (`/admin/social-publications`) edits the caption,
     picks Facebook / Instagram, schedules a time or publishes now;
@@ -114,12 +142,14 @@ draft should assume a per-town account exists.
     carries no caption. So not everything on the page came through this operator's drafts,
     and a manual row has no brief to learn from. It is still a human pressing the button —
     this operator does not create manual rows.
-  - **or from a marketing item** (2026-10-31): the marketing wizard's **פוסט ברשתות** channel
+  - **or from a marketing item** (2026-10-31; today the usual path — the weekly plan's approved slots
+    and «צור»'s «פוסט בפייסבוק ובאינסטגרם» / its story place both land here): the marketing item's social place
     saves a row with `source: "marketing"` and `status: "draft"` on a marketing item
     (shoofi-server `services/marketing/social.js`, customers CORE invariant 17). It is not on
     the scheduling screen until the ITEM is approved (same owner tier); approving moves it to
     `scheduled` at the item's time and the same cron sends it. Its caption is Arabic and can be
-    generated by the in-app generator's `social` channel (voice C, a square text-free picture).
+    generated by the in-app generator's `social` channel (voice C); its picture is the creator's
+    (§6: a 4:5 post with its words on it, or text-free with «רק תמונה»).
     A person still presses approve — this operator does not create these rows either.
   An `ad` is refused (it belongs in Ads Manager); Instagram and stories need a rendered image.
   A target that went out is never re-sent, and a send interrupted mid-way is marked failed
@@ -136,6 +166,31 @@ draft should assume a per-town account exists.
   out (`approved` / `scheduled` / `publishing`) — cancel the publication first. An archived
   draft was rejected by a person: do not re-propose the same brief unasked.
 
+### 3a2. The store on Instagram: @mention + collaborator invite (2026-12-12)
+A promotion's post about a store whose Instagram handle we know is published with the store
+@mentioned in the INSTAGRAM caption (added at publish time; the stored caption stays the same for
+Facebook, which would show plain text) and the store invited as a collaborator — once it accepts in
+its app, the post shows on its profile too, in front of its own followers. Fields on the publication:
+`instagramMentions`, `instagramCollaborators` (usernames, no "@", at most 3). A story takes neither.
+The scheduling screen shows both with × until Instagram goes out. Meta refuses an invite it cannot
+send (a private account): the post goes out without it and `targets.instagram.collaboratorsDropped`
+says why. Facebook page tagging through the API is restricted — nothing is added there. Don't write
+the store's @handle into a draft's caption yourself: it would show on Facebook too.
+Since 2026-12-16 a weekly-plan post about a store gets the same invite and @mention whatever its
+picture (menu photo, upload, carousel), not only one the creator drew — as long as the store's
+handle was approved.
+
+### 3a3. The first comment (2026-12-16)
+Every post and reel gets ONE comment under it when it goes out, added by the publisher: on Facebook
+the clickable store link (the one the app's store page shares — a tap opens that store's menu, after
+installing or in the app already, within 72 hours; a link in a Facebook post's own text costs reach),
+on Instagram where to find us («… — الرابط بالبايو» — no link is clickable there). A post about a
+store names the store and links to it. The link is shortened (TinyURL, the admin's own shortener).
+What a post will carry — this comment, the @mention and the collab invite — shows on the קידום card
+and in «צור» («מה יוצא עם הפוסט») before it goes out. The owner can replace it with their own text, switch it off, or set it back to
+automatic on the scheduling screen. So don't put the order link or "link in bio" in the caption
+yourself — the comment carries it. A story gets none.
+
 ### 3b. How posts did — read back from Meta (2026-10-26)
 The admin's **ביצועים ברשתות** screen (`/admin/social-insights`) shows followers, daily
 reach / views / engagements / new followers / profile views, and per-post reach, views,
@@ -150,6 +205,16 @@ What that means for this operator:
 - **Read performance from there, don't guess it.** When asked what works, the per-post rows
   are the evidence — and they include posts made by hand in Business Suite, not only the
   ones that went through our approval chain (those carry `publicationId`).
+- **Judge a post against OUR usual, not by its raw reach** (2026-12-12): every post and story row
+  carries `outlier.reach` — its reach over the median reach of our posts in view on the same
+  platform (stories against stories; null with fewer than 3) — and `outlier.sharesPerReach`. The
+  screen shows it as «מול הרגיל» ×N with a sort. "What worked" = the high multiples, not the
+  biggest numbers (a follower jump lifts every raw number).
+- **The offer goes where the feed shows it** (2026-12-12): Instagram shows only the first two lines
+  (~125 characters) before "... more". A draft caption puts the dish or store name and the price in
+  a first line under 125 characters, with no hashtags. The admin shows «מה רואים בפיד» under every
+  caption and flags a hidden price or name (`services/social-posts/caption-check.js`); the caption
+  options carry the same `check`.
 - "Reach" over a window is a **sum of daily reach**, not unique people; say so if you quote it.
 - A metric that is missing is missing (Meta retired the name, or the account is too new) —
   never report it as 0.
@@ -182,8 +247,8 @@ today and are separate decisions.
 
 ## 4. Coupons — select, never create
 A post may carry an offer **only** by referencing a coupon campaign that already exists, and
-the draft must name which campaign so the approver can verify it. Offers are optional; most
-posts should not have one.
+the draft must name which campaign so the approver can verify it. An offer is optional; the customer's
+benefit is not ([«The customer's benefit»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#the-customers-benefit)): a post without a coupon states the store's or the dish's own.
 
 Never invent a code. Never create, modify or expire a campaign — that is a money path, and
 `shoofi-server/CLAUDE.md` puts money paths behind explicit human review.
@@ -220,12 +285,14 @@ to on a rhythm — this operator proposes each week's posts (when, what, why —
 the owner approves, and only then does anything get made with credits or scheduled. **Nothing
 auto-publishes**, and the approval chain in §3 is unchanged.
 
-What exists today is still what §5 lists: idea generation is human-triggered (`backend:
-"bridge"` — a person is waiting), and this operator's HQ schedule is off by default. **A weekly
-plan screen and an automated hand-off from the plan to the picture-making side are being
-built; they are not on `main` yet** and will be documented here by that feature's own PR. When
-generation does run unattended, it is a cron and moves to `backend: "api"`, per the split in
-`shoofi-server/CLAUDE.md`.
+**Built and merged 2026-11-20** (shoofi-server `services/marketing/social-plan.js`, `docs/social-week-plan.md`; the
+admin's מרכז שיווק → «תוכנית לרשתות», `/admin/marketing?tab=plan`): HQ runs you every **Thursday 10:00** for the next
+week (or the owner presses «הצעה לשבוע»), on the plan's own budget (`socialPlanBudgetUsd`); you hand in a
+`social-plan` block of **options** — 5–6 a day, the best 1–2 marked — and the owner chooses, edits (also with
+«הצע שוב») and approves each one. A chosen slot's picture is made by the creator («צור», marketing-manager CORE
+§4g), the dish's menu photo or an upload; approving makes the social draft and schedules it. The job carries your
+posts' 72-hour results, your earlier `learned` lines, the others' posts and our order moments — PLAYBOOK.md §11–§12.
+The §5 ideas screen is the older, human-triggered path (`backend: "bridge"`).
 
 ---
 
@@ -234,11 +301,11 @@ No publishing to Meta *by this operator* — publishing and scheduling are the s
 a human's approval (§3). No Meta tokens, no App Review. No Hebrew content. No
 per-town accounts. No paid-ads spend decisions. No competitor social collection — that is
 `competitive-intel`'s social phase, and it stays there. **Pictures:** this operator
-does not generate images. The server's creator («היוצר», `services/marketing/creative/`) makes
-them — a square text-free picture for a post, a 9:16 story — and promo reels are made by the
-`promo-reel` skill; PLAYBOOK.md §9 lists what can and cannot be made. **A dish is always the
-store's real menu photo or real restaurant footage; AI is only for Shadi, scenes and
-backgrounds** (owner decision 2026-11-19, PLAYBOOK.md §0 #4).
+does not generate images. The server's creator («צור» / «היוצר», `services/marketing/creative/`; marketing-manager
+CORE §4g) makes them — a **4:5 post with its words set on it** (logo, a short headline, the offer's number; «רק
+תמונה» keeps it text-free), a 9:16 story with its words drawn in — and promo reels are made by the `promo-reel`
+skill; PLAYBOOK.md §9 lists what can and cannot be made. Who is in the creator's posts and stories, and what they show:
+[«The picture tells it without words»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#the-picture-tells-it-without-words), [«Brand»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#brand) and [«The dish rule»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#the-dish-rule) (PLAYBOOK.md §0 #4). A real person in a photo: consent, as «Brand» says (PLAYBOOK.md §0 #6).
 
 ## 7. Open questions a human still owns
 1. ~~The publishing path~~ — built 2026-10-01 in `shoofi-server` (§3); the token is that

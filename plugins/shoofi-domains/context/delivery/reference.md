@@ -45,6 +45,13 @@ invariant 20; orders CORE invariant 23). A delivery-side request (`delivery/admi
 It takes `deliveryId` (the row `_id`), else `originalBookId` + `bookId`, else legacy `bookId`
 (+ `appName`). Several matches resolve to the single live row (status `1/2/3/5` or pending), or the
 request is refused with a 409 and no write.
+**The embedded `order` is a snapshot, and its `storeData` is the allowlist.** `order` is copied
+whole at booking time, but `order.storeData` is cut to `ORDER_STORE_DATA_FIELDS`
+(`utils/order-store-data.js`) on the way in (`withBookingStoreData` in `bookDelivery` /
+`createPendingDelivery`) and again on the way out (`redactSecrets`). So it holds store names,
+logo, cover, phone, location, address and ready range, never store settings or the store's
+`accounting`/`hyp`. A feature that needs a store setting reads the store's own
+`<appName>.store {id:1}`, not the booking's copy (CORE invariant 19, "A booking's store copy").
 **Status constants are authoritative in `consts/consts.js`** (`DELIVERY_STATUS`):
 `1` WAITING_FOR_APPROVE → `2` APPROVED → `3` COLLECTED_FROM_RESTAURANT (pickup) →
 `4` DELIVERED; `5` WAITING_IN_STORE; cancels `-1` by-driver, `-2` by-store, `-3` by-admin.
@@ -293,6 +300,30 @@ constants are overridable per-deployment as `promiseBaseMinutes` / `promiseSpeed
 > at 1 minute), so the ~27 bookings/quarter in `maxETA: 0` areas that used to be excluded as
 > unmeasurable now **re-enter** the late-delivery denominator — a falling `unmeasurable`
 > count is that fix landing, and the pre/post-2026-09-29 populations are not comparable.
+
+**Store-list ETA (`etaMin`/`etaMax`, since shoofi-server `feat/store-sort-data`).** Every store
+card on home v2 and search carries the "now" ETA checkout would show for it, so a client can sort
+by it. `attachStoreSortData` (`services/catalog/store-sort-data.js`) is the one entry point, called
+once per response; it never throws.
+- `loadCustomerAreaCandidates(deliveryDB, lat, lng)` (`services/delivery/store-list-eta.js`):
+  `areas-geometry` `$geoIntersects` the customer point → their `areas` with `isActive: true` →
+  those areas' `cities` (pickup-zone polygons). Mongo order kept.
+- `pickAreaForStore(store.location, candidates)`: first candidate city (that order) whose polygon
+  contains the store pin (`turf.booleanPointInPolygon`, Polygon or MultiPolygon) and has an area;
+  that city's first area, `String(area.cityId) === String(city._id)`. Same precedence as
+  `findBestAreaForLocation` (`assignDriver.js`); parity checked on 240 prod pairs, 0 mismatches.
+- `computeStoreEta(area, prep)`: `{etaMin: minETA + minReady, etaMax: maxETA + maxReady}`; an
+  area with neither bound → `null` (fields omitted); one bound missing → the other is used; prep
+  missing → 0, as checkout's `nowSubText` does.
+- Prep (`<appName>.store {id:1}` `minReady/maxReady`) is read only for stores whose leg resolved
+  and kept per `appName` in process memory for 5 min (`PREP_TTL_MS`).
+- **Home v2:** runs only on an explore-cache miss, started after the store enrichment and awaited
+  before `setExploreCache`, so the cached cards carry it for the cache's 5 minutes; the cache key
+  is per `area._id` (the first area on the customer's polygon), so a card's ETA is from the point
+  that filled the cache. **Search:** per request (no cache), with the request's `location`; no
+  location → no ETA.
+- Cost: 3 sequential small queries per list (≈175 ms from a laptop at 57 ms RTT; a few ms
+  in-region) + the prep reads on a cold process.
  Geo helpers in `lib/delivery/helpers` (`computeSupportedAreasForCities`,
 `resolveParentCityGeometryId`, `populateAreaGeometry`, `calculateDistance`, …).
 
@@ -486,6 +517,44 @@ same two-step receipt upsert, same never-awaited index build — but its own fil
   A freed waiting-list seat (`waiting-list-offers.js` `makeOfferNotifier`) also posts to that one
   courier's inbox after its push (`notice "waiting_list_offer"`, autoKey
   `waiting_list_offer:<shiftId>:<driverId>:<offerExpiresAt>`, expires with the 10-minute offer).
+- **«اتصل الآن» without a shift — seats (owner, 2026-12-17; CORE invariant 29).** The app's
+  go-online button posts `{ isActive: true, courierMessageId }` to `update-active-status`; the
+  hub's switch never sends the id. After the block check (403, always first), `claimCallSeat`
+  (`go-online.js`) takes a seat in ONE conditional `findOneAndUpdate`: the stamp's live-call test
+  (`liveCallsQuery`) + not already holding one + `size(goOnline.claimedIds) < goOnline.neededCount`
+  (`$expr`; no `neededCount` = no limit, calls sent before 2026-12-17), `$push` his id. A seat
+  switches him on with **no shift check** through `setDriverActiveStatus` (source `driver_app`,
+  `reason "go-online call <id>"`, `extraSet.onlineViaCall = {messageId, at}`); a throw gives the
+  seat back (`releaseCallSeat`). The press taking the last seat archives the call
+  (`closeCallIfFilled`: `status "archived"`, `archivedReason "filled"`). No seat → the normal gate;
+  if the call is his but full, its refusal is **409 `GO_ONLINE_FULL`** «اكتمل العدد، شكراً» instead
+  of 400 `SHIFT_NOT_BOOKED` (a booked courier still switches on). A press by a booked courier
+  takes a seat too: every press that switches him on counts. `neededCount` defaults to **5** at
+  send (`DEFAULT_GO_ONLINE_NEEDED`), max **99** (`MAX_NEEDED`, the admin's `NEEDED_MAX`). An admin
+  archive writes `archivedReason "manual"`. `counts.seats`, rows / responders `tookSeat`; the
+  courier view's `goOnline` is only `{neededCount, until}` (never `claimedIds`).
+- **`customers.onlineViaCall`** lasts one online session: the hourly `driver-shift` sweep skips a
+  driver carrying it (never switched off automatically, not even after `until`), and
+  `setDriverActiveStatus` `$unset`s it on every real flip except the one setting it — so any
+  switch-off (his, support's, admin's, a block's) ends it and his next ON meets the shift gate.
+- **Admin quick call — every admin role** (owner, 2026-12-18; delivery-web
+  `components/QuickActions/`): the top bar's lightning button → «קריאה לשליחים» → N (default 5) +
+  one region. It calls its OWN routes, gated `auth.required` + **any admin role** (`anyAdminRole`
+  in `routes/courier-messages.js`: a non-empty `roles` on the token; customer / courier tokens
+  carry none → 403): `GET /api/admin/courier-messages/quick-call/regions` (active regions,
+  `{ regions: [{_id, name:{ar,he}}] }`), `POST …/quick-call/preview` `{cityAreaId}` → `{count}` (no
+  names), `POST …/quick-call` `{neededCount?, cityAreaId}` → 201 `{messageId, neededCount, targeted,
+  offlineAtSend, pushQueued}`; 400 `BAD_NEEDED` / `BAD_REGION` / `NO_AUDIENCE` (the draft is then
+  deleted). The SERVER writes the message (`services/courier-messages/quick-call.js`
+  `buildQuickCall`; every other body field is ignored): go-online, text with the number agreeing
+  with the noun (Arabic 1 «كابتن واحد», 2 «كابتنين», 3–10 «N كباتن», 11+ «N كابتنًا»; Hebrew 1 «שליח
+  אחד»), audience `areas` + `onlyOffline`, push, pinned, `goOnline.neededCount`; then the composer's
+  own `createDraft` (`source "admin"`, `createdBy` = caller) + `send`. **A viewer stays 403 on the
+  composer routes** (create / PATCH / send / archive / results / audience-preview / targets), so the
+  quick call never becomes a way to write arbitrary courier messages. The admin shows the results
+  link only to admin / manager. Tests: server `test/integration/driver-activation-guard.js`
+  (seats, filled, concurrent presses, full, sweep, mark cleared) and `courier-messages.js`
+  (region + onlyOffline on fake db and real Mongo).
 
 ## 6. Crons (prod-only, Redis-locked; `docs/distributed-cron-jobs.md`)
 `assignment-scheduler` (60s — assign due pendings) · `delivery-pickup-checker` (3m) ·
@@ -494,7 +563,8 @@ same two-step receipt upsert, same never-awaited index build — but its own fil
 **`delivery-coverage-alerts`**; `db.deliveryCoverageAlerts` is only the property binding,
 `DatabaseInitializationService.js`; per pickup zone with an open visible store, see the block
 below and CORE "The coverage alert counts PICKUP ZONES") · `store-delivery-availability` · `driver-shift` (hourly
-deactivate off-shift / remind) · `driver-daily-hours` (precompute hours) ·
+deactivate off-shift / remind; skips manager-dispatch sub-drivers and a session carrying
+`customers.onlineViaCall`, §5c) · `driver-daily-hours` (precompute hours) ·
 `driver-inactivate` (**currently disabled** — commented out in app.js) · `customer-eta`
 (every minute, lock `cron:customer-eta` — re-sets `customerEtaAt` ONCE when the courier collects
 (`startedAt` + travel, marker `customerEtaCollectResetAt`, since 2026-12-04), skips a booking once
@@ -563,7 +633,8 @@ separate `delivery_support` type, unchanged).
   ⚠️ Fields that are not what they look like (CORE invariant 11): `readyForPickupAt` exists
   only if a driver was already assigned when the store pressed ready — the full store-ready
   source is `shoofi.orderFlowEvents` `status_change` status `"3"`. `company.storeName` and
-  `driver.name` are never populated — use `company.nameHE`/`nameAR`, `driver.fullName`.
+  `driver.name` are never populated — use `company.nameHE`/`nameAR`, `driver.fullName`
+  (`company` is the courier company — never the store's name).
   There is **no GPS-derived arrival field**: the optional "waiting in store" tap writes
   `waitingInStoreAt` (since shoofi-server#485; absent on older status-`5` rows) and the
   `delivery_waiting_in_store` flow event; otherwise `driverLocationHistory` within 150 m of
@@ -924,7 +995,7 @@ dialog, but every screen that polls this route already sits behind the auth-gate
 **Since order tracking (CORE invariant 22)** a customer token gets `customerBookingView`, not
 the snapshot: `{_id, bookId, appName, status, created, pickupTime, expectedDeliveryAt,
 customerEtaAt, isDelayed (current estimate > promise + 5; false once arrived), deliveredAt, startedAt, customerNearbyAt, arrivedAtCustomerAt,
-mapAvailable, driver: {firstName, phone}|null, order: {_id, orderId}, twinGroupId}` — `driver` only at status 3, never a last name or an id (the phone since 2026-12-04, for the courier WhatsApp button). The app
+mapAvailable, driver: {firstName}|null, order: {_id, orderId}, twinGroupId}` — `driver` only at status 3, never a last name or an id (never the phone — D3; sent 2026-12-04 → 12-12 only). The app
 should send the order's Mongo `_id` (unique; both stored forms match) and count down from
 `customerEtaAt`. With `mapAvailable` it polls
 `GET delivery/customer/order/:orderId/driver-location` every 10 s
@@ -932,6 +1003,12 @@ should send the order's Mongo `_id` (unique; both stored forms match) and count 
 `isDelayed` (no delay line for a delivery order; the push is the notice). The delay push arrives as
 `type: "order_delay"` with `data {type, orderId, orderNumber, appName}`; the courier's manual
 taps as `courier_nearby` / `courier_arrived` (CORE invariant 23; read by shoofi-app#172).
+**Store lists (data only, 2026-12-06):** home v2 `storesMap` cards and search `stores[].store`
+carry optional `etaMin`/`etaMax` (§4 "Store-list ETA") and `rating`/`ratingCount` (customers
+reference 5l). `helpers/store-distance.ts` `storeDistanceKm(store, customer)` gives the
+straight-line km from `store.location` (GeoJSON `[lng, lat]`), `null` when unknown; its
+`StoreSortFields` type names the four server fields. No screen reads any of them yet — the sort UI
+and whether ratings are public are the owner's open decisions.
 
 ## 10. Known status / flagged for verdict (do NOT silently "fix")
 1. **CONFIRMED BUG — FIXED** (partner PR #4): partner `DELIVERY_STATUS` was `0..3`, off by one

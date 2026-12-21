@@ -172,6 +172,8 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
 - **Place** (`twin-order.js`) validates BOTH sides' coins before inserting
   either; inserts a skeleton order into each store with
   `twinGroup:{groupId, role, peerAppName, peerOrderId, ...}`; pushes both snapshots.
+  Each leg's `storeData` is its store's doc through `toOrderStoreData` (the public allowlist,
+  CORE invariant 40) — never the whole store document (it holds `accounting` and `hyp`).
 - **Pay** (`781`) = **one combined ZCredit capture** for both totals + fee → both
   sides `6`. No partial-refund coordination (single capture).
 - **Fee**: customer always pays the full base delivery fee; coupons never reduce
@@ -278,6 +280,14 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
   server-side; `surcharge`, `extrasPrice` and the names are ticket snapshots. `comboIssues`
   is never persisted on an item (amend strips it); creation keeps them under
   `serverPricing.comboIssues`. CORE invariants 11–12.
+- **`orders.storeData`** = the store copy readers display (names, logo, cover, phone, location,
+  address, ready range, `appName`/`_id`). Single orders: the app's ten-field snapshot. Twin legs:
+  `toOrderStoreData(store)`. Customer and partner reads (and the amend response) strip it again
+  on the way out. Never put a private store field here; the allowlist is
+  `ORDER_STORE_DATA_FIELDS` (`utils/order-store-data.js`). `book-delivery.order.storeData`,
+  `compensations.order.storeData` / `compensations.store` and the compensation lists a store
+  report saves are copies of it, trimmed on write and on read by their own domains.
+  CORE invariant 40.
 - **`orders.serverPricing`** = the create-time shadow (`utils/order-pricing-shadow.js`):
   `{ computedAt, serverOrderPrice, serverOriginalOrderPrice, serverTotal, serverCouponDiscount,
   clientOrderPrice, clientTotal, clientCouponDiscount, orderPriceDrift, totalDrift,
@@ -730,6 +740,16 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
   invariant 33). Before sending a NON-delivery row it re-reads the order (`stillEligibleAtSend`)
   and drops it when `isFeedbackEligible` says no; unreadable → sent. Skips a row already rated
   (by `orderObjectId`, or store + short number for old rows).
+  **Store name (`storeNamesForPush`):** the row's `storeName` is only the appName — an order has
+  no top-level `storeName` and the delivery booking's `company` is the courier company, so both
+  writers used to queue the slug and the rating sheet showed it ("super-abu-shaqra", 2026-12-15).
+  The cron reads `shoofi.stores` `name_ar`/`name_he` by `appName` at send time and puts in `data`:
+  `storeName` in the customer's `customers.language` (other language, then slug, as fallbacks),
+  plus `storeNameAr`/`storeNameHe` when set. The app sheet picks by its own language
+  (`shoofi-app helpers/feedback-store-name.ts`). A failed read still sends, with the slug.
+  The courier pushes in `routes/order.js` (ready-for-pickup, admin cancel, delay) likewise resolve
+  `storeName` from the store's `store{id:1}` by `order.app_language` (`storeNameForCourierPush`);
+  they used to read the missing `order.storeName` and always said «المطعم».
 
 ## 9. Where you may act freely vs. must stop
 **Safe zone — implement + PR normally (still inherit all gates):**
@@ -860,12 +880,15 @@ Role: **places** the order and **tracks** it. The origin of the whole lifecycle.
     orange since 2026-12-04, orders CORE invariant 37; a pickup order the store delayed says the
     new time);
     a white sheet scrolls up with the courier's first name (role «الكابتن» / «השליח») or the
-    store, a WhatsApp button — to the courier while on the way when the booking carries
-    `driver.phone` (`driverWhatsAppPhone`, 05x → 9725x; Sari 2026-12-04), else Shoofi support
-    (`waSupportPhone`; twins and «مشكلة في الطلب؟» always support) — the twin note, rating once
+    store, a WhatsApp button — always Shoofi support (`waSupportPhone`), never the courier: the
+    courier link (`driverWhatsAppPhone`, Sari 2026-12-04) was taken back off on 2026-12-12 (Sari),
+    and twins and «مشكلة في الطلب؟» were always support; the server no longer sends the courier's phone to a customer either — the twin note, rating once
     delivered, the items (`order.order.items`),
     store → `order.order.address` (+ `notes`), and the price summary
-    (`helpers/order-price-breakdown`, shared with the order screen). Shop vs restaurant for the
+    (`helpers/order-price-breakdown`, shared with the order screen; on a twin's **primary** leg it
+    adds `twinGroup.combinationFeeCustomerPays` — mirrored on both legs, outside both `total`s —
+    as `twinFee`, so summing the legs counts the fee once, as a «رسوم دمج الطلبات» row; fixed
+    2026-12-16 after 3272-5822 showed ₪145 for a ₪155 order). Shop vs restaurant for the
     animation = `hasGeneralCategories` on the home store list by appName
     (`helpers/tracking-scene-kind`); stores have no type field and an order's `storeData` does
     not carry the flag, so a store missing from the list → the cook. It reads the
@@ -1017,7 +1040,7 @@ Role: **places** the order and **tracks** it. The origin of the whole lifecycle.
     or a `CrossSellPill` loads the store and its menu with the fetch-only
     `getStoreDataFromServer` / `getMenuFromServer` (2-min per-store cache), builds the line as the
     menu's product screen does (`helpers/chat-cart-line.ts` `buildCartLine`; choices in
-    `ChatProductSheet`, `single` / `multi` only) and calls `cartStore.addProductToCartForStore`.
+    `ChatProductSheet`, the store's `ExtrasSection` rows) and calls `cartStore.addProductToCartForStore`.
     Straight in only when there is nothing to choose and no default pre-chosen. A dish the store
     no longer sells (not `isInStore`, stock 0, a mandatory choice all out of stock) is said in
     the chat (`add_unavailable`) and nothing is added. Anything it cannot do exactly like the
@@ -1193,6 +1216,48 @@ Role: receives orders, **accepts**, prepares, prints, and drives status forward.
   The live v2 screens still carry their own inline copies of these rules and are untouched
   by that branch. A rule change has to land in the screen copy as well until they import
   the helper.
+- **Card order inside a tab** (`sortOrdersForTab`, `tabSortTime`, `newestFirstTabs` in
+  `order-rules.ts`; newest-first since shoofi-partner 1c844d9, keys since
+  fix/orders-list-seed-tab-order, 2026-12-05). Tabs the store still works through —
+  preparing «بالتحضير» (1), future (14), iftar (15) — show the OLDEST first by `orderDate`
+  (the promised ready time; the next one to make on top). Finished tabs — ready «جاهزة»
+  (2+3) and picked up «استلمت» (10+11) — show the NEWEST first by **`completedAt`** (when
+  the order was made ready: the server writes it on 2 / 3, `routes/order.js` ~5685, and
+  `board-move` stamps it on the tablet), falling back to `orderDate` when it is missing
+  (past-day cron rows). `orderDate` is the promise — accept and every delay move it — so
+  it does not say which order was finished last. Nothing records the pick-up itself
+  (10 / 11), so «استلمت» also uses `completedAt`. Times compare as instants (moment), never
+  as strings (customer-sent / twin `orderDate`s can carry another offset, a day over a
+  clock change mixes +02/+03); no time sorts last; equal times tie-break by `_id`.
+  Every write of the phone list (`screens/admin/order/list/index.v3.tsx`), every column of
+  the tablet board (`OrdersBoardV3`) and `board-move` go through `sortOrdersForTab`.
+- **Which page comes first.** `POST /api/order/admin/orders/:page` pages 55 at a time
+  (`lib/paginateOptimized.js`) in the direction of `oderDirecton` (sic; `-1`/`"-1"`/`"desc"`
+  newest first, anything else ascending) by `utils/orders-list-sort.js`:
+  - default key: `{ orderDate, _id }` (string `orderDate`, as before);
+  - `sortBy: "readyAt"`: a computed `_listReadyAt` = `$dateFromString(completedAt)`, else
+    `$dateFromString(orderDate)` (real instants; unparseable → null, last when newest
+    first), then `_id`. The field is added before `$sort` and projected away, so the app
+    never sees it (`paginateDataOptimized(…, options.preSort / options.hide)`).
+  `_id` keeps the order stable, so a page boundary never repeats or drops orders that share
+  a time. The partner sends `oderDirecton: -1, sortBy: "readyAt"` for the finished tabs only
+  (`serverSortForTab`, through `ordersStore.getOrders(…, sort)` /
+  `getOrdersFromServer(…, { sortDirection, sortBy })`), so page 1 of a busy «استلمت» is the
+  55 made ready LAST — the same key the cards sort by. Paging by `orderDate` while the
+  cards sorted by `completedAt` left an order promised 10:05 but made ready 19:50 on page 2
+  (missing from the first 55, on top only after scrolling / «عرض المزيد»; local test
+  2026-12-08). Other tabs and the legacy screens send neither field (ascending by
+  `orderDate`, unchanged). An older server ignores `sortBy` and pages by `orderDate`.
+- **Picked-up card time.** A «استلمت» card shows «جاهزة HH:mm» from `completedAt` — the
+  time the list sorts by (`OrderCardV3`, `partner-v3.ready-since`). Without `completedAt`
+  it shows «موعد الجاهزية HH:mm» from `orderDate`, as the sort falls back to. It used to
+  show the promise always, so an order made ready early read 19:30 among 16:11, 16:04.
+- **First paint from the cache.** The phone screen's first paint from the store's cached
+  page (`ordersStore.ordersList`, the raw unsorted last page) goes through
+  `ordersCacheSeed`: sorted for the tab, and never once a fetch has landed. Before that
+  fix the seed was `orderBy(…, "asc")` for every tab and stayed armed while the earlier
+  tabs came back empty, so «استلمت» painted oldest first and flipped to newest first on
+  the next refresh (Cacao, 2026-12-05, «الترتيب بتغير»).
 - **Status constants** match server 0-15 (`consts/shared.ts`).
 - **Twin**: read-only from the order payload (`order.twinGroup`, `twinPeerInfo.orderDate`);
   the partner caps the **second store's** prep window (`TWIN_SECONDARY_EARLY_MAX_MIN=10`):
@@ -1204,7 +1269,9 @@ Role: receives orders, **accepts**, prepares, prints, and drives status forward.
   `ORDERS_DASHBOARD_OR_STORE_MEMBER`, so the phone must own the `app-name` store:
   - the live feed `admin/all/not-viewd` (and `admin/not-viewd`);
   - `admin/orders` (the list and the print sweep);
-  - `admin/school-project-orders-for-print`, `future-orders-ready`, `get-custom-delivery`;
+  - `admin/school-project-orders-for-print`, `future-orders-ready`, `get-custom-delivery`, and
+    its writes `book-custom-delivery` / `update-custom-delivery` (screens reachable only through
+    commented-out entries on main);
   - `admin/not-printed` (defined in `stores/orders`, never called);
   - the `calander` writes (`stores/calander`, behind the dashboard's commented-out calendar
     item).
@@ -2051,8 +2118,9 @@ reads are three new read-only routes in shoofi-server `routes/kopa/orders.js` (l
   scope is reliable: it is the owning store. Rows: `_id, storeAppName, isOwnStory, mediaType,
   media{uri}, thumbnail{uri}, durationMs, caption{ar, he}, link, publishedAt, expiresAt,
   isActive, state (draft|inactive|scheduled|expired|live), viewsCount`. Never `approval` (it
-  names admins), `marketingItemId` or `cityAreas`. The `stories` TTL index deletes a story a
-  day after `expiresAt`, so `expired` rows only last that long.
+  names admins), `marketingItemId` or `cityAreas`. `expired` rows stay: the `stories` TTL index
+  that deleted a story a day after `expiresAt` is dropped by `ensureIndexes` (shoofi-server
+  fix/stories-no-ttl-delete, 2026-12-11; until it is deployed they still vanish after a day).
 
 ### Kopa till: phases 3, 4 and 6 (CORE invariant 30)
 These routes write only Kopa collections (`services/kopa/store-data.js` `STORE`), never `orders`,

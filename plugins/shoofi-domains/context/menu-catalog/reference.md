@@ -165,7 +165,8 @@ left out keeps its stored value; a nested object (`coinsSettings`, `accounting`)
   caller by `normalizeTimedStatusWrite` (`services/catalog/store-timed-status.js`); `POST /api/store`
   reads ended values as ended and, for customer-facing callers only, returns `minReady`/`maxReady`
   raised by the active `prepExtra.minutes`. Ended values are cleared in the DB by the one-minute
-  `utils/crons/store-timed-status-cron.js`.
+  `utils/crons/store-timed-status-cron.js`. A busy never outlasts the store's hours
+  (`capBusyAtClose` on write, `isBusyOutsideHours` in the cron; CORE invariant 30).
 - `closedUntil` (ISO or null, with `isStoreClose`) and `closedDays` (`["YYYY-MM-DD"]`) — special
   hours (CORE invariant 31), also in `PARTNER_STORE_FIELDS`; `closedDaysApplied` (`"YYYY-MM-DD"`) is
   written only by the cron. Same normaliser and cron; customers read only `isStoreClose` +
@@ -401,13 +402,15 @@ REPLACED target, written before anything is inserted. A TTL index on `expiresAt`
 declared in `DatabaseInitializationService.js` (`db.menuCopyRuns`, `db.menuCopyBackups`).
 
 ### central `shoofi.suggestProductIndex` — the "For you" candidate index (derived, disposable)
-One document per suggestible product of every food-service store (CORE invariant 11):
-`{ appName, productId (string), nameAR, nameHE, nameNorm, categoryNames[], dishType|null,
+One document per suggestible product of every food-service store (CORE invariant 11) — and, since
+shoofi-server `feat/for-you-chat-freestyle` (open 2026-12-15), of every grocery store by name only
+(`storeKind: "grocery"`, `dishType: null`, no labels):
+`{ appName, productId (string), storeKind ("food"|"grocery"; missing = food), nameAR, nameHE, nameNorm, categoryNames[], dishType|null,
 dishTypeSource (claude|admin|rules|null), course, sweet, spicy, vegetarian, light, protein,
 searchTermsNorm[], price, img|null, qty30d, orders30d, storeOrders30d, builtAt }`. Indexes
 (created by the builder, not by `DatabaseInitializationService`): `{ appName:1, productId:1 }`
 unique, `{ appName:1, dishType:1 }`, `{ appName:1, course:1 }` (the chat-ordering modes, §7f),
-`{ appName:1, searchTermsNorm:1 }`. Written ONLY by `buildSuggestIndex`
+`{ appName:1, searchTermsNorm:1 }`, `{ storeKind:1, appName:1 }` (the grocery search, §7q). Written ONLY by `buildSuggestIndex`
 (`services/ordering-intelligence/index-builder.js`): per store, `bulkWrite` of `replaceOne`
 upserts, then `deleteMany({ appName, builtAt: { $ne: builtAt } })`; at the end,
 `deleteMany({ appName: { $nin: kept } })`.
@@ -430,7 +433,9 @@ How each field is derived — read this before trusting one:
   `searchTermsNorm` copied from it. Without one: rules below, `dishTypeSource: "rules"` (or null
   when the rules find nothing), attributes `null`, `searchTermsNorm: []`. The build first
   force-reloads the active taxonomy (`loadActiveDishTypes`), so approved types' words classify.
-- rules `dishType` = `classifyProduct` (`dish-types.js`): earliest keyword hit in `nameAR`, then
+- rules `dishType` = `classifyProduct` (`dish-types.js`): first, a name (AR or HE) whose first
+  normalised word is «خبز» / «לחם» / «לחמניה» / «לחמניות» is `side` (`BREAD_FIRST_WORDS`,
+  `startsWithBread`; ungated, shoofi-server `fix/for-you-chat-real-prompts`); else the earliest keyword hit in `nameAR`, then
   `nameHE`, then category names. Single-word keywords match as word PREFIXES (plurals), also
   after stripping `ال`/`אל` and one glued Hebrew prefix letter (`הובלמשכ`); keywords shorter
   than 3 chars after normalisation are dropped (so `דג` alone never matches). Keys: burger,
@@ -838,7 +843,7 @@ the cache read.
 
 ## 7. Key endpoints (quick reference)
 - `GET  /api/menu` — **the** customer menu fetch (assembly + discount + optional general-categories + combo snapshots). **Source of truth.** Combos reach a customer only with `x-client-features: combo` (§6b). `shoofi-partner` / `shoofi-admin` bypass the cache, see hidden products/categories, and alone get `outOfStoreUntil` on each product (§5).
-- `POST /api/menu/search` — cross-store product/store search (regex on `nameAR/nameHE`, geo via `delivery-company.cities`). See `docs/menu-search.md`.
+- `POST /api/menu/search` — cross-store product/store search (regex on `nameAR/nameHE`, geo via `delivery-company.cities`). Each dish also carries `price` (displayed), `originalPrice`/`discountPercent` (on sale only), `img` (string), `soldByWeight` (true only), `hasRequiredOptions`, `onMenu` — §7o. See `docs/menu-search.md`.
 - `GET  /api/menu/mock` — template/mock store menu (dedup vs current store); never offers a combo.
 - `POST /api/menu/clear-cache[/:storeId]`, `GET /api/menu/cache-stats`
 - **Product route auth** (`services/catalog/product-access.js`, CORE invariant 26). Each route below is tagged with its gate:
@@ -876,9 +881,9 @@ the cache read.
   - `delete` is `deleteOne({ key })`.
   - Code must not call them (CORE invariant 24); use `writeOwnedTranslation`.
 - `POST /api/global-search` — central store name search
-- `GET  /api/shoofiAdmin/store/all-stores[?search=][&isNew=true]` — the registry, every row with `isNew`. With `isNew=true`: only the stores inside their "new" window now (`business_visible !== false`, not `isMockStore`), newest `launchDate` first, each with `newUntil` (CORE invariant 25). Admin token with any dashboard role, like the rest of `/api/shoofiAdmin/store/*` except `store/z-cr` (shoofi-server `utils/admin-token-routes.js`, 2026-10-29; they had no auth before).
+- `GET  /api/shoofiAdmin/store/all-stores[?search=][&isNew=true][&withDeals=true]` — the registry, every row with `isNew`. With `withDeals=true` (2026-12-11): only the stores with a deal that may be marketed — `isActive` and not ended, running or starting later (`services/promotions/promotion-service.js hasPromotableDeal`); the marketing «מבצע» picker's store list. With `isNew=true`: only the stores inside their "new" window now (`business_visible !== false`, not `isMockStore`), newest `launchDate` first, each with `newUntil` (CORE invariant 25). Admin token with any dashboard role, like the rest of `/api/shoofiAdmin/store/*` except `store/z-cr` (shoofi-server `utils/admin-token-routes.js`, 2026-10-29; they had no auth before).
 - `store.isNew` (boolean) rides on every store-list response: explore v1/v2 (`storesMap`), `POST /api/shoofiAdmin/available-stores`, `POST /api/menu/search` (CORE invariant 25).
-- `POST /api/for-you/suggest` — `{ mode?, text?, location:{lat,lng}, history?, lang?, cart?: { appName, productIds }, onboarded?, conversationId?, surface?, seen?: string[] }` → `{ replyCode, replyParams, cards[{ id: "<appName>:<productId>", appName, store, product:{ _id, nameAR, nameHE, img, price, originalPrice?, discountPercent?, hasRequiredOptions }, dishType, reason:{ code, params }, confidence }], personalized, suggestionId }` (`routes/for-you.js`, `auth.optional`; `suggestionId` on every reply, CORE invariant 21). Modes `opener` (default), `usual`, `new`, `surprise`, `popular`, and the chat-ordering `drink`, `sweet`, `cross_sell` (§7f); reason codes `usual`, `ordered_before`, `liked_type`, `you_like`, `popular`, `match`. Only a customer `app-type` (`shoofi-shopping` or none) personalises; without a customer, a visitor's taste profile is read by the `device-id` header (CORE invariant 18). `cart` goes through `sanitizeCart` (a string `appName` ≤ 100 chars, ≤ 50 `productIds`); `onboarded` counts only when `=== true`. With options in the message («… مع حمص وسلطة», `option-request.js`): the reply carries `optionRequest: { wanted, without }` and each card `optionMatch: { matched, ambiguous, missing, outOfStock, deselect, noteWithout }` (option refs `{ extraId, optionId, index, nameAR, nameHE, price, group }`), cards with fewer unmet words first; «شو الإضافات؟ / מה התוספות» answers `replyCode: "extras_question"` (cards of the dish it names, or none). `store` (an appName, else ignored) limits the reply to that OPEN store, and with one store in play text mode drops the 2-per-store cap (CORE invariant 19). `focusStore` / `otherThan` (appNames, same sanitising): the chat's store, used only when the text points back at it («في عندهم…؟», `store-focus.js` `resolveStoreScope`), and "look in other stores" (that store left out, its name not searched); a reply about one store carries `storeScope: { appName, name_ar, name_he }`, and nothing there is `replyCode: "store_no_match"`, `replyParams: { stores, dish, closed? }`, no cards (CORE invariant 14). The served line has `focusStore` (bool) and `otherThan`. `forPerson` — an id from the profile's `people` (`[A-Za-z0-9_-]{1,40}`, else ignored, never a 400) — answers for that person: their `avoid` replaces the customer's, the customer's taste is not used, their tagged dishes first (`personMode`, reason `for_person` `{ name, count }`), then popular; `replyCode` `for_person` / `for_person_new` (none of theirs open). An id not on the profile → the customer's own reply; the served log carries `forPerson` (CORE invariant 18). `seen` — the card `id`s this chat already showed, newest first — goes through `sanitizeSeen` (strings ≤ 120 chars, deduplicated, the newest 40; anything else ignored, never a 400): `popular`, `surprise`, `new`, `drink`, `sweet`, `cross_sell` then answer from the dishes not shown yet (the same mode on the unseen candidates) and are topped up with the normal reply's other cards only when fewer than 2 unseen cards survive `applyLiveMenu` + `dropAtServe`; `usual`, the opener and typed text ignore it (CORE invariant 23). Any failure is `200 { replyCode: "unavailable", cards: [] }`. Text mode may answer `craving_unavailable` with `replyParams.craving` (CORE invariant 13). When nothing matches as typed, text mode tries the consonant skeleton (`sounds-alike.js`, a misheard dish name) and answers `text_results` with `replyParams.soundsLike: { name_ar, name_he }`, the name it understood (CORE invariant 14). Reads `shoofi.suggestProductIndex` (§2), never the menu cache.
+- `POST /api/for-you/suggest` — `{ mode?, text?, location:{lat,lng}, history?, lang?, cart?: { appName, productIds }, onboarded?, conversationId?, surface?, seen?: string[] }` → `{ replyCode, replyParams, cards[{ id: "<appName>:<productId>", appName, store, product:{ _id, nameAR, nameHE, img, price, originalPrice?, discountPercent?, hasRequiredOptions }, dishType, reason:{ code, params }, confidence }], personalized, suggestionId }` (`routes/for-you.js`, `auth.optional`; `suggestionId` on every reply, CORE invariant 21). Modes `opener` (default), `usual`, `new`, `surprise`, `popular`, and the chat-ordering `drink`, `sweet`, `cross_sell` (§7f); reason codes `usual`, `ordered_before`, `liked_type`, `you_like`, `popular`, `match`. Only a customer `app-type` (`shoofi-shopping` or none) personalises; without a customer, a visitor's taste profile is read by the `device-id` header (CORE invariant 18). `cart` goes through `sanitizeCart` (a string `appName` ≤ 100 chars, ≤ 50 `productIds`); `onboarded` counts only when `=== true`. With options in the message («… مع حمص وسلطة», `option-request.js`): the reply carries `optionRequest: { wanted, without }` and each card `optionMatch: { matched, ambiguous, missing, outOfStock, deselect, noteWithout }` (option refs `{ extraId, optionId, index, nameAR, nameHE, price, group }`), cards with fewer unmet words first; «شو الإضافات؟ / מה התוספות» answers `replyCode: "extras_question"` (cards of the dish it names, or none). `store` (an appName, else ignored) limits the reply to that OPEN store, and with one store in play text mode drops the 2-per-store cap (CORE invariant 19). `focusStore` / `otherThan` (appNames, same sanitising): the chat's store, used only when the text points back at it («في عندهم…؟», `store-focus.js` `resolveStoreScope`), and "look in other stores" (that store left out, its name not searched); a reply about one store carries `storeScope: { appName, name_ar, name_he }`, and nothing there is `replyCode: "store_no_match"`, `replyParams: { stores, dish, closed? }`, no cards (CORE invariant 14). The served line has `focusStore` (bool) and `otherThan`. `forPerson` — an id from the profile's `people` (`[A-Za-z0-9_-]{1,40}`, else ignored, never a 400) — answers for that person: their `avoid` replaces the customer's, the customer's taste is not used, their tagged dishes first (`personMode`, reason `for_person` `{ name, count }`), then popular; `replyCode` `for_person` / `for_person_new` (none of theirs open). An id not on the profile → the customer's own reply; the served log carries `forPerson` (CORE invariant 18). `seen` — the card `id`s this chat already showed, newest first — goes through `sanitizeSeen` (strings ≤ 120 chars, deduplicated, the newest 40; anything else ignored, never a 400): `popular`, `surprise`, `new`, `drink`, `sweet`, `cross_sell` then answer from the dishes not shown yet (the same mode on the unseen candidates) and are topped up with the normal reply's other cards only when fewer than 2 unseen cards survive `applyLiveMenu` + `dropAtServe`; `usual`, the opener and typed text ignore it (CORE invariant 23). Any failure is `200 { replyCode: "unavailable", cards: [] }`. Text mode may answer `craving_unavailable` with `replyParams.craving` (CORE invariant 13). When nothing matches as typed, text mode tries the consonant skeleton (`sounds-alike.js`, a misheard dish name) and answers `text_results` with `replyParams.soundsLike: { name_ar, name_he }`, the name it understood (CORE invariant 14). Reads `shoofi.suggestProductIndex` (§2), never the menu cache. Since shoofi-server `fix/for-you-chat-real-prompts` + `feat/for-you-chat-freestyle` (open, 2026-12-15; CORE invariant 37, §7q): also `filters?` (the newest reply's `understood.filters`, through `sanitizeFilters`) and `refine?: true` (no text: a chip was removed); the reply may add `understood`, `bundle`, `grocery`, `reorder`; new reply codes `help_topic`, `budget_results`, `budget_none`, `group_bundle`, `group_none`, `grocery_list`, `grocery_none`, `grocery_ask`, `reorder_last`, `reorder_none`, `more_none`; `replyParams.unverifiable` on a «بدون ملح / سكر» that no name can tell.
 - `GET  /api/ai-helper/cuisines?lat=&lng=` — `{ cuisines: [{ key, label_ar, label_he, img, storeCount }] }` (`routes/ai-helper.js` → `ai-helper-service.js` `getCuisines`, `auth.optional`): the onboarding's cuisine tiles (§7f). `400` without a valid location; any other failure `200 { cuisines: [] }`. The other AI-helper routes — `GET`/`PUT /api/ai-helper/profile`, `POST /api/ai-helper/merge`, `GET /api/ai-helper/facts` — are the profile's side (`docs/ai-helper.md`; ownership and merge: customers domain).
 - Extras catalog admin (`routes/admin/extras-catalog.js`; every route `auth.required` + `checkAdminRole(["master","admin","manager"])`; writes audited; no admin screen calls them yet):
   `GET /api/admin/extras-catalog/queue[?status=review|pending|auto|resolved]` (most stores first, + counts),
@@ -1099,8 +1104,9 @@ the chips are "complete the order" · a drink · something sweet · surprise, an
 are sent with the cart's store and product ids (`cartForServer` in `ForYouScreen.tsx`).
 `cross_sell` is asked by the quick add (below), once per store per chat, right after a dish goes
 in — with `dropIfEmpty`, so an empty reply shows nothing — and its cards render as compact
-`CrossSellPill`s (`isCrossSell` in `ForYouScreen.tsx`). "Complete the order" and the cart dock
-(`CartDock.tsx`, reads `cartStore`) open the normal `cart` screen; with an empty cart and an active
+`CrossSellPill`s (`isCrossSell` in `ForYouScreen.tsx`). "Complete the order" and the cart dock's order
+button (`CartDock.tsx`, reads `cartStore`) open the normal `cart` screen (the dock's body asks which
+line to change, `onEditLines`, CORE invariant 19); with an empty cart and an active
 order the chips are "where is my order?" and "order again" (`usual`). The chat places no order.
 
 **`hasRequiredOptions`** (`utils/extras-required.js`), set by `applyLiveMenu` on every card of both
@@ -1116,8 +1122,11 @@ card (a stepper once the dish is in the cart; "−" removes the dish's last line
 cross-sell pill, through `hooks/useChatAddToCart.ts` `quickAdd`:
 - **The card tap** opens the same sheet (`quickAdd(card, { show: true })`: the dish, its description
    and choices; never a straight add). Flag `isChatOrderingEnabled` off: the card still opens the store.
-- **Which sheet** (`chatSheetMode`, `helpers/chat-cart-line.ts`): `chips` — every extra a `single` /
-   `multi`; `menu` — `soldByWeight`, a `weight` extra or a legacy `categoryId: "weight"` one,
+- **Which sheet** (`chatSheetMode`, `helpers/chat-cart-line.ts`). The SHEET looks the same for both
+   (since shoofi-app PR #209, 2026-12-15, owner: "like the store product page"): the menu's
+   `ExtrasSection` radio / checkbox rows and the shared `Counter` pill; the chat's own chips are gone,
+   options carry `testID="extras-option-<id>"`. The mode still decides what the chat may do around the
+   sheet (a straight add, the lines flow): `chips` — every extra a `single` / `multi`; `menu` — `soldByWeight`, a `weight` extra or a legacy `categoryId: "weight"` one,
    `pizza-topping`, `counter`, a group header with `freeCount > 0` (free toppings — the pricer applies
    them to `pizza-topping` only, §4): `ChatProductSheet` renders the menu's `ExtrasSection`
    (controlled; `onChange` through `setExtraSelection` = `extrasStore.setSelection`'s rule) under a
@@ -1150,8 +1159,8 @@ cross-sell pill, through `hooks/useChatAddToCart.ts` `quickAdd`:
    screen was deliberately not refactored to share it, so the three must change together.
 - **Straight in only when nothing is chosen for the customer**: no defaults and valid with no
    selection. Otherwise `ChatProductSheet.tsx` opens with the defaults pre-selected (a priced
-   default is shown, never added silently); single replaces, multi toggles within its cap, an
-   out-of-stock option cannot be picked. Closing it — an add, a dismiss, a fallback — only HIDES it
+   default is shown, never added silently); the rows follow the menu's own rules (single replaces,
+   multi toggles within its cap, an out-of-stock option cannot be picked). Closing it — an add, a dismiss, a fallback — only HIDES it
    (`hideSheet`); its content is cleared on the modal's `onModalHide` (`clearSheet`). Clearing both
    at once flashed an empty sheet (spinner, no photo, "₪0") for the length of the slide-out.
 - **An order from one message** (`startFromReply`, `helpers/chat-order.ts`; CORE invariant 19): the
@@ -1159,7 +1168,12 @@ cross-sell pill, through `hooks/useChatAddToCart.ts` `quickAdd`:
    `order_which_group` (chips, answered chips echoed as the customer's bubble, a new question
    scrolls into view), then `order_added` (+ `order_undo` / `order_edit`), `order_missing`,
    `order_out_of_stock`, `order_over_cap`, `order_note`, `order_complete_choice` (sheet),
-   `order_open_store` (fallback). `applyOptionMatch` starts from the defaults minus out-of-stock
+   `order_open_store` (fallback). The "+" on a card with `optionMatch` runs the same flow for that card
+   (`requestFromMatch`); every add says `order_added` / `order_added_plain` with `order_undo` /
+   `order_edit` keyed by that message (`addedLines`); `order_edit` opens the line
+   (`editLine` → sheet `edit: { index, line }`, `initialQty`, button «حفظ» `for_you_save`) and
+   `saveEdit` replaces it in place → `order_edited`; gone → `order_edit_gone`. The cart dock body →
+   `cart_edit_which` with `cart_line:<i>` chips. `applyOptionMatch` starts from the defaults minus out-of-stock
    ones, unselects `deselect`, adds `matched` (`addOption`: a `single` replaces, a `multi` adds
    within `maxCount ?? max`), applies an `ambiguous` word when the menu leaves one, else asks.
    «شو الإضافات؟» → `extras_list` from the loaded menu product (`extrasListText`: one line per
@@ -1527,6 +1541,11 @@ Code: `routes/kopa/menu-write.js` (thin), `services/kopa/menu-write.js`; tests
   - Side effects equal the admin's: both cache keys, then `syncCampaignCategoryForStore`, swallowed.
     No promotion delete from Kopa (switch it off instead). Scope ids are not checked against the
     store's products/categories, as in the admin.
+- **The partner app writes deals too** (`/api/partner/promotions*`, since 2026-12-21, orders CORE
+  invariant 13): list (with `status` running/scheduled/paused/ended and `used`), create, `preview`,
+  full edit, `:id/active`, DELETE. Same sanitize/validate and side effects as above; only the wizard's
+  fields are read from the body (image/color/receiptMethods keep stored values); texts written from
+  the fields. Tests `test/integration/partner-promotions.js`.
 - **Products: Kopa phase 7a mounts the admin handlers themselves** (`routes/kopa/products-write.js`;
   tests `test/integration/kopa/products-write.js`). Why: the admin routes are
   `PRODUCT_ADMIN_OR_OWN_STORE`, which starts with `auth.required` (partner/admin JWT only), so a Kopa
@@ -1787,6 +1806,286 @@ flag, `productLabels.deleteMany({appName: target, "copiedFrom.runId"})`, and the
 - The `RUN_NOT_ROLLBACKABLE` / `COPY_FAILED` / `ROLLBACK_FAILED` / `INVALID_REQUEST` /
   `TARGET_GENERAL_CATEGORIES_KEPT` codes go beyond the contract the admin web was first built
   against. Its fallback text covers them.
+
+## 7o. Search dish photo and price; the `isSearchDishPhotosEnabled` flag
+**Server** (`services/search/dish-fields.js` `withDishFields`, called inside step 6 of `POST /api/menu/search`
+in `routes/menu.js`, the per-store enrichment after ranking, on the same store DB handle). For each returned store with dishes (at
+most 30 stores × 8 dishes) it reads `products` by `_id` (`price`, `img: { $slice: 1 }`,
+`supportedCategoryIds`, `soldByWeight`, `extras`) and `categories` `{ isHidden: { $ne: true },
+isSchoolProject: { $ne: true } }` from that store's own DB (`getOrInitializeDb(store.appName)`), and
+merges per dish:
+
+| Field | When | Meaning |
+|---|---|---|
+| `price` | stored price is a finite number | displayed price: `applyProductDiscount` with the visible categories' discount map — the same number `GET /api/menu` shows (CORE invariant 3); a "from" price |
+| `originalPrice`, `discountPercent` | a category discount applies | pre-discount price, percent |
+| `img` | the dish has a photo | first image `uri`, a **string** (the menu sends `[{ uri }]`) |
+| `soldByWeight` | only when `true` | |
+| `hasRequiredOptions` | always, once re-read | `utils/extras-required.js` (non-header `single`, `weight` extra, `soldByWeight`) |
+| `onMenu` | always, once re-read | in at least one visible, non-school category; `false` = orphan |
+
+The 200-candidate text scan still projects only the four text fields — the extra fields are paid for
+the returned dishes only. Never adds, drops or reorders a dish (orphan filtering is a separate,
+deferred change). A failed re-read is logged `menu search: dish fields skipped` and the store's dishes
+go out as before, without the fields. No cache (the search is not cached). Tests:
+`test/integration/menu-search-dish-fields.js`.
+
+**Flag** `isSearchDishPhotosEnabled` on the central platform config document, public through
+`SHOOFI_CONFIG_PUBLIC_FIELDS` (`routes/store.js`; `test/integration/config-home-layout-flags.js`),
+switch under Settings → Shoofi (delivery-web `ShoofiSettings.tsx`, `tr()` labels), default **off**.
+No server endpoint reads it: the server always sends the fields.
+
+**App** (`shoofi-app` `components/search/DishResults.tsx`, the full results of
+`screens/SearchScreen.tsx`, shown as soon as a search answers while the customer types — no Enter
+needed (shoofi-app#194; Enter only adds the word to recents); the redesign arrived in shoofi-app#188). Off: store rows only, and no
+`GET /api/menu` is fetched for search. On: a per-store carousel built from the server fields; a
+store's `GET /api/menu` is fetched (once per session, 4 at a time) only when one of its dishes has no
+`price` (older server) or `onMenu: false`, and then the menu dish wins — the orphan twin is swapped
+for the menu dish of the same `nameHE`, or dropped. Test: `__tests__/components/search-dish-results.test.tsx`.
+
+## 7p. Store cover, product photo, store logo + category icon «צור בעזרת AI» (admin)
+**Why:** support made store covers by hand in ChatGPT (operations, 2026-12-07). Owner 2026-12-16: the
+**creator's rules** own the cover, not the guide page. Rules proven in 4 test rounds on prod stores
+(24 renders). **Server:** `services/catalog/image-generate.js` + `image-generate-{photos,backgrounds,
+prompts,review,look,colours,english}.js` + `services/catalog/cover-rules.js`, `routes/catalog-image-generate.js`, repo doc `docs/catalog-image-generate.md`.
+The rules text: the cover's in `services/catalog/cover-rules.js` (2026-12-18 — ONE source: the
+drawing prompt, the reviewer's checks and knowledge.md's "Store cover", which `section()` renders from
+it; prompts pinned byte for byte by `test/fixtures/catalog-cover-prompts.json`; a rule's `draw` may
+give several lines or none); `services/marketing/creative/knowledge.md` › "Product photo" /
+"Category icon" / "Store logo" (all left out of the director's `knowledge()`). **Admin:** `views/admin/catalog-image/`
+(`CoverDialog`, `ProductImageDialog`, `MenuLookPanel`, `LogoDialog`, `ImageTakes`, `previews`, `CatalogImageDialog` = icon only),
+opened from `stores/StoreForm.tsx`, `Products.tsx` (each card) and `AddCategory.tsx`.
+
+| Route (`/api/admin/catalog-image`) | Body | What it does |
+|---|---|---|
+| `GET /cover/options/:appName` | none | name, logo, `currentCover` (`cover_sliders[0]`), `readiness {ok, hasLogo, withPhoto, need:10}`, dishes, `backgrounds`, `suggestedBackgrounds` |
+| `POST /cover` | `{ appName, productIds?, background?, avoidBackgrounds? }` | 2 takes, 16:9, 2 different backgrounds; 409 `not_ready` + readiness |
+| `GET /product/options/:appName/:productId` | none | `{ product, hasRealPhoto, style: photo\|packshot, menuLook, needsLook, backgrounds }` |
+| `POST /product` | `{ appName, productId }` | 2 takes, 4:3, from the product's real photo, on the store's menu look; 409 `no_photo` / `no_menu_look` |
+| `GET /logo/options/:appName` | none | `{ store, logo: {url}\|null }` |
+| `POST /logo` | `{ appName }` | 2 takes, 1:1, of the SAME logo cleaned up; 409 `no_logo` |
+| `POST /menu-look/detect` | `{ appName }` | one vision call over ≤ 8 of the store's real photos → `{ uniform, share, sampled, description, example }`; saves nothing |
+| `PUT /menu-look` | `{ appName, source: store, description, exampleProductId }` or `{ appName, source: catalogue, background }` | saves `stores.menuLook` |
+| `DELETE /menu-look/:appName` | none | forgets it |
+| `POST /:id/use` | `{ assetId }` | staff used the take; a product take may become the look's example |
+| `POST /:id/edit` | `{ assetId, change }` (≤ 300 chars) | a NEW job, one take: image-to-image of that take + the dish photos; the change translated to English first |
+| `POST /category-icon` | `{ series, category, description, referenceUrl, categoryId? }` | the guide's icon prompt, the name and description in English, 1:1; reviewed against knowledge.md "Category icon" (2026-12-18), never auto-fixed |
+| `GET /:id` | none | `status, waiting, reviewing, imageUrl, bestAssetId, takes[{assetId, status, imageUrl, background, review}]` |
+| `GET /:id/file?asset=` | none | the take's bytes (default: the best) |
+
+Gate: `master, admin, manager, senior, operator, editor` (credits).
+
+- **No database text in an image prompt** (test 2026-12-18: `the real logo of "<store name>"` made
+  the model rewrite the logo's letters to the DB spelling; without the name, 0 letters changed). A
+  quoted value is something the model DRAWS. Cover: no dish name — "1. The MAIN dish: a real dish of
+  the restaurant…", "the dish in image 1 (the main dish)" (the name only picks the angle, in code,
+  `isTall`). Product: no item name — "the store's real photo of the item" (a name beside "the
+  packaging print stays" risked it printed on the packaging). Logo: no store name. Staff's words —
+  an edit's `change`, an icon's `category` + `description` — go through
+  `image-generate-english.js toEnglish` first: one `MODELS.fast` call on the API key (never the bridge
+  queue), "marketing catalog image translate" (the marketing AI budget), bounded by `TIMEOUT_MS =
+  8000`, the start waits for it; already-English text makes no call. No key / too slow / error /
+  Hebrew-Arabic left outside "quotes" → null → staff's own words in quotes + "These words describe the
+  change; never write them, or any text, in the picture" (logo / product edit: "never write them in
+  the picture" — they keep their own letters / print; an icon: "never write their words"). Rows keep
+  `input.change` + `input.changeEn` (null when untranslated) and an icon's `input.english`. The
+  REVIEWER still gets every name (it judges, it does not draw). No exact geometry in the product
+  prompt (the model does not keep percentages): "generous space around it", reviewer the same.
+  Tests stub `deps.translate` and `deps.logoColours` — never the network.
+
+- **Cover gate** (`image-generate-photos.js`, `COVER_NEED = 10`): a logo AND ≥ 10 products the
+  customer menu would show with a REAL photo — `references.js offered()` + `img[0].uri` that is not
+  the store logo (the app's compare: timestamp prefix and " (1)" stripped) + a `supportedCategoryIds`
+  in a visible, non-school category (as `applyLiveMenu`). Prod 2026-12-16: 230 of 268 stores with a
+  logo pass.
+- **Cover rules** (`cover-rules.js`, the one source): EXACTLY N dishes (3–4) one of each — a dish includes the small side bowls in its photo, once each (reviewer: dropped → missing_dish, doubled → duplicate, both fixable); full and balanced over the
+  whole frame, no forced empty corners (owner); each dish in its own fixed place by image number (`cover-rules.js COVER_LAYOUTS`: triangle for 3, diamond for 4, one layout per take, no three on one line, said only positively — 2026-12-18: "one behind, one in front of the middle" plus "not a diagonal" gave 2 of 4 covers in a row); main dish whole near the
+  middle; no text incl. the real packaging's print (the model copies labels) — the prompt says it as its own line, "the one thing that changes from the photos": paper liners / wrappers / boxes redrawn as plain white paper, a flag pick as a bare wooden pick (2026-12-18: as a tail on "keeps exactly its serving dish" it lost, printed paper copied 2 of 2); the logo is NEVER
+  attached to the image model (2026-12-18; it was a "colour hint, never draw it" style image) — the
+  app draws it on top; `image-generate-colours.js logoColours` reads the logo from the CDN (5 s) and
+  names its 2–3 main colours in WORDS (white ignored, never hex) → "Colour mood: the restaurant's own
+  colours are deep red and cream — gently, in the light or a small accent"; none read → no line, the
+  cover still starts; `input.logoColours` on the row. The gate still needs a logo. Dishes: `references.candidates(..., { keepDesserts })` — a store
+  that `mostlyDesserts` keeps its desserts (the banner picker skips them).
+- **Backgrounds** (`image-generate-backgrounds.js`, 12): the 2 takes get 2 different ones; skips
+  those of the last 60 days' cover rows of stores sharing `supportedCities` or `categoryIds` (and
+  the store's own), then food fit, least used, a stable per-store hash. Owner: never the same
+  table across many stores.
+- **Review** (`image-generate-review.js`; a category icon too since 2026-12-18 — codes `icon_subject` /
+  `icon_style`, `AUTO_FIX_KINDS` = cover, product): `renders.finish` calls `afterRender` for
+  `what: "catalog-image"` (not awaited) — one vision call per take with the dish photos; counts
+  dishes both ways (a wrong count is never a pass), fidelity, any letters, depth, balance, main
+  dish. `asset.review {verdict pass|fail|unreviewed, score, problems[{code, note_he}], dishCount, fixable, fix}`.
+  No key / failure → `unreviewed`; > 3 min → unreviewed. **Auto-fix** (2026-12-17): a fail the
+  reviewer marks `fixable` (only `FIXABLE` codes: an extra/doubled item, printed words, one dish unlike
+  its photo, a missing dish) gets ONE edit on the same row (`autoFix`, asset `fixOf`), reviewed again;
+  never a fix of a fix or of a staff edit; budget + bridge checked. The poll shows the fix in place
+  (`shownTakes`: `fixing`, `autoFixed`, `fixedProblems`); a failed fix never fails the job. Layout
+  problems get no auto-fix. Proven on 2 real takes (35→86, 62→88). Tuned 2026-12-16 on 6 real
+  takes: all 3 known fails caught; a side dish cut by the edge is right. A PRODUCT take is checked
+  against its original + the store's look example: a changed vessel (`not_the_dish`) or an item cut
+  by the edge (`not_centred`) fails (2026-12-17: the reviewer had passed both).
+- **Product photo**: only from a real photo; packshot (solid white, own label kept) when the store's
+  own DB has `store {id:1}.hasGeneralCategories` + a visible `general-categories` row, else a food
+  photo. The admin saves a take through `POST /api/admin/product/update` (`img` file only), then
+  `POST /:id/use`. Same vessel as the photo; never cut by the edge, generous space around it (no
+  "60%": prompt, reviewer check 2 and knowledge.md say the same words). **The store's own packaging print
+  stays** (owner 2026-12-17, "keep the cup print") — prompt, review, edit and auto-fix of a product;
+  a cover still has none.
+- **Menu look** (`image-generate-look.js`, owner 2026-12-17: products of one store must not each
+  get a different background). `shoofi.stores.menuLook = { source: store|catalogue, background,
+  description, exampleProductId, exampleUrl, exampleJobId, setAt, setBy }` — the ONLY store write
+  of this feature. `store`: ≥ 75% of a sample of 8 real photos share one look (detect; staff
+  confirm); the example is the store's own photo, its URL built from the product id. `catalogue`:
+  ONE background from the cover catalogue; the first used take becomes the example (`markUsed`,
+  only for the look it was drawn on — `job.input.lookSetAt`). A food photo without a look → 409
+  `no_menu_look`; a packshot needs none. Each take: the look's description as its setting line +
+  the example as a style reference (id `look`, after the product; not when it IS the product's
+  photo); edits and fixes carry it. Reviewer check 5: another surface fails (`background`,
+  fixable). Prod read 2026-12-17: Burgerina 7/8 uniform (white studio), Beiruti and Qashtuta 3/8.
+- **Store logo** (owner 2026-12-17: "clean up the existing logo" — never a new one; «השתמש» replaces
+  the store logo). Kind `logo`, from `references.logoUrl(stores.storeLogo)` only (no logo → 409
+  `no_logo`); reference id `original-logo` (`LOGO_REF`), carried by edits and auto-fixes. Prompt: ONLY
+  the store's name and its symbol (owner 2026-12-18), the name's letters copied as drawn shapes from
+  the image; phone numbers, WhatsApp / Instagram / Facebook handles, addresses, hours, taglines and
+  "what we sell" lines REMOVED (unreadable at 44–56 pt). **No store name in the prompt** (the model
+  copied the DB spelling into the logo). **Size and centring in code** — `services/catalog/logo-layout.js`
+  `fitToCircle`, called from `renders.finish` for kind `logo` before upload and review: white 2048
+  square, every logo pixel inside the centred 80% circle (the app: 44–56 pt circle on a white plate,
+  `components/store-logo-style.ts`; a rounded square on the store page). Reviewer: the real logo
+  FLATTENED ON WHITE at 1024 px (`logoReference` — the shared small-JPEG path turns a transparent PNG
+  black), then the take; `logo_text`, `logo_changed` and `logo_empty` (an empty half inside the ring)
+  are NOT in `FIXABLE` (a new drawing); a leftover phone / handle / tagline `text` and `background`
+  are fixable; removing those lines and the size in the frame never fail. Edits and fixes say "apart
+  from what the change names, keep everything else" — never "same positions / frame", which made a
+  paid move/resize edit come back unchanged. The admin's logo field gets the file like a picked one (green ring, «בטל» restores);
+  the store form's save (`/api/shoofiAdmin/store/update/:id`, field `logo`) writes `storeLogo`.
+  Test round 2026-12-18 (4 real prod logos, before the name-only rule): letters 8/8 kept, 2/8 passed,
+  5 of 6 fails auto-fixable. Not yet run through the admin.
+- **Replacing a cover**: customers only ever see `cover_sliders[0]`. «השתמש» sends
+  `existing_cover_sliders` = every cover but the first + `new_covers_first=1`, so the store save
+  (`services/catalog/cover-order.js`) puts the upload FIRST. Without the flag new uploads go last;
+  an absent `existing_cover_sliders` still keeps every cover.
+- **The render is a marketing render**: `shoofi.marketingGenerations` `what: "catalog-image"`,
+  budget `images: <takes>`, credits in `aiUsage`, not kept in «יצירות», 30-day TTL, 503
+  `no_renderer` with no bridge. Nothing is written to the catalog by these routes.
+- **How the app shows them** (shoofi-app, read from code 2026-12-16): every cover use reads
+  `cover_sliders[0]` (the carousel is commented out); boxes ≈ 2:1 store page (info card over the
+  bottom 30%, back button top-right, 74 pt logo bottom-left), 1.8:1 store cards (badges top-right,
+  logo circle bottom-left), 3.6:1 order headers; all `cover`-cropped; the app never asks for more
+  than the 640 px variant. A product photo is `img[0]` only, cropped 1:1 in menu rows with "+",
+  count, `-X%` and «אין במלאי» on the four corners; general-category stores show it `contain` on white.
+
+## 7q. The chat's free-style turns (CORE invariant 37)
+
+**After an order** (shoofi-app `fix/for-you-group-and-options`, 2026-12-15): checkout's success
+(`hooks/checkout/use-checkout-submit.ts`, next to the family-dish bookkeeping) calls
+`forYouStore.orderPlaced()` — a used conversation ends with one line, `order_placed`, and the
+actions `order_track` («وين طلبي؟») / `order_new_chat` («محادثة جديدة»); the walk, `forPerson`
+and filters are cleared; the next open adds the opener under it (`consumeAfterOrder`). Adding
+from the chat while `ordersStore.activeOrders` is non-empty says `new_order_note` once per
+conversation. «وين طلبي؟» and browse leave the chat first (minimized, or closed without
+minimize) — `navigate("MainTabs")` from the chat used to push a second MainTabs over the open
+chat and hide the Shoofi button. The header's «محادثة جديدة» (`for-you-new-chat`) starts over
+with the cart kept.
+shoofi-server `fix/for-you-chat-real-prompts` (open) and `feat/for-you-chat-freestyle` (open, stacked on
+it); full contract in shoofi-server `docs/for-you.md` › "What a message is, before it is searched" and
+"Free-style messages". Tests `test/integration/for-you-real-prompts.js` (79 real customer messages of
+2026-12-14), `test/integration/for-you-freestyle.js`. Rules path only, behind the For-you gate.
+
+| Turn | Detected by | Reply | Reads |
+|---|---|---|---|
+| help topic | `chat-intent.js` `helpTopic` (narrow phrases) | `help_topic { topic }`, no cards | nothing |
+| content-free | `suggest.js` `isContentFree` (only fillers / small talk) | the opener | as the opener |
+| reorder | `reorder.js` `reorderIntent` («نفس الطلب الأخير», «وجبتي المفضلة», «سلتي الأسبوعية») | `reorder_last { kind, count }` + `reorder`, or `reorder_none { kind, login? }` | `customers.orders[]` (15 newest) → store `orders` (completed, 3 newest); `shoofi.savedCarts` (5 newest, `active != false`) |
+| groceries | `grocery.js` (`groceryIntent`, `looksLikeGroceryList`, a single word that matched no food) | `grocery_list { found, of, store }` + `grocery`, `grocery_none { items }`, `grocery_ask {}` | one `distinct` on `{storeKind, appName}`, one index query (≤ 12 items, ≤ 3000 rows), the top 3 stores live-checked |
+| budget | `chat-turn.js` `parseTurn` (an amount with a currency / after a price word, ₪5–2000) | `budget_results { maxPrice, sort, cheaper?, was? }` / `budget_none { maxPrice, sort, cheapest }` | the candidates, live prices |
+| group | `parseTurn` («ل 5 اشخاص», 1–30) | nothing named to eat and no `group` answer → `group_ask { people }`, no cards (`needsGroupAsk`); else `group_bundle { people, perPerson, total, built, withSide, store }` + `bundle`, or `group_none { people }`; the bundle uses ready dishes first (a `hasRequiredOptions` dish or side only when the store has nothing ready; `bundle.needsChoice` counts what still needs a choice) and a store with `needsChoice: 0` wins | `group_ask`: nothing; else ≤ 4 stores; a side query on `course: side` / `dishType: side\|salad` ≤ ₪25 |
+| follow-up | `chat-filters.js` `mergeFilters` («ارخص», «بدون بصل», «اشي ثاني», «للعيلة») | the same codes; `more_none` when nothing unseen is left | the conversation's `filters` |
+| others | `chat-turn.js` `OTHERS_WORDS` («غير هدول», «غيرهم», «محلات ثانية», «חנויות אחרות») — `more` even with a dish in the message («ملان محلات برجر غير هدول» → «برجر»); a store word sets `otherStores` | the dish's codes over dishes not in `seen`; with `otherStores` the stores `seen` came from leave too, back in when no other store matches (trace `otherStores: "none_left"`) | the candidates |
+| best | `chat-turn.js` `BEST_WORDS` («مين عليه تقييم اعلى؟», «شو الاحسن؟», «احسن برجر», «הכי טוב») → `best` | `best_rated` (first card rated) or `popular_near_you`: `suggest-service.js` `byRating` over 60 ranked dishes — one per store, rated stores (`store-rating.js`, ≥ 10 rated orders) first by a weighted score (average pulled to the area mean by `RATING_PRIOR` = 100 ratings), card reason `rated { rating, count }`; `seen` not applied; nothing asked yet → `popular`; never sent to Claude | the candidates + the cached rating map |
+| show more | the app's «عرض المزيد» tile, `{ page: true, shown, filters }` (`shown` ≤ 400) — only under a reply with `hasMore` (`text_results` / `without_results`) | the next 12 of the same conditions, none of `shown`, appended to that row; a later page fills from the stores left (`fillPage`); nothing new → `page_end` (`hasMore: false`) | the candidates |
+
+**`understood`** = `{ filters: { text?, displayText?, dish?, maxPrice?, sort?: "price_asc", people?,
+group?: "same", exclude?: string[], attrs?: string[], store?, shownMin? }, chips: [{ key, label_ar, label_he,
+filtersWithout }] }`. `shownMin` is the cheapest card of the reply («ارخص» goes under it next). The app
+(`components/for-you/UnderstoodChips.tsx`) draws the chips above the newest reply's cards; only the newest
+are removable.
+
+**Lists in the app** (`components/for-you/ChatLinesCard.tsx` + `ChatLinesMessage.tsx`,
+`helpers/chat-lines.ts`, `hooks/useChatLines.ts`): a reorder, a group bundle or a grocery list is ONE card;
+every line is resolved against the store's menu today (`hooks/reorderHelpers`, the order history's
+"order again" resolver) and shown as `ok` / `changed` (a choice it had is gone) / `choose` (opens the dish
+sheet) / `missing` (not sold / out of stock) / `not_found` (a grocery word with no product); the ticked
+lines are added through `addProductToCartForStore`, then the cart opens and what was left out is said.
+
+**The group walk in the app** (`hooks/useChatGroupOrder.ts`, `helpers/chat-group.ts`; CORE invariant
+37): `group_ask` gets the chips `group_same` / `group_each`. Each person: `group_person { count, of }`
+with `group_popular` (mode `popular`), `group_usual` (mode `usual`), `group_for:<id>` (mode `opener` +
+`forPerson` for that request only — `forYouStore.ask` input `forPerson`), `group_skip`, and from person
+2 `group_done`; free text is that person's search (`askText` adds `store` once locked). The first add
+says `group_locked { stores }`; a card of another store → `group_other_store { stores }` and nothing
+added (`useChatAddToCart` hook `canAdd`); `onAdded` takes the turn (no cross-sell, no «لمين هاد؟»).
+End: `group_summary { people, list, total }` + `group_cart` (opens the cart), or
+`group_summary_empty`. Lines are the picks still in the cart (`findAddedLine`).
+
+**Index cost on prod** (read-only counts, 2026-12-15): 12 grocery stores ≈ +10,500 index rows (5,860 food
+rows today, ~620 B each).
+
+## 7r. Proactive nudges (CORE invariant 38)
+shoofi-server #849 (merged 2026-12-15), full contract `docs/proactive-nudges.md`. Tests
+`test/integration/proactive-*.js`.
+
+- Switches in the admin: Settings → Shoofi (delivery-web `ShoofiSettings.tsx`, `tr()` labels, after the
+  For You bubble switches): `isProactiveEnabled`, `isProactiveForAll`, `isProactivePushEnabled`,
+  `isSavedCartsEnabled`, `isSavedCartsForAll`, all default off; saved through the generic
+  `POST /api/shoofiAdmin/store/update` on the `shoofi` store doc. The numbers (`proactiveNudgeConfig`)
+  still have no screen.
+
+- `GET /api/nudges?lat=&lng=` → `{ nudges: [{ id, kind, priority, params }] }` (≤ 2, highest priority first,
+  one per store; 400 without a valid location; any failure `{ nudges: [] }`).
+  `POST /api/nudges/:id/event { event: seen|tapped|dismissed|never }` → 204 (400 bad id / event, 404 a
+  nudge never served or pushed to this customer). Both `auth.required` + customer app-type only.
+- Kinds (priority): `weekly_cart` (100, a `savedCarts` weekly cart on its day/hour; may carry `opensAt`),
+  `usual_time` (80, a habits slot ±90 min at a store with ≥ 3 completed orders), `deal` (60, a running
+  promotion or store-scoped promotable coupon at a store ordered from ≥ 2× in 60 d), `store_open` (40, a
+  favourite store became orderable). Ids are deterministic: `<kind>~<part>~<part>`.
+- In-app: a nudge shown ≤ 2 times; `dismissed` twice → the kind off 30 days; `never` → the kind off for
+  good, in-app and push.
+- Collections (central `shoofi`, keyed by the customer id string): `customerHabits` (rebuilt nightly),
+  `proactiveNudgeStates` (TTL 120 d on `updatedAt`), `proactiveNudgePrefs`, `proactivePushes` (every push
+  decision, TTL 120 d on `at`; skip reasons listed in the server doc), `proactiveStoreStates`.
+- Push payload `data: { type: "nudge", nudgeId, kind, appName, savedCartId? }`; copy in
+  `services/proactive/copy.js PUSH_COPY`, the customer's stored `language`.
+- **App** (`feat/for-you-chat-freestyle`): `stores/nudges` (+ app-only kinds `weekly_offer` — the saved-cart
+  offer — and `abandoned_cart`, a cart left 30+ min, once per cart), `hooks/useNudges.ts`,
+  `components/for-you/NudgeCard.tsx`, `NudgesLoader.tsx`. The cards live in the chat's «اقتراحات إلك» tab
+  (owner's call 2026-12-15: not on home); the Shoofi button on home (`components/ai-helper/AiHelperFab.tsx`)
+  and the minimized bubble carry a red count of unseen ones; a tap opens the chat on that tab. A push tap
+  routes through `utils/open-nudge-from-push.ts` (from `hooks/use-notifications.ts`) and posts `tapped`.
+
+## 7s. Saved carts — the weekly cart and favourite meals (CORE invariant 38)
+shoofi-server `feat/saved-carts` (open 2026-12-15), full contract `docs/saved-carts.md`. Tests
+`test/integration/saved-carts.js`.
+
+- Routes (`auth.required` + customer app-type only; off for the caller → GET `{ carts: [] }`, offer
+  `offer: false`, writes `403 SAVED_CARTS_OFF`): `GET/POST /api/saved-carts`, `PATCH/DELETE
+  /api/saved-carts/:id`, `POST /api/saved-carts/:id/used`, `GET /api/saved-carts/offer`,
+  `POST /api/saved-carts/offer/answer`.
+- `shoofi.savedCarts { customerId (string), kind: weekly|favorite_meal, appName, name, items (the order's
+  lines exactly), itemsPreview, day 0–6|null, hour 9–21|null, active, remind, sourceOrderId, source:
+  offer|repeat|manual, store {name_ar,name_he}, createdAt, updatedAt, lastUsedAt, lastRemindedAt }`;
+  unique partial `weekly_one_per_store` on `{customerId, appName}` for `kind: "weekly"`; ≤ 10 favourites
+  (`409 FAVORITES_LIMIT`). `shoofi.savedCartOffers` one row per (customer, store, order).
+- Only a completed order (`COMPLETED_STATUSES`) of the caller, read from the store db
+  (`409 ORDER_NOT_COMPLETED`, `400 ORDER_NOT_SAVABLE` for school / empty, `404 STORE_NOT_FOUND` for an
+  unknown `appName` — no db handle is created).
+- The weekly offer: a grocery store (`store-kind.js`), and > 3 distinct products or completed orders in 3
+  of the last 4 Israel weeks; no active weekly cart there, no offer there in 30 days, < 2 declines. With
+  no query it judges the latest completed order of the last 3 days (≤ 5 store reads).
+- **App**: `screens/saved-carts/` (Account › «سلتي الأسبوعية ووجباتي»: order again through the chat,
+  reminder day / switch, delete), `components/saved-carts/SaveFavoriteButton.tsx` on a received order
+  (not a school order). Re-ordering goes through the chat's lines card (§7q), never straight to the cart.
 
 ## 8. Cross-repo consumers (inferred from endpoint surface — not verified against client repos)
 - **Customer app** (`shoofi-app`/`shoofi-shopping`): `GET /api/menu`, `/api/menu/mock`, `/api/menu/search`, `/api/category/general/all`, `/api/getTranslations`, `/api/global-search`; listens for `menu_refresh`; sends `x-client-features: combo` from the bundle that renders combos (§6b). "For you":

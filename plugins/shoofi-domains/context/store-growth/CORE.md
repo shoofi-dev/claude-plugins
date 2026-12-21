@@ -1,6 +1,6 @@
 ---
 domain: store-growth
-last-verified: shoofi-server@main 57f9403a (#722 merged) + shoofi-partner@main 46bf4755 (#129 merged) + shoofi-delivery-web@main c0848284 (#470 merged) / 2026-11-29 (the partner inbox «رسائل شوفي», invariants 1-13, the owner's decisions of 2026-11-29 incl. the reminder / envelope / read-per-owner answers; all three code PRs merged 2026-11-29)
+last-verified: shoofi-server@origin/main 02425135 / 2026-12-18 (Planned: a cover / logo suggestion points to the creator's gate); shoofi-server@main 57f9403a (#722 merged) + shoofi-partner@main 46bf4755 (#129 merged) + shoofi-delivery-web@main c0848284 (#470 merged) / 2026-11-29 (the partner inbox «رسائل شوفي», invariants 1-13, the owner's decisions of 2026-11-29 incl. the reminder / envelope / read-per-owner answers; all three code PRs merged 2026-11-29)
 scope: full-stack (shoofi-server + shoofi-partner + shoofi-delivery-web)
 reference: ./reference.md   # route shapes, files per repo, admin roles, partner entry points
 ---
@@ -55,7 +55,7 @@ The server contract is shoofi-server `docs/partner-messages.md`. Read it before 
     deadline}.
   - Audience: `audience {mode: all|stores, appNames?}`, and `resolvedAppNames` (`[]` while a
     draft, frozen at send).
-  - Flags and life: `pinned`, `push`, `status` draft|sent|archived, `source` admin|growth-agent,
+  - Flags and life: `pinned`, `push`, `status` draft|sent|archived, `source` admin|growth-agent|ad-packages,
     `sentAt`, `expiresAt`, `archivedAt`.
   - Who and what happened: `createdBy`, `sentBy`, `createdAt`, `updatedAt`, `pushStats`
     null|{tokens, sent, failed, skippedSandbox}, and `reminderLog` (the last 10 reminder runs:
@@ -128,9 +128,10 @@ The server contract is shoofi-server `docs/partner-messages.md`. Read it before 
    draft with the patch and validates the whole result, so a PATCH can never leave a shape that
    create would have refused. Archive is idempotent and takes the message off every tablet.
 10. **`source` and `createdBy` come from the caller, never from the body.** The admin routes
-    create with `source: "admin"` and `createdBy` from `req.auth`. `growth-agent` is accepted only
-    when the service is called directly (`createDraft(db, body, auth, { source })`). No route
-    takes it yet. There are no billing or plan fields.
+    create with `source: "admin"` and `createdBy` from `req.auth`. `growth-agent` and `ad-packages`
+    are set only when the service is called directly (`createDraft(db, body, auth, { source })`).
+    `ad-packages` (since 2026-12-21): a package's end report, drafted by the packages cron to the one
+    store (no `createdBy`) and sent only when a person approves it (ad-packages CORE invariant 8). There are no billing or plan fields.
 11. **The index build never gates a write.** `ensurePartnerMessageIndexes(db)` starts at boot
     (`DatabaseInitializationService`) and is kicked, never awaited, by every writer. There is ONE
     shared promise per db (a WeakMap). A failed build is forgotten (`builds.delete(db)`), logged,
@@ -262,6 +263,12 @@ built and do not invent its details.
 - **The Shoofi team approves** each suggestion, and it is sent to the store **through this
   inbox**. Such messages will carry `source: "growth-agent"` (invariant 10).
 - **Free for now, sold to stores as a service later.** `source` exists for that split.
+- **A suggestion about a store's cover, product photos or logo points to the creator** (verified on shoofi-server
+  main 2026-12-18): a new cover is «צור בעזרת AI» on the admin's store screen, which needs a logo AND ≥ 10 sellable
+  products with a real photo (`services/catalog/image-generate.js`, 409 `not_ready`; menu-catalog reference §7p) — a
+  store below that gate is told to add its logo / dish photos first. The logo itself is never drawn (an AI clean-up of
+  the real logo is an open server PR, not on main). Any marketing picture is «צור»'s — shoofi-operators
+  marketing-manager CORE §4g.
 
 ## Definition of done
 Follow `_shared-guardrails.md` §7.

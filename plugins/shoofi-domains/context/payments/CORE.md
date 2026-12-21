@@ -1,6 +1,6 @@
 ---
 domain: payments
-last-verified: shoofi-server@fix/HIGH-RISK-hyp-connect-retry / 2026-11-29 (invariant 15: retry an HYP call only before the TLS handshake; Known status: DO egress IPs failing TLS to HYP); shoofi-server@fix/HIGH-RISK-percentage-coupon-store-billing / 2026-11-22 (Who a coupon applies to → stores: resolveCartStores, typed store-scoped codes now apply, twin legs); shoofi-server@fix/j5-token-hold-release / 2026-11-20 (invariant 13: a J5 hold HYP refuses to release — getToken retry on 920, hourly retry, expired after the hold window, money summary carries the held amount, HQ check hold-release-refused; Known status: plaintext CVV also sat on orders + orderFlowEvents until 2026-08-13, scripts/scrub-stored-cvv.js); shoofi-server@fix/coupon-draft-customer-area / 2026-11-17 (Who a coupon applies to: supportedCities = the store's pickup zone, supportedAreas = the customer's route); shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12 (Kopa till money: payments / refunds need an open till session, ref §6b); shoofi-server@feat/kopa-phase1 (phase 4d, uncommitted) / 2026-11-12 (Kopa till money section — bookkeeping only; ref §6b); shoofi-server@fix/invoice-retry-twin-aware / 2026-11-06 (invariant 10 — documents fixed at capture, twin-aware retry, `invoicesHeld`; ref §6 addRefund removed); shoofi-server@fix/remove-twin-mixed-vat-guard / 2026-11-02 (invariant 9 — twin mixed VAT pairs allowed, accounting only on the store doc); shoofi-server@feat/coupon-detail-link / 2026-10-30 (public coupon page); shoofi-server@fed9fee3 (feat/coupon-fixed-delivery-price) / 2026-10-26
+last-verified: shoofi-server@fix/free-delivery-coupon-headline / 2026-12-10 (public coupon page: labelledFreeDelivery); shoofi-server@fix/HIGH-RISK-hyp-connect-retry / 2026-11-29 (invariant 15: retry an HYP call only before the TLS handshake; Known status: DO egress IPs failing TLS to HYP); shoofi-server@fix/HIGH-RISK-percentage-coupon-store-billing / 2026-11-22 (Who a coupon applies to → stores: resolveCartStores, typed store-scoped codes now apply, twin legs); shoofi-server@fix/j5-token-hold-release / 2026-11-20 (invariant 13: a J5 hold HYP refuses to release — getToken retry on 920, hourly retry, expired after the hold window, money summary carries the held amount, HQ check hold-release-refused; Known status: plaintext CVV also sat on orders + orderFlowEvents until 2026-08-13, scripts/scrub-stored-cvv.js); shoofi-server@fix/coupon-draft-customer-area / 2026-11-17 (Who a coupon applies to: supportedCities = the store's pickup zone, supportedAreas = the customer's route); shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12 (Kopa till money: payments / refunds need an open till session, ref §6b); shoofi-server@feat/kopa-phase1 (phase 4d, uncommitted) / 2026-11-12 (Kopa till money section — bookkeeping only; ref §6b); shoofi-server@fix/invoice-retry-twin-aware / 2026-11-06 (invariant 10 — documents fixed at capture, twin-aware retry, `invoicesHeld`; ref §6 addRefund removed); shoofi-server@fix/remove-twin-mixed-vat-guard / 2026-11-02 (invariant 9 — twin mixed VAT pairs allowed, accounting only on the store doc); shoofi-server@feat/coupon-detail-link / 2026-10-30 (public coupon page); shoofi-server@fed9fee3 (feat/coupon-fixed-delivery-price) / 2026-10-26
 scope: shoofi-server + shoofi-app (customer checkout)
 reference: ./reference.md   # provider details, flows, data model, client payment UI
 ---
@@ -378,7 +378,7 @@ claimed, applied or recorded, and checkout applies coupons exactly as before.
   `shoofi.translations`; a key with no row is dropped, plain text kept), `type`, `discountType`,
   `value` (null for `free_delivery` / `delivery_price`: not an amount off), `maxDiscount`,
   `deliveryPrice`, `minOrderAmount`, `delivery` (`none|free|discount|fixed_price|included`),
-  `start`, `end`, `status` (`active|upcoming`), `activeHours`, `isForNewUser`, `redemption`
+  `labelledFreeDelivery`, `start`, `end`, `status` (`active|upcoming`), `activeHours`, `isForNewUser`, `redemption`
   (`{mode:'auto'}` with NO code, or `{mode:'code', code}`), `allStores`, `stores[]`
   (`_id, appName, name_ar, name_he, logoUri, coverUri, isOpen, isBusy, isComingSoon`) and
   `restrictions` (categories / products / areas as booleans only). Never spread the coupon
@@ -398,6 +398,12 @@ claimed, applied or recorded, and checkout applies coupons exactly as before.
 - **`delivery: 'free'`** for `free_delivery`, or `isFreeDelivery` on an AUTO-applied delivery
   coupon (the scorer gives the whole fee). A TYPED `isFreeDelivery` code is priced by
   `computeCouponDiscount` (`value` off), so the page calls it a `discount`.
+- **`labelledFreeDelivery`** (2026-12-10): a `fixed_amount` delivery `discount` whose title key
+  (`nameForStore` / `storeTagName` / `nameForCheckout`) is `free-delivery` or `delivery-free…`.
+  Stores fund free delivery this way ON PURPOSE (VAPEGO S2AN4DKB / GYRSDMUU: ₪40 off, store pays
+  100%): a fixed amount caps what the store is billed, where `isFreeDelivery` would cover any fee.
+  The app heads such a page «توصيل مجاني» with «التوصيل مجاني لحد ₪X» as a condition, instead of
+  «خصم ₪X على التوصيل» under a «توصيل مجاني» title. Pricing is unchanged: the flag is wording only.
 - Residual exposure: a code-entered public coupon's code is readable by anyone holding its id.
   Accepted: the coupon is public by definition, and `/api/coupons/active` already returns whole
   public auto-apply documents without auth.

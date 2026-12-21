@@ -7,7 +7,7 @@
  * clear of the right-hand rail, so text blocks sit in x 80..860 (centre 470).
  */
 (() => {
-  const SAFE = { x: 80, w: 780, top: 260, bottom: 1440 };
+  const SAFE = { x: 80, w: 780, top: 270, bottom: 1440 };
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // Words in **double stars** get the lime highlight.
   // A number, price or Latin word keeps its own left-to-right order inside the Arabic line

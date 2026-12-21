@@ -1,11 +1,38 @@
 ---
 operator: competitive-intel
 class: B (operator / department head — ships decisions, not code)
-last-verified: shoofi-delivery-web@main + shoofi-server@main / 2026-09-24
+last-verified: shoofi-delivery-web@main + shoofi-server@main / 2026-09-24; shoofi-server@origin/main 02425135 / 2026-12-18 (§9 where the watch goes, the creator's field styles)
 scope: reads Haat + Tira Eat public/internal endpoints; reads shoofi-server data; writes briefs
 ---
 
 # Competitive Intelligence — CORE (always read)
+
+<!-- marketing-hierarchy:start — the same block in every marketing operator's CORE; scripts/ci-check.js fails when one differs -->
+> **The marketing hierarchy** (owner mandate 2026-12-18; written down 2026-12-19)
+> - **The CMO decides** — `shoofi-operators:marketing-manager`, the one marketing head. Every marketing ask enters there.
+> - **Under the CMO:** `social-marketing` (the week's posts), `packages-manager` (the packages sold to stores) and the
+>   `creative-director` (the rubric). The CMO opens their tickets; their questions go to the CMO first.
+> - **An input, not a decider:** `competitive-intel` briefs the CMO on Haat / Tira Eat; it never makes our content.
+> - **«צור» is the only maker of pictures** (the server's creator, marketing-manager CORE §4g). No agent draws; an
+>   agent describes the picture, «צור» makes it. Videos: the `promo-reel` / `guided-reel` skills, through the CMO.
+> - **The creative-director owns the rubric**; the server's set judge runs it on every piece before a person sees it.
+>
+> **The rules live in the brand book** — [brand-book.md](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md),
+> read from shoofi-server main. This file links to it and never restates it.
+> The goal: [«The goal»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#the-goal). What
+> the customer gets: [«The customer's benefit»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#the-customers-benefit).
+> Each piece's job: [«Every creation has a purpose»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#every-creation-has-a-purpose).
+> The CTA: [«Call to action»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#call-to-action).
+> Who is in a picture and what it shows: [«The picture tells it without words»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#the-picture-tells-it-without-words).
+> Colours, fonts, logo, the presenters, consent: [«Brand»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#brand).
+> The dish: [«The dish rule»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#the-dish-rule).
+> An offer on the picture: [«Offer on the picture or in the caption»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#offer-on-the-picture-or-in-the-caption).
+> Music and voice: [«Video and sound»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#video-and-sound).
+> The AI label: [«The AI label»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#the-ai-label).
+> The rubric: [«The rubric»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#the-rubric).
+> When two rules meet: [«When rules meet»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#when-rules-meet).
+> Where this file seems to disagree with the book, the book is right and this file is the bug.
+<!-- marketing-hierarchy:end -->
 
 Two competitors operate in our towns: **Haat** and **Tira Eat**.
 
@@ -557,6 +584,13 @@ Business Discovery: `shoofi.socialWatchAccounts` / `socialWatchPosts`, service
   and the one-line gist are a model's reading of the caption only.
 - Tira Eat is not watched: no business Instagram account was found under the obvious names.
 - Deciding what WE post in answer is `social-marketing`'s (FIELD.md §5), not this function's.
+- **Where it goes** (verified shoofi-server main 2026-12-18): the watch's last two weeks go into the weekly
+  social plan's job (`social-watch.js digest` → `social-plan.js`). **It does not feed the creator.** The creator
+  learns from a field's leading accounts in its own scan — «ללמוד מהמובילים בתחום» (`creative/field-styles.js`
+  for pictures, `creative/reel-reads.js` for reels; marketing-manager CORE §4a «היוצר» → field styles). Shoofi's
+  own field is `delivery` (`creative/fields.js` `OWN_FIELD`), whose default accounts include `haat.delivery`. A
+  competitor or brand account the watch shows is worth learning from is a suggestion for a person to add to that
+  field's accounts — say it in the brief; you change nothing.
 
 ## Definition of done
 See the agent file. In short: a dated brief a human reads in two minutes, every claim traceable
