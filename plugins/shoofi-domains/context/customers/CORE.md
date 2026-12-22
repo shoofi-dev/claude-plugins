@@ -969,8 +969,11 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       and the time is redraws (51 of 96 jobs). Shoofi's design: the after-words check is told the SHOOFI
       wordmark is the design (all 5 of its redraws called it «an extra word»), and a story keeps its words
       out of the app's covered top 14% / bottom 20%.
-    - **No town on the picture** (2026-12-10): the store's town stays in the facts (`facts.town`;
-      captions, notes and pushes may name it), but the brief forbids it in the words on a picture and
+    - **No town in any text** (owner, 2026-12-22): pushes, notes, story lines and captions never name the
+      store's town or say it is new there; a new store is new ON SHOOFI («חנות חדשה בשופי»). The copy prompt
+      no longer carries the town and `generate/copy.js` `townWords` rejects an idea that names it (a store's
+      own name, a person's own words and a note that asks for the town are left alone).
+    - **No town on the picture** (2026-12-10): the store's town stays in the facts (`facts.town`), but the brief forbids it in the words on a picture and
       `engine.withoutTown` cuts it (with «•» / «ב» / «في» before it) from the creator's words; a person's
       own words are left as typed.
     - **The design guidelines are the social brand direction** (`socialPostsDirection`,
@@ -1077,6 +1080,15 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
         everywhere (Meta documents no delete for a Facebook page story — it ends in 24h; the note says so).
         Changed = a new picture / story video, or a feed post's caption. An approved post not yet out is
         still locked.
+        **Store opening — «פרסום פתיחת חנות»** (owner, 2026-12-22; `services/marketing/store-opening.js`,
+        the admin's store page `StoreOpeningPromo.tsx`): ONE per store, a row in
+        `shoofi.marketingStoreOpenings` (`_id` = appName). The click saves the store's `launchDate` and
+        makes a `store_new` set of exactly `push` + `social_story` + `story` with `storeOpening: true`
+        (an option of `createSet`, never read from a body). Its save (`openingRules`, whichever screen
+        saves it): the in-app story ends 7 days after its start, the story goes to Instagram only, the
+        push needs exactly ONE area, else 409 `push_area` (no area = everyone). A place that fails to
+        save holds the others back as drafts (`place_failed`). A set's save also takes `places` (save
+        only these); with `approve`, a draft of an unpicked place in the same item is 409 `other_drafts`.
         **A live campaign past its start** (support, 2026-12-13: every date edit and a new picture on a
         live campaign were refused `timing_past`): once any place of the set is not a draft
         (`setWentOut`), its passed scheduled start is KEPT (`keptStartOf` → `parseTiming(…, {
