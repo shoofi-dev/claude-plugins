@@ -1077,6 +1077,15 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
         everywhere (Meta documents no delete for a Facebook page story — it ends in 24h; the note says so).
         Changed = a new picture / story video, or a feed post's caption. An approved post not yet out is
         still locked.
+        **Store opening — «פרסום פתיחת חנות»** (owner, 2026-12-22; `services/marketing/store-opening.js`,
+        the admin's store page `StoreOpeningPromo.tsx`): ONE per store, a row in
+        `shoofi.marketingStoreOpenings` (`_id` = appName). The click saves the store's `launchDate` and
+        makes a `store_new` set of exactly `push` + `social_story` + `story` with `storeOpening: true`
+        (an option of `createSet`, never read from a body). Its save (`openingRules`, whichever screen
+        saves it): the in-app story ends 7 days after its start, the story goes to Instagram only, the
+        push needs exactly ONE area, else 409 `push_area` (no area = everyone). A place that fails to
+        save holds the others back as drafts (`place_failed`). A set's save also takes `places` (save
+        only these); with `approve`, a draft of an unpicked place in the same item is 409 `other_drafts`.
         **A live campaign past its start** (support, 2026-12-13: every date edit and a new picture on a
         live campaign were refused `timing_past`): once any place of the set is not a draft
         (`setWentOut`), its passed scheduled start is KEPT (`keptStartOf` → `parseTiming(…, {
