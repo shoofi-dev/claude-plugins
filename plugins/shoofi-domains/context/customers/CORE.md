@@ -969,8 +969,11 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       and the time is redraws (51 of 96 jobs). Shoofi's design: the after-words check is told the SHOOFI
       wordmark is the design (all 5 of its redraws called it «an extra word»), and a story keeps its words
       out of the app's covered top 14% / bottom 20%.
-    - **No town on the picture** (2026-12-10): the store's town stays in the facts (`facts.town`;
-      captions, notes and pushes may name it), but the brief forbids it in the words on a picture and
+    - **No town in any text** (owner, 2026-12-22): pushes, notes, story lines and captions never name the
+      store's town or say it is new there; a new store is new ON SHOOFI («חנות חדשה בשופי»). The copy prompt
+      no longer carries the town and `generate/copy.js` `townWords` rejects an idea that names it (a store's
+      own name, a person's own words and a note that asks for the town are left alone).
+    - **No town on the picture** (2026-12-10): the store's town stays in the facts (`facts.town`), but the brief forbids it in the words on a picture and
       `engine.withoutTown` cuts it (with «•» / «ב» / «في» before it) from the creator's words; a person's
       own words are left as typed.
     - **The design guidelines are the social brand direction** (`socialPostsDirection`,
