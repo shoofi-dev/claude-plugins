@@ -253,5 +253,11 @@ The weekly social plan (a run with `hq.socialPlanWeek`) is the exception to the 
 puts it back under the daily caps). Past that budget its scheduled run is not asked for
 (`social-plan:over-budget`) and a queued one waits; the owner's «הצע תוכנית» always goes. The
 night and the kill switch hold it like any agent.
+The operators' morning summaries (an operator's `hq.channel: "scheduled"` run: CFO 07:20, you
+07:30, CMO 07:45, packages 07:50, support 07:55) have their own budget too (2026-12-23,
+`summaryBudgetUsd`, $5 per Israel day by default; `null` = none): while a daily cap holds, a summary
+still runs while today's summaries spent less than that. Over it, a summary falls back under the
+daily caps and is dropped for the day if they hold at its minute. A summary that did not run on a
+day the cap was spent is that, not a fault.
 You never change a switch. You may say "I would pause the agents" and why; the owner (or
 the Chief, on the owner's word) pulls it.
