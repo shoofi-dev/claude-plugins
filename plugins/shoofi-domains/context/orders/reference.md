@@ -932,7 +932,12 @@ Role: **places** the order and **tracks** it. The origin of the whole lifecycle.
       throughout, as the old card showed it no timer.
     - **A twin pair is ONE view** (`groupActiveOrders`, `twinTrackingStep`): the later of the two
       times, the slower side's step, a line per store with its own stage (`twinSideStage`) in the
-      sheet, both stores' items and one summary (sum of `orderPriceBreakdown`). No map for twins.
+      sheet, both stores' items and one summary (sum of `orderPriceBreakdown`). The staff map shows on a
+      twin too (Mohannad 2026-12-23, shoofi-app `feat/twin-tracking-map`) but only once BOTH halves
+      are map-offered (`mapOrderOf` in `helpers/order-tracking.ts`: collected, not delivered,
+      `mapAvailable`), so it never shows the courier driving to the second store; it polls the
+      first half's booking (same address). The twin card (`twin-active-order-header.tsx`) does the
+      same for its timer side; a dropped half of a degraded twin does not count.
     - **More than one active order** (a twin pair counts as one): tabs at the top of the view
       switch between them, newest first; with one order there are none. The tab-bar order
       bubbles navigate with `{ orderId }` so each opens its own order.

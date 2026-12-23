@@ -990,6 +990,9 @@ logic `services/courier-messages/*`, collections **`delivery-company.courier-mes
       fix < 2 min old with `lastFixVerified: true`. Staff edit the list in the admin site
       (הגדרות הקצאת נהגים → `MapPilotCard.tsx`; `routes/admin/customer-tracking-config.js`,
       admin + manager, stored normalised, audited) or in the DB; no deploy either way.
+      A twin pair passes the next-drop check (two collected bookings, same customer), so each half
+      gets `mapAvailable`; the customer app shows the map on a twin only once both halves are
+      offered and polls one half (orders reference, the tracking design; Mohannad 2026-12-23).
     - **`POST /api/delivery/driver/location` takes the driver from the TOKEN**
       (`driverLocationPost`). A token-less post is still accepted for now, stored
       `lastFixVerified: false` and logged; `DRIVER_LOCATION_REQUIRE_AUTH=1` refuses it. There is
