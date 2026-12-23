@@ -1738,6 +1738,22 @@ Role: receives orders, **accepts**, prepares, prints, and drives status forward.
     whose product is not in the menu is KEPT, with its own `nameAR`/`nameHE`, flagged
     `missingFromMenu` and sorted last. Its options cannot be decoded without the product's
     extras.
+    - **No menu loaded = no line flagged.** While `menuStore.categories` is not an array (app
+      start, a store switch's `reset()`, a failed load) `buildOrderLines(…, menuLoaded=false)`
+      flags nothing: "not found" then says nothing about the product, and the lines draw with
+      their own names. The v3 cards (`OrderCardV3`, `OrderDetailSheetV3`, `NewOrderViewV3`,
+      `SchoolOrderCardV3`) are plain memos, not observers; they read `categories` through
+      `hooks/use-menu-categories` (a MobX `reaction` into state) so they rebuild when it arrives.
+    - **A failed menu load recovers.** `stores/menu` `getMenu` retries by itself while no menu is
+      loaded (`helpers/menu/menu-load.ts`, 2 s … 60 s, `background: true`, then stops);
+      `ensureMenu()` loads again on focus of the v3 orders board / new-orders / dashboard, on
+      app foreground and on websocket reconnect (`components/global/MenuRecoveryGlobal`).
+      `reset()` drops a pending retry and a late answer from the previous store. Before this a
+      failed load was never retried and EVERY line of every order showed «غير موجود في
+      القائمة» (Abu Shaqra 2026-12-23, 0873-3519: 21 products, all on the menu; the tablet's
+      `client-error` row `request-failed: GET menu → network` 19 s after a 9 h outage). A
+      complaint that every line of an order is "not in the menu" is the tablet's menu, not the
+      order: check the store's `client-error` for that row before the catalog.
     - `stores/menu` `getFromCategoriesMealByKey` returns `{}` (not `null`) for a missing
       product, so v2 behaves differently per screen.
     - The live v2 list row (`list/index.v2.tsx` `sortedItems` ~289-300, filter `!!meal`)
