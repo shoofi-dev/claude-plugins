@@ -60,6 +60,10 @@ returns `isDeliveryPaused: true` (area exists, switched off) or `false` (no area
 stays `false` and `available` stays `false` for a paused area on purpose: old app bundles keep
 their behaviour, and a "now" delivery is blocked. The customer app shows "delivery not available
 right now" for paused and "outside the delivery area" only for `isDeliveryPaused: false`.
+The home screen's paused card (`components/home/DeliveryPausedBanner.tsx`) picks its words by the
+clock, because the area keeps no pause reason: Friday 11:00–14:00 Israel time «المرسلين بصلاة
+الجمعة، راح نرجع بعد الصلاة», otherwise «…الرجاء المحاولة مجددًا بعد 10 دقائق»
+(`helpers/delivery-paused-message.ts`); checkout and the address screen keep the plain wording.
 **A paused area does NOT stop a SCHEDULED order.** The app's availability gate
 (`hooks/checkout/use-checkout-validate.ts` `validateAdress`, and `blocksCta` in
 `helpers/delivery-availability.ts`) is skipped for `future`/`ramadan-iftar` timing, and booking
