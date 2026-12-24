@@ -964,7 +964,7 @@ store loads: `doSwitchStore` persists the store name, then the token, then loads
 store data and menu (`loadActiveStore`); if user details or store data fail it writes the
 previous store name and token back in the same order and rethrows, and the switcher dialog
 shows `failed-to-switch-store`. A menu that fails to load is not fatal (`getMenu` resolves
-`false`). The previous store's token is still valid on the server, because `switch-store` only
+`false` and retries in the background; orders reference, partner order lines). The previous store's token is still valid on the server, because `switch-store` only
 writes the target doc's token. At launch the `App.tsx` bootstrap clears the splash whatever
 fails; see CORE invariant 4 for the fallback when the token's own store does not load.
 
