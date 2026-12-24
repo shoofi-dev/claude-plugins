@@ -944,7 +944,17 @@ logic `services/courier-messages/*`, collections **`delivery-company.courier-mes
       longer count), and the reset entry counts only when `collectedAt` is more than 15 after the
       pickup. The shown `customerEtaAt`
       and its history are NOT gated: they move from the first late minute. A courier who collects
-      inside the window leaves a raised estimate that pushes nothing; a later overrun can. Why:
+      inside the window leaves a raised estimate that pushes nothing; a later overrun can.
+      **Once collected, the courier's position decides (2026-12-24, `courierNoticeEtaOf`):** when
+      the rule above says "send", the cron reads the courier's last fix (`customers.currentLocation`)
+      and judges each collected half again. Within `COURIER_CLOSE_M` (500) of the customer = no
+      push; farther = now + straight-line ride + `COURIER_DOOR_MIN` (2) must itself be > 5 min past
+      the booking promise; no fix from the last `COURIER_FIX_MAX_AGE_MIN` (3) = `startedAt` + travel,
+      or now once that has passed, must be. It only holds a push back, never adds one; a held push
+      is NOT claimed (`held` in the run summary), so the next minute decides again. Food still at
+      the store, the store's push and the shown estimate are unchanged. Why: `past_promise` steps
+      10 min, so one late minute passed the threshold (12-10..12-23: 151 of 606 pushed orders got it
+      3 min or less before the courier arrived). Why the 15-minute window:
       `missed_pickup` = now + 5 + travel slides a minute per minute, so the old rule sent 2–3
       pushes 5–8 min apart, the first ~3 min after the miss (prod 11-29 → 12-03: 334 orders,
       83 ×2, 40 ×3; 301 of 337 first reasons `missed_pickup`). Claimed by a CAS on
