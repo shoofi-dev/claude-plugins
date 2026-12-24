@@ -1063,6 +1063,11 @@
         },
         {
           "file": "services/delivery/customer-eta.js",
+          "regex": "(?:COURIER_CLOSE_M: 500,[\\s\\S]*?COURIER_FIX_MAX_AGE_MIN: 3,[\\s\\S]*?COURIER_DOOR_MIN: 2,[\\s\\S]*?if \\(metres <= CUSTOMER_ETA\\.COURIER_CLOSE_M\\) return null;[\\s\\S]*?shouldSendDelayNotice\\(\\{ etaAt: realEta, promiseAt, delayNotice: noticeState \\}\\)|MAX_NOTICES: 1,(?![\\s\\S]*?COURIER_CLOSE_M))",
+          "desc": "CORE invariant 22: once collected, the delay push is judged on the courier's position (500 m close = none, else real arrival > 5 min late) - the MAX_NOTICES leg matches shoofi-server main before fix/delay-notice-courier-close; drop it once that PR has merged"
+        },
+        {
+          "file": "services/delivery/customer-eta.js",
           "regex": "(?:function noticeEtaOf\\(booking\\)[\\s\\S]*?shouldSendDelayNotice\\(\\{ etaAt: noticeEta, promiseAt, delayNotice: noticeState \\}\\)|MAX_NOTICES: 3,)",
           "desc": "CORE invariant 22: the delay push decides on noticeEtaOf (the missed-pickup quiet window), not the shown estimate - the MAX_NOTICES: 3 leg matches shoofi-server main before fix/delay-push-once-after-15; drop it once that PR has merged"
         },

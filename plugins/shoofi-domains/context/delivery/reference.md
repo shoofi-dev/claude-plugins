@@ -570,7 +570,8 @@ deactivate off-shift / remind; skips manager-dispatch sub-drivers and a session 
 (`startedAt` + travel, marker `customerEtaCollectResetAt`, since 2026-12-04), skips a booking once
 `arrivedAtCustomerAt`, raises `customerEtaAt` on the four delay signals and
 sends the neutral delay push, max 1 per order and a missed pickup only once > 15 min late
-(since 2026-12-03), and never for an order whose store pressed delay (the store's push claims
+(since 2026-12-03), once collected only when the courier is over 500 m away and really > 5 min late
+by position (`courierNoticeEtaOf`, since 2026-12-24), and never for an order whose store pressed delay (the store's push claims
 `delayNotice`, `claimStoreDelayNotice`); never writes `expectedDeliveryAt`; CORE invariant
 22, shoofi-server `docs/order-tracking-delivery.md`).
 
