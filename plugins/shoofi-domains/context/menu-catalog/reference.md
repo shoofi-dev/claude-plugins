@@ -1823,6 +1823,7 @@ merges per dish:
 | `soldByWeight` | only when `true` | |
 | `hasRequiredOptions` | always, once re-read | `utils/extras-required.js` (non-header `single`, `weight` extra, `soldByWeight`) |
 | `onMenu` | always, once re-read | in at least one visible, non-school category; `false` = orphan |
+| `promotions` | the dish is in a running deal's scope | `[{ _id, type, titleHE, titleAR }]`, the menu's own stamp (`promotionsForProduct`; a store-wide deal marks nothing). The app's card shows the «خصم» pill, delivery deals excluded (`productDeals`). Read only when the store has an `activePromotion` (`hasDeals`); a failed read is logged `menu search: dish deals skipped` and costs the mark only |
 
 The 200-candidate text scan still projects only the four text fields — the extra fields are paid for
 the returned dishes only. Never adds, drops or reorders a dish (orphan filtering is a separate,
