@@ -1196,6 +1196,14 @@ Role: receives orders, **accepts**, prepares, prints, and drives status forward.
   7 taps sent `3` for two orders). For 700 ms after a board move, a status press on ANY order
   is dropped (screen `statusPressDropped` and the store's `begin`), and each dropped press
   restarts the window, so a burst is dropped to its end; the first press after a pause goes.
+- **Pack check before «ready»** (2026-12-25, pilot; shoofi-server `docs/pack-check.md`): on a
+  press from `1`, after `isReadyTooEarly`, `updateOrderStatus` (list/index.v3.tsx) may open
+  `components/orders-v3/PackCheckV3.tsx` (drinks, quantity 2+, big order: `helpers/orders/pack-check.ts`).
+  The last tick or «skip» sends the status; «something is missing» or a tap outside sends nothing and
+  the order stays `1`. It never blocks: no setting, no internet or an older server = no question.
+  Server `routes/pack-check.js` + `services/pack-check/` keeps `shoofi.packCheckStores` (mode, admin web
+  only) and `shoofi.packChecks` (one per order) and never writes an order. So an order that sits in `1`
+  after a «ready» press can be an unanswered or «missing» pack check: read its `packChecks` row.
 - **Order rules helper** (on main since the v3 rules landed): `helpers/orders/order-rules.ts`,
   pinned by `helpers/orders/__tests__/order-rules.test.ts`. `updateOrderStatus` /
   `updateOrderToPrevStatus` call `nextStatusFor` / `prevStatusFor` from it. It also exports
