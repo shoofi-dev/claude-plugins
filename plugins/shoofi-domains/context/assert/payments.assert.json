@@ -58,6 +58,7 @@
           "captureCombined",
           "resolveSavedCard",
           "chargeCombinedHyp",
+          "failedAttemptOutcome",
           "refundPartial"
         ],
         "utils/hyp.js": [

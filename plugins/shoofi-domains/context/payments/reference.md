@@ -286,7 +286,17 @@ reference C5.
     - J5 hold placed, then the token step failed: no `data`; a hold was placed and a
       release attempted (`order-authorization.js` 342-361).
     - Twin capture: writes `failed` for timeouts and exceptions too
-      (`twin-payment-service.js` 189-205, 806-812).
+      (`twin-payment-service.js` `applyCaptureFailure`). A twin ZCredit refusal keeps the
+      answer directly on `data` (`data.HasError`), not on `paymentData.data`.
+    - A HYP `CCode` that is empty or not a refusal (`0`, `10`, `600`, `700`, `800`).
+  - **A twin retry overwrites `ccPaymentRefData`** on the same order, so it is only the
+    LATEST attempt. Every failed attempt is also pushed to `orders.paymentAttempts[]`
+    (both legs, oldest first, twin only) with `outcome`: `"declined"` = the provider's
+    refusal was in hand, `"unknown"` = no usable answer, the card **may** have been
+    charged; and `code` = the provider's result code. Entries written before `outcome`
+    existed prove nothing. The admin says "לא חויב" only when every earlier attempt is
+    `"declined"`. An attempt is recorded only after the charge call returns, so a process
+    that dies mid-charge leaves no entry.
   - **`error`** = no usable provider answer, so the card **may** have been charged.
     Check HYP.
   - **`success` on a `"0"` order** = charged, but the order was never completed.
@@ -295,6 +305,12 @@ reference C5.
     reported): **never** read as "not charged".
   - `authorized` never appears on a `"0"` order: it is written in the same update that
     moves the status on. `pending` is only ever `invoiceStatus`.
+  - **Past status `"0"`** the admin customer page's «תשלום» column (delivery-web
+    `src/components/OrderPaymentCell.tsx`, `src/utils/order-payment-note.ts`) shows the
+    method, the gateway and `MoneyLine`. It overrides `MoneyLine` with "unknown" when the
+    reply was lost (`status: "error"`) or when an unpaid twin was swept to `"4"` with an
+    unanswered attempt. A ZCredit Apple Pay session has no `status`; `InvoiceRecieptNumber`
+    proves its charge. No proof either way reads "אין נתון חיוב", never "לא חויב".
   - ⚠️ The ZCredit record keeps the request `payload`, including the card token and CVV
     (`order.js` 676-700). **Never render this object.**
 
