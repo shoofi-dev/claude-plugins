@@ -616,7 +616,7 @@ separate `delivery_support` type, unchanged).
   originalBookId, appName, customerLocation, order(snapshot), twinGroupId,
   twinPickupSequence, twinAssignmentMode, twinPeer, twinDegraded, *DelayNotified*,
   assignedAt, approvedAt, waitingInStoreAt(Date), startedAt, completedAt(Date), cancelledAt,
-  isReadyForPickup, readyForPickupAt, customerEtaAt(Date), customerEtaHistory[],
+  isReadyForPickup, readyForPickupAt, readyPushedDriverId(string), customerEtaAt(Date), customerEtaHistory[],
   customerEtaCollectResetAt(Date),
   delayNotice{count,lastToldEtaAt,lastNoticeAt}, deliveredAt(Date),
   customerNearbyAt(Date), arrivedAtCustomerAt(Date), declinedDriverIds
@@ -631,9 +631,12 @@ separate `delivery_support` type, unchanged).
   2026-12-04 and until the cron sees the booking collected with a `startedAt`.
   ⚠️ `order._id` is an ObjectId on partner-accept bookings and a 24-hex **string** on bookings
   made over `POST /api/delivery/book` — query both forms (CORE invariant 21).
-  ⚠️ Fields that are not what they look like (CORE invariant 11): `readyForPickupAt` exists
-  only if a driver was already assigned when the store pressed ready — the full store-ready
-  source is `shoofi.orderFlowEvents` `status_change` status `"3"`. `company.storeName` and
+  ⚠️ Fields that are not what they look like (CORE invariant 11): `readyForPickupAt` is written
+  whenever the booking exists at store-ready since shoofi-server fix/ready-before-assign; OLDER rows
+  have it only if a driver was already assigned when the store pressed ready (not backfilled) — the
+  full store-ready source is `shoofi.orderFlowEvents` `status_change` status `"3"`.
+  `readyPushedDriverId` = the string id of the last courier sent the ready push (the once-per-courier
+  claim of `pushReadyToCourierOnce`), absent before that fix. `company.storeName` and
   `driver.name` are never populated — use `company.nameHE`/`nameAR`, `driver.fullName`
   (`company` is the courier company — never the store's name).
   There is **no GPS-derived arrival field**: the optional "waiting in store" tap writes
@@ -822,6 +825,15 @@ the inherited customer order-timer (`screens/order/active`). There a driver gets
 deliveries, and a company admin also gets its company's. Twin pairs collapse into `TwinOrderCard` (`groupTwinPairs`, unless
 `twinAssignmentMode === 'split'`), so anything admin-only must be wired into BOTH cards or
 it silently does not exist for twins.
+**Card timers and readiness (2026-12-16, shoofir `fix/card-timer-ready`).** "Ready" is one client rule, `isPickupReady`
+(`utils/task-flow.ts`): a server `isReady` on the row when present, else `bookDelivery.isReadyForPickup`. Before collection
+(status 1/2/5), once ready, `OrderCard`, `TwinOrderCard` (card + per-side `SideTimer`) and the hub `ResumeCard` show a
+«جاهز» badge (`hub-data.ts readyBadge`, hook `useReadyBadge`) with «منذ N د» from `readyForPickupAt` (else «للاستلام»),
+never a negative countdown to `pickupTime`. Warn after 10 min waiting; late (and the «متأخر» pill) only once
+`expectedDeliveryAt` has passed. Not ready = the countdown to `pickupTime` as before (negative when the store is late).
+Collected = the delivery countdown. The hub hero ring (`heroRing`) uses the same `isPickupReady` and also treats a passed
+`pickupTime` as ready. The card timer is only as good as the row flag; the server writes it even when the store pressed
+ready before a courier was assigned (CORE invariant 11).
 **Delivery-only:** `components/delivery-driver/OrderCard.tsx` renders a `طلب يدوي` badge on its
 own row and **replaces the order table with a two-line money block** (تدفع للمتجر / تحصّل من الزبون,
 both `order.price`) — the order panel would otherwise render an all-zero table, since there is
