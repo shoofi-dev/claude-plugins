@@ -1067,7 +1067,7 @@
         },
         {
           "file": "routes/shoofi-admin.js",
-          "regex": "res\\.status\\(200\\)\\.json\\(withCompensationStoreDataList\\(compensations \\|\\| \\[\\]\\)\\)",
+          "regex": "res\\.status\\(200\\)\\.json\\(withoutAdminMarks\\(withCompensationStoreDataList\\(compensations \\|\\| \\[\\]\\), req\\.compensationCaller\\)\\)",
           "desc": "CORE invariant 16: the partner/driver compensation reads return store copies through the allowlist (old rows stop leaking before the backfill)"
         },
         {
@@ -1087,13 +1087,23 @@
         },
         {
           "file": "routes/shoofi-admin.js",
-          "regex": "router\\.post\\(\"/api/shoofiAdmin/compensations/approve-item\", compensationAdminOnly,",
-          "desc": "CORE invariant 16: approving is admin-only"
+          "regex": "router\\.post\\(\"/api/shoofiAdmin/compensations/approve-item\", compensationApprovers,",
+          "desc": "CORE invariant 16: approving is master / admin only (approval.js APPROVER_ROLES)"
         },
         {
           "file": "routes/shoofi-admin.js",
-          "regex": "router\\.delete\\(\"/api/shoofiAdmin/compensations/:id\", compensationAdminOnly,",
-          "desc": "CORE invariant 16: deleting is admin-only"
+          "regex": "router\\.delete\\(\"/api/shoofiAdmin/compensations/:id\", compensationApprovers,",
+          "desc": "CORE invariant 16: deleting is master / admin only (approval.js APPROVER_ROLES)"
+        },
+        {
+          "file": "services/compensations/approval.js",
+          "regex": "const APPROVER_ROLES = \\[\"master\", \"admin\"\\];",
+          "desc": "CORE invariant 16: only master / admin decide a compensation"
+        },
+        {
+          "file": "services/compensations/access.js",
+          "regex": "isManuallyEdited",
+          "desc": "CORE invariant 16: the manual mark is an admin-only item field (stripped for the partner / courier apps)"
         },
         {
           "file": "routes/shoofi-admin.js",

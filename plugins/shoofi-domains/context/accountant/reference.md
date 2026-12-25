@@ -799,7 +799,8 @@ documents **we issued** through HYP/EZcount, answered as JSON (`contentBase64` +
   Shoofi — store report outcome `compensationsToShoofi`, driver report `totalDriverCharges`; no coupon.
   **Reason fields** (optional, per item; `services/compensations/reasons.js`, shoofi-server#639,
   shoofi-delivery-web#426): `reasonCode` (`missing_items` | `return_delivery` | `delivery_cancellation` |
-  `quality_complaint` | `damaged_in_delivery` | `wrong_address` | `delayed_delivery`), `reasonVariant`
+  `quality_complaint` | `damaged_in_delivery` | `wrong_address` | `delayed_delivery` | since 2026-12-25 also
+  `customer_no_show` | `takeaway_no_show` | `courier_waited` | `order_cancelled` | `other`), `reasonVariant`
   (`courier` | `coupon`, missing items only), `reasonItems[]` (the selected order lines, re-read from the
   STORE DB order, never the client's copy) and three caps the server stamps itself — `deliveryFeeCap`
   (wrong address: ≤ `shippingPrice`), `paidAmountCap` (product reasons paid to the customer: what the
@@ -809,10 +810,17 @@ documents **we issued** through HYP/EZcount, answered as JSON (`contentBase64` +
   settled pair, so settlement math is unchanged and `reason` still holds the Hebrew label reports print.
   Checked on `add`, `edit/:id` (an older client's edit carries the stored reason fields) and item approval
   (an approved amount may not pass a stamped cap); refusals are 400 `compensation_reason_invalid`, an
-  unknown code included. `delivery_cancellation` is card orders only (`payment_method` ≠ CASH). An item
-  with no `reasonCode` (the manual table, partner/driver apps, cancel-compensation.js) is accepted as
-  before, uncapped. Admin entry points: the order card's «פיצוי הזמנה» (reason step first, manual table
-  as fallback), and «בטל משלוח» on a card order, which after the cancel offers «פתח פיצוי» — the same
+  unknown code included. `delivery_cancellation` is card orders only (`payment_method` ≠ CASH).
+  **The reasons of 2026-12-25:** `customer_no_show` (CASH only, shoofi → driver, the order's total with its
+  delivery), `takeaway_no_show` (CASH TAKEAWAY only, shoofi → business, `orderPrice`), `courier_waited`
+  (business → driver, ₪1 a minute after 10 in the store), `order_cancelled` (cancelled orders only,
+  shoofi → business or driver, `reason` = "ביטול הזמנה: <why>"), `other` (free text, any recipient); all but
+  `courier_waited` are capped at the order's total. `delayed_delivery` suggests whoever caused the delay by
+  the booking's times (`delivery-times.js`), Shoofi when unclear. On a cancelled order a customer gets no
+  further compensation except `other`: the cancel already settled the money. An item
+  with no `reasonCode` (old rows, partner/driver apps, cancel-compensation.js) is accepted as
+  before, uncapped. Admin entry points: the order card's «פיצוי הזמנה» (the reason wizard; the manual
+  table is hidden behind `USE_LEGACY_COMPENSATION_FORM`), and «בטל משלוח» on a card order, which after the cancel offers «פתח פיצוי» — the same
   window opened on `delivery_cancellation` (shoofi-delivery-web follow-up to #426).
   `order.storeData` and the optional top-level `store` (written by edit) are store COPIES limited to
   `ORDER_STORE_DATA_FIELDS` on write and on every response (CORE invariant 16,
