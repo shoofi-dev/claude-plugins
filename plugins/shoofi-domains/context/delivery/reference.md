@@ -725,8 +725,8 @@ AsyncStorage offline-retry queue. **Availability/active**: `delivery/driver/avai
 and `notifications.tsx`) with `driverId = userDetails.customerId`. The redesign task screen
 (`screens/delivery-driver/task.tsx`, feat/courier-bonuses line) adds two customer taps through
 `utils/courier-arrival.ts`, body `{orderId}` only: «وصلت عند الزبون» keeps its local step
-(`task-local-state.ts`) and calls `arrived-at-customer` in the background (any failure or an old
-server's 404 never stops the courier; «أبلغنا الزبون إنك وصلت» on success), and an optional
+(`task-local-state.ts`) and calls `arrived-at-customer` in the background (kept in the
+offline queue on a weak signal, CORE invariant 23; a refusal or an old server's 404 never stops the courier; «أبلغنا الزبون إنك وصلت» on success), and an optional
 «قريب من الزبون، بلّغه» button on the to-customer step calls `nearby` once, then reads «أبلغناه»
 (hidden at the door and for delivery-only). One call for a twin (the first status-3 side); the
 server stamps the other half (CORE invariant 23). The server takes the driver from
