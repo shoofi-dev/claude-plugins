@@ -1155,7 +1155,7 @@
         },
         {
           "file": "routes/delivery/admin.js",
-          "regex": "router\\.get\\(\"/api/delivery/book/:bookId\", \\.\\.\\.deliveryOwnerOrDashboard,[\\s\\S]*?(?:if \\(req\\.deliveryAudience === \"customer\"\\) \\{[\\s\\S]*?customerBookingView\\(delivery, \\{ mapAvailable \\}\\)|res\\.status\\(200\\)\\.json\\(redactDeliveryCredentials\\(delivery\\)\\);)",
+          "regex": "router\\.get\\(\"/api/delivery/book/:bookId\", \\.\\.\\.deliveryOwnerOrDashboard,[\\s\\S]*?(?:if \\(req\\.deliveryAudience === \"customer\"\\) \\{[\\s\\S]*?customerBookingView\\(delivery, \\{ mapAvailable(?:, ride)? \\}\\)|res\\.status\\(200\\)\\.json\\(redactDeliveryCredentials\\(delivery\\)\\);)",
           "desc": "CORE invariant 22: book/:bookId answers a customer token with customerBookingView - valid-before leg matches shoofi-server main before the code PR; drop it once shoofi-server feat/order-tracking has merged"
         },
         {

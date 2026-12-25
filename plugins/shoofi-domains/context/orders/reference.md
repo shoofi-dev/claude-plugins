@@ -927,6 +927,17 @@ Role: **places** the order and **tracks** it. The origin of the whole lifecycle.
       and its car details. **A ready pickup order leaves the tab 3 hours after `completedAt`**
       (`PICKUP_READY_MS`, `dropExpiredActive`) — the app's own cut; the server keeps it 6 h
       after `orderDate`.
+    - **The delivery card says what is really happening (owner, 2026-12-26, shoofi-app
+      `feat/deal-price-on-menu`).** Same three bars and scenes; only the words follow the state:
+      not accepted (`isWaitingForStore`) → the wait is the title, no minutes, a twin names who has
+      not answered; preparing; ready and not collected (`isFoodReady`) → «طلبك جاهز، والكابتن رح
+      ياخده»; collected → on the way, counting to `courierEtaAt` when the server knows it, else
+      `customerEtaAt`; close = the courier's tap OR `courierNear`; arrived = his tap only. When the
+      estimate has passed (`CountdownDisplay` kind `overdue`) the state is the title with no number.
+      «يصل خلال لحظات» from the clock alone was removed: never bring it back. The step stays
+      `preparing` until the courier collects.
+    - **Deals after the order:** `order.promotions {items, delivery}` are rows in the price summary
+      (`helpers/order-price-breakdown.ts`), so the lines at list price add up to the total.
     - **Future (`14`), iftar (`15`) and school orders** show a "scheduled" state
       (`scheduledKind`; calendar / crescent scene, no bars); a school order stays scheduled
       throughout, as the old card showed it no timer.
@@ -957,7 +968,7 @@ Role: **places** the order and **tracks** it. The origin of the whole lifecycle.
     `customerNearbyAt` and `arrivedAtCustomerAt` are manual courier stamps. They never change
     `bookDelivery.status` ("3" until "4") or `orders.status`, so they are not a transition. The
     app reads them through `courierArrival(order, delivery)` in `helpers/order-tracking.ts`, only
-    while collected and not delivered. Arrived beats nearby, and delivered beats both. Arrived
+    while collected and not delivered. "Nearby" also comes from the server's `courierNear`. Arrived beats nearby, and delivered beats both. Arrived
     replaces the countdown (`CountdownDisplay` kind `arrived`). Push types `courier_nearby` and `courier_arrived` are in
     `ORDER_PUSH_TYPES`: a tap opens `order-tracking` like every order push (and emits the refresh below). Any order push (websocket
     message, a push received in the foreground, a tap) emits `utils/order-push-events.ts`, and
