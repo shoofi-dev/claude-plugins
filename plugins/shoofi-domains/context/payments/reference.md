@@ -293,13 +293,19 @@ reference C5.
     LATEST attempt. Every failed attempt is also pushed to `orders.paymentAttempts[]`
     (both legs, oldest first, twin only) with `outcome`: `"declined"` = the provider's
     refusal was in hand, `"unknown"` = no usable answer, the card **may** have been
-    charged; and `code` = the provider's result code. Entries written before `outcome`
+    charged; `code` = the provider's result code; and `provider` = `"HYP"` / `"ZCREDIT"`,
+    the company that attempt was sent to. Entries written before `outcome`
     existed prove nothing. The admin says "לא חויב" only when every earlier attempt is
     `"declined"`. An attempt is recorded only after the charge call returns, so a process
     that dies mid-charge leaves no entry.
   - **`error`** = no usable provider answer, so the card **may** have been charged.
-    Check HYP.
+    Check the company the charge was sent to.
   - **`success` on a `"0"` order** = charged, but the order was never completed.
+  - **Which company to check** (`provenGateway` / `checkGatewayText` in the same file):
+    `payment_provider` is not proof on a twin, because `resolveSavedCard` charges a saved
+    HYP card through HYP while the order still says `CREDITCARD`. Only a ZCredit charge
+    stores its request `payload`, so a failed twin record without one went to HYP. An
+    earlier attempt with no `provider` could be either: the admin names both.
   - **Missing / `null`** (exception branches, unverified hosted-page session) or a
     ZCredit Apple Pay placeholder's `{success:false, error}` (the error the app
     reported): **never** read as "not charged".
