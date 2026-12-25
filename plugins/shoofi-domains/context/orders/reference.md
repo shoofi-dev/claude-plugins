@@ -1099,7 +1099,8 @@ Role: executes the **delivery leg**; drives `bookDelivery` status only — never
   about pickup/delivery (§2). Delivered = `bookDelivery.completedAt`. Don't conflate the two schemes.
 - **Twin**: two bookDelivery docs sharing `twinGroupId` render as one `TwinOrderCard`;
   `twinAssignmentMode` single|split (split = each driver sees only their side).
-- **Realtime**: `hooks/use-websocket.ts` (WS `?appType=shoofi-shoofir`), notifications
+- **Realtime**: `hooks/use-websocket.ts` (WS `?appType=shoofi-shoofir`; a new socket and an order
+  re-read when the network returns, shoofi-shoofir `fix/weak-signal-stuck`), notifications
   trigger order refetch; `hooks/useDriverLocationTracking.ts` posts GPS (fg 10s / bg).
 - **Key files**: `stores/delivery-driver/index.ts` (core state + all calls),
   `screens/delivery-driver/index.tsx`, `components/delivery-driver/OrderCard.tsx`,
