@@ -830,6 +830,15 @@ boundary and say so in the PR.
     (`routes/promotion.js`) clear BOTH cache keys (invariant 2). Nothing fires at `endDate`: a
     stale badge can sit up to 5 min, but every quote and order creation re-checks. Promotions
     live in the STORE db (they reference that store's product/category ids).
+    **The deal sheet** (`GET /api/promotions/active`, `routes/promotion.js`) lists each deal's
+    products at the MENU's price: `applyProductDiscount` over the visible, non-school categories,
+    `originalPrice` + `discountPercent` only when one applies; never the deal's own discount. Those
+    rows carry no `extras`/`combo`, so the app never adds from them: a tap in `PromotionSheet` closes
+    it and `PromotionBanner` opens `MealModal` with the loaded menu's product of the same `_id`, only
+    after `onModalHide` (iOS can't present a modal while another dismisses). Sold out or not on the
+    loaded menu: dimmed, not tappable. **The mark** («خصم» / «הנחה») is on the menu rows, the quick-add
+    cards, the product page (`components/promotions/DealPill.tsx`, one mark per card by `productMark`)
+    and the search's dish cards (reference §7o).
     **The store CARD outside the store** learns of a deal only through `storeCardPromotion`
     (same file): the home's `GET /api/shoofiAdmin/explore/categories-with-stores-v2` (in
     `storesMap`), v1 of it, `POST /api/shoofiAdmin/available-stores` and `POST /api/menu/search`
