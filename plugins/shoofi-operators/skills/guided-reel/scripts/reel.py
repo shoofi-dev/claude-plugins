@@ -33,7 +33,15 @@ from pathlib import Path
 SKILL = Path(__file__).resolve().parent.parent
 POSES = SKILL / "assets" / "shadi"
 SHOOFI_APP = Path(os.environ.get("SHOOFI_APP", Path.home() / "Documents/project/shoofi/shoofi-app"))
-FONT = SHOOFI_APP / "assets/fonts/middleeast/MiddleEast-Regular.ttf"
+# The marketing fonts for the words OUTSIDE the phone (owner, 2026-12-16; shoofi-server
+# creative/shoofi-design.js loads the same from Google Fonts): Arabic headlines Baloo Bhaijaan 2,
+# text IBM Plex Sans Arabic; Hebrew falls through to Rubik / Heebo (the Arabic faces have no Hebrew
+# letters). MiddleEast is the app's font — it stays only inside the real screenshots in the phone.
+FONTS_CSS = ("https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@700;800"
+             "&family=IBM+Plex+Sans+Arabic:wght@500;600;700&family=Rubik:wght@700;800"
+             "&family=Heebo:wght@500;700&display=block")
+HEAD_FONT = "'Baloo Bhaijaan 2', 'Rubik', 'Geeza Pro', 'Arial Hebrew', sans-serif"
+BODY_FONT = "'IBM Plex Sans Arabic', 'Heebo', 'Geeza Pro', 'Arial Hebrew', sans-serif"
 LOGO = SHOOFI_APP / "assets/icon.png"
 CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 
@@ -118,7 +126,7 @@ def probe_duration(path):
 
 def check(spec):
     problems = []
-    for need in (FONT, LOGO, Path(CHROME)):
+    for need in (LOGO, Path(CHROME)):
         if not need.exists():
             problems.append(f"missing {need}")
     for lang in spec.raw["langs"]:
@@ -187,10 +195,11 @@ def cut_segments(spec, lang):
 # ---------- Chrome graphics ----------
 
 CSS = f"""
-@font-face {{ font-family: ME; src: url('{FONT.as_uri()}'); }}
+@import url('{FONTS_CSS}');
 html, body {{ margin: 0; background: transparent; overflow: hidden; }}
 * {{ box-sizing: border-box; }}
-body {{ font-family: ME, 'Arial Hebrew', 'Geeza Pro', sans-serif; direction: rtl; color: {DARK}; }}
+body {{ font-family: {BODY_FONT}; direction: rtl; color: {DARK}; }}
+.cap, .end .r {{ font-family: {HEAD_FONT}; }}
 .cap {{ position: absolute; left: 56px; right: 56px; background: #fff; border-radius: 36px;
         padding: 26px 40px; font-size: 54px; line-height: 1.38; text-align: center;
         box-shadow: 0 14px 40px rgba(23,50,15,.16); }}

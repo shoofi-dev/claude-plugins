@@ -172,6 +172,8 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
 - **Place** (`twin-order.js`) validates BOTH sides' coins before inserting
   either; inserts a skeleton order into each store with
   `twinGroup:{groupId, role, peerAppName, peerOrderId, ...}`; pushes both snapshots.
+  Each leg's `storeData` is its store's doc through `toOrderStoreData` (the public allowlist,
+  CORE invariant 40) — never the whole store document (it holds `accounting` and `hyp`).
 - **Pay** (`781`) = **one combined ZCredit capture** for both totals + fee → both
   sides `6`. No partial-refund coordination (single capture).
 - **Fee**: customer always pays the full base delivery fee; coupons never reduce
@@ -278,6 +280,14 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
   server-side; `surcharge`, `extrasPrice` and the names are ticket snapshots. `comboIssues`
   is never persisted on an item (amend strips it); creation keeps them under
   `serverPricing.comboIssues`. CORE invariants 11–12.
+- **`orders.storeData`** = the store copy readers display (names, logo, cover, phone, location,
+  address, ready range, `appName`/`_id`). Single orders: the app's ten-field snapshot. Twin legs:
+  `toOrderStoreData(store)`. Customer and partner reads (and the amend response) strip it again
+  on the way out. Never put a private store field here; the allowlist is
+  `ORDER_STORE_DATA_FIELDS` (`utils/order-store-data.js`). `book-delivery.order.storeData`,
+  `compensations.order.storeData` / `compensations.store` and the compensation lists a store
+  report saves are copies of it, trimmed on write and on read by their own domains.
+  CORE invariant 40.
 - **`orders.serverPricing`** = the create-time shadow (`utils/order-pricing-shadow.js`):
   `{ computedAt, serverOrderPrice, serverOriginalOrderPrice, serverTotal, serverCouponDiscount,
   clientOrderPrice, clientTotal, clientCouponDiscount, orderPriceDrift, totalDrift,
@@ -730,6 +740,16 @@ Lifecycle lives in `shoofi.twinOrderGroups` (`tg_...`). Group states
   invariant 33). Before sending a NON-delivery row it re-reads the order (`stillEligibleAtSend`)
   and drops it when `isFeedbackEligible` says no; unreadable → sent. Skips a row already rated
   (by `orderObjectId`, or store + short number for old rows).
+  **Store name (`storeNamesForPush`):** the row's `storeName` is only the appName — an order has
+  no top-level `storeName` and the delivery booking's `company` is the courier company, so both
+  writers used to queue the slug and the rating sheet showed it ("super-abu-shaqra", 2026-12-15).
+  The cron reads `shoofi.stores` `name_ar`/`name_he` by `appName` at send time and puts in `data`:
+  `storeName` in the customer's `customers.language` (other language, then slug, as fallbacks),
+  plus `storeNameAr`/`storeNameHe` when set. The app sheet picks by its own language
+  (`shoofi-app helpers/feedback-store-name.ts`). A failed read still sends, with the slug.
+  The courier pushes in `routes/order.js` (ready-for-pickup, admin cancel, delay) likewise resolve
+  `storeName` from the store's `store{id:1}` by `order.app_language` (`storeNameForCourierPush`);
+  they used to read the missing `order.storeName` and always said «المطعم».
 
 ## 9. Where you may act freely vs. must stop
 **Safe zone — implement + PR normally (still inherit all gates):**
@@ -865,7 +885,10 @@ Role: **places** the order and **tracks** it. The origin of the whole lifecycle.
     and twins and «مشكلة في الطلب؟» were always support; the server no longer sends the courier's phone to a customer either — the twin note, rating once
     delivered, the items (`order.order.items`),
     store → `order.order.address` (+ `notes`), and the price summary
-    (`helpers/order-price-breakdown`, shared with the order screen). Shop vs restaurant for the
+    (`helpers/order-price-breakdown`, shared with the order screen; on a twin's **primary** leg it
+    adds `twinGroup.combinationFeeCustomerPays` — mirrored on both legs, outside both `total`s —
+    as `twinFee`, so summing the legs counts the fee once, as a «رسوم دمج الطلبات» row; fixed
+    2026-12-16 after 3272-5822 showed ₪145 for a ₪155 order). Shop vs restaurant for the
     animation = `hasGeneralCategories` on the home store list by appName
     (`helpers/tracking-scene-kind`); stores have no type field and an order's `storeData` does
     not carry the flag, so a store missing from the list → the cook. It reads the
@@ -909,7 +932,12 @@ Role: **places** the order and **tracks** it. The origin of the whole lifecycle.
       throughout, as the old card showed it no timer.
     - **A twin pair is ONE view** (`groupActiveOrders`, `twinTrackingStep`): the later of the two
       times, the slower side's step, a line per store with its own stage (`twinSideStage`) in the
-      sheet, both stores' items and one summary (sum of `orderPriceBreakdown`). No map for twins.
+      sheet, both stores' items and one summary (sum of `orderPriceBreakdown`). The staff map shows on a
+      twin too (Mohannad 2026-12-23, shoofi-app `feat/twin-tracking-map`) but only once BOTH halves
+      are map-offered (`mapOrderOf` in `helpers/order-tracking.ts`: collected, not delivered,
+      `mapAvailable`), so it never shows the courier driving to the second store; it polls the
+      first half's booking (same address). The twin card (`twin-active-order-header.tsx`) does the
+      same for its timer side; a dropped half of a degraded twin does not count.
     - **More than one active order** (a twin pair counts as one): tabs at the top of the view
       switch between them, newest first; with one order there are none. The tab-bar order
       bubbles navigate with `{ orderId }` so each opens its own order.
@@ -1246,7 +1274,9 @@ Role: receives orders, **accepts**, prepares, prints, and drives status forward.
   `ORDERS_DASHBOARD_OR_STORE_MEMBER`, so the phone must own the `app-name` store:
   - the live feed `admin/all/not-viewd` (and `admin/not-viewd`);
   - `admin/orders` (the list and the print sweep);
-  - `admin/school-project-orders-for-print`, `future-orders-ready`, `get-custom-delivery`;
+  - `admin/school-project-orders-for-print`, `future-orders-ready`, `get-custom-delivery`, and
+    its writes `book-custom-delivery` / `update-custom-delivery` (screens reachable only through
+    commented-out entries on main);
   - `admin/not-printed` (defined in `stores/orders`, never called);
   - the `calander` writes (`stores/calander`, behind the dashboard's commented-out calendar
     item).
@@ -1713,6 +1743,22 @@ Role: receives orders, **accepts**, prepares, prints, and drives status forward.
     whose product is not in the menu is KEPT, with its own `nameAR`/`nameHE`, flagged
     `missingFromMenu` and sorted last. Its options cannot be decoded without the product's
     extras.
+    - **No menu loaded = no line flagged.** While `menuStore.categories` is not an array (app
+      start, a store switch's `reset()`, a failed load) `buildOrderLines(…, menuLoaded=false)`
+      flags nothing: "not found" then says nothing about the product, and the lines draw with
+      their own names. The v3 cards (`OrderCardV3`, `OrderDetailSheetV3`, `NewOrderViewV3`,
+      `SchoolOrderCardV3`) are plain memos, not observers; they read `categories` through
+      `hooks/use-menu-categories` (a MobX `reaction` into state) so they rebuild when it arrives.
+    - **A failed menu load recovers.** `stores/menu` `getMenu` retries by itself while no menu is
+      loaded (`helpers/menu/menu-load.ts`, 2 s … 60 s, `background: true`, then stops);
+      `ensureMenu()` loads again on focus of the v3 orders board / new-orders / dashboard, on
+      app foreground and on websocket reconnect (`components/global/MenuRecoveryGlobal`).
+      `reset()` drops a pending retry and a late answer from the previous store. Before this a
+      failed load was never retried and EVERY line of every order showed «غير موجود في
+      القائمة» (Abu Shaqra 2026-12-23, 0873-3519: 21 products, all on the menu; the tablet's
+      `client-error` row `request-failed: GET menu → network` 19 s after a 9 h outage). A
+      complaint that every line of an order is "not in the menu" is the tablet's menu, not the
+      order: check the store's `client-error` for that row before the catalog.
     - `stores/menu` `getFromCategoriesMealByKey` returns `{}` (not `null`) for a missing
       product, so v2 behaves differently per screen.
     - The live v2 list row (`list/index.v2.tsx` `sortedItems` ~289-300, filter `!!meal`)

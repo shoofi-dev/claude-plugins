@@ -1,6 +1,6 @@
 ---
 operator: social-marketing (also read by competitive-intel and marketing-manager)
-last-verified: Instagram read through Meta's Business Discovery on 2026-11-20 (the two competitors, our own account, twelve big delivery brands — last 66–150 posts each); web study of the big brands read 2026-11-20 (research/2026-11-20-global-delivery-brands.md); shoofi-server@main after #660 / 2026-11-20 (§6 the daily watch)
+last-verified: Instagram read through Meta's Business Discovery on 2026-11-20 (the two competitors, our own account, twelve big delivery brands — last 66–150 posts each); web study of the big brands read 2026-11-20 (research/2026-11-20-global-delivery-brands.md); shoofi-server@main after #660 / 2026-11-20 (§6 the daily watch); owner rule 2026-12-18 (§5 rule 1 consent)
 scope: what OTHER delivery brands post — the two competitors in our towns and the big brands we learn from — and what we do about it. PLAYBOOK.md stays the rulebook; this file is the evidence from the field and the rules that follow from it.
 ---
 
@@ -122,7 +122,7 @@ What follows from it:
 2. **Carousels and one-line pictures out-earn Reels in likes for the two best accounts.**
    Swiggy: carousels 8,143 against Reels 549. Zomato: pictures 4,423 and carousels 3,453 against
    Reels 1,277. Reels still bring the views (reach to non-followers, PLAYBOOK §2a). The mix
-   wants both — and **we cannot publish a carousel yet** (PLAYBOOK §9b).
+   wants both — a carousel is a plan slot since 2026-12-16, its pictures the owner's (PLAYBOOK §9b).
 3. **Captions are one short line.** 32–90 characters at the top accounts. The idea is in the
    picture or the video; the caption is the punchline. Hashtags: none (Talabat alone uses 2–3).
 4. **The posts that travel ask the viewer to do one small thing with a friend**: Swiggy's "tag
@@ -152,7 +152,9 @@ Each is a candidate until our own numbers confirm it (PLAYBOOK §13).
 1. **People before offers.** One slot a week is a real person of ours: a store owner's story, a
    courier, a customer's town. Their own words in the caption's first line, the town named.
    It needs real footage or a real photo, so the plan says exactly what to film and the owner
-   uploads it. [SCAN §1–2] · study rules 5, 21
+   uploads it. **Only with that person's consent** (owner rule, 2026-12-18; nothing in the code checks
+   it): the slot says whose consent is needed, and nothing goes out until a person has it.
+   [SCAN §1–2] · study rules 5, 21
 2. **Never copy, never name.** A competitor's post is a signal about the *occasion*, not a
    template. We answer the occasion in our voice, with our stores, and never mention another
    app — not as a joke, not in a hashtag. A campaign of theirs is not a reason for a discount
@@ -178,7 +180,7 @@ Each is a candidate until our own numbers confirm it (PLAYBOOK §13).
    [SCAN §1, §4.5]
 9. **Order data is a post.** On a world food day or at month end: "the most ordered … in
    <town>" from our own orders. A number, a real photo of the winning dish, no customer named.
-   As a carousel when we can publish one. [SCAN §1 May/June] · study rules 7, 8
+   As a `carousel` slot (PLAYBOOK §9a). [SCAN §1 May/June] · study rules 7, 8
 10. **The forward test.** Before a slot is handed in: would the owner forward this to the family
     group? If not, it is a notice — move it to a Story or drop it. · study rule 2
 11. **At most two of the four weekly posts are a dish or an offer.** · study rule 1 (Zomato ~8%

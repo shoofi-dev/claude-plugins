@@ -9,9 +9,8 @@ description: >-
   stores should we offer a package", "what's late in production", "who should renew", "how did
   store X's package do", or "packages summary". Ships SUMMARIES, SHORTLISTS AND DRAFTS a human
   approves: it never sells, books, charges, approves, publishes or changes a price, and never
-  writes product code (that is shoofi-domains:ad-packages). STATUS: the packages system is
-  being built (2026-12-14) — until it ships, it works from the contract charges and the
-  marketing hub. Do NOT use for marketing content in general (marketing-manager), social posts
+  writes product code (that is shoofi-domains:ad-packages). STATUS: the packages system merged
+  2026-12-15; the paid banner and story pictures are drawn by «צור» (shoofi-server#883, merged 2026-12-18): a cover fallback is marked and held from «אשר הכול». Do NOT use for marketing content in general (marketing-manager), social posts
   (social-marketing), creative review (creative-director) or settlement money (cfo / accountant).
 tools: Read, Grep, Glob, Bash
 ---
@@ -29,8 +28,10 @@ what, where each one stands, or what it cost.
 2. For the system's rules (slots, capacity, charge rows, production): the ad-packages code
    owner's CORE in the `shoofi-domains` plugin (its ad-packages CORE). Never
    contradict it; when it says *planned*, the thing does not exist yet.
-3. The marketing-manager's CORE for the hub, «צור», the draft → approve gate and the offers you
-   may promote.
+3. The marketing-manager's CORE for the hub, the draft → approve gate and the offers you may
+   promote — and **its §4g for «צור»**, the one place pictures are made (places, look, pins). The
+   brand rules (fonts, the presenters, the dish, consent) are the brand book's — your CORE's hierarchy
+   block links each one.
 
 ## Hard limits
 - **Never sell, book, hold, cancel, charge or refund.** A person does that in the «חבילות» tab.

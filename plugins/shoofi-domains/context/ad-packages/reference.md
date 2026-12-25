@@ -37,9 +37,12 @@ Everything here is **planned** (2026-12-13) unless it says *exists*. CORE §3 li
 
 ## 4. Production (decision #4)
 Paid → the server builds the deliverables with dates → «צור הכול» runs the creator once for the
-package from the store's existing assets (Arabic + Hebrew; each draft carries its date, slot and
-customer group) → «אשר הכול» or per item → each item publishes on its date → a week before each
-swap «צור» runs for the banner only → at the end the banner and story come down and a report
+package from the store's existing assets (one creation set: banner, story, Instagram story;
+Arabic + Hebrew; the rows wait for the pictures, then each draft carries its date, slot and
+customer group; a refusal / failure / timeout → the store's cover, marked for the approver —
+*built on shoofi-server `feat/ad-packages-creator-run`, not merged*) → «אשר הכול» (it holds a
+cover fallback for a person) or per item → each item publishes on its date → a week before each
+swap «צור» runs for the banner only (*built, same PR*) → at the end the banner and story come down and a report
 (this store's orders only) goes to the partner inbox with a renewal offer. A daily check lists
 items not created / not approved by the end of next week, late items, failed sends and packages
 ending within 7 days. Hidden for now: the materials request, the store's OK, store-made designs.
@@ -50,7 +53,7 @@ ending within 7 days. Hidden for now: the materials request, the store's OK, sto
 and per-channel counts; a free cell opens a sale) · מכירות (list, mark paid, cancel, production
 progress) · חנויות להציע להן (store score and suggested package) · קיבולת ומחירון (limits, split,
 price list) · the new-sale form (start = a week + a day in it, live fit check, next free start on the same weekday, alternatives, payment method with the last-closed-month note, instalments,
-paid social) · the package's «הפקה» page.
+paid social) · the package's «הפקה» page: «מה עכשיו» (the one next step + «וגם»), then the rows by week, each with its creation (push words, picture), «✎ ערוך טקסט» on a draft push, «✓ אשר» per draft, «✓ בוצע» on a manual row («مقترح لك» / «شوفي جديد» / paid Meta), every picture of an Instagram set or feed post and «מכין את התמונות n/m» while they are composed, a «☰ רשימה / ▦ לוח» switch to a calendar of the plan (`SaleCalendar.tsx`), the server's reason for a row it could not make, and «פתח לעריכה ↗» to the item page whose back link returns to the sale; money, parts and actions under «פרטי המכירה» (shoofi-delivery-web `SaleTimeline.tsx` + `SaleRow.tsx`).
 
 ## 6. Store score (for suggestions; computed in code, never by an agent)
 Order size (30 days), trend (falling = needs a push, rising = momentum), rating (low = fix first),
