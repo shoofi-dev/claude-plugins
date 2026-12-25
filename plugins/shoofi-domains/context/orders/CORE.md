@@ -367,6 +367,16 @@ Payments/invoicing files stay off-limits — describe the fix and hand off.
       (owner decision). Stamps `source` / `updatedSource: "partner"`; audit rows carry
       `requestBody.by.source = "partner"`. Create, switch-on and edit-while-on send an admin
       notification `type: "store_promotion"`. A running partner deal joins the «حملات» row like any deal.
+    - **«קומבו» (`type: "combo_deal"`) never discounts** (`docs/promotions.md` "The combo deal"): the
+      combo product's own price IS the deal price, so quote, creation clamp, amend and settlement see
+      no deal, no `promotions.items` and no `promotionRedemptions` row. Scope = exactly one
+      `productIds` entry, no categories. Its results are the product's sales while it was on
+      (`services/promotions/combo-deals.js`). It takes no other deal's place in the cart.
+      `POST …/promotions/combo` (admin and partner, `services/promotions/combo-builder.js`) makes the
+      product and its deal in one call; `comboId` from the client makes a retry safe. **Every writer of
+      `promotions` calls `recordDealPeriod` and `syncComboVisibility`**; starts and ends by the clock
+      are picked up by `utils/crons/deal-combo-cron.js`, every minute. Tests
+      `test/integration/promotion-combo-{deal,builder}.js`.
     - **One ranking, three readers**: `rankDeals` (`promotion-service.js`) is the only place
       that picks the winning deal of each kind — `quotePromotions` (the menu/cart/checkout
       quote) and the admin form's live preview (`previewPromotionQuote`,

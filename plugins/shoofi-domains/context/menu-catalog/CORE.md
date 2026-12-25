@@ -221,6 +221,12 @@ boundary and say so in the PR.
    - **Mock stores refuse combos.** `POST /api/product/create-from-mock` on a combo template is
      `400 COMBO_NOT_CLONEABLE`, and `GET /api/menu/mock` never offers one — its option ids
      belong to the template store.
+   - **A combo made from the deals screen is on the menu only while its deal runs** (orders CORE
+     invariant 13, `services/promotions/combo-builder.js`). It carries `dealCombo: { live }`;
+     `syncComboVisibility` writes `isHidden` only when `live` changes, so an owner's own hide stays.
+     Un-hiding one by hand after its deal ended keeps it on sale. A product WITHOUT `dealCombo` (a combo
+     that was on the menu before) is never hidden by a deal. Deleting the deal hides the product and
+     keeps it, so it still blocks deleting its component products (the 409 above).
    Phase-1 limits: no combo inside a combo; never `soldByWeight` on either side; `price > 0`;
    no Haat/xlsx import of combos. The order side — `calculateComboExtrasPrice`,
    `expandStockLines`, amend scope — is orders CORE invariants 11–12; `utils/order-stock.js`
