@@ -1137,6 +1137,11 @@
           "desc": "doc CORE invariant 6: the admin tile list (general/all/by-store) uses the menu's comparator, so admin and app agree"
         },
         {
+          "file": "routes/category.js",
+          "regex": "clearMenuCaches\\(appName, \"category/general/add\"\\)[\\s\\S]*clearMenuCaches\\(appName, \"category/general/update\"\\)[\\s\\S]*clearMenuCaches\\(appName, \"category/general/delete\"\\)",
+          "desc": "doc CORE invariants 2 + 6: general-category add, update and delete clear both menu cache keys"
+        },
+        {
           "file": "routes/store.js",
           "regex": "clearMenuCachesAfterReorder\\(appName, \"store-category/update-order\"\\)",
           "desc": "doc CORE invariants 2 + 6: the store-category reorder clears both menu cache keys"
@@ -3493,6 +3498,7 @@
       "files": [
         "src/views/admin/catalog-image/CatalogImageDialog.tsx", "src/views/admin/catalog-image/CoverDialog.tsx", "src/views/admin/catalog-image/ProductImageDialog.tsx", "src/views/admin/catalog-image/MenuLookPanel.tsx", "src/views/admin/catalog-image/LogoDialog.tsx",
         "src/apis/admin/catalog-image.ts",
+        "src/views/admin/general-categories/GeneralCategoryForm.tsx",
         "src/views/admin/stores/StoreForm.tsx",
         "src/views/admin/dish-types/DishTypes.tsx",
         "src/apis/admin/dish-taxonomy.ts",
@@ -3512,6 +3518,7 @@
         {"file": "src/views/admin/stores/StoreForm.tsx", "regex": "<CoverDialog appName=\\{formData\\.appName\\}", "desc": "reference §7p: the store form opens the cover dialog"},
         {"file": "src/views/admin/stores/StoreForm.tsx", "regex": "<LogoDialog appName=\\{formData\\.appName\\} onUse=\\{applyAiLogo\\}", "desc": "reference §7p: the store form's logo field opens the logo clean-up; «השתמש» fills the field, the save writes storeLogo"},
         {"file": "src/views/admin/AddCategory.tsx", "regex": "kind=\"category-icon\"", "desc": "reference §7p: the platform category form opens the icon dialog"},
+        {"file": "src/views/admin/general-categories/GeneralCategoryForm.tsx", "regex": "initialSeries=\"market\"", "desc": "reference §7p: a store's general-category form opens the icon dialog on the market series"},
         {"file": "src/views/admin/catalog-image/ProductImageDialog.tsx", "regex": "options\\.hasRealPhoto && !options\\.needsLook", "desc": "reference §7p: «צור» opens only after the store's menu look is set"},
         {"file": "src/views/admin/catalog-image/CatalogImageDialog.tsx", "regex": "return createPortal\\(", "desc": "reference §7p: the dialog is portalled so Enter cannot submit the store form"},
         {
