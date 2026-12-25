@@ -115,7 +115,9 @@ boundary and say so in the PR.
    this collection unsorted: natural (insertion) order is what the app renders, which is how
    super-abu-shaqra's "ملحمه" was saved first (order 0) and served 27th of 28 (2026-10-22).
    Both reorder routes (`POST /api/store-category/update-order`,
-   `POST /api/category/general/update-order`) clear both cache keys (invariant 2).
+   `POST /api/category/general/update-order`) clear both cache keys (invariant 2), and so do the
+   tile writes `POST /api/category/general/{add, update/:id}` and `DELETE /api/category/general/:id`
+   (`clearMenuCaches`, `routes/category.js`).
 7. **By-weight price invariant:** a by-weight product stores its weight as an extra of
    `type:"weight"` (`{min,max,step,defaultValue,price,unit?}`, `price` = price of ONE step) and
    must satisfy `product.price === extra.price * (defaultValue / step)` to the agora. Which

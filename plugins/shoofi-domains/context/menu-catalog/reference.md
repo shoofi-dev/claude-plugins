@@ -130,6 +130,8 @@ read with `subCategories` (the matching `categories`) — only when
 Served sorted by `order` via `sortGeneralCategories` (`utils/general-category-order.js`) — missing
 `order` last, ties by string `_id`; never in natural order (CORE invariant 6). `POST
 /api/category/general/add` sets no `order`, so a new tile appears last until someone drags it.
+Add, update and delete clear both menu cache keys (`clearMenuCaches` in `routes/category.js`; a failed
+clear is logged, never fails the save). `GET /api/menu` leaves a tile with no sub-categories out for customers.
 
 ### `extras` — declared in `DatabaseInitializationService.js`, **unused**: nothing in the server reads or writes it. Every option lives embedded in its product's `extras` array (§4); delivery-web's `ExtraGroup` is editor-side only.
 ### `store` (singleton `{id:1}`) — per-store config
@@ -1867,7 +1869,10 @@ it; prompts pinned byte for byte by `test/fixtures/catalog-cover-prompts.json`; 
 give several lines or none); `services/marketing/creative/knowledge.md` › "Product photo" /
 "Category icon" / "Store logo" (all left out of the director's `knowledge()`). **Admin:** `views/admin/catalog-image/`
 (`CoverDialog`, `ProductImageDialog`, `MenuLookPanel`, `LogoDialog`, `ImageTakes`, `previews`, `CatalogImageDialog` = icon only),
-opened from `stores/StoreForm.tsx`, `Products.tsx` (each card) and `AddCategory.tsx`.
+opened from `stores/StoreForm.tsx`, `Products.tsx` (each card), `AddCategory.tsx` and
+`general-categories/GeneralCategoryForm.tsx` (a store's general category and the central list; the icon
+dialog opens on the market series there, `initialSeries="market"`). An icon is a new drawing on white,
+saved as a JPEG: it does not edit the current picture and gets no coloured tile in the app.
 
 | Route (`/api/admin/catalog-image`) | Body | What it does |
 |---|---|---|
