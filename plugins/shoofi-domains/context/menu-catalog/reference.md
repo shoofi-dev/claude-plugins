@@ -93,6 +93,7 @@ Accessors are defined in `services/database/DatabaseInitializationService.js`.
 - **Availability/stock:** `isInStore`, `quantity`, `outOfStockByQuantity`,
   `outOfStoreUntil` (timed reopen — an offset date string, cleared only by the 07:00 cron; §5),
   `isHidden` (catalog visibility).
+- **Photo:** `img[0].uri`; `previousImg` = the photo it replaced, for the admin's restore (§7p).
 - **Options:** `extras` (embedded, see §4), `others` (JSON blob).
 - **Kind / combo (`docs/combo-deals.md`):** `productType` (`"combo"`; absent / `""` /
   `"regular"` are regular) and `combo: { sections[{ id, nameAR, nameHE, order, count,
@@ -855,7 +856,7 @@ Adding the next feature: append its token to the list, add its strip, keep the s
 the cache read.
 
 ## 7. Key endpoints (quick reference)
-- `GET  /api/menu` — **the** customer menu fetch (assembly + discount + optional general-categories + combo snapshots). **Source of truth.** Combos reach a customer only with `x-client-features: combo` (§6b). `shoofi-partner` / `shoofi-admin` bypass the cache, see hidden products/categories, and alone get `outOfStoreUntil` on each product (§5). Each category carries `activeHours` when set; a customer does not get a category outside its window (post-cache filter, CORE invariant 39).
+- `GET  /api/menu` — **the** customer menu fetch (assembly + discount + optional general-categories + combo snapshots). **Source of truth.** Combos reach a customer only with `x-client-features: combo` (§6b). `shoofi-partner` / `shoofi-admin` bypass the cache, see hidden products/categories, and alone get `outOfStoreUntil` on each product (§5); `shoofi-admin` alone also gets `previousImg` (§7p). Each category carries `activeHours` when set; a customer does not get a category outside its window (post-cache filter, CORE invariant 39).
 - `POST /api/menu/search` — cross-store product/store search (regex on `nameAR/nameHE`, geo via `delivery-company.cities`). Each dish also carries `price` (displayed), `originalPrice`/`discountPercent` (on sale only), `img` (string), `soldByWeight` (true only), `hasRequiredOptions`, `onMenu` — §7o. See `docs/menu-search.md`.
 - `GET  /api/menu/mock` — template/mock store menu (dedup vs current store); never offers a combo.
 - `POST /api/menu/clear-cache[/:storeId]`, `GET /api/menu/cache-stats`
@@ -1880,6 +1881,9 @@ saved as a JPEG: it does not edit the current picture and gets no coloured tile 
 | `POST /cover` | `{ appName, productIds?, background?, avoidBackgrounds? }` | 2 takes, 16:9, 2 different backgrounds; 409 `not_ready` + readiness |
 | `GET /product/options/:appName/:productId` | none | `{ product, hasRealPhoto, style: photo\|packshot, menuLook, needsLook, backgrounds }` |
 | `POST /product` | `{ appName, productId }` | 2 takes, 4:3, from the product's real photo, on the store's menu look; 409 `no_photo` / `no_menu_look` |
+| `POST /product` + `mode: "remove-background"` | `{ appName, productId, mode }` | «הסר רקע»: the same photo on solid white, 1 take, no menu look; another mode → 400 `bad_mode` |
+| `POST /product/remove-background` | `{ appName, productIds }` (≤ 40) | one job per product → `{ jobs[{productId, job}], skipped[{productId, code}] }` |
+| `GET /product/remove-background/jobs?ids=` | none | the batch's jobs in one read |
 | `GET /logo/options/:appName` | none | `{ store, logo: {url}\|null }` |
 | `POST /logo` | `{ appName }` | 2 takes, 1:1, of the SAME logo cleaned up; 409 `no_logo` |
 | `POST /menu-look/detect` | `{ appName }` | one vision call over ≤ 8 of the store's real photos → `{ uniform, share, sampled, description, example }`; saves nothing |
@@ -1950,6 +1954,22 @@ Gate: `master, admin, manager, senior, operator, editor` (credits).
   "60%": prompt, reviewer check 2 and knowledge.md say the same words). **The store's own packaging print
   stays** (owner 2026-12-17, "keep the cup print") — prompt, review, edit and auto-fix of a product;
   a cover still has none.
+- **Background removal «הסר רקע»** (2026-12-22, one product or several; admin `Products.tsx` →
+  `ProductImageDialog mode="remove-background"` / `RemoveBackgroundDialog`). The SAME photo, only its
+  background taken away, on SOLID WHITE for any store. `job.input.style: "white"` picks the prompt, the
+  review (`whitePrompt`: the menu look does NOT apply) and `white-background.js` in `renders.finish`
+  (edge-connected near-white → 255; white inside the item stays). It is a REDRAW by the same image
+  model, not a pixel cut, hence the review and the before / after. Never the menu look's example (no
+  `lookSetAt`). Batch: `no_photo` / `no_product` skip that product; the daily limit or no bridge midway
+  skips the rest and keeps what started; nothing started = the error itself. Nothing is saved before
+  staff approve; «אשר הכל» leaves out a take that failed or is still being checked.
+- **The replaced photo — `product.previousImg`** (`services/catalog/product-previous-image.js`): the
+  `img` array before the last photo change, set by `POST /api/admin/product/update` on EVERY photo
+  replacement (partner and Kopa too, same handler). `POST /api/admin/product/restore-image
+  { productId, uri }` (`PRODUCT_ADMIN`) swaps the two; 409 `IMAGE_CHANGED` when `uri` is not the stored
+  previous photo (a double click), 409 `NO_PREVIOUS_IMAGE`. One step only; none for photos replaced
+  before it shipped. `GET /api/menu` carries it for `shoofi-admin` only (not partner, never the customer
+  menu or its cache); the template clone, create-from-mock and menu copy drop it.
 - **Menu look** (`image-generate-look.js`, owner 2026-12-17: products of one store must not each
   get a different background). `shoofi.stores.menuLook = { source: store|catalogue, background,
   description, exampleProductId, exampleUrl, exampleJobId, setAt, setBy }` — the ONLY store write

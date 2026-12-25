@@ -130,6 +130,8 @@
         "test/integration/partner-action-trail.js",
         "services/search/dish-fields.js",
         "services/catalog/image-generate.js", "services/catalog/image-generate-photos.js", "services/catalog/image-generate-backgrounds.js", "services/catalog/image-generate-prompts.js", "services/catalog/image-generate-review.js", "services/catalog/image-generate-look.js", "services/catalog/cover-order.js", "services/catalog/cover-rules.js", "services/catalog/image-generate-colours.js", "services/catalog/image-generate-english.js",
+        "services/catalog/white-background.js", "services/catalog/product-previous-image.js",
+        "test/integration/product-remove-background.js", "test/integration/product-restore-image.js",
         "routes/catalog-image-generate.js",
         "docs/catalog-image-generate.md",
         "test/integration/catalog-image-generate.js"
@@ -557,6 +559,10 @@
         {"file": "services/marketing/generate/budget.js", "regex": "what: \\{ \\$in: \\[\"image\", \"catalog-image\"\\] \\}", "desc": "reference §7p: catalog-image renders count against the daily image limit"},
         {"file": "services/catalog/image-generate.js", "regex": "\\{ _id: jobId, \\\"assets\\.fixOf\\\": \\{ \\$ne: assetId \\} \\}", "desc": "reference §7p: auto-fix — one edit per failed take, on the same row"},
         {"file": "services/catalog/image-generate.js", "regex": "throw new ImageGenerateError\\(409, \"choose the store's menu look first\", \"no_menu_look\"\\)", "desc": "reference §7p: a food photo needs the store's menu look (one background for every product of the store)"},
+        {"file": "services/catalog/image-generate.js", "regex": "input: \\{ productId: p\\.product\\.id, mode, style: \"white\" \\}", "desc": "reference §7p: a remove-background job has no lookSetAt, so it never becomes the menu look's example"},
+        {"file": "services/catalog/image-generate-review.js", "regex": "if \\(style === \"white\"\\) return whitePrompt", "desc": "reference §7p: a remove-background take is judged on white, never on the menu look"},
+        {"file": "routes/product.js", "regex": "Object\\.assign\\(productDoc, previousImage\\.keepPrevious\\(product, productDoc\\)\\)", "desc": "reference §7p: every photo replacement keeps the old photo in previousImg"},
+        {"file": "routes/menu.js", "regex": "appType === 'shoofi-admin' \\? \\{ previousImg: 1 \\}", "desc": "reference §7p: previousImg reaches the admin dashboard's menu only"},
         {"file": "services/catalog/image-generate-look.js", "regex": "const MIN_SHARE = 0\\.75;", "desc": "reference §7p: a store 'has' a look when 75% of its sampled photos share one"},
         {"file": "services/catalog/image-generate-look.js", "regex": "\"menuLook\\.exampleUrl\": null, \"menuLook\\.setAt\": new Date\\(setAt\\)", "desc": "reference §7p: the first used take becomes a catalogue look's example, only for the look it was drawn on"},
         {"file": "services/catalog/image-generate-prompts.js", "regex": "The FIRST attached image is the store's real photo of the item\\.", "desc": "reference §7p: no item name in the product prompt (a quoted name gets drawn / printed on the packaging)"},
@@ -3512,6 +3518,7 @@
       "files": [
         "src/views/admin/store-categories/category-hours.ts",
         "src/views/admin/catalog-image/CatalogImageDialog.tsx", "src/views/admin/catalog-image/CoverDialog.tsx", "src/views/admin/catalog-image/ProductImageDialog.tsx", "src/views/admin/catalog-image/MenuLookPanel.tsx", "src/views/admin/catalog-image/LogoDialog.tsx",
+        "src/views/admin/catalog-image/RemoveBackgroundDialog.tsx", "src/views/admin/catalog-image/RestoreImageDialog.tsx",
         "src/apis/admin/catalog-image.ts",
         "src/views/admin/general-categories/GeneralCategoryForm.tsx",
         "src/views/admin/stores/StoreForm.tsx",
