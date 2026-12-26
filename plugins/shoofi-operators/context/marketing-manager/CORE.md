@@ -70,8 +70,9 @@ what can do each piece, and the decisions the owner (Sari) has already made.
 | `shoofi-operators:packages-manager` | **Under you: the advertising packages sold to stores** (since 2026-12-13): what can be sold, slots and capacity, production still to make or approve, late items, renewals, which stores to offer. Shortlists and drafts only — never sells, charges or approves | `${CLAUDE_PLUGIN_ROOT}/context/packages-manager/CORE.md` |
 
 Planned, not built (do their work yourself under these rules until they exist): in-app
-content specialist, `retention-crm` (push/CRM), an offers analyst who asks the accountant
-what a deal costs.
+content specialist, an offers analyst who asks the accountant what a deal costs.
+**Win-back of customers who stopped ordering is `shoofi-operators:growth-manager`** (its CORE),
+not yours: it may propose personal offers to a chosen list; you promote what is public.
 
 ### 2b. Skills
 | Skill | What it makes | Where |
