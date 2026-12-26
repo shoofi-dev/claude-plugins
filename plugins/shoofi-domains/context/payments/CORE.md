@@ -197,7 +197,9 @@ plaintext CVV on stored cards goes away as ZCredit is retired (see Known status)
    `POST /api/money/resolve-unknown`. HYP's sandbox (2026-11-06, test masof 0010332520) approved
    an over-refund (₪6 on ₪3) and every duplicate, so these guards are the only ones. (c) **ZCredit
    is never refunded automatically** — `degradeAutoRefund` is no longer read and
-   `refundPartial` is not called; finance records portal refunds with
+   `refundPartial` is not called — and cannot refund: on ZCredit's TEST terminal (2026-12-20,
+   `scripts/zcredit-refund-spike.js`) its negative `TransactionSum` came back `-88010` "Transaction
+   sum must be greater then zero" on every full, partial, duplicate and over-refund. Finance records portal refunds with
    `POST /api/money/record-refund`, which on a single order also clears
    `paymentAuth.refundRequired` once nothing is owed and adds `paymentAuth.refundedAmount`.
    (d) `createCancelCompensation` takes `scope: "twin"` + an explicit `amount` + `decisionKey`
@@ -498,8 +500,9 @@ claimed, applied or recorded, and checkout applies coupons exactly as before.
   0 `orders.refundData` rows existed in any store DB. `payment.ts` (all 3) and `validate-card.ts`
   (partner, shoofir) remain and read the same missing fields. Refunds are server-side only.
 - **Flagged, needs verdict:** `updateCCPayment` references an undefined `orderId` in its
-  background block; `refundPartial`'s ZCredit field shape is unverified across terminals
-  (sandbox first).
+  background block. `refundPartial`'s ZCredit shape was tested 2026-12-20 on the test terminal
+  and is REFUSED (`-88010`, negative sum) — an automatic ZCredit refund needs ZCredit's real
+  refund spec first.
 - **RESOLVED by manual invoicing:** the exempt document's TITLE used to be unfixable —
   neither gateway publishes a per-transaction document-type parameter, so `EZ.type` and
   ZCredit's `Type` were guesses that could reject a live charge. Issuing the document
