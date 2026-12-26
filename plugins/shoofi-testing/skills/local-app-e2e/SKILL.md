@@ -33,27 +33,45 @@ Do these in order; each step's traps are the reason the next one works.
 
 1. **Stack** — Mongo + `shoofi-server` on :1111. See `references/local-stack.md`.
 2. **Seed** — central prerequisites, then your feature's data. Same reference.
-3. **Point the app at localhost** — one-line edit, **never commit it**.
+3. **Point the app at localhost** — env vars on the Metro process; no file edit.
 4. **Identity** — a login the app will accept. See `references/app-matrix.md`.
 5. **Simulator** — build/install/run the app.
 6. **Maestro** — install, write the flow, run it. See `references/maestro-cookbook.md`.
-7. **Revert** the `api.js` edits and report what you left running.
+7. **Report** what you left running and any shared data you changed.
 
 ## Step 3 — point the app at localhost
 
-Every app hardcodes the production URL at the top of `consts/api.js`, with dev
-lines commented out below. Replace the two exports:
+**Do not edit `consts/api.js`.** All three apps already read the API base from env
+and fall back to production only when it is unset (`consts/api.js` on main):
 
 ```js
-export const BASE_URL = "http://localhost:1111/api";
-export const WS_URL = "ws://localhost:1111";
+export const BASE_URL = process.env.EXPO_PUBLIC_API_URL || "https://…/api";
+export const WS_URL = process.env.EXPO_PUBLIC_WS_URL || "wss://…";
 ```
 
-`localhost` works because the simulator shares the host network — you do **not**
-need the machine's LAN IP (a physical device does).
+So set them on the Metro process (the file's comment says "set only by the CI
+emulator job" — it works the same locally):
 
-**This edit must not be committed.** It is the single most likely thing to leak
-into a PR. Revert it in step 7 and say so in your report.
+```bash
+EXPO_PUBLIC_API_URL=http://localhost:1111/api EXPO_PUBLIC_WS_URL=ws://localhost:1111 \
+  npx expo start --dev-client --port <p> </dev/null
+```
+
+(`shoofi-shoofir` has no dev-client: plain `npx expo start`, see `app-matrix.md`.
+`npx expo run:ios` starts its own Metro — prefix it with the same two variables.)
+
+`EXPO_PUBLIC_*` values are inlined into the bundle, so changing them means restarting
+Metro (add `--clear` if an old value sticks). `localhost` works because the simulator
+shares the host network; a physical device needs the machine's LAN IP. The admin web
+works the same way: `BROWSER=none PORT=3002 REACT_APP_API_URL=http://localhost:1111/api/ npm start`
+(`src/consts/api.ts`).
+
+An edited `consts/api.js` is exactly what `npm run lint:endpoints` (a blocking gate in
+all three apps) refuses, so a run that never edits it can never leak a local URL.
+
+**Do not pass `CI=1` to `expo start`** — Metro then runs "in CI mode, reloads are
+disabled" (no fast refresh). Redirect stdin from `/dev/null` to keep it
+non-interactive instead.
 
 ## Step 4 — identity
 
@@ -104,8 +122,8 @@ Screenshot to confirm what is actually on screen rather than trusting its output
 A first native build takes a while; subsequent runs reuse DerivedData. If the app
 is already installed and you only changed JS, skip the build entirely — start
 Metro (`npx expo start --dev-client`) and `xcrun simctl launch <udid> <bundleId>`;
-Debug builds load their JS from Metro at runtime, so an `api.js` edit needs no
-rebuild.
+Debug builds load their JS from Metro at runtime, so pointing at another server
+needs no rebuild — only a Metro restart with the new env.
 
 **Metro binds :8081 and only one app can hold it.** Drive one app at a time; kill
 the previous Metro (`pkill -f "expo start"; lsof -ti:8081 | xargs kill -9`) before
@@ -137,8 +155,7 @@ before you commit anything — the PNGs are run output, not source.
 
 Report explicitly:
 
-- that you reverted `consts/api.js` (`git checkout -- consts/api.js`), and confirm
-  with `git status`;
+- that `git status` in the app repo is clean (no `consts/api.js` edit);
 - anything still running (server, Metro, simulator) and how to stop it;
 - any **shared local Mongo document you mutated** — e.g. flipping
   `shoofi.store{id:1}.fraudConfig.enabled` — since that persists for the next
