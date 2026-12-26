@@ -1561,6 +1561,9 @@ Code: `routes/kopa/menu-write.js` (thin), `services/kopa/menu-write.js`; tests
   full edit, `:id/active`, DELETE. Same sanitize/validate and side effects as above; only the wizard's
   fields are read from the body (image/color/receiptMethods keep stored values); texts written from
   the fields. Tests `test/integration/partner-promotions.js`.
+- **Combos from the deals screen**: `…/promotions/{combo,combo/preview,:id/combo}` for the admin and the
+  partner app make or edit the combo product and its deal together (CORE invariant 10). The partner's
+  photo comes from the gallery only.
 - **Products: Kopa phase 7a mounts the admin handlers themselves** (`routes/kopa/products-write.js`;
   tests `test/integration/kopa/products-write.js`). Why: the admin routes are
   `PRODUCT_ADMIN_OR_OWN_STORE`, which starts with `auth.required` (partner/admin JWT only), so a Kopa
