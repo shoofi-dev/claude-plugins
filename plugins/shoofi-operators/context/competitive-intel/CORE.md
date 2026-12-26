@@ -101,9 +101,13 @@ in `localStorage` under `haat_anonymousUserId`).
   **`rating { value, numberOfRatings }`**, `labels[] { text, labelType }` (promo badges),
   **`status`** — **`status === 2` means CLOSED** (rendered as a סגור chip in `HaatMenu.tsx`) —
   and `distance` from the query point.
-- **Menu:** `/api/venue/{storeId}/menu` → meals with `namesDictionary` (ar/he/en), `price`,
-  **`availability.isAvailable`**, `addonGroups[]` with `min`/`max` and `mealContents[]`.
-  Market stores use `/api/venue/{storeId}/menu/categories/{categoryId}`.
+- **Menu:** `/api/venue/{storeId}/menu` for everyone (`/api/restaurants/{id}` answers 403 to all, since
+  2026-12). A **restaurant** has it all there: `sections[].restaurantItems[]`, each name one string in the
+  request's language (`Accept-Language` / `appLanguage` `ar` or `he`, so it is read twice), `price.finalPrice`
+  = today's price and `price.strikedPrice` = the regular one, `addonGroups[]`, **`availability.isAvailable`**.
+  `TopSelling` repeats products of other sections. A **deal** is an item with `itemType: "Deal"` and
+  `groups[].meals[]`, where a meal's price is what picking it ADDS. A **market** has `sections[].categories[]`
+  and one call per category, `/api/venue/{storeId}/menu/categories/{categoryId}`.
 - **Areas** are hardcoded in `HaatMenu.tsx` (`PREDEFINED_AREAS`: Kfar Qasem id 8 @
   32.1202395/34.9707303; Taybeh–Tira–Qalansawe id 12 @ 32.2393891/34.9503802). The response
   also carries `areasContainer.allAreas` / `areasInCountry[]` / `areasOutOfCountry[]` with
@@ -534,14 +538,19 @@ type. Code and contract: `shoofi-server` `docs/admin-issues.md`,
 04:00 Asia/Jerusalem, `services/admin-issues/checks/competitor-menu-diff.js`: for each
 confirmed Haat pair, the Haat menu against our `products`. Results are in
 `shoofi.competitor-menu-diffs` (the latest state per pair). Admin page:
-`/admin/issues/competitor-menu-diff`, with a missing-products tab and a prices tab.
+`/admin/issues/competitor-menu-diff`, with a missing-products tab, a prices tab and a combos tab.
 
 - **Product matching is strict** (`services/competitors/menu-compare.js`): same script only,
   no generic-word stripping (for a dish "פיצה" is the whole point), names whose numbers differ
   never match, one-to-one, score ≥ 0.85. A wrong match would be a confident, wrong "we are ₪8
   more expensive", so a spelling variant lands in `missing` with a `closest` hint instead.
   **Quote `missing` as "not found under the same name", never as "we don't carry it".**
-- `diff` = ours − theirs. Sold-by-weight products and combos are never price-compared.
+- `diff` = ours − theirs. Sold-by-weight products and combos are never in the prices tab, which uses
+  Haat's regular price, so a sale there is never read as their price.
+- **Combos** (2026-12-26): Haat's deals sit in `deals[]` next to our combo of a similar name (what is in
+  it, today's price, the regular one, the gap) and `combosOnlyOurs[]` is the rest of ours. Read only, never
+  an issue. Matching is by NAME, so the same combo under another name shows as unmatched on both sides:
+  read what is in it before saying "they don't have it".
 - A base-price gap can be structure, not price: Haat often prices a "from" base with sizes as
   options. Say so when quoting one.
 
