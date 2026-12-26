@@ -349,7 +349,10 @@ the same way.
 the last 15 minutes, per provider (HYP = `paymentProvider` `HYP_*`, ZCredit = the rest).
 It is urgent, pushed once per incident, when:
 - 2 or more network errors;
-- more than 40% of 5 or more stores had every attempt fail;
+- more than 40% of 5 or more stores had every attempt fail. A CCode 4 decline (the card's
+  bank said no) is left out of this rate (`isIssuerDecline`): three customers' banks
+  declining on a quiet evening made a false HYP alert on 2026-12-17. It still counts in the
+  item's attempts / failed;
 - 2 or more J5 captures failed.
 
 **Renaming these event types, dropping `paymentProvider`, or moving the error out of
