@@ -502,6 +502,8 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       `routes/admin/retention-plays.js`, `utils/crons/retention-plays-cron.js`; branch open
       2026-12-27, server `docs/retention-plays.md`). The second-order play writes whom it WOULD
       message into `shoofi.retentionPlayDecisions` (one row per play and customer): off by default,
+      switched on **per coverage region** (`regions.js`; `regions.<cityAreaId>` on the settings doc; region =
+      `customers.cityAreaId`, else the ordering store's; daily limits per region),
       no live flag, and a test fails if a file there names a sender. An unreadable fact is a stop.
       `would_send` is never a sent push: do not count these rows in a cap or a result. The agent
       counts campaign pushes and nudges together before it proposes: at most 1 a day and 3 in 7 days
