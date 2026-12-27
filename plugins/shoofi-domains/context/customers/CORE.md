@@ -506,6 +506,11 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       `would_send` is never a sent push: do not count these rows in a cap or a result. The agent
       counts campaign pushes and nudges together before it proposes: at most 1 a day and 3 in 7 days
       (owner, 2026-12-27). One way only: campaigns and nudges do not look at the agent.
+      A second play, `bad_experience` (`recovery.js`, action `recovery_call`), puts one CALL per customer in the
+      same queue for an order of the last 2 days with a low rating, a badly ended chat or 20+ late minutes; one
+      row per order (`episode`), every group is called, no credit is offered.
+      Who deleted the app: `services/notification/push-reach.js` reads Expo's receipts into
+      `shoofi.customerPushGone` (hash of the token; valid only while the customer still has it). Records only.
       Its numbers are edited by master / admin (`settings.js`, `POST …/retention-plays/settings`), stored
       on `marketing-config {type: "retention-plays"}`; changing a proposing rule raises `settingsRev`,
       which restarts the approval month.
