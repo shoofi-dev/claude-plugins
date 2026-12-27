@@ -503,10 +503,16 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       2026-12-27, server `docs/retention-plays.md`). The second-order play writes whom it WOULD
       message into `shoofi.retentionPlayDecisions` (one row per play and customer): off by default,
       no live flag, and a test fails if a file there names a sender. An unreadable fact is a stop.
-      `would_send` is never a sent push: do not count these rows in a cap or a result. Whether
-      a future send shares one cap with campaigns is an open owner decision.
+      `would_send` is never a sent push: do not count these rows in a cap or a result. The agent
+      counts campaign pushes and nudges together before it proposes: at most 1 a day and 3 in 7 days
+      (owner, 2026-12-27). One way only: campaigns and nudges do not look at the agent.
+      Its numbers are edited by master / admin (`settings.js`, `POST …/retention-plays/settings`), stored
+      on `marketing-config {type: "retention-plays"}`; changing a proposing rule raises `settingsRev`,
+      which restarts the approval month.
       A representative approves or rejects every action (`approvals.js`; `queue` / `actions/:id/*`, support
-      roles). A type may be PROPOSED for automation only after a month on the same version with > 90%
+      roles). A call is taken first (`claim`, one owner, 4 h by default); a message is one click. Nothing leaves
+      the queue unmarked: a late decision is accepted but counts as missed. Each representative has a daily
+      quota (`workday.js`, `shoofi.retentionQueueDays`; no quota on Friday, Saturday, `daysOff`). A type may be PROPOSED for automation only after a month on the same version with > 90%
       approved, ≥ 100 decisions and ≥ 90% decided in time. Passing switches nothing on.
     - **Opt-out** = `shoofi.customers.marketingPushOptOut: true`. Unset means opted in, which is
       every customer before 2026-10-28. The customer sets it through
