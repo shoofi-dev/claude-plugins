@@ -511,6 +511,8 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       row per order (`episode`), every group is called, no credit is offered.
       Who deleted the app: `services/notification/push-reach.js` reads Expo's receipts into
       `shoofi.customerPushGone` (hash of the token; valid only while the customer still has it). Records only.
+      Last app open: `shoofi.customerLastOpen` `{_id: customerId, at}` (`services/customer/last-open.js`): any
+      signed-in customer-app request, plus a one-time fill from `apps-logs`. No row = unknown. No rule reads it.
       Its numbers are edited by master / admin (`settings.js`, `POST …/retention-plays/settings`), stored
       on `marketing-config {type: "retention-plays"}`; changing a proposing rule raises `settingsRev`,
       which restarts the approval month.
