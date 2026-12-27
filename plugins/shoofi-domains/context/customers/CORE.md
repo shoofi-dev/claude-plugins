@@ -507,7 +507,7 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       a future send shares one cap with campaigns is an open owner decision.
       A representative approves or rejects every action (`approvals.js`; `queue` / `actions/:id/*`, support
       roles). A type may be PROPOSED for automation only after a month on the same version with > 90%
-      approved, ≥ 50 decisions and ≥ 90% decided in time. Passing switches nothing on.
+      approved, ≥ 100 decisions and ≥ 90% decided in time. Passing switches nothing on.
     - **Opt-out** = `shoofi.customers.marketingPushOptOut: true`. Unset means opted in, which is
       every customer before 2026-10-28. The customer sets it through
       `GET/PUT /api/customer/marketing-preferences` (`auth.required`, customer app-type only).
