@@ -257,7 +257,9 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
      `proactiveNudgeStates`, `proactiveNudgePrefs`, `proactivePushes`) and the saved carts
      (`services/saved-carts/saved-carts.js` `deleteCustomerSavedCarts`: `savedCarts`,
      `savedCartOffers`), all keyed by the customer id STRING, in the same `Promise.all`
-     (menu-catalog CORE invariant 38). A failure there is logged and never fails
+     (menu-catalog CORE invariant 38), and the retention dry run's decisions
+     (`services/retention-plays/collections.js` `deleteCustomerDecisions`:
+     `retentionPlayDecisions`, branch open 2026-12-27). A failure there is logged and never fails
      the delete. A new per-customer collection belongs in that `Promise.all`; partner and driver
      deletes never reach it. The customer document itself stays soft-deleted (invariant 8), so a customer who
      logs in again starts with no taste profile. The For-you quality collections need nothing
@@ -496,6 +498,13 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       governs it), plus their own caps (1/day, 3/7 days, quiet 21:30–09:00, unopened backoff),
       logged per decision in `shoofi.proactivePushes`. They do not count against
       `marketingPushCap` (no `data.campaignId`).
+    - **Retention plays are a DRY RUN and send nothing** (`services/retention-plays/`,
+      `routes/admin/retention-plays.js`, `utils/crons/retention-plays-cron.js`; branch open
+      2026-12-27, server `docs/retention-plays.md`). The second-order play writes whom it WOULD
+      message into `shoofi.retentionPlayDecisions` (one row per play and customer): off by default,
+      no live flag, and a test fails if a file there names a sender. An unreadable fact is a stop.
+      `would_send` is never a sent push: do not count these rows in a cap or a result. Whether
+      a future send shares one cap with campaigns is an open owner decision.
     - **Opt-out** = `shoofi.customers.marketingPushOptOut: true`. Unset means opted in, which is
       every customer before 2026-10-28. The customer sets it through
       `GET/PUT /api/customer/marketing-preferences` (`auth.required`, customer app-type only).

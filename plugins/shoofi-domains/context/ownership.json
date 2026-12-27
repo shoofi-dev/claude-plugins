@@ -253,7 +253,10 @@
         "services/ordering-intelligence/taste-profile.js",
         "services/customer/",
         "routes/teacher.js",
-        "services/store-analytics/store-rating.js"
+        "services/store-analytics/store-rating.js",
+        "services/retention-plays/",
+        "routes/admin/retention-plays.js",
+        "utils/crons/retention-plays-cron.js"
       ],
       "shoofi-app": [
         "screens/login",
