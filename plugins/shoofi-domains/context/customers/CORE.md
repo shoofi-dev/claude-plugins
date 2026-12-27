@@ -509,7 +509,7 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       counts campaign pushes and nudges together before it proposes: at most 1 a day and 3 in 7 days
       (owner, 2026-12-27). One way only: campaigns and nudges do not look at the agent.
       A second play, `bad_experience` (`recovery.js`, action `recovery_call`), puts one CALL per customer in the
-      same queue for an order of the last 2 days with a low rating, a badly ended chat or 20+ late minutes; one
+      same queue for an order of the last 2 working days with a low rating, a badly ended chat or 20+ late minutes; one
       row per order (`episode`), every group is called, no credit is offered.
       Who deleted the app: `services/notification/push-reach.js` reads Expo's receipts into
       `shoofi.customerPushGone` (hash of the token; valid only while the customer still has it). Records only.
@@ -521,7 +521,7 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       A representative approves or rejects every action (`approvals.js`; `queue` / `actions/:id/*`, support
       roles). A call is taken first (`claim`, one owner, 4 h by default); a message is one click. Nothing leaves
       the queue unmarked: a late decision is accepted but counts as missed. Each representative has a daily
-      quota (`workday.js`, `shoofi.retentionQueueDays`; no quota on Friday, Saturday, `daysOff`). A type may be PROPOSED for automation only after a month on the same version with > 90%
+      quota (`workday.js`, `shoofi.retentionQueueDays`; `calendar.js`: the agent stops on Friday, Saturday, both Eids and `daysOff`; Ramadan = half the work, messages after iftar). A type may be PROPOSED for automation only after a month on the same version with > 90%
       approved, ≥ 100 decisions and ≥ 90% decided in time. Passing switches nothing on.
     - **Opt-out** = `shoofi.customers.marketingPushOptOut: true`. Unset means opted in, which is
       every customer before 2026-10-28. The customer sets it through
