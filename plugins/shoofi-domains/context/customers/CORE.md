@@ -828,7 +828,8 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
     - **Every call is logged and priced** (menu-catalog invariant 16): `MODELS.marketing`
       (`claude-opus-5-5`), features `marketing copy` / `marketing image brief`; each finished
       render is a `marketing image render` row (model `artlist:<id>`, backend `artlist`,
-      `costUsd: 0`, `meta.credits` = that model's credits). A daily guard (`budget.js`) refuses with 429 past
+      `costUsd: 0`, `meta.credits` = that model's credits). The exception is a free background cut
+      (asset `tool: "cut"`, menu-catalog reference §7p): no row, and not in the image limit. A daily guard (`budget.js`) refuses with 429 past
       `shoofi.store {id:1}.marketingAiDailyBudgetUsd` (default $3) or
       `marketingImageDailyLimit` (default 20 renders). Both are set in the admin, «היוצר» → «מכסה יומית»
       (`GET/PUT /api/admin/marketing/creative/limits`, `budget.js todayUsage / saveLimits`; PUT is master /

@@ -1881,8 +1881,8 @@ saved as a JPEG: it does not edit the current picture and gets no coloured tile 
 | `POST /cover` | `{ appName, productIds?, background?, avoidBackgrounds? }` | 2 takes, 16:9, 2 different backgrounds; 409 `not_ready` + readiness |
 | `GET /product/options/:appName/:productId` | none | `{ product, hasRealPhoto, style: photo\|packshot, menuLook, needsLook, backgrounds }` |
 | `POST /product` | `{ appName, productId }` | 2 takes, 4:3, from the product's real photo, on the store's menu look; 409 `no_photo` / `no_menu_look` |
-| `POST /product` + `mode: "remove-background"` | `{ appName, productId, mode }` | «הסר רקע»: the same photo on solid white, 1 take, no menu look; another mode → 400 `bad_mode` |
-| `POST /product/remove-background` | `{ appName, productIds }` (≤ 40) | one job per product → `{ jobs[{productId, job}], skipped[{productId, code}] }` |
+| `POST /product` + `mode: "remove-background"` | `{ appName, productId, mode, engine? }` | «הסר רקע»: the same photo on solid white, 1 take, no menu look; another mode → 400 `bad_mode`. `engine`: `cut` (default, free; 503 `no_cutter`) or `ai` (paid); another → 400 `bad_engine` |
+| `POST /product/remove-background` | `{ appName, productIds, engine? }` (≤ 40) | one job per product → `{ jobs[{productId, job}], skipped[{productId, code}] }` |
 | `GET /product/remove-background/jobs?ids=` | none | the batch's jobs in one read |
 | `GET /logo/options/:appName` | none | `{ store, logo: {url}\|null }` |
 | `POST /logo` | `{ appName }` | 2 takes, 1:1, of the SAME logo cleaned up; 409 `no_logo` |
@@ -1956,10 +1956,18 @@ Gate: `master, admin, manager, senior, operator, editor` (credits).
   a cover still has none.
 - **Background removal «הסר רקע»** (2026-12-22, one product or several; admin `Products.tsx` →
   `ProductImageDialog mode="remove-background"` / `RemoveBackgroundDialog`). The SAME photo, only its
-  background taken away, on SOLID WHITE for any store. `job.input.style: "white"` picks the prompt, the
-  review (`whitePrompt`: the menu look does NOT apply) and `white-background.js` in `renders.finish`
-  (edge-connected near-white → 255; white inside the item stays). It is a REDRAW by the same image
-  model, not a pixel cut, hence the review and the before / after. Never the menu look's example (no
+  background taken away, on SOLID WHITE for any store. Two engines, `job.input.engine` (since 2026-12-28):
+  - **`cut`, the default, FREE** (`services/catalog/background-cut.js`): the bridge (shoofi-bridge
+    `src/cutter.js`, BiRefNet 512) puts the photo's own pixels on white, so packaging print cannot change.
+    Asset `tool: "cut"`, `prompt: null`; no credits, no Claude review, no `aiUsage` row, outside the daily
+    image limit. The verdict is the cut's own numbers: `fail` when over 10% is unsure or the numbers are
+    odd / missing, else `unreviewed`. No online bridge with the `cut-background` capability → 503
+    `no_cutter`, NEVER a silent fall back to the paid engine. An «ערוך» of a cut is a paid AI drawing.
+  - **`ai`, staff's «נסו עם AI», paid**: a REDRAW by the image model (one image of the daily limit), hence
+    its review. `job.input.style: "white"` picks the prompt, the review (`whitePrompt`: the menu look does
+    NOT apply) and `white-background.js` in `renders.finish` (edge-connected near-white → 255; white
+    inside the item stays; not run on a cut).
+  Never the menu look's example (no
   `lookSetAt`). Batch: `no_photo` / `no_product` skip that product; the daily limit or no bridge midway
   skips the rest and keeps what started; nothing started = the error itself. Nothing is saved before
   staff approve; «אשר הכל» leaves out a take that failed or is still being checked.
