@@ -81,6 +81,8 @@
     },
     "orders": {
       "shoofi-server": [
+        "routes/pack-check.js",
+        "services/pack-check/",
         "routes/order.js",
         "routes/twin-order.js",
         "routes/order-fraud",
@@ -120,11 +122,16 @@
         "components/total-price/"
       ],
       "shoofi-partner": [
+        "helpers/orders/pack-check.ts",
+        "stores/pack-check/",
+        "components/orders-v3/PackCheckV3.tsx",
         "screens/admin/order",
         "stores/orders/",
         "consts/shared.ts"
       ],
       "shoofi-delivery-web": [
+        "src/views/admin/stores/pack-check/",
+        "src/apis/admin/pack-check.ts",
         "src/apis/admin/order",
         "src/views/admin/orders.tsx",
         "src/components/Cards/CardOrder.tsx",
