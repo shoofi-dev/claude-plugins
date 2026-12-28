@@ -254,6 +254,17 @@ The server contract is shoofi-server `docs/partner-messages.md`. Read it before 
    server first.
 5. Fix this doc and `context/assert/store-growth.assert.json` in the same change.
 
+## The store card (server branch `feat/store-growth-days`, 2026-12-28; not on main until it merges)
+The numbers the growth agent reads. Code: shoofi-server `services/store-growth/days.js`; the definition of every
+field is `docs/store-growth-days.md`.
+- `shoofi.store-growth-days`: one row per store per business day (07:00 → 07:00), `_id` = `<appName>:<date>`:
+  `visits`, `cartAdds`, `orders`, `revenue`, `cancelled`, `customers {total,new,returning}`, `lapsed`, `ratings`,
+  `menu`. `store-growth-runs` says which days are complete.
+- **The code counts, the agent explains.** Never recompute these numbers in a run.
+- **Unknown is not zero**: `visits` is `null` before 2026-02-10, and `menu` is absent on a backfilled day.
+- `customers.total` is per day; days added up are not a period's distinct customers.
+- The job sends nothing, and no customer id, name or phone is in a row.
+
 ## Planned (not built)
 The owner decided this on 2026-11-29. None of it exists in code yet, so do not describe it as
 built and do not invent its details.
@@ -262,6 +273,9 @@ built and do not invent its details.
   that store.
 - **The Shoofi team approves** each suggestion, and it is sent to the store **through this
   inbox**. Such messages will carry `source: "growth-agent"` (invariant 10).
+- **First step (Sari, 2026-12-28): on request only, nothing goes to a store.** The owner picks a store and asks for
+  a recommendation, reads it in the admin, and decides from there. No schedule, no draft in the inbox, no send.
+- **Never put another store's name or numbers in anything a store may read.**
 - **Free for now, sold to stores as a service later.** `source` exists for that split.
 - **A suggestion about a store's cover, product photos or logo points to the creator** (verified on shoofi-server
   main 2026-12-18): a new cover is «צור בעזרת AI» on the admin's store screen, which needs a logo AND ≥ 10 sellable
