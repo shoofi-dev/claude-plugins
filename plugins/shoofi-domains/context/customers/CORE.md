@@ -521,7 +521,7 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       A representative approves or rejects every action (`approvals.js`; `queue` / `actions/:id/*`, support
       roles). A call is taken first (`claim`, one owner, 4 h by default); a message is one click. Nothing leaves
       the queue unmarked: a late decision is accepted but counts as missed. Each representative has a daily
-      quota (`workday.js`, `shoofi.retentionQueueDays`; `calendar.js`: the agent stops on Friday, Saturday, both Eids and `daysOff`; Ramadan = half the work, messages after iftar). A type may be PROPOSED for automation only after a month on the same version with > 90%
+      quota (`workday.js`, `shoofi.retentionQueueDays`; `calendar.js`: the agent stops on Friday, Saturday, both Eids and `daysOff`; Ramadan = half the work, messages after iftar). In a call, master / admin may give 1–3 free deliveries: `POST /api/admin/retention-coupons` with `actionId` (`free-delivery.js`; the same coupon, budget and quota as the customer card, one per call, ledger `actionId` + `context: "agent_call"`), which closes the call as `free_delivery`; `needs_compensation` is refused until a compensation exists on the order. A type may be PROPOSED for automation only after a month on the same version with > 90%
       approved, ≥ 100 decisions and ≥ 90% decided in time. Passing switches nothing on.
     - **Opt-out** = `shoofi.customers.marketingPushOptOut: true`. Unset means opted in, which is
       every customer before 2026-10-28. The customer sets it through
