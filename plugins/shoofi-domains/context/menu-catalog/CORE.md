@@ -846,7 +846,8 @@ boundary and say so in the PR.
     (server `stampDealPrices` / `guaranteedDealPrice`, shoofi-server `docs/promotions.md`; the
     search dishes carry the same fields). DISPLAY ONLY: `price` / `originalPrice` stay as they are
     and nothing on the server reads them back. Stamped only when every cart with the product gets
-    that saving: one matching items deal, `percent_off_above` with no cap or use limit, all three
+    that saving: one matching items deal, `percent_off_above` with no cap, use limit or
+    `minPreviousOrders` (orders CORE invariant 13), all three
     receipt methods, the product alone meets the minimum, not a combo, not by weight, no
     extra that lowers the price, the same price on the menu and at checkout. The app then draws the
     product like a category discount (menu, product page, cart line, search). The deal itself is

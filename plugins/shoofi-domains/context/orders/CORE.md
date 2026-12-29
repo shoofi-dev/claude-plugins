@@ -284,6 +284,16 @@ Payments/invoicing files stay off-limits — describe the fix and hand off.
       or a deal in the wrong slot is dropped; a deleted promotion or a catalogue gap keeps the
       client's number; the server never RAISES a claim. The delivery fee a deal may discount is
       bounded by `resolveDeliveryTariffCeiling` (never 0).
+    - **Who may use a deal** (`checkRedemptionAllowance`, `promotion-service.js`; read by the quote,
+      creation, combined deals and both twin sides): the redemption caps and, since 2026-12-29
+      (shoofi-server@feat/promotion-min-previous-orders, open PR), **`minPreviousOrders`**: orders
+      this customer COMPLETED at THIS store (`COMPLETED_STATUSES`, counted in the store's own
+      `orders`, all time). null / 0 = everyone; 1 = from the second order. "₪15 off the second
+      order, from ₪80" = `amount_off_above` + `minOrderAmount: 80` + `minPreviousOrders: 1` +
+      `maxRedemptionsPerCustomer: 1`. There is no upper bound, so a regular gets it once too.
+      A logged-out shopper is not quoted it. Any new caller must pass the store `db`, or the count
+      is 0 and the deal is refused. The amend repricing does not re-check it. The admin form offers
+      `maxRedemptionsPerCustomer` only on such a deal and clears it on any other.
     - **The one conflict with a coupon**: a delivery deal and a delivery coupon
       (`discountType: 'delivery'` or `type: 'free_delivery'`) never both apply — the larger
       wins, a tie goes to the deal, and the dropped coupon is not sent so it is not spent
