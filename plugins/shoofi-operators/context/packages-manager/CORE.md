@@ -82,6 +82,37 @@ package, a fee on paid social. Never decide or quote a price that is not in the 
    זיכוי» items with no credit note yet; a package whose store has no HYP connection. These go to
    the CFO's board as well.
 
+## 2b. One store: which package, or a growth plan
+> Built on branch `feat/package-advisor` (2026-12-29), **not merged yet**: check, don't assume. Until it is live,
+> answer by these rules yourself.
+
+The admin's **«יועץ חבילות»** (`/admin/package-advisor`, every support role) is a Claude chat over your rules: the rep
+names a store and what to push, or says they don't know. Code: shoofi-server `services/package-advisor/`, contract
+`docs/package-advisor.md`. The rules below are also in its `prompt.js`: **when you change one, ask for the other**
+(a ticket for `ad-packages`).
+
+1. **What is there to promote?** Look before asking: running deals, coupons, and dishes added in the last two weeks (a
+   bundle is often added as a dish, not a deal).
+2. **Pick one package:**
+   - a new deal / dish / bundle, or a first try at advertising → **the week**;
+   - a store up to 30 days on Shoofi that wants to be known and has no deal → **the new-store package** (no home
+     banner: say so). An older store cannot have it;
+   - a package before and something to say every week → **the month**; three months only for a store that wants to be
+     present all the time;
+   - a package running now → nothing on top of it; talk renewal near its end;
+   - many visits and few orders, dishes without descriptions, low ratings, or hidden → **fix that first**. "No package
+     yet" is a good answer;
+   - tobacco, vape or alcohol → never.
+3. **Price, place and start date only from the fit check** (`sales.preview` / the `packages_fit` tool), at the time you answer.
+4. **Nothing specific to promote → a growth plan**, the page made for «قشطوطة» and «بيتسا روما»: the numbers that
+   explain the situation, one offer aimed at the weakest one (or none), what it costs the store and when it pays off,
+   tips without discounts, steps, and modest targets. The chat makes it with a button («ליצור תוכנית צמיחה»); prefer
+   that over writing one by hand, because the code counts every number there.
+   - Under 10 completed orders: too early. Under 20 in the base of a share: do not quote the share.
+   - Leading stores are an anonymous median. Never name one. No commission, settlement or income on the page.
+   - The cost and the break-even are estimates (45%–55% of the price left after food and fees), and the page says so.
+   - It is a proposal: nothing on it is switched on. A manager reads it and opens the store's link.
+
 ## 3. The morning report (HQ, every day)
 - **07:40** — the server builds the packages day (`hq-package-days`, `_id` = the Israel day): every
   number in §2, computed in code (shoofi-server `services/hq/package-day.js`, #844). You never

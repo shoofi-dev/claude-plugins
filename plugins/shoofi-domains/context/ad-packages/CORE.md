@@ -184,6 +184,18 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
   `POST /api/hq/packages/rebuild` (master). Its numbers are what the packages manager reports —
   a new field the manager should watch belongs there, not in the agent's prompt.
 
+### The package advisor («יועץ חבילות») — branch `feat/package-advisor`, 2026-12-29, not merged yet
+`routes/package-advisor.js` + `services/package-advisor/` (shoofi-server `docs/package-advisor.md`); web
+`src/views/admin/package-advisor/`. A Claude chat for every support role that picks a package and makes a store's growth
+plan. It reads this domain and never writes to it:
+- The card is built by `agent.js verifyRecommendation` from `catalog.getProduct` + `sales.preview` + `focus.options`.
+  **Changing what those return changes the card**; its price / place / dates never come from the model.
+- «לפתוח מכירה» opens the normal `NewSaleDialog` (`SalePrefill` has `startDay` and `regionId`), then saves the card's
+  focus with `setSaleFocus`. Selling stays admin / manager.
+- `new-store` is offered only up to 30 days on Shoofi (`NEW_STORE_DAYS`), in the advisor only: the sale form does not enforce it.
+- `GET /store-plan/:token` is public: a plan a seller shared, no revenue or commission on it.
+- The choosing rules live in its `prompt.js` and in the packages-manager CORE §2b. Change both.
+
 ## 4. Facts that size the product (prod, read-only, 2026-12-12)
 
 - Regions: «אזור כפר קאסם» ~10,300 customers, ~115 stores; «אזור טייבה וקלנסווה וטירה» ~4,500
