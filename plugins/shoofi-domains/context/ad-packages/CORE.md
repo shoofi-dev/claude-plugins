@@ -94,8 +94,9 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
    a contract row: the accountant issues a manual single-line 330, then records its number
    (`POST …/sales/:id/credit-note`, `creditNote {number, amount, at, by}`). A closed store:
    `billing.storeClosed` moves future-month rows to `billing.debt` (not wired to any path yet).
-6. **A region is sold only while it has active delivery** (at least one `isActive === true`
-   route). Taibe/Qalansawe/Tira has none today (2026-12-12).
+6. **Every open region is sold** (`city-areas.isActive` not false; `regionSellable`). Delivery routes
+   (`areas.isActive`) are never asked about: they are all off every night, which blocked sales and raised
+   a false "delivery off" alarm in every morning report (owner, 2026-12-30). Do not bring the check back.
 7. **Nothing publishes without approval.** The production plan creates dated drafts; the hub's
    approval gate (`approval.status: draft|published`) is the only way to publish.
 8. **Results count only the promoted store's orders**, by the decision-13 rule (24 h after a tap
@@ -168,7 +169,7 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
   master, prefix `/api/admin/ad-packages`); `services/ad-packages/` — `catalog.js` (builder
   validation, `seedBuiltins` = the price sheet), `capacity.js` (`ad-capacity`, region doc + `all`),
   `region.js` (store → regions via `supportedCities` ∩ `city-areas.cityIds`, the creator's rule;
-  sellable = an `isActive` route from a region zone), `bookings.js` (fit / earliest / book /
+  sellable = the city-area itself is not `isActive: false`), `bookings.js` (fit / earliest / book /
   release), `weeks.js` + `schedule.js` (decision 17: start day, package days), `sales.js` (create, approve, markPaid, cancel, stop, move, expireHeld,
   `listSales`, `capacityForWeeks`), `plan.js` (`planRows`, `buildPlan`, `editDeliverable`,
   `deliverablesDue`), `push-time.js` (decision 14). A store in two regions must name its
@@ -185,7 +186,7 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
   `POST /api/hq/packages/rebuild` (master). Its numbers are what the packages manager reports —
   a new field the manager should watch belongs there, not in the agent's prompt.
 
-### The package advisor («יועץ חבילות») — branch `feat/package-advisor`, 2026-12-29, not merged yet
+### The package advisor («יועץ חבילות») — live since 2026-12-30
 `routes/package-advisor.js` + `services/package-advisor/` (shoofi-server `docs/package-advisor.md`); web
 `src/views/admin/package-advisor/`. A Claude chat for every support role that picks a package and makes a store's growth
 plan. It reads this domain and never writes to it:
