@@ -3,7 +3,7 @@
 > **Status (2026-12-18): merged 2026-12-15** — shoofi-server #843 (slice A: catalog + builder, capacity,
 > fit/booking, sales held → paid → cancelled, stop, move, the production timeline with per-store push times, the
 > expire-held cron), #844 (slice B: the HQ packages morning report), #845 (slice D: the package runs itself —
-> `services/ad-packages/run.js`, `results.js`, `groups.js`; §3 "Running a package"), #846 (slice E, accountant domain:
+> `services/ad-packages/run.js`, `results.js`; §3 "Running a package"), #846 (slice E, accountant domain:
 > the «חבילת פרסום» contract rows, cancel/move/lock, the credit-note number, the balance note, the package day's money —
 > §3 "Billing"), #853 (start any day); shoofi-delivery-web#541 (slice C: the marketing hub's «חבילות» tab,
 > `/admin/marketing?tab=packages`, `src/views/admin/marketing/hub/packages/`, API `src/apis/admin/ad-packages.ts`, and the
@@ -34,7 +34,7 @@
 | 9 | **Renewal:** the current store has first refusal until 7 days before its end, then the waiting list. | 2026-12-14 |
 | 10 | **How the store pays:** no hard rule. The sale form shows the store's last closed month (red when < 2× the package) before the seller chooses deduction or direct payment. | 2026-12-14 |
 | 11 | **The lunch/evening split is dropped from v1.** Half slots, banner hours and results by half are not built. | 2026-12-14 |
-| 12 | **Package pushes are automatic from phase 1.** Customers with no `cityAreaId` count as «אזור כפר קאסם» customers: a package push in that region targets the region **plus** no-region customers. Customer groups and the weekly scheduled package push move into phase 1. | 2026-12-14 |
+| 12 | **Package pushes are automatic from phase 1.** **Audience replaced by the owner on 2026-12-30:** a package push goes to EVERY customer whose `cityAreaId` is the sale's region, whether or not deliveries are active; never a third, and customers with no region are not included. (Before: three customer groups, plus no-region customers in «אזור כפר קאסם».) | 2026-12-14 / 2026-12-30 |
 | 13 | **"An order from the ad"** = an order at the promoted store within 24 hours after the same customer tapped its banner or story or opened its push; each order counted once. The terms say there is no guarantee of a number of orders. | 2026-12-14 |
 | 14 | **Push time per store:** 30 min before the store's own busiest hour, in the half where it gets most orders (lunch 10:00–15:00, evening 16:00–23:00), from its last 90 days, recalculated monthly. < 60 orders in that half → default **18:30**, or **11:30** for a lunch-first store. Never 22:00–09:00; ≤1 package push per customer a day. It is a **suggestion in the production timeline**, not a sale field: every deliverable's day and time is editable (one item, or all pushes at once); a time-only change keeps the approval. (Kafr Qasem 13.09–12.12: 64 of 104 stores get their own time, 40 the default.) | 2026-12-14 |
 | 15 | **Package rows have their own type «חבילת פרסום»** on the store contract, so the HYP invoice line (which shows `type` only) does not read like the coupon «קמפיינים» line. `contract-charges.js` maps it to `campaign`. `routes/hyp.js` is unchanged.  The paid-social add-on (extra Meta spend the store chooses) is a **separate «פרסום ממומן» row**; the package row alone covers everything the package promises. | 2026-12-15 |
@@ -58,7 +58,8 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
    `utils/crons/ad-packages-cron.js` frees expired holds every 10 min.
 2. **Every channel is checked, not only the banner.** A sale fits only if, for every week of it:
    the banner slot is free, paid stories < limit, IG story days < limit, feed posts < limit (in
-   weeks that carry a post), and enough customer groups have package pushes < limit.
+   weeks that carry a post), and the region has enough free package-push places (`groups` × `pushPerGroup` = 6 a week; the
+   groups only number the places, they are not an audience).
    **Capacity is counted in calendar weeks (Sunday); a sale runs in package weeks** from its start
    day (decision 17: `startWeek` + `startDay`, missing = Sunday). A mid-week sale books its banner
    and paid story in every calendar week its days touch (`weeks.spanWeeks` = weeks + 1), and each
@@ -146,8 +147,8 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
   `services/marketing/story-bar-order.js`); the creator writes `false`.
 - **Pushes:** `customer-campaigns`, one `cityAreaId` per campaign, scheduled one-offs at the time a
   person picks. `buildCityAreaFilter` (`controllers/customerCampaignController.js`) takes one
-  region id or `'none'` (customers without a `cityAreaId`), never both — decision 12 needs a
-  region-plus-none filter. The per-customer cap `marketingPushCap`
+  region id or `'none'` (customers without a `cityAreaId`), never both — a package push
+  uses it with its region (decision 12). The per-customer cap `marketingPushCap`
   (`services/customer-campaigns/marketing-push-policy.js`) counts pushes in a window, has no
   quiet hours, and is **off** in prod. No customer groups.
 - **Creator «צור»:** `services/marketing/creation-sets.js` makes one «קידום» with one draft per
@@ -206,7 +207,7 @@ plan. It reads this domain and never writes to it:
 - Only 4 package charges ever (₪2,500); 2 of the 4 stores had a negative balance, so the
   deduction collected nothing.
 - Capacity limits (planned defaults): 2 paid banners per region; ≤3 marketing pushes per customer
-  a week (1 Shoofi + 2 packages), ≤1 a day; region split into 3 customer groups; ≤3 paid in-app
+  a week (1 Shoofi + 2 packages), ≤1 a day; 6 package pushes a region a week, each to the whole region; ≤3 paid in-app
   stories at once; ≤4 paid feed posts a week (whole account); ≤3 paid IG stories a day.
 
 - **Running a package (slice D, merged 2026-12-15):** «צור הכול» = `POST /sales/:id/create-all` —
@@ -233,10 +234,9 @@ plan. It reads this domain and never writes to it:
   `packageId` + `deliverableId`; a banner `packageSlot` (routes/ads.js sorts it first, slot 1 then
   2, before `order`); a story `paidFirst` until its story weeks end. «אשר הכול» =
   `POST /sales/:id/approve-all` → the hub's `approveItemNow` per row; **late rule** < 2 days →
-  `movePlace` to now, older → `skipped` + `makeGood`. A package push carries `packageAudience`
-  (server-only; the create body and the admin PUT drop it): region + customers with no
-  `cityAreaId` for the one region that takes them (account capacity `noRegionTo`, else the only
-  sellable region), then one group (`md5(customerId) mod groups`). **A hidden / template / closed
+  `movePlace` to now, older → `skipped` + `makeGood`. A package push's audience is
+  `buildCityAreaFilter(campaign.cityAreaId)`, the whole region, like any regional push (decision
+  12, 2026-12-30). `packageAudience` is no longer stored, and an older campaign's is ignored. **A hidden / template / closed
   store at send → the push is `cancelled` with `execution.skippedReason`, nothing sent.** The
   10-minute packages cron syncs rows (published / failed / skipped). Results = decision 13 from
   `marketingOrderFacts.touches` (`GET /sales/:id/results`, the package day). Manual rows: paid
@@ -268,7 +268,7 @@ plan. It reads this domain and never writes to it:
    re-run~~ (built on `feat/ad-packages-creator-run`, not merged; the set and its jobs carry
    `packageId`). Still missing: `packageId` on `aiUsage` rows (the cost joins through the set), and
    the «חבילות» tab showing a row's waiting / cover-fallback state.
-3. ~~Several dated pushes from one package, each to a customer group~~ (slice D). The package
+3. ~~Several dated pushes from one package, each to a customer group~~ (slice D; since 2026-12-30 each to the whole region). The package
    push is not yet *reserved* ahead of Shoofi's own under the per-customer cap — both count the same.
 4. ~~Carousel order from the slot~~ (slice D).
 5. ~~Results scoped to the promoted store~~ (slice D); the end report to the partner inbox is not
