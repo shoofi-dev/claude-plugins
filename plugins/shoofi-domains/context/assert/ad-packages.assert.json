@@ -105,14 +105,14 @@
           "desc": "Decision 13: an order counts within 24 h of the same customer's tap / push open, at the promoted store only"
         },
         {
-          "file": "services/ad-packages/groups.js",
-          "regex": "return parseInt\\(hex, 16\\) % size;",
-          "desc": "Decision 12: a customer's package-push group is stable (md5 of the id, mod n)"
+          "file": "controllers/customerCampaignController.js",
+          "regex": "const cityAreaFilter = this\\.buildCityAreaFilter\\(campaign\\.cityAreaId\\);",
+          "desc": "Decision 12 (2026-12-30): a package push goes to its whole region, like any regional push"
         },
         {
           "file": "controllers/customerCampaignController.js",
           "regex": "packageId: _p, packageAudience: _pa, deliverableId: _d, \\.\\.\\.data",
-          "desc": "A package push's audience is server-only: the create body never sets it"
+          "desc": "The create body never sets a package's own fields (packageId, deliverableId, the retired packageAudience)"
         },
         {
           "file": "controllers/customerCampaignController.js",

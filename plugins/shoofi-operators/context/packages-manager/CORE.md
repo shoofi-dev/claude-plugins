@@ -64,7 +64,7 @@ package, a fee on paid social. Never decide or quote a price that is not in the 
 ## 2. What you watch, in order
 1. **Can we sell, and what?** Per sellable region: banner slots taken this week and the next free
    week; which catalog packages fit today and from when the others do (every channel counts —
-   banner, sponsored story, package pushes per customer group, IG story days, feed posts). Holds
+   banner, sponsored story, package pushes per region, IG story days, feed posts). Holds
    that expire within 24 h, and waiting-list offers about to expire.
 2. **Sales.** New sales since yesterday (held / paid), holds released unpaid, cancels and stops
    (who asked, credit owed), and sales at a price other than the list price (for information only).

@@ -9,7 +9,7 @@ Everything here is **planned** (2026-12-13) unless it says *exists*. CORE §3 li
 | `adPackageProducts` | a package in the catalog (built-in or from the builder) | key, name AR/HE, for (who it suits), weeks, banner (bool), slots allowed, prices per slot (slot 1 / slot 2 / no-banner price), contents (banner swaps, pushes per week, in-app story weeks, IG story sets per week, feed posts in total, «مقترح لك», «شوفي جديد»), instalments allowed, source (built-in / builder), version |
 | `storePackages` | a sale | appName, region, product snapshot, slot, start (`startWeek` = the Sunday of its first week + `startDay` 0–6, decision 17; end = start + weeks × 7 days), status (held → paid → live → ended / stopped / cancelled), heldUntil, price, list price (for the record; no approval step), paid-social amount, payment method (deduction / direct) and plan (full / instalments, charge rows, receipt reference), stopped {by: store / shoofi, reason, note, week, credit}, soldBy, owner + backup, cost (AI ₪, staff minutes, ad spend, commission), history |
 | `adSlots` | one booking | region, channel, slot or group, weekStart, storePackageId, state (held / booked) — **unique index on (region, channel, slot, weekStart)** |
-| `adCapacity` | the limits of one region | paid banners, split on/off, customer groups, package pushes per customer per week, paid stories; account-wide: feed posts per week, IG story days, staff hours |
+| `adCapacity` | the limits of one region | paid banners, split on/off, package-push places a week (`groups` × `pushPerGroup`; each push goes to the whole region), paid stories; account-wide: feed posts per week, IG story days, staff hours |
 | `packageDeliverables` | one thing to make and publish | storePackageId, kind (banner, swap, «مقترح لك», story, «شوفي جديد», push, ig, post, social, report), week, time, detail (slot, group), status (plan → draft → approved → published; or late), marketingItemId, channel doc id |
 
 ## 2. Package contents (suggested list; the current list is in §3)
@@ -38,8 +38,8 @@ Everything here is **planned** (2026-12-13) unless it says *exists*. CORE §3 li
 ## 4. Production (decision #4)
 Paid → the server builds the deliverables with dates → «צור הכול» runs the creator once for the
 package from the store's existing assets (one creation set: banner, story, Instagram story;
-Arabic + Hebrew; the rows wait for the pictures, then each draft carries its date, slot and
-customer group; a refusal / failure / timeout → the store's cover, marked for the approver —
+Arabic + Hebrew; the rows wait for the pictures, then each draft carries its date and
+slot; a refusal / failure / timeout → the store's cover, marked for the approver —
 *built on shoofi-server `feat/ad-packages-creator-run`, not merged*) → «אשר הכול» (it holds a
 cover fallback for a person) or per item → each item publishes on its date → a week before each
 swap «צור» runs for the banner only (*built, same PR*) → at the end the banner and story come down and a report

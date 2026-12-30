@@ -5,7 +5,7 @@ description: >-
   (week, month, 3 months, new store, boost without a banner, the paid-social add-on): the package
   catalog and price lists, the bookable inventory (2 paid home-banner slots per region, optional
   lunch/evening halves), the capacity limits of every channel (banner, sponsored story, package
-  pushes per customer group, Instagram stories, feed posts), the sale lifecycle (held 48 h → paid →
+  pushes per region, Instagram stories, feed posts), the sale lifecycle (held 48 h → paid →
   live → ended / cancelled), the production plan that turns a paid package into dated creator
   drafts, the per-package results and cost, and the admin «חבילות» tab in the marketing hub.
   STATUS: slices A–E merged 2026-12-15 (shoofi-server #843 #844 #845 #846, shoofi-delivery-web#541);

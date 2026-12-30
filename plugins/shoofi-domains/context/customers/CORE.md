@@ -529,15 +529,14 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       campaign `failed` and is logged; it never rejects unhandled. A restart mid-send leaves it
       `in_progress` (as it always did for the cron). The list (`GET /api/customer-campaigns`)
       never returns `execution.results`.
-    - **A package push (ad-packages slice D) is the same campaign with three server-only fields.**
-      `packageId`, `deliverableId` and `packageAudience {region, includeNoRegion, groups, group}`
-      are set only by `services/ad-packages/run.js` through `createCampaign(data, req, pkg)`'s third
+    - **A package push (ad-packages slice D) is the same campaign with two server-only fields.**
+      `packageId` and `deliverableId` are set only by `services/ad-packages/run.js` through `createCampaign(data, req, pkg)`'s third
       argument; the create body drops them and the admin `PUT` (refuseInProgress) strips them —
       and `marketingItemId` too, for every campaign: the form PUTs the whole doc back as JSON, so
       the link would come back a string and the item (matched by ObjectId) would lose its push
       (2026-12-20, a package push vanished from its item after a text edit). At
-      send, its audience is `groups.regionFilter` (the region, plus customers with no `cityAreaId`
-      when `includeNoRegion`) instead of `buildCityAreaFilter`, then only `groups.inGroup` customers;
+      send, its audience is `buildCityAreaFilter(campaign.cityAreaId)`, the whole region, like any
+      regional push (2026-12-30; an older campaign's `packageAudience` is ignored);
       the opt-out, the cap and the holdout apply as for any push. Before any of that, a hidden /
       template store or one closed by its `isStoreClose` switch → the campaign is `cancelled` with
       `execution.skippedReason` `store_hidden` / `store_closed` and NOTHING is sent
