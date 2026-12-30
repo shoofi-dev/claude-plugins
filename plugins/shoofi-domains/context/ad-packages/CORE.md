@@ -189,10 +189,15 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
 ### The package advisor («יועץ חבילות») — live since 2026-12-30
 `routes/package-advisor.js` + `services/package-advisor/` (shoofi-server `docs/package-advisor.md`); web
 `src/views/admin/package-advisor/`. A Claude chat for every support role that picks a package and makes a store's growth
-plan. It reads this domain and never writes to it:
+plan. It writes to this domain in one place only, `open-sale.js` (below):
 - The card is built by `agent.js verifyRecommendation` from `catalog.getProduct` + `sales.preview` + `focus.options`.
   **Changing what those return changes the card**; its price / place / dates never come from the model.
-- «לפתוח מכירה» opens the normal `NewSaleDialog` (`SalePrefill` has `startDay` and `regionId`), then saves the card's
+- **It can open the package** (admin / manager). The advisor asks for what is missing (start, how the store pays, what to
+  promote); the end is always start + the package's weeks. Its card then carries `recommendation.sale` { method, pay,
+  price, social }, and a press on the card or a clear yes in the chat opens the card **as stored**: `sales.createSale`
+  (held 48 h, no billing row) then `focus.setFocus`. Once per card (`openedCards` on the conversation). Paid, cancel and
+  move stay in the packages tab. **A new required field of `createSale` must be added to `agent.js saleTerms`.**
+- A card without `sale`: «לפתוח מכירה» opens the normal `NewSaleDialog` (`SalePrefill` has `startDay` and `regionId`), then saves the card's
   focus with `setSaleFocus`. Selling stays admin / manager.
 - `new-store` is offered only up to 30 days on Shoofi (`NEW_STORE_DAYS`), in the advisor only: the sale form does not enforce it.
 - `GET /store-plan/:token` is public: a plan a seller shared, no revenue or commission on it.

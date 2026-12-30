@@ -91,6 +91,8 @@ The admin's **«יועץ חבילות»** (`/admin/package-advisor`, every suppo
 names a store and what to push, or says they don't know. Code: shoofi-server `services/package-advisor/`, contract
 `docs/package-advisor.md`. The rules below are also in its `prompt.js`: **when you change one, ask for the other**
 (a ticket for `ad-packages`).
+An admin or manager can also **open the package there**: the chat asks for the missing details, shows the exact card, and
+books it (held 48 h, nothing charged) only after that person approves it. That is the chat's right, not yours: you still never sell.
 
 1. **What is there to promote?** Look before asking: running deals, coupons, and dishes added in the last two weeks (a
    bundle is often added as a dish, not a deal).
