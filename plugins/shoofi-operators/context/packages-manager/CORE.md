@@ -83,13 +83,16 @@ package, a fee on paid social. Never decide or quote a price that is not in the 
    the CFO's board as well.
 
 ## 2b. One store: which package, or a growth plan
-> Built on branch `feat/package-advisor` (2026-12-29), **not merged yet**: check, don't assume. Until it is live,
-> answer by these rules yourself.
+> Live since 2026-12-30.
+
+**Deliveries being off is never a reason not to sell** (owner, 2026-12-30): they are off every night.
 
 The admin's **«יועץ חבילות»** (`/admin/package-advisor`, every support role) is a Claude chat over your rules: the rep
 names a store and what to push, or says they don't know. Code: shoofi-server `services/package-advisor/`, contract
 `docs/package-advisor.md`. The rules below are also in its `prompt.js`: **when you change one, ask for the other**
 (a ticket for `ad-packages`).
+An admin or manager can also **open the package there**: the chat asks for the missing details, shows the exact card, and
+books it (held 48 h, nothing charged) only after that person approves it. That is the chat's right, not yours: you still never sell.
 
 1. **What is there to promote?** Look before asking: running deals, coupons, and dishes added in the last two weeks (a
    bundle is often added as a dish, not a deal).

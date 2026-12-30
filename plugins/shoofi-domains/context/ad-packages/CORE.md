@@ -94,8 +94,9 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
    a contract row: the accountant issues a manual single-line 330, then records its number
    (`POST …/sales/:id/credit-note`, `creditNote {number, amount, at, by}`). A closed store:
    `billing.storeClosed` moves future-month rows to `billing.debt` (not wired to any path yet).
-6. **A region is sold only while it has active delivery** (at least one `isActive === true`
-   route). Taibe/Qalansawe/Tira has none today (2026-12-12).
+6. **Every open region is sold** (`city-areas.isActive` not false; `regionSellable`). Delivery routes
+   (`areas.isActive`) are never asked about: they are all off every night, which blocked sales and raised
+   a false "delivery off" alarm in every morning report (owner, 2026-12-30). Do not bring the check back.
 7. **Nothing publishes without approval.** The production plan creates dated drafts; the hub's
    approval gate (`approval.status: draft|published`) is the only way to publish.
 8. **Results count only the promoted store's orders**, by the decision-13 rule (24 h after a tap
@@ -168,7 +169,7 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
   master, prefix `/api/admin/ad-packages`); `services/ad-packages/` — `catalog.js` (builder
   validation, `seedBuiltins` = the price sheet), `capacity.js` (`ad-capacity`, region doc + `all`),
   `region.js` (store → regions via `supportedCities` ∩ `city-areas.cityIds`, the creator's rule;
-  sellable = an `isActive` route from a region zone), `bookings.js` (fit / earliest / book /
+  sellable = the city-area itself is not `isActive: false`), `bookings.js` (fit / earliest / book /
   release), `weeks.js` + `schedule.js` (decision 17: start day, package days), `sales.js` (create, approve, markPaid, cancel, stop, move, expireHeld,
   `listSales`, `capacityForWeeks`), `plan.js` (`planRows`, `buildPlan`, `editDeliverable`,
   `deliverablesDue`), `push-time.js` (decision 14). A store in two regions must name its
@@ -185,13 +186,18 @@ list of real-life cases (stop, pause, take-down, make-goods, money back) is in t
   `POST /api/hq/packages/rebuild` (master). Its numbers are what the packages manager reports —
   a new field the manager should watch belongs there, not in the agent's prompt.
 
-### The package advisor («יועץ חבילות») — branch `feat/package-advisor`, 2026-12-29, not merged yet
+### The package advisor («יועץ חבילות») — live since 2026-12-30
 `routes/package-advisor.js` + `services/package-advisor/` (shoofi-server `docs/package-advisor.md`); web
 `src/views/admin/package-advisor/`. A Claude chat for every support role that picks a package and makes a store's growth
-plan. It reads this domain and never writes to it:
+plan. It writes to this domain in one place only, `open-sale.js` (below):
 - The card is built by `agent.js verifyRecommendation` from `catalog.getProduct` + `sales.preview` + `focus.options`.
   **Changing what those return changes the card**; its price / place / dates never come from the model.
-- «לפתוח מכירה» opens the normal `NewSaleDialog` (`SalePrefill` has `startDay` and `regionId`), then saves the card's
+- **It can open the package** (admin / manager). The advisor asks for what is missing (start, how the store pays, what to
+  promote); the end is always start + the package's weeks. Its card then carries `recommendation.sale` { method, pay,
+  price, social }, and a press on the card or a clear yes in the chat opens the card **as stored**: `sales.createSale`
+  (held 48 h, no billing row) then `focus.setFocus`. Once per card (`openedCards` on the conversation). Paid, cancel and
+  move stay in the packages tab. **A new required field of `createSale` must be added to `agent.js saleTerms`.**
+- A card without `sale`: «לפתוח מכירה» opens the normal `NewSaleDialog` (`SalePrefill` has `startDay` and `regionId`), then saves the card's
   focus with `setSaleFocus`. Selling stays admin / manager.
 - `new-store` is offered only up to 30 days on Shoofi (`NEW_STORE_DAYS`), in the advisor only: the sale form does not enforce it.
 - `GET /store-plan/:token` is public: a plan a seller shared, no revenue or commission on it.
