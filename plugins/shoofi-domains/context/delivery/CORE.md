@@ -1318,7 +1318,11 @@ logic `services/courier-messages/*`, collections **`delivery-company.courier-mes
     `services/courier-documents/`): the courier reads their own, read-only
     (`GET /api/courier-documents/mine`, shoofir token): the request's documents and contract via
     `fromApplicationId`, plus any the back office added. The back office adds a document to ANY
-    driver (`POST /api/admin/drivers/:driverId/documents/:kind`, any dashboard role); it is stored
+    driver (`POST /api/admin/drivers/:driverId/documents/:kind`). These admin routes, and in a REQUEST the
+    file bytes, upload, review and signed contract, are `DOCUMENT_ROLES` only (master, admin,
+    accountant; owner 2026-12-31): any other dashboard role still works a request but gets only
+    `{status, uploadedAt}` per document and `{version, signedAt}` of the contract
+    (`withoutDocumentDetails` in `applications.js`). An added document is stored
     `verified`, wins over the request's one of the same kind, and its bytes are in
     `courier-document-files` — private like the request's, never the CDN. The driver's row
     (unique `driverId`) is created with an UPSERT, so two first uploads at once land on one row
