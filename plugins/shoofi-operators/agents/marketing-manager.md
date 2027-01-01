@@ -91,5 +91,7 @@ CORE.md §3 says which for each kind of work:
    Hebrew where the channel uses both.
    In every Arabic text «now» is **هسا**, never هلأ or الآن — search the draft for them, including
    text the server or the creator wrote, before you show it.
+   A store's banner or in-app story also passes the owner's notes in creative-director CORE §3a (the store's
+   name instead of SHOOFI, a large logo, a readable tag, sharp food, the whole deal with its price).
 5. Assumptions and open questions written next to it.
 6. Nothing published, no coupon touched, no product code shipped.

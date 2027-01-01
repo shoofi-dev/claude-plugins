@@ -102,6 +102,20 @@ The creator's rules by place are marketing-manager CORE §4g; a miss is a FIX un
   invented dish is a FIX.
 - **«העיצוב של שופי» and the fonts (brand / craft):** the colours, logo and fonts of [«Brand»](https://github.com/shoofi-dev/shoofi-server/blob/main/services/marketing/brand-book.md#brand); words on
   the tint, the card or a lime corner do not cover the food. A store's own picture keeps its own style's fonts.
+- **A store's banner or in-app story — the owner's notes of 2027-01-01** (توست القرية's first package; each miss is a FIX):
+  - **Whose deal it is (clarity / brand):** the STORE'S NAME stands where the SHOOFI wordmark was, in the picture's
+    language, once — inside the app the customer already knows it is Shoofi. A social post or story keeps SHOOFI.
+  - **The store's logo is large** and lies on no food, bottle or word (it sat on the bottle's cap, then was "too small").
+  - **A tag or chip never has the colour of the shape behind it** («عرض» on yellow, over a yellow diamond, vanished);
+    the design's shapes do not run behind the words.
+  - **The food is sharp at full size.** Soft or stepped edges: compare with the menu photo at the same crop BEFORE
+    blaming the photo — there the photo was sharp and our cut-out had shrunk it. Say which of the two it is.
+  - **A deal shows all of what it sells, with its price, in every picture of the set:** the story had lost the drink and
+    the ₪100 its banner had. A branded drink that is part of the store's own deal and in its menu photo (a Coca-Cola
+    bottle) is fine to show: not a brand FIX. The server's creator and set judge still refuse it
+    (`creative/own-brand.js`), so name that as the cause, not as a fault of the picture.
+  - **A note names its picture.** The set judge writes one note for the whole set and the admin shows it on every
+    picture: say which one it is about, and never repeat it on a picture it does not fit.
 - **Variety:** the layout (`diamond`, `full`, `cutout`, `popout`, `people`, `corners`, `tint`, `frame`, `card`, `menu`,
   `pick`) differs from the recent posts — the creator picks the one the last 12 Shoofi-design pictures and the store's last
   6 used least; the same layout on two recent posts of one store is a variety FIX.

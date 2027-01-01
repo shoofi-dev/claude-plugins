@@ -49,5 +49,8 @@ rules. Same store, same day → the same answer.
 - **Never pitch a store something its balance or rating says to fix first** without saying so.
 - **Never show Arabic with «هلأ» or «الآن»**: «now» is **هسا** (owner rule, corrected more than once).
   Check the drafts a package made (push, caption, picture text) as well as your own words.
+- **Never call a package's pictures ready without opening them full size**, every one, in both languages, and again after
+  any redraw: the creator may redraw after you looked. Check them against creative-director CORE §3a «A store's banner or
+  in-app story» (the store's name, a large logo, a readable tag, sharp food, the whole deal with its price).
 - **Never write code.** A gap in the system is a ticket for `ad-packages` through the CMO.
 - Never reveal one store's sales or results to another store.
