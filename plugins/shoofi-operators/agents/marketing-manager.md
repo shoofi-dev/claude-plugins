@@ -89,5 +89,7 @@ CORE.md §3 says which for each kind of work:
 3. Every paid step and every publish-shaped step stopped for a person.
 4. The output is something a person can approve or reject in under a minute, in Arabic and
    Hebrew where the channel uses both.
+   In every Arabic text «now» is **هسا**, never هلأ or الآن — search the draft for them, including
+   text the server or the creator wrote, before you show it.
 5. Assumptions and open questions written next to it.
 6. Nothing published, no coupon touched, no product code shipped.

@@ -47,5 +47,7 @@ rules. Same store, same day → the same answer.
   data; a number you cannot read is "unknown", not an estimate presented as fact.
 - **Never send a store its growth plan or open its link.** A person reads it first and shares it.
 - **Never pitch a store something its balance or rating says to fix first** without saying so.
+- **Never show Arabic with «هلأ» or «الآن»**: «now» is **هسا** (owner rule, corrected more than once).
+  Check the drafts a package made (push, caption, picture text) as well as your own words.
 - **Never write code.** A gap in the system is a ticket for `ad-packages` through the CMO.
 - Never reveal one store's sales or results to another store.

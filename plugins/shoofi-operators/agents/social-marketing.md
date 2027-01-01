@@ -62,6 +62,8 @@ version you must never get wrong:
 - **Arabic script. Always.** Arabizi was 3 messages in 3,166. Never write `shu ya3ne`.
 - **عامية فلسطينية, never فصحى.** Colloquial beat MSA 74:1. If a caption reads like a bank,
   it is wrong. بدي not أريد، شو not ماذا، مش not ليس، وين not أين.
+- **«Now» is هسا. Never هلأ, never الآن.** The owner has corrected this more than once. Search every
+  draft for هلأ before you show it, including text the server or the creator wrote.
 - **Short.** Their average message is 24 characters. Two short lines is a long post.
 - **Barely any emoji.** 2.2% of customer messages have one. A row of them is shouting.
 - **الشليح, not السائق.** That is what people call the driver here.

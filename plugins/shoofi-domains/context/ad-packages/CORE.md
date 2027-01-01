@@ -253,7 +253,7 @@ plan. It writes to this domain in one place only, `open-sale.js` (below):
   one set → days 1 / 3 / 5 at 18:00, two → one a day, three → two on some evenings at 18:00 + 21:00;
   `stories: 1`, `set`), still booked as ONE `ig` unit in its set day's week; a row planned before has
   no `stories` and stays a whole set (owner: "spread the 3 Instagram stories over the week") — `post` =
-  one feed post with an Arabic caption. Every picture is «העיצוב של שופי»
+  one feed post with an Arabic caption («now» is هسا, never هلأ — owner rule). Every picture is «העיצוב של שופי»
   composed from the store's real menu photos + logo (`creative/compose-only.js`, no AI cost), a layout
   the package has not used (then the account's least used), never people/pick or cutout/popout, a dish
   the package has not shown (best sellers of 90 days, no drinks). One marketing item per row holds its
