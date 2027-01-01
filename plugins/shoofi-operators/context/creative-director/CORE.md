@@ -112,8 +112,9 @@ The creator's rules by place are marketing-manager CORE §4g; a miss is a FIX un
     blaming the photo — there the photo was sharp and our cut-out had shrunk it. Say which of the two it is.
   - **A deal shows all of what it sells, with its price, in every picture of the set:** the story had lost the drink and
     the ₪100 its banner had. A branded drink that is part of the store's own deal and in its menu photo (a Coca-Cola
-    bottle) is fine to show: not a brand FIX. The server's creator and set judge still refuse it
-    (`creative/own-brand.js`), so name that as the cause, not as a fault of the picture.
+    bottle) is fine to show: not a brand FIX. The server's creator draws it and its
+    judges accept it when the product's name, description or bundle lists a drink (`own-brand.dealDrink`, server
+    `fix/deal-drink-allowed`); a drink only in the photo is still left out. The words say «مشروب» / «שתייה», not the brand.
   - **A note names its picture.** The set judge writes one note for the whole set and the admin shows it on every
     picture: say which one it is about, and never repeat it on a picture it does not fit.
 - **Variety:** the layout (`diamond`, `full`, `cutout`, `popout`, `people`, `corners`, `tint`, `frame`, `card`, `menu`,
