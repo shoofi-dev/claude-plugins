@@ -879,7 +879,8 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       `off_plan` for using one of theirs).
     - **«העיצוב של שופי» — Shoofi's own brand** (2026-12-11, `creative/shoofi-design.js`). A second option
       of the exclusive `design` chip, always offered and the one chip the people look keeps: the words in
-      Shoofi's brand (lime / neon / dark green, the SHOOFI wordmark, rounded diamonds, the app's chips),
+      Shoofi's brand (lime / neon / dark green, the SHOOFI wordmark — on a store's banner / in-app story the store's name instead, `engine.shopNames`, server
+      `fix/shoofi-design-cut` — rounded diamonds, the app's chips),
       rules stay on, the post carries words. Eleven layouts, one per picture and stable per job
       (`job.shoofiLayout`, kept on a redraw while still open): diamond, full photo, cut-out and pop-out
       (the dish's menu photo cut by `logo-cut.cutOf`, only when it cut cleanly), people (the presenters'

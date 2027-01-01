@@ -71,6 +71,12 @@ Hebrew borrowing is more embedded than the headline 0.9% suggests — that figur
 guessed word list that had invented **مشلوح** (appears nowhere) and missed شليح entirely. The
 list is corrected; the rate is understated in the 2026-09-21 numbers above.
 
+### 1a-2. «Now» is **هسا** — never هلأ
+Owner rule, corrected more than once (last 2027-01-01, on a package push): in every Arabic text
+«now» is **هسا** (هسّا in a voiced script). Never هلأ / هلق (Lebanese/Syrian), never الآن. Check
+text the server or the creator wrote too, before showing it: the package captions had هلأ
+hard-coded in shoofi-server `services/ad-packages/social-stories.js`.
+
 ### 1b. The chosen voice: **C — Clean**
 Three candidates were drafted from observed vocabulary and a human picked C on 2026-09-21.
 

@@ -316,7 +316,7 @@ plan, packages-manager, promo ideas, a store-growth suggestion) points here; nob
   bag (yes / no), words on the post (`text`, the post place only; «רק תמונה» keeps it text-free). An untouched group is the
   creator's call. With the people look only «העיצוב של שופי» is kept.
 - **«העיצוב של שופי»** (`creative/shoofi-design.js`, `docs/creative-engine.md` «העיצוב של שופי»): lime #87EA5C, neon
-  #E1FF01, dark green #15330D, white, the SHOOFI wordmark, rounded diamonds. **Eleven layouts** — `diamond`, `full`,
+  #E1FF01, dark green #15330D, white, the SHOOFI wordmark (a store's banner / in-app story carries the store's name there instead, owner 2027-01-01, server `fix/shoofi-design-cut`), rounded diamonds. **Eleven layouts** — `diamond`, `full`,
   `cutout`, `popout`, `people`, and since 2026-12-17 six that show the store's **real** menu photo or mix it with ours:
   `corners`, `tint`, `frame`, `card`, `menu`, `pick`. **No repeat:** a new picture takes the open layout the last 12
   Shoofi-design pictures and the store's last 6 used least (`engine.pastLayouts` / `layoutFor`); a redraw keeps its layout.
