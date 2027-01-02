@@ -121,6 +121,27 @@ npx expo start &                        # plain, not --dev-client
 xcrun simctl launch <udid> com.shoofi.shoofir
 ```
 
+Only a **Debug** build does this (`AppDelegate.bundleURL` → Metro; expo-updates is
+inert in Debug). Any build that is not loading from Metro is governed by expo-updates,
+which `app.json` points at the **`production`** channel — it downloads and runs **prod
+JS**, whose runtime may be ahead of your native binary, and you get a redbox for a
+native module the binary lacks (`ExponentAV` was the classic one). That is not a Metro
+port problem. 30-second check:
+
+```bash
+node -e "console.log(require('./package.json').dependencies['expo-dev-client'])"
+ls "$(xcrun simctl get_app_container <udid> com.shoofi.shoofir app)" | grep -i devlauncher
+curl -s 'localhost:8081/index.bundle?platform=ios&dev=true' | grep -c <ModuleName>
+```
+
+No dev-client + no `EXDevLauncher.bundle` + 0 matches in the served bundle ⇒ the app
+is not running your code. Rebuild as Debug (or add `expo-dev-client` — it is a
+dependency, not a build flag; on main it is still absent).
+
+**CocoaPods trap:** under Ruby 4 + CocoaPods 1.17, `pod install` can crash inside its
+own error reporter (`UnicodeNormalize … ASCII-8BIT`), burying the real output, and
+`expo run:ios` still exits 0. Re-run with `LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8`.
+
 ## The login screen itself
 
 All three apps share it — same Arabic strings, same layout, so one Maestro block

@@ -15,6 +15,23 @@ npm run dev        # NODE_ENV=development node app.js, port 1111
 `.env.development` points at `mongodb://127.0.0.1:27017`. `mongosh` ships with the
 nvm Node 22 install; the server's own `mongod` binaries live in `~/mongodb/bin`.
 
+### The local stack touches production — know where
+
+- **`.env.development` sets `REDIS_URL` to the production DigitalOcean Redis.** Start
+  with `REDIS_URL= npm run dev` (dotenv never overrides a variable that is already set,
+  even to empty). A worktree has no `.env.development`: copy it in for the run, delete it
+  after.
+- **The local Mongo holds real keys.** Spaces credentials come from
+  `shoofi.amazonconfigs {app:"amazon"}`, so any upload in a local test (product image,
+  report PDF, marketing media) lands in the **production bucket** — preload a no-op for
+  Spaces writes when your test uploads. `shoofi.store {id:1}.credentials` holds the
+  **live ZCredit** terminal / password / API key, so a local ZCredit charge or refund moves
+  real money. `E2E_SANDBOX` stubs HYP, pushes, SMS and Redis locks — not ZCredit, not Spaces.
+- **Check a port before trusting it.** Other sessions run servers on `:1112`/`:1113` and
+  Metro on `:8084`/`:8085`; a readiness curl can be answered by someone else's server.
+  `lsof -nP -iTCP:<port> -sTCP:LISTEN` and the process's cwd tell you whose it is; use
+  `PORT=1112` when `:1111` is taken by the main checkout.
+
 Wait for it properly rather than sleeping:
 
 ```bash
@@ -26,9 +43,15 @@ Redis connects a moment later. Ignore it.
 
 ### Three things not to do
 
-- **Do not set `E2E_SANDBOX`, and do not start via `e2e/harness.js`** — the harness
-  sets `E2E_SANDBOX=1`, which short-circuits every notification, i.e. exactly the
-  thing you are usually trying to observe.
+- **Do not start a server without `E2E_SANDBOX=1`** when the test creates orders,
+  coupons or logins: `E2E_SANDBOX=1 npm run dev` (or `npm run dev:e2e`), and check
+  `GET /health` answers `sandbox: true`. A plain dev server loads the Firebase key and
+  sends **real** Expo pushes, SMS and HYP calls to whoever the local data points at — on
+  2026-11-22 test orders sent 378 "new order" pushes to a real store's tablets. To check that a
+  notification was triggered, read the server log and the records the flow writes
+  (courier messages log `E2E_SANDBOX: push … not sent` and record `skippedSandbox`), not a device. Run unsandboxed only for a test that must deliver a
+  real push, aimed at a test device you own, with the owner's OK first. The sandbox does
+  not stub the WhatsApp OTP: log in only with a phone in `config/test-phones.js`.
 - **Do not flip `NODE_ENV=production` to get crons.** Crons need
   `NODE_ENV=production` **and** `ENABLE_CRONS=true`; turning them on starts ~15
   jobs including one that rewrites order statuses across every store database.
@@ -43,6 +66,11 @@ Several read paths index `req.app.db[appName]` **without lazy init** — notably
 `POST /api/order/create`. If the store database was not known at boot you get a
 generic `400 "Your order declined. Please try again"` with nothing pointing at the
 real cause.
+
+The same holds for **every store list built by `RestaurantAvailabilityService.getAvailableStores`**
+— explore, For you, twin eligible-stores: `verifyStoreDatabase` checks
+`req.app.db[appName]` and silently drops a store that is not registered (or whose
+`categories`/`products` are empty).
 
 So: **write `shoofi.stores` first, then start (or restart) the server.** If the
 server is already up, one `GET /api/menu` with that `app-name` warms it via
@@ -75,6 +103,21 @@ undefined the cross-store banner claims the store you are already in has orders
 waiting. If you set `openHours`, set **all seven days completely**: a partial or
 `{}` value throws inside an uncaught async handler and the app hangs on the splash
 screen. Omitting it entirely is fine.
+
+A **prod store cloned locally**: copy the `shoofi.stores` doc plus the per-store
+`store` / `categories` / `products`. Prod `supportedCities` ids don't exist locally —
+borrow a local store's (`nnn`). Strip `hyp`, `accounting` (bank account) and
+`googlePay*` from the `store` doc and force cash-only.
+
+**Stale prod sessions on the simulator.** A sim that last ran a prod build keeps
+`@storage_storeDB` (a store not in the local DB) and a prod `@storage_userToken` → the
+generic "general-server-error-message" dialog or a 401 / "temporary connection problem"
+sheet on launch. Terminate the app and delete `@storage_storeDB`, `@storage_cart_storeDB`,
+`@storage_cartItems` and `@storage_userToken` from
+`…/Library/Application Support/<bundleId>/RCTAsyncLocalStorage_V1/manifest.json` in the
+app container, or use a second simulator (`simctl create` + `simctl install` the same
+`.app`) and leave the prod-logged-in one alone. A **new** simulator sends location (0,0)
+until an address is picked: grant location and choose a saved address.
 
 `shoofi.translations` — 344 rows exist locally. Missing keys render as the **raw
 key** (`select-store`, `code-sent-to`), which is ugly but stable, and actually
