@@ -1144,7 +1144,11 @@ Role: receives orders, **accepts**, prepares, prints, and drives status forward.
   new-order screen and the school card stay text-only. The photo is `item.img` (the copy the
   customer app writes on every order item at checkout) first, then the live menu product's `img`,
   loaded through `components/custom-fast-image` (resized copy, fallback when a pre-2026-06-17
-  photo has none); nothing when there is no photo (no empty placeholder). Two ways in:
+  photo has none); nothing when there is no photo (no empty placeholder). It is drawn large above
+  the line, whole (`contain`) and full width, 190 high on a phone and 300 on a tablet
+  (`orderPhotoSize`), with no tap to enlarge (Sari 2027-01-02: big as soon as the window opens).
+  Pass `imgWidth` with a "100%" width, or `CustomFastImage` picks the copy for 200 points.
+  Two ways in:
   - a history row tap → the window fetches the full order (`admin/history/order`) and shows how it
     ended; its print hands the fetched order straight to the printer and does NOT flip
     `isPrinted` to false (a failed reprint of an old order must not stay marked not printed);
