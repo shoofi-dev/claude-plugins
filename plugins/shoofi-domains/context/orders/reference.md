@@ -131,7 +131,7 @@ the server's). Anything reading `order.readyMinutes` (e.g. `computeOrderDelays` 
 **saved-address guard** (only when `shoofi.store{id:1}.requireSavedDeliveryAddress === true`,
 default off: a DELIVERY order to an address that is not one of the customer's saved ones →
 400 `DELIVERY_ADDRESS_REQUIRED`; APPLEPAY / HYP exempt — customers CORE invariant 19) →
-lock (Redis `SET NX` + in-mem fallback + 30s dup check) → fraud checks → generate
+lock (Redis `SET NX` 10 s + in-mem fallback; the 30s dup check ~3222-3236 only LOGS, it blocks nothing) → fraud checks → generate
 `originalOrderId`/`orderId` → image upload → decide initial status → validate coins
 (no debit; measured against the ITEMS price `orderPrice`, all-or-nothing; a refusal only logs
 and keeps the order with `usedCoins: null` and the client's `total`, CORE invariant 32) → price
