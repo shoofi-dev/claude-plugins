@@ -257,7 +257,9 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
      `proactiveNudgeStates`, `proactiveNudgePrefs`, `proactivePushes`) and the saved carts
      (`services/saved-carts/saved-carts.js` `deleteCustomerSavedCarts`: `savedCarts`,
      `savedCartOffers`), all keyed by the customer id STRING, in the same `Promise.all`
-     (menu-catalog CORE invariant 38). A failure there is logged and never fails
+     (menu-catalog CORE invariant 38), and the retention dry run's decisions
+     (`services/retention-plays/collections.js` `deleteCustomerDecisions`:
+     `retentionPlayDecisions`, branch open 2026-12-27). A failure there is logged and never fails
      the delete. A new per-customer collection belongs in that `Promise.all`; partner and driver
      deletes never reach it. The customer document itself stays soft-deleted (invariant 8), so a customer who
      logs in again starts with no taste profile. The For-you quality collections need nothing
@@ -496,6 +498,31 @@ Everyone logs in with **phone + 4-digit OTP** (admins use a password). **The `ap
       governs it), plus their own caps (1/day, 3/7 days, quiet 21:30–09:00, unopened backoff),
       logged per decision in `shoofi.proactivePushes`. They do not count against
       `marketingPushCap` (no `data.campaignId`).
+    - **Retention plays are a DRY RUN and send nothing** (`services/retention-plays/`,
+      `routes/admin/retention-plays.js`, `utils/crons/retention-plays-cron.js`; branch open
+      2026-12-27, server `docs/retention-plays.md`). The second-order play writes whom it WOULD
+      message into `shoofi.retentionPlayDecisions` (one row per play and customer): off by default,
+      switched on **per coverage region** (`regions.js`; `regions.<cityAreaId>` on the settings doc; region =
+      `customers.cityAreaId`, else the ordering store's; daily limits per region),
+      no live flag, and a test fails if a file there names a sender. An unreadable fact is a stop.
+      `would_send` is never a sent push: do not count these rows in a cap or a result. The agent
+      counts campaign pushes and nudges together before it proposes: at most 1 a day and 3 in 7 days
+      (owner, 2026-12-27). One way only: campaigns and nudges do not look at the agent.
+      A second play, `bad_experience` (`recovery.js`, action `recovery_call`), puts one CALL per customer in the
+      same queue for an order of the last 2 working days with a low rating, a badly ended chat or 20+ late minutes; one
+      row per order (`episode`), every group is called, no credit is offered.
+      Who deleted the app: `services/notification/push-reach.js` reads Expo's receipts into
+      `shoofi.customerPushGone` (hash of the token; valid only while the customer still has it). Records only.
+      Last app open: `shoofi.customerLastOpen` `{_id: customerId, at}` (`services/customer/last-open.js`): any
+      signed-in customer-app request, plus a one-time fill from `apps-logs`. No row = unknown. No rule reads it.
+      Its numbers are edited by master / admin (`settings.js`, `POST …/retention-plays/settings`), stored
+      on `marketing-config {type: "retention-plays"}`; changing a proposing rule raises `settingsRev`,
+      which restarts the approval month.
+      A representative approves or rejects every action (`approvals.js`; `queue` / `actions/:id/*`, support
+      roles). A call is taken first (`claim`, one owner, 4 h by default); a message is one click. Nothing leaves
+      the queue unmarked: a late decision is accepted but counts as missed. Each representative has a daily
+      quota (`workday.js`, `shoofi.retentionQueueDays`; `calendar.js`: the agent stops on Friday, Saturday, both Eids and `daysOff`; Ramadan = half the work, messages after iftar). In a call, master / admin may give 1–3 free deliveries: `POST /api/admin/retention-coupons` with `actionId` (`free-delivery.js`; the same coupon, budget and quota as the customer card, one per call, ledger `actionId` + `context: "agent_call"`), which closes the call as `free_delivery`; `needs_compensation` is refused until a compensation exists on the order. `decision` with `take: true` claims and decides a call in one press; `POST …/actions/:id/undo { at }` takes back one's own mark of the same day (never a given coupon, nor a call a colleague holds). A type may be PROPOSED for automation only after a month on the same version with > 90%
+      approved, ≥ 100 decisions and ≥ 90% decided in time. Passing switches nothing on.
     - **Opt-out** = `shoofi.customers.marketingPushOptOut: true`. Unset means opted in, which is
       every customer before 2026-10-28. The customer sets it through
       `GET/PUT /api/customer/marketing-preferences` (`auth.required`, customer app-type only).
