@@ -1335,6 +1335,19 @@ nothing (prod: 2 of the 4 package charges ever, 2026-12).
       re-reads, and stores the copy with `checkedAt`/`checkedBy`. A check that reaches no EZcount source
       keeps the last good copy (`hyp.taxAuthorityLastCheckError` instead) — it never turns "valid" into
       "unknown".
+    - **A DB read of `hyp.taxAuthority` is not the approval: it is the copy from the last check.**
+      Only the report precheck (`services/invoicing/precheck-runner.js`, `company-precheck-runner.js`),
+      the HYP connect/update paths in `routes/hyp.js` and the button above write it. Nothing refreshes it
+      daily. The admin panel (`GET …/tax-consent`) reads EZcount live instead (distributor list, one-minute
+      cache). On 2027-01-01 the copy on the 195 HYP-connected stores was a median 25 days old (max 54;
+      51 had none), written by the 11-08 and 12-06 precheck runs. A renewal after `checkedAt` does not
+      show in it: `burge`'s copy (checked 12-06) said `maxConsentDate` 2027-01-04, and the panel showed
+      89 more days. 27 stores had a copy over 7 days old that said "expired or expiring by 01-15". So any
+      list of "no approval / expired / expires before <date>" built from the DB must print `checkedAt`
+      for each row. It must call the dates "stored copy, not checked against EZcount", and tell the reader
+      to confirm each row on the panel, or with "בדוק עכשיו מול EZcount", before acting on it. Never
+      present it as the live status. The revenue side of such a list (card totals) is exact; only the
+      approval column is a copy.
     - **The renewal reminder messages real owners, so it is OFF by default**
       (`tax-consent-settings{_id:"settings"}.remindersEnabled`, master-only PUT). Daily 10:00 Israel:
       ≤ 14 days before `maxConsentDate`, then once on expiry (within 7 days). Dedupe: one successful send
