@@ -60,6 +60,11 @@ speed and he stops sounding like one person. Cut it into segments afterwards
 - **ق keeps its q.** Bare «مقلي» and «مَقْلي» came out *magli* (a Bedouin g); «مَأْلي» dropped it.
   The kasra under the lam fixed it: **«مَقْلِي»** (2026-11-07, checked against the owner's own
   recording). Mark the vowel after a ق-syllable when the model hardens it.
+- **A name that starts with ق can lose it inside a full script.** «قشطوطة» came out «أشطوطة» in
+  three full takes, with tashkeel and as its own sentence too. Recorded alone as short lines
+  («كشري قاشْطوطه.», «كشري قَشْطوطا.») the ق was there. Fix: record the name alone in the same voice
+  and settings, match its level, and splice it between the pauses of the full take. Check the name
+  on its own isolated slice with whisper, not only in the whole take (2027-01-02).
 - Foreign dish names: tashkeel, not Latin letters — «سْوِيت دِيَابْلو» (Sweet Diablo) was the owner's
   pick of three (Latin «Sweet Diablo», tashkeel, a stretched «سْوِييت»).
 
