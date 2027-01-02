@@ -306,7 +306,8 @@ royal-asado and crunchy-toost (₪4,111.92 owed, sent August reports) once they 
 Provider = `amazonconfigs {app:"invoiceProvider"}.active` (`greeninvoice` default | `hyp`).
 **Who may call `/api/hyp/admin/*`** (CORE invariant 17): every route not on
 `utils/restricted-admin-routes.js` takes `settlementDashboard` (any dashboard role) on its own
-line — invoices, `config/switch`, the per-store/per-company HYP account routes; the 16 bulk /
+line — invoices, `config/switch`, `status`; the other per-store / per-company HYP account routes take
+the finance gates (read: master / admin / accountant, change: master / admin); the 16 bulk /
 `send-oauth-link` / `update-email` routes are MASTER_ONLY via that list. The switch writes no
 actor (`amazonconfigs` keeps only `switchedAt`). Until 2026-11 the audit log did not map `hyp` routes;
 since then every `/api/hyp/admin` write is in `services/audit/admin-audit-routes.js` (category
@@ -348,7 +349,7 @@ since then every `/api/hyp/admin` write is in `services/audit/admin-audit-routes
      rules in `services/invoicing/hyp-company-account.js`, 2026-11-19): the email sent is the
      company's ACCOUNTING email (`accounting.bankAccount.email`, the "פרטי חשבון בנק" tab), which
      wins over the one typed into the form; `status` returns it as `accountingEmail` /
-     `accountingPhone` and `CompanyHypConnection.tsx` shows it read-only. EZcount keeps **one user
+     `accountingPhone` (`null` for a role that may not read the finance terms) and `CompanyHypConnection.tsx` shows it read-only. EZcount keeps **one user
      per email** (and per company number), so a second create with a known email fails. The route
      answers **409** with a `code` instead of the old bare 500: `email_in_use_by_company` (another
      company's `hyp.api_email` matches, case-insensitive; found BEFORE calling HYP, named in
