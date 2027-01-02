@@ -86,6 +86,32 @@ For these: write the analysis + the exact diff you *would* make + the risks, ope
   `zcredit-apple-pay-callback/:intentId` (server safety-net capture, no auth).
 - **`updateCCPayment`** (`order.js`) — standalone ZCredit status confirm (`GetTransactionStatusByReferenceId`).
 
+### 3a. What each flow posts, and the ownership check on it
+The rule is in CORE, under "Who may pay with what". The caller is `req.auth.id`. Re-verified
+against shoofi-app origin/main and shoofi-server `fix/order-payment-ownership` on 2026-12-11.
+
+| Flow | What the app posts | What the server checks (since 2026-12-11) |
+|---|---|---|
+| Saved HYP card | `payment_provider: HYP_TOKEN`, `paymentData.ccToken` (+`provider`, `tokef`) | the token is in `creditCards` for the caller, else 400 before the lock, insert and charge |
+| New HYP card | the same, after `hyp-process-token` / `hyp-tokenize-success` saved it under the tokenize session's customer (`session.customerId === req.auth.id`) | the same; the card is already saved |
+| Legacy ZCredit card, saved or new | `payment_provider: CREDITCARD`, `paymentData.ccToken` (+`cvv`, `id`). A new one is first saved through `POST /api/credit-cards` (awaited) | the same |
+| ZCredit Apple Pay, pending order | `APPLEPAY`, status `"0"`, `order.sessionId`, `applePayIntentId`, after `save-apple-pay-session` (best-effort) | a stored session for either id must name the caller; no record passes |
+| ZCredit wallet, after the sheet | `APPLEPAY` / `GOOGLEPAY`, status `"6"`, `order.sessionId` | the same, before `GetSessionStatus` is called |
+| Repoint after a retry | `update-apple-pay-order-session` `{newSessionId, newIntentId}` | the same; 403 `session_not_owned` |
+| HYP native wallet | `HYP_APPLEPAY` / `HYP_GOOGLEPAY`, `paymentData.walletToken` | none: a single-use cryptogram from the device, with no server record to own |
+| HYP hosted page | `HYP`, `order.hypSessionId` (no live client; `hypPaySessions` has never held a document) | a stored session must name the caller |
+| Twin card | `/twin-order/pay` `{groupId, paymentData.ccToken}` | the group must be the caller's (403); then `captureCombined` requires the card under `group.customerId` (402, group untouched) |
+| Twin HYP wallet | `/twin-order/pay-wallet` `walletToken` | the group is the caller's; no card check |
+| Twin ZCredit wallet | `/twin-order/digital-place-pending` `sessionId` | a stored `apple-pay-sessions` record must name the caller. Google Pay saves none, so it passes |
+| J5 hold, then capture | the create body, as a saved HYP card | checked at create; capture and release read `order.paymentAuth`, which the server holds |
+| Amend recharge | nothing posted | `order-recharge.js` charges the order's own token or the customer's default HYP card |
+| Cash / free order | no instrument | unchanged |
+
+Ordering on `/api/order/create`: (1) zero-total → CASH; (2) the saved-address guard;
+(3) **ownership**; (4) the provider correction from the stored card; (5) the idempotency key;
+(6) the dedup lock; (7) fraud checks; (8) the insert; (9) the charge. Nothing before (3)
+calls a provider.
+
 ## 3b. Coupons between quote and charge (map)
 Where a coupon's discount is computed, re-computed or trusted on the way to a charge. Fixed
 delivery price (`type: 'delivery_price'`) rules are in CORE; this is the call-site map.
@@ -117,6 +143,12 @@ wins, a tie goes to the deal). Settlement readers of the snapshot are the `accou
 - Server persists only **token + last4** (full PAN transits only `validate-card` and
   client→ZCredit). ZCredit token from `ValidateCard`; HYP token = 19-digit permanent
   token from `getToken` (J5 hosted flow), charged with the soft protocol.
+- **Owner field:** `customerId` is an **ObjectId** on every prod card (7,415 of 7,415 on
+  2026-12-11). Readers still match `{$in: [String(id), ObjectId(id)]}`. Writers:
+  - `POST /api/credit-cards`: owner = `req.auth.id`, but it accepts any posted token
+    (CORE Known status);
+  - `hyp-process-token`: owner = `req.auth.id`, after `session.customerId === req.auth.id`;
+  - `hyp-tokenize-success`: owner = the tokenize session's customer.
 
 ## 5. Per-order customer receipt (invoicing you own)
 The provider (ZCredit/HYP) emits the **customer** receipt at charge time; the server
@@ -267,6 +299,10 @@ reference C5.
 - `store {id:1}.credentials` — the platform payment creds (§1).
 - `applePaySessions`, `hypPaySessions`, `hypTokenSessions` — session state machines
   (`pending` → `verified`/`order_created`/`payment_verified` → `completed`/`failed`).
+  - The Mongo collection behind the `applePaySessions` accessor is **`apple-pay-sessions`**.
+    Querying `applePaySessions` by name returns an empty collection.
+  - `apple-pay-sessions` and `hypPaySessions` store `customerId` as the JWT **string**,
+    plus `appName` and `totalPrice`. `hypTokenSessions` also stores a string `customerId`.
 - `creditCards` (§4), `couponUsages`, `customerCoins`, `storeReports`,
   `amazonconfigs {app: hyp|invoiceProvider|greeninvoice|amazon}`, `stores` (has `hyp{}`).
 - Per-store `orders.ccPaymentRefData` — the union payment record (ZCredit vs HYP shapes) +
