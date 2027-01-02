@@ -1322,7 +1322,10 @@ logic `services/courier-messages/*`, collections **`delivery-company.courier-mes
     file bytes, upload, review and signed contract, are `DOCUMENT_ROLES` only (master, admin,
     accountant; owner 2026-12-31): any other dashboard role still works a request but gets only
     `{status, uploadedAt}` per document and `{version, signedAt}` of the contract
-    (`withoutDocumentDetails` in `applications.js`). An added document is stored
+    (`withoutDocumentDetails` in `applications.js`). A fourth kind, `contract_scan` (an
+    agreement signed on paper, 2026-12-31), is never in `missing` and is listed apart as `contractScan`; the Google
+    Drive import (`services/drive-import/`, accountant invariant 29) writes it and fills missing papers through the
+    same `putDocument`. An added document is stored
     `verified`, wins over the request's one of the same kind, and its bytes are in
     `courier-document-files` — private like the request's, never the CDN. The driver's row
     (unique `driverId`) is created with an UPSERT, so two first uploads at once land on one row

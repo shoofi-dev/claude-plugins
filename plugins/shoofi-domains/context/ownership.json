@@ -169,6 +169,10 @@
     },
     "accountant": {
       "shoofi-server": [
+        "routes/business-contracts.js",
+        "services/business-contracts/",
+        "routes/drive-import.js",
+        "services/drive-import/",
         "routes/payments/admin-reports.js",
         "routes/payments/admin.js",
         "routes/payments/summaries.js",

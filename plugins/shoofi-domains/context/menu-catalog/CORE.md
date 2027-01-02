@@ -1028,8 +1028,11 @@ boundary and say so in the PR.
       the public coupon page's `eligibleStores` (`services/coupons/public-coupon.js`) does.
     - **`GET /api/store/get/:appName` is `CATALOG_ADMIN`.** It returns the whole per-store
       document: `hyp` payment credentials, `accounting`, `fraudConfig.appSecret`. It had no auth.
-      Only the admin web calls it, and its accounting, store-data and settings screens read those
-      fields, so it is gated rather than stripped. Never call **this route** from the server over
+      Only the admin web calls it. Since 2026-12-31 it answers through `storeForUser`
+      (`services/catalog/store-finance-access.js`): `hyp` / `credentials` never leave, and a role other than
+      master / admin / accountant gets `accounting.billingContacts` + `accountingHidden: true` instead of the bank
+      and contract terms. The same cut is on `POST /api/store` and the `/api/shoofiAdmin/store*` reads; a new read
+      that returns a store document must use it. Never call **this route** from the server over
       HTTP. The billing-contacts GET and PUT (`routes/shoofi-admin.js`) read `db.store` directly.
       Before, they called it with no token, and a copy without `accounting` written back by the
       PUT would wipe the bank details and contract. Only the *read* is direct: the PUT still
@@ -1052,7 +1055,9 @@ boundary and say so in the PR.
     Until 2026-10-30 it had no auth, so anyone with an `app-name` could set `coinsSettings`
     (`earnPercent: 100`), `accounting` (bank account, commission tiers) or `hyp` on any store.
     - **Who:** `...STORE_UPDATE_ACCESS` = `auth.required` + `storeUpdateGate`. Any
-      `DASHBOARD_ROLES` role may save any field of any store. Prod's audit log has 2,539 saves
+      `DASHBOARD_ROLES` role may save any field of any store, except the bank and contract terms in
+      `accounting`: only master / admin change them (2026-12-31). Another role's save keeps the stored terms, and one
+      that changes them is a 403 `STORE_FINANCE_FORBIDDEN` that saves nothing. Prod's audit log has 2,539 saves
       (2026-03-22..10-29) by admin, master and viewer-only accounts, so staff roles are not
       narrowed. A partner token (`app-type: shoofi-partner`) passes only when its
       `shoofi.storeUsers` doc's `appName` equals the `app-name` header. Customer and driver
