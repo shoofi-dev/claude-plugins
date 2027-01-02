@@ -407,6 +407,21 @@ once per response; it never throws.
   `/shifts/book` refuses a slot whose start has passed (400 `SHIFT_ALREADY_STARTED`, CORE
   "DEAD CONFIG" bullet).
 
+- **Shift confirmation + no-show record** (`routes/shift-attendance.js`, `/api/shift-attendance`;
+  shoofi-server `docs/shift-attendance-discipline.md`; open PRs, not merged, 2026-12-21). OFF until
+  the admin switches it on (`delivery-config` `type: "shift-attendance"`). A courier confirms a booked
+  RUN (contiguous slots) between `start − confirmOpensMinutesBefore` and the deadline; unconfirmed at
+  the deadline → each slot entry becomes `bookedDrivers[].status: "released"` (+ `releasedAt`,
+  `releaseReason`), which every seat counter, the activation guard and the attendance report already
+  skip, so the waiting-list pass offers the seat. Confirmed = `confirmedAt` + `confirmSource`
+  (`courier|admin|online|booked_in_window|run`); online at the deadline and a booking inside the window
+  confirm. Never released without push #1 ≥ 15 min earlier, never after the run started. No-shows
+  (verdict = `utils/shift-attendance.js`) and unconfirmed releases are rows in
+  `driver-attendance-incidents` (unique `{driverId, kind, runStart}`); the admin decides fine / block /
+  warn / none — never the code. A fine is a NEGATIVE `drivers-bonuses` row (`source:
+  "attendance-fine"`), summed into the courier report's `totalBonuses`; not part of the min-hourly
+  base. A new code path that counts booked seats must keep `status === "booked"` (or no status) —
+  counting any entry would count released seats.
 ## 5b. Courier task info + problem reports (shoofir redesign, Nov 2026)
 `routes/delivery/driver-task-info.js` + `routes/delivery/driver-issues.js` (mounted LAST in
 `routes/delivery.js`, on paths no older router declares), logic in
