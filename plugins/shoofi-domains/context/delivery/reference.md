@@ -556,6 +556,23 @@ same two-step receipt upsert, same never-awaited index build — but its own fil
   (seats, filled, concurrent presses, full, sweep, mark cleared) and `courier-messages.js`
   (region + onlyOffline on fake db and real Mongo).
 
+## 5d. Courier-load alert «התראת עומס שליחים» (Dec 2026)
+Repo doc **`shoofi-server/docs/courier-load-alert.md`** (rules, decisions, data). Server
+`services/courier-load/{load,alerts,config}.js`, `routes/courier-load.js`,
+`utils/crons/courier-load-cron.js` (every 15 s); admin web `src/components/CourierLoad/` (popup on every
+screen) + the switch in `/admin/delivery-settings`; test `test/integration/courier-load-alert.js`.
+- **Load** = (held + every waiting booking, also one held back until `assignDriverAt`) / Σ `getDriverCapacity`
+  of the couriers really out (`isActive`, fresh `lastFixAt`), per `city-areas` region of the PICKUP zone. A
+  company admin counts only with a cap of his own. `capacityOverflowAllowance` is not capacity.
+- **Alert** at 80% held 60 s, at most once an hour per region (claimed in one update on
+  `shoofi.courier-load-state`). A popup for every `SUPPORT_AGENT_ROLES` rep, whatever the shift roster says,
+  plus one `hq-notifications` row (Slack). A region switched off («כבה») never alerts.
+- **It never calls a courier by itself.** A rep's approve sends the ordinary quick call (§5c) with
+  `source: "load-auto"`, open 45 min; refused (409 `CALL_OPEN`) while the region has an open go-online call.
+  Back under 70% for 10 min, only calls with that source are archived (`archivedReason "load_normal"`).
+- Settings: `delivery-config` `type: "courier-load-alert"`, `mode` off | shadow | live. **No document =
+  shadow** (stored, nobody told).
+
 ## 6. Crons (prod-only, Redis-locked; `docs/distributed-cron-jobs.md`)
 `assignment-scheduler` (60s — assign due pendings) · `delivery-pickup-checker` (3m) ·
 `delivery-completion-delay-checker` (4m; its courier push names the promise on the Israel clock,
