@@ -1,6 +1,6 @@
 ---
 domain: payments
-last-verified: shoofi-server@fix/free-delivery-coupon-headline / 2026-12-10 (public coupon page: labelledFreeDelivery); shoofi-server@fix/HIGH-RISK-hyp-connect-retry / 2026-11-29 (invariant 15: retry an HYP call only before the TLS handshake; Known status: DO egress IPs failing TLS to HYP); shoofi-server@fix/HIGH-RISK-percentage-coupon-store-billing / 2026-11-22 (Who a coupon applies to → stores: resolveCartStores, typed store-scoped codes now apply, twin legs); shoofi-server@fix/j5-token-hold-release / 2026-11-20 (invariant 13: a J5 hold HYP refuses to release — getToken retry on 920, hourly retry, expired after the hold window, money summary carries the held amount, HQ check hold-release-refused; Known status: plaintext CVV also sat on orders + orderFlowEvents until 2026-08-13, scripts/scrub-stored-cvv.js); shoofi-server@fix/coupon-draft-customer-area / 2026-11-17 (Who a coupon applies to: supportedCities = the store's pickup zone, supportedAreas = the customer's route); shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12 (Kopa till money: payments / refunds need an open till session, ref §6b); shoofi-server@feat/kopa-phase1 (phase 4d, uncommitted) / 2026-11-12 (Kopa till money section — bookkeeping only; ref §6b); shoofi-server@fix/invoice-retry-twin-aware / 2026-11-06 (invariant 10 — documents fixed at capture, twin-aware retry, `invoicesHeld`; ref §6 addRefund removed); shoofi-server@fix/remove-twin-mixed-vat-guard / 2026-11-02 (invariant 9 — twin mixed VAT pairs allowed, accounting only on the store doc); shoofi-server@feat/coupon-detail-link / 2026-10-30 (public coupon page); shoofi-server@fed9fee3 (feat/coupon-fixed-delivery-price) / 2026-10-26
+last-verified: shoofi-server@fix/charge-attempt-marker / 2026-12-18 (invariant 16: chargeAttempt marker before the provider call, ORDER_IN_PROGRESS on an in-flight retry, audit charge-attempt-unresolved); shoofi-server@fix/free-delivery-coupon-headline / 2026-12-10 (public coupon page: labelledFreeDelivery); shoofi-server@fix/HIGH-RISK-hyp-connect-retry / 2026-11-29 (invariant 15: retry an HYP call only before the TLS handshake; Known status: DO egress IPs failing TLS to HYP); shoofi-server@fix/HIGH-RISK-percentage-coupon-store-billing / 2026-11-22 (Who a coupon applies to → stores: resolveCartStores, typed store-scoped codes now apply, twin legs); shoofi-server@fix/j5-token-hold-release / 2026-11-20 (invariant 13: a J5 hold HYP refuses to release — getToken retry on 920, hourly retry, expired after the hold window, money summary carries the held amount, HQ check hold-release-refused; Known status: plaintext CVV also sat on orders + orderFlowEvents until 2026-08-13, scripts/scrub-stored-cvv.js); shoofi-server@fix/coupon-draft-customer-area / 2026-11-17 (Who a coupon applies to: supportedCities = the store's pickup zone, supportedAreas = the customer's route); shoofi-server@feat/kopa-phase5 407a0533 / 2026-11-12 (Kopa till money: payments / refunds need an open till session, ref §6b); shoofi-server@feat/kopa-phase1 (phase 4d, uncommitted) / 2026-11-12 (Kopa till money section — bookkeeping only; ref §6b); shoofi-server@fix/invoice-retry-twin-aware / 2026-11-06 (invariant 10 — documents fixed at capture, twin-aware retry, `invoicesHeld`; ref §6 addRefund removed); shoofi-server@fix/remove-twin-mixed-vat-guard / 2026-11-02 (invariant 9 — twin mixed VAT pairs allowed, accounting only on the store doc); shoofi-server@feat/coupon-detail-link / 2026-10-30 (public coupon page); shoofi-server@fed9fee3 (feat/coupon-fixed-delivery-price) / 2026-10-26
 scope: shoofi-server + shoofi-app (customer checkout)
 reference: ./reference.md   # provider details, flows, data model, client payment UI
 ---
@@ -255,6 +255,45 @@ plaintext CVV on stored cards goes away as ZCredit is retired (see Known status)
      customer was NOT charged on that attempt. Any other network error still may have been.
    - **Logs:** `[HYP] connect retry n/2 for <action> <orderId>: <reason>`, and `connectFailures`
      on `[HYP] <action> result`.
+
+16. **A charge is marked in flight BEFORE the provider is called, and a charge still marked in
+   flight is never repeated blindly** (shoofi-server `services/payments/charge-attempt.js`,
+   `fix/charge-attempt-marker`, 2026-12-18; the gap it closes: "A server death between charge
+   and status write", shoofi-dev/claude-plugins#676).
+   - **The marker:** `chargeAttempt { attemptId, status, provider: zcredit|hyp, method, amount,
+     startedAt, finishedAt }`. No card data, no token. `status` is `charging` → `done` | `failed`.
+   - **Where:** on the ORDER in `/api/order/create` before `processCreditCardPayment`,
+     `processHypTokenPayment` (covers the J5 hold too) and `processHypWalletPayment`
+     (`beginOrderChargeAttempt`). On the twin GROUP in `captureCombined`
+     (`claimTwinChargeAttempt`), which covers `/api/twin-order/pay` and `/pay-wallet`.
+   - **Awaited first.** If the marker write fails it throws into the branch's existing catch,
+     which answers 400 without charging.
+   - **Closed in the same `$set` as the result** (`chargeAttemptResultFields`): `done` with the
+     paid status, `failed` with the `"0"` + `ccPaymentRefData` decline write. The route's catch
+     branches leave it `charging`: the outcome is unknown there.
+   - **`failed` includes a transport error** (`ccPaymentRefData.status: "error"`), which may
+     still have charged. That ambiguity is unchanged; read `ccPaymentRefData` for it.
+   - **A retry of an order still `charging`** (the create route's idempotency guard, only when
+     the client sends `idempotencyKey`, today the wallet path) gets **429 `ORDER_IN_PROGRESS`**,
+     the code the app already shows as an error dialog, plus a `payment_duplicate_prevented`
+     flow event with `reason: "charge_in_flight"`. It never reaches the provider. A `failed`
+     attempt still lets the retry charge.
+   - **Twin:** the group claim is conditional (`chargeAttempt.status: {$ne: "charging"}`).
+     A second `/pay` while one is `charging` throws `a payment for this order is already in
+     progress` (500), and the provider is not called. `applyCaptureSuccess` /
+     `applyCaptureFailure` close it only when `captureCombined` opened it
+     (`closeChargeAttempt`).
+   - **HQ money audit `charge-attempt-unresolved`** (leak, money in): an order (not a twin leg)
+     or a twin group (not `both_captured`) still `charging` **10 minutes**
+     (`CHARGE_ATTEMPT_STALE_MINUTES`) after `startedAt`. It means "possible charge with no
+     order: look the transaction up at the provider before charging again or cancelling".
+     `charged-not-placed` cannot see these orders because they have no `ccPaymentRefData`.
+   - **Not covered** (the provider charges before our code runs, or the session is the
+     record): ZCredit Apple Pay sessions (`finalizeApplePayOrder`), the HYP hosted page
+     (`paymentProvider: 'HYP'`), twin digital sessions, and J5 capture, which has its own
+     `paymentAuth.status: "capturing"` claim.
+   - Orders from before the marker have no `chargeAttempt`. Every reader treats a missing
+     field as "no attempt recorded", never as `charging`.
 
 ## Kopa till money (phase 4d) — bookkeeping, NOT a charge
 shoofi-server `services/kopa/till-money.js` + `routes/kopa/till-money.js` (branch
